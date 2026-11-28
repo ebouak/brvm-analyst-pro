@@ -115,7 +115,7 @@ export function RemotionRoot() {
         fps={30}
         width={1920}
         height={1080}
-        defaultProps={{ lecon: 'n2-l1', plan: null, extraits: null }}
+        defaultProps={{ lecon: 'n2-l1', plan: null, extraits: null, avatars: null }}
         calculateMetadata={calculerPresentateur}
       />
       {/* Deux présentations pour les étudiants (2026-11-18), verticales, voix off

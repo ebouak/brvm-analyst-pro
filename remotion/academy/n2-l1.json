@@ -3,11 +3,11 @@
   "voixTts": "fr-FR-VivienneMultilingualNeural",
   "debitTts": "-6%",
   "presentateur": {
-    "portrait": "video/capsule-module/logos/presentatrice-studio.png",
+    "portrait": "video/capsule-module/logos/presentatrice-micro.png",
     "role": "Votre professeure · WestBourse Academy"
   },
   "fichiers": [
-    "video/capsule-module/logos/presentatrice-studio.png",
+    "video/capsule-module/logos/presentatrice-micro.png",
     "frontend/lib/academy/cas/sonatel-2025.extraits.json"
   ],
   "slug": "academy-niveau-2-fondamental",

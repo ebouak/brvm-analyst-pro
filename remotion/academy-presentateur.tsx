@@ -40,9 +40,12 @@ import {
  * cadre, réduite à 84 % ; la présentatrice tient le coin bas-droit, dans un
  * carré, devant un micro de studio.
  *
- * HONNÊTETÉ : le portrait est une photo fixe. Rien ne mime les lèvres : la
- * présentatrice « parle » par un halo et des barres de niveau qui suivent le
- * VOLUME RÉEL de la voix (enveloppe mesurée par ffmpeg dans academy-voix.mjs).
+ * HONNÊTETÉ : sans avatar, le portrait est une photo fixe et rien ne mime les
+ * lèvres : la présentatrice « parle » par un halo et des barres de niveau qui
+ * suivent le VOLUME RÉEL de la voix (enveloppe mesurée par academy-voix.mjs).
+ * Une scène qui a son avatar parlant (ElevenLabs Avatars, généré sur CETTE voix
+ * et reconnu par son rythme dans academy-avatars.mjs) le montre, muet, par-dessus
+ * la photo ; la mention « générées par IA » s'affiche alors.
  * Les documents montrés sont les extraits authentiques du communiqué Sonatel ;
  * leurs zones viennent du manifeste généré depuis le PDF lui-même.
  */
@@ -52,10 +55,9 @@ type ExtraitManifeste = { largeur: number; hauteur: number; annotations: (Zone &
 type PlanPresentateur = PlanLecon & {
   presentateur: { portrait: string; role: string };
   enveloppes: Record<string, number[]>;
-  /** Posé par academy-avatars.mjs quand les 14 vidéos parlantes (ElevenLabs Avatars) sont vérifiées. */
-  avatars?: boolean;
 };
-type Props = { lecon: string; plan: PlanPresentateur | null; extraits: Record<string, ExtraitManifeste> | null };
+/** Scènes dont l'avatar parlant (ElevenLabs Avatars, rangé par academy-avatars.mjs) suit la voix actuelle. */
+type Props = { lecon: string; plan: PlanPresentateur | null; extraits: Record<string, ExtraitManifeste> | null; avatars: string[] | null };
 
 const ECHELLE = 0.84;
 const MANIFESTE = 'frontend/lib/academy/cas/sonatel-2025.extraits.json';
@@ -66,7 +68,12 @@ export const calculerPresentateur: CalculateMetadataFunction<Props> = async ({ p
   const plan = (await (await fetch(staticFile(`academy/${props.lecon}/plan.json`))).json()) as PlanPresentateur;
   const manifeste = (await (await fetch(staticFile(`academy/_assets/${MANIFESTE}`))).json()) as { extraits: Record<string, ExtraitManifeste> };
   const total = scenes(plan).reduce((a, { s }) => a + dureeScene(plan, s), 0);
-  return { durationInFrames: total, props: { ...props, plan, extraits: manifeste.extraits } };
+  // Un avatar n'est retenu que si sa durée est celle de la voix actuelle : une voix régénérée
+  // le rend périmé (sa bouche dirait l'ancienne phrase). Même règle dans academy-avatars.mjs.
+  const reponse = await fetch(staticFile(`academy/${props.lecon}/avatar/liste.json`));
+  const liste = (reponse.ok ? await reponse.json() : {}) as Record<string, { duree: number }>;
+  const avatars = Object.keys(liste).filter((id) => Math.abs(liste[id].duree - (plan.durees[id] ?? -1)) < 0.05);
+  return { durationInFrames: total, props: { ...props, plan, extraits: manifeste.extraits, avatars } };
 };
 
 type GP = G & { extraits: Record<string, ExtraitManifeste> };
@@ -239,37 +246,10 @@ const GABARITS: Record<string, (g: GP) => React.ReactElement> = {
   ouverture: Ouverture, chapitre: Chapitre, pieces: Pieces, document: Document, cascade: Cascade, ordre: Ordre, pieges: Pieges, fin: Fin,
 };
 
-// ── La présentatrice : un carré, un micro de studio, la voix réelle ─────────
-function Micro() {
-  return (
-    <svg width={150} height={210} viewBox="0 0 150 210" style={{ position: 'absolute', left: -62, bottom: -40, filter: 'drop-shadow(0 12px 18px rgba(0,0,0,.6))' }}>
-      <defs>
-        <linearGradient id="metal" x1="0" x2="1">
-          <stop offset="0" stopColor="#1c2328" />
-          <stop offset=".45" stopColor="#5d6b74" />
-          <stop offset="1" stopColor="#151b1f" />
-        </linearGradient>
-        <pattern id="grille" width="6" height="6" patternUnits="userSpaceOnUse">
-          <rect width="6" height="6" fill="#20282d" />
-          <circle cx="3" cy="3" r="1.3" fill="#6f7d86" />
-        </pattern>
-      </defs>
-      {/* bras articulé */}
-      <path d="M8 205 L52 150 L70 118" stroke="#2b343a" strokeWidth={9} strokeLinecap="round" fill="none" />
-      <circle cx={52} cy={150} r={7} fill="#3a454c" />
-      {/* suspension */}
-      <ellipse cx={86} cy={96} rx={40} ry={14} fill="none" stroke="#39434a" strokeWidth={4} />
-      {/* corps du micro */}
-      <rect x={60} y={20} width={52} height={104} rx={26} fill="url(#metal)" />
-      <rect x={64} y={24} width={44} height={56} rx={22} fill="url(#grille)" />
-      <rect x={60} y={80} width={52} height={6} fill="#0f1417" />
-    </svg>
-  );
-}
-
+// ── La présentatrice : un carré, son micro de studio (dans l'image), la voix réelle ─
 type Depart = { id: string; from: number; teinte: string };
 
-function Presentatrice({ plan, departs }: { plan: PlanPresentateur; departs: Depart[] }) {
+function Presentatrice({ plan, departs, avatars }: { plan: PlanPresentateur; departs: Depart[]; avatars: string[] }) {
   const f = useCurrentFrame();
   const courante = [...departs].reverse().find((d) => d.from <= f) ?? departs[0];
   const local = f - courante.from;
@@ -280,23 +260,19 @@ function Presentatrice({ plan, departs }: { plan: PlanPresentateur; departs: Dep
   const respiration = 1 + 0.006 * Math.sin(f / 22);
   const TAILLE = 320;
   return (
-    <div style={{ position: 'absolute', right: 50, bottom: 92, width: TAILLE, opacity: t(f, 0, 14) }}>
-      <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'flex-end' }}>
-        <span style={{ whiteSpace: 'nowrap', fontFamily: SANS, fontSize: 21, color: C.gris }}>{plan.presentateur.role}</span>
-      </div>
-      {plan.avatars && (
-        <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'flex-end' }}>
-          <span style={{ whiteSpace: 'nowrap', fontFamily: SANS, fontSize: 17, color: C.sourd }}>Présentatrice et voix générées par IA</span>
-        </div>
-      )}
+    // Légendes SOUS le carré : plus larges que lui, elles mordaient au-dessus sur le
+    // contenu de la scène (liste des chapitres de l'ouverture). Plus bas, il n'y a rien.
+    <div style={{ position: 'absolute', right: 50, bottom: 40, width: TAILLE, opacity: t(f, 0, 14) }}>
       <div style={{ position: 'relative', width: TAILLE, height: TAILLE, borderRadius: 24, overflow: 'hidden', border: `3px solid ${teinte}`, boxShadow: `0 0 ${18 + 46 * niveau}px ${teinte}${niveau > 0.05 ? 'aa' : '55'}, 0 24px 60px rgba(0,0,0,.6)` }}>
         <Img src={asset(plan.presentateur.portrait)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 22%', transform: `scale(${respiration * 1.08})` }} />
         {/* Avatar parlant : une vidéo par scène, MUETTE (le son reste la piste calée), qui
             s'arrête avec la voix ; la photo, dessous, couvre la respiration de fin de scène. */}
-        {plan.avatars &&
-          departs.map((d) => (
+        {departs
+          .filter((d) => avatars.includes(d.id))
+          .map((d) => (
             <Sequence key={d.id} from={d.from} durationInFrames={Math.max(1, Math.floor((plan.durees[d.id] ?? 0) * FPS))} layout="none">
-              <OffthreadVideo muted src={staticFile(`academy/${plan.id}/avatar/${d.id}.mp4`)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 22%' }} />
+              {/* Même cadrage que la photo (recadrée au format du portrait par academy-avatars.mjs). */}
+              <OffthreadVideo muted src={staticFile(`academy/${plan.id}/avatar/${d.id}.mp4`)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 22%', transform: 'scale(1.08)' }} />
             </Sequence>
           ))}
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(3,12,20,.75), transparent 45%)' }} />
@@ -307,12 +283,19 @@ function Presentatrice({ plan, departs }: { plan: PlanPresentateur; departs: Dep
           ))}
         </div>
       </div>
-      <Micro />
+      <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end' }}>
+        <span style={{ whiteSpace: 'nowrap', fontFamily: SANS, fontSize: 21, color: C.gris }}>{plan.presentateur.role}</span>
+      </div>
+      {avatars.length > 0 && (
+        <div style={{ marginTop: 4, display: 'flex', justifyContent: 'flex-end' }}>
+          <span style={{ whiteSpace: 'nowrap', fontFamily: SANS, fontSize: 17, color: C.sourd }}>Présentatrice et voix générées par IA</span>
+        </div>
+      )}
     </div>
   );
 }
 
-export default function AcademyPresentateur({ plan, extraits }: Props) {
+export default function AcademyPresentateur({ plan, extraits, avatars }: Props) {
   if (!plan || !extraits) return <AbsoluteFill style={{ background: C.fond }} />;
   let debut = 0;
   const departs: Depart[] = [];
@@ -341,7 +324,7 @@ export default function AcademyPresentateur({ plan, extraits }: Props) {
   return (
     <AbsoluteFill style={{ background: C.fond, color: C.blanc, fontFamily: SANS }}>
       {sequences}
-      <Presentatrice plan={plan} departs={departs} />
+      <Presentatrice plan={plan} departs={departs} avatars={avatars ?? []} />
     </AbsoluteFill>
   );
 }
