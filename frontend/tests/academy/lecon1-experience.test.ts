@@ -38,6 +38,13 @@ describe('expérience Leçon 1', () => {
     expect(html).toContain('href="/calendrier"');
     expect(html).toContain('Où lire ces documents');
   });
+  it('phase 3 : repères, deux cascades, bilan à l’échelle, carte du dividende', () => {
+    const html = rendre();
+    expect(html.match(/class="fin-kpi"/g)).toHaveLength(8);
+    expect(html.match(/<figure class="fin-cascade"/g)).toHaveLength(2);
+    expect(html.match(/<figure class="fin-bilan"/g)).toHaveLength(1);
+    expect(html.match(/class="fin-dividende"/g)).toHaveLength(1);
+  });
   it('le texte des quatre pièces reste entier dans les cartes', () => {
     const html = rendre();
     for (const p of lesson.sections[0].points) {

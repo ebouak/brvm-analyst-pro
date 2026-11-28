@@ -13,13 +13,31 @@ import LearningTimeline from '../../premium/LearningTimeline';
 import ResourceLibrary from '../../premium/ResourceLibrary';
 import FinancialDocumentCard from '../../finance/FinancialDocumentCard';
 import FinancialDocumentViewer from '../../finance/FinancialDocumentViewer';
+import FinancialKpiCard from '../../finance/FinancialKpiCard';
+import FinancialWaterfallChart from '../../finance/FinancialWaterfallChart';
+import BalanceSheetVisualization from '../../finance/BalanceSheetVisualization';
+import DividendCard from '../../finance/DividendCard';
 import { useEtapesVisitees } from '../../premium/useEtapesVisitees';
 import { reperesLecon } from '@/lib/academy/premium/reperes';
 import { extrait, SOURCE_SONATEL_2025 } from '@/lib/academy/cas/documents';
+import {
+  blocsBilan,
+  carteDividende,
+  cascadeFlux,
+  cascadeResultat,
+  indicateursBilan,
+  indicateursResultat,
+  type Indicateur,
+} from '@/lib/academy/cas/derivations';
 import { ancreDe, ancresManquantes, indexAncre, PIECES, type IdAncre } from './ancres';
 import {
   ANNOTATION_HERO,
   CAS,
+  GRAPHIQUES,
+  LEGENDE_GRAPHIQUES,
+  LIBELLES_DIVIDENDE,
+  NOTE_ARRONDI,
+  NOTE_DIVIDENDE,
   LIBELLE_LIEN_CARTE,
   LIBELLE_SOURCE,
   LIENS_CAS,
@@ -41,6 +59,94 @@ import './rapport-annuel.css';
  */
 const PREFIXE = 'ra-etape-';
 const SOURCE = { href: SOURCE_SONATEL_2025.url, libelle: LIBELLE_SOURCE };
+
+function Reperes({ titre, indicateurs }: { titre: string; indicateurs: readonly Indicateur[] }) {
+  return (
+    <section className="fin-reperes" aria-label={titre}>
+      <p className="fin-graph-titre">{titre}</p>
+      <div className="fin-kpis">
+        {indicateurs.map((i) => (
+          <FinancialKpiCard key={i.id} libelle={i.libelle} chiffre={i.chiffre} variation={i.variation} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Graphiques de la phase 3, placés après le document authentique de la section. */
+function graphiquesPour(id: IdAncre): ReactNode {
+  if (id === 'resultat') {
+    return (
+      <>
+        <div className="lp-bloc lp-large">
+          <Reperes titre={GRAPHIQUES.reperesResultat} indicateurs={indicateursResultat()} />
+        </div>
+        <div className="lp-bloc lp-large">
+          <FinancialWaterfallChart
+            titre={GRAPHIQUES.cascadeResultat}
+            cascade={cascadeResultat()}
+            noteArrondi={NOTE_ARRONDI}
+            legende={LEGENDE_GRAPHIQUES}
+          />
+        </div>
+      </>
+    );
+  }
+  if (id === 'bilan') {
+    const b = blocsBilan();
+    return (
+      <>
+        <div className="lp-bloc lp-large">
+          <Reperes titre={GRAPHIQUES.reperesBilan} indicateurs={indicateursBilan()} />
+        </div>
+        <div className="lp-bloc lp-large">
+          <BalanceSheetVisualization
+            titre={GRAPHIQUES.bilan}
+            actif={b.actif}
+            passif={b.passif}
+            ecartPassifM={b.ecartPassifM}
+            noteArrondi={NOTE_ARRONDI}
+            legende={LEGENDE_GRAPHIQUES}
+          />
+        </div>
+      </>
+    );
+  }
+  if (id === 'tresorerie') {
+    const d = carteDividende();
+    const L = LIBELLES_DIVIDENDE;
+    return (
+      <>
+        <div className="lp-bloc lp-large">
+          <FinancialWaterfallChart
+            titre={GRAPHIQUES.cascadeFlux}
+            cascade={cascadeFlux()}
+            noteArrondi={NOTE_ARRONDI}
+            legende={LEGENDE_GRAPHIQUES}
+          />
+        </div>
+        <div className="lp-bloc lp-large">
+          <DividendCard
+            titre={GRAPHIQUES.dividende}
+            idTitre="ra-dividende-titre"
+            note={NOTE_DIVIDENDE}
+            lignes={[
+              { libelle: L.brut, chiffre: d.brut },
+              { libelle: L.retenue, chiffre: d.retenue },
+              { libelle: L.net, chiffre: d.net },
+              { libelle: L.brutApres, chiffre: d.brutApresFractionnement },
+              { libelle: L.netApres, chiffre: d.netApresFractionnement },
+              { libelle: L.total, chiffre: d.montantTotal },
+              { libelle: L.taux, chiffre: d.tauxDistribution },
+              { libelle: L.reliquat, chiffre: d.reliquat },
+            ]}
+          />
+        </div>
+      </>
+    );
+  }
+  return null;
+}
 
 function slotsPour(id: IdAncre | undefined, s: Section): SlotsSection | undefined {
   switch (id) {
@@ -83,9 +189,12 @@ function slotsPour(id: IdAncre | undefined, s: Section): SlotsSection | undefine
       if (!v) return undefined;
       return {
         avantBlocs: (
-          <div className="lp-bloc lp-large">
-            <FinancialDocumentViewer titre={v.titre} extraits={v.extraits.map((e) => extrait(e))} source={SOURCE} />
-          </div>
+          <>
+            <div className="lp-bloc lp-large">
+              <FinancialDocumentViewer titre={v.titre} extraits={v.extraits.map((e) => extrait(e))} source={SOURCE} />
+            </div>
+            {graphiquesPour(id)}
+          </>
         ),
       };
     }

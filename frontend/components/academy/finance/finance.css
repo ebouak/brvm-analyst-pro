@@ -226,3 +226,91 @@
   .fv-agrandir,
   .fv-dialogue { display: none; }
 }
+
+/* ── Graphiques (phase 3) : titres, notes, légendes communs ─────────── */
+.fin-graph-titre { margin: 0 0 0.9rem; font-weight: 600; font-size: 1rem; color: var(--lp-encre, #0f1f33); }
+.fin-graph-note { margin: 0.8rem 0 0; font-size: 0.85rem; line-height: 1.5; color: var(--lp-texte, #2b3a4d); }
+.fin-graph-legende { margin-top: 0.5rem; font-size: 0.78rem; line-height: 1.5; color: var(--lp-doux, #5d6b7d); }
+.fin-cascade,
+.fin-bilan,
+.fin-dividende,
+.fin-reperes {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--lp-trame, #dfe6ea);
+  border-radius: 16px;
+  padding: clamp(0.9rem, 2.5vw, 1.5rem);
+}
+
+/* ── Indicateurs ─────────────────────────────────────────────────── */
+.fin-kpis { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.fin-kpi { display: grid; gap: 0.3rem; align-content: start; padding: 0.85rem 0.95rem; border: 1px solid var(--lp-trame, #dfe6ea); border-radius: 12px; }
+.fin-kpi-libelle { margin: 0; font-size: 0.85rem; color: var(--lp-texte, #2b3a4d); }
+.fin-kpi-valeur { margin: 0; font-size: 1.3rem; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fin-kpi-variation { margin: 0; font-size: 0.85rem; color: var(--lp-texte, #2b3a4d); }
+
+/* ── Cascade ─────────────────────────────────────────────────────── */
+.fin-cascade-lignes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.fin-cascade-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+.fin-cascade-libelle { font-size: 0.9rem; line-height: 1.35; color: var(--lp-texte, #2b3a4d); }
+.fin-cascade-ligne--total .fin-cascade-libelle { font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fin-cascade-piste { position: relative; height: 1.15rem; background: var(--ra-gris, #e9eff2); border-radius: 3px; }
+.fin-cascade-barre { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--ra-turquoise, #16c7bd); }
+.fin-cascade-ligne--total .fin-cascade-barre { background: var(--ra-nuit, #071d32); }
+.fin-cascade-ligne.is-negatif .fin-cascade-barre { background: #c4643f; }
+.fin-cascade-valeur { display: grid; justify-items: end; gap: 0.1rem; min-width: 8.5rem; }
+.fin-cascade-valeur .tabular { font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fin-cascade-nature { font-size: 0.7rem; color: var(--lp-doux, #5d6b7d); }
+.fin-cascade-nature--calcule { color: #8a6a12; }
+@media (max-width: 639px) {
+  .fin-cascade-ligne { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'libelle valeur' 'piste piste'; row-gap: 0.3rem; }
+  .fin-cascade-libelle { grid-area: libelle; }
+  .fin-cascade-valeur { grid-area: valeur; min-width: 0; }
+  .fin-cascade-piste { grid-area: piste; }
+}
+
+/* ── Bilan à l'échelle ───────────────────────────────────────────── */
+.fin-bilan-colonnes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.fin-bilan-entete { margin: 0 0 0.45rem; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fin-bilan-entete span { font-weight: 400; color: var(--lp-doux, #5d6b7d); }
+.fin-bilan-pile { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; height: 30rem; }
+.fin-bilan-bloc {
+  flex-basis: 0;
+  min-height: 2.3rem;
+  display: grid;
+  align-content: center;
+  gap: 0.1rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  overflow: hidden;
+}
+.fin-bilan-libelle { font-weight: 600; }
+/* Fonds sombres → texte blanc ; fonds clairs → texte nuit (paires vérifiées, ≥ 4,5:1). */
+.fin-bilan-bloc--non-courant { background: var(--ra-nuit, #071d32); color: #fff; }
+.fin-bilan-bloc--courant { background: var(--ra-profond, #0b304b); color: #fff; }
+.fin-bilan-bloc--dispo,
+.fin-bilan-bloc--cp-groupe { background: var(--ra-turquoise, #16c7bd); color: var(--ra-nuit, #071d32); }
+.fin-bilan-bloc--cp-minoritaires { background: #9fe6df; color: var(--ra-nuit, #071d32); }
+.fin-bilan-bloc--dettes { background: var(--ra-dore, #c6a66a); color: var(--ra-nuit, #071d32); }
+.fin-bilan-bloc--autres { background: var(--ra-gris, #e9eff2); color: #0f1f33; }
+/* Mobile : la colonne est étroite, un petit bloc ne contient plus son texte. Chaque
+   bloc garde une hauteur MINIMALE proportionnelle à sa part, et grandit si le texte
+   l'exige : l'échelle reste lisible, rien n'est rogné. */
+@media (max-width: 639px) {
+  .fin-bilan-pile { height: auto; }
+  .fin-bilan-bloc { flex: none; min-height: max(2.3rem, calc(var(--part, 0) * 34rem)); font-size: 0.74rem; padding: 0.3rem 0.4rem; }
+}
+
+/* ── Dividende ───────────────────────────────────────────────────── */
+.fin-dividende-grille { display: grid; gap: 0.6rem; margin: 0; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.fin-dividende-ligne { padding: 0.7rem 0.85rem; border: 1px solid var(--lp-trame, #dfe6ea); border-radius: 12px; }
+.fin-dividende-ligne dt { font-size: 0.85rem; color: var(--lp-texte, #2b3a4d); }
+.fin-dividende-ligne dd { margin: 0.25rem 0 0; display: grid; gap: 0.25rem; justify-items: start; }
+.fin-dividende-valeur { font-size: 1.15rem; font-weight: 600; color: var(--lp-encre, #0f1f33); }

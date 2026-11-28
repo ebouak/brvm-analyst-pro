@@ -114,11 +114,11 @@ EXTRAITS = [
         {"id": "att-notes", "phrase": "notes annexes aux états financiers consolidés"},
     ]},
     {"id": "attestation-chiffres", "page": 29, "zone": (50, 532, 548, 668), "annotations": [
-        {"id": "att-cp", "phrase": "Capitaux propres : 1.399.263", "donnee": [PASSIF, "Total capitaux propres"],
+        {"id": "att-cp", "pleineLargeur": True, "phrase": "Capitaux propres : 1.399.263", "donnee": [PASSIF, "Total capitaux propres"],
          "unite": "M FCFA", "perimetre": GROUPE},
-        {"id": "att-actif", "phrase": "Total actif : 3.270.175", "donnee": [ACTIF, "Total de l’actif"],
+        {"id": "att-actif", "pleineLargeur": True, "phrase": "Total actif : 3.270.175", "donnee": [ACTIF, "Total de l’actif"],
          "unite": "M FCFA", "perimetre": GROUPE},
-        {"id": "att-ca", "phrase": "Chiffre d’affaires : 1.923.122", "donnee": [CR, "Chiffre d’affaires"],
+        {"id": "att-ca", "pleineLargeur": True, "phrase": "Chiffre d’affaires : 1.923.122", "donnee": [CR, "Chiffre d’affaires"],
          "unite": "M FCFA", "perimetre": GROUPE},
     ]},
     {"id": "attestation-conclusion", "page": 30, "zone": (50, 70, 548, 145), "annotations": [
@@ -213,7 +213,7 @@ def annoter_phrase(page, clip, a, donnees):
     if not rects:
         arreter(f"{a['id']} : phrase « {a['phrase']} » introuvable page {page.number + 1}")
     rect = rects[0]
-    sortie = {"id": a["id"], **zone_pct(rect, clip, False)}
+    sortie = {"id": a["id"], **zone_pct(rect, clip, a.get("pleineLargeur", False))}
     if "donnee" in a:
         attendu = valeur_source(donnees, *a["donnee"])
         forme = f"{attendu}%" if a["unite"] == "%" else format_point(attendu)
