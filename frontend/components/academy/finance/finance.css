@@ -401,7 +401,8 @@
 .fiche-memo-chiffres { display: grid; gap: 0.4rem 1rem; margin: 0; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 .fiche-memo-chiffres div { display: flex; justify-content: space-between; gap: 0.6rem; border-bottom: 1px solid var(--lp-trame, #dfe6ea); padding: 0.25rem 0; }
 .fiche-memo-chiffres dt { color: var(--lp-texte, #2b3a4d); }
-.fiche-memo-chiffres dd { margin: 0; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fiche-memo-chiffres dd { margin: 0; font-weight: 600; color: var(--lp-encre, #0f1f33); white-space: nowrap; }
+/* La valeur ne se coupe jamais (« 4 040 F / CFA ») : c'est le libellé qui passe à la ligne. */
 
 /* Impression de la seule fiche : LessonSummary pose une copie de la fiche dans <body>
    (#impression-fiche-memo) et l'attribut ; tout le reste sort du flux (display:none),
@@ -415,3 +416,41 @@
   #impression-fiche-memo ol { list-style: decimal !important; }
   #impression-fiche-memo .fiche-memo-chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── Leçon 2 : chaîne du PER, calcul pas à pas, règle graduée ──────── */
+.fin-per-champs { display: grid; gap: 0.7rem; margin: 0.8rem 0; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.fin-per-champ { display: grid; gap: 0.3rem; font-size: 0.88rem; color: var(--lp-texte, #2b3a4d); }
+.fin-per-champ input { padding: 0.5rem 0.7rem; border: 1px solid #8a97a6; border-radius: 8px; font: inherit; font-variant-numeric: tabular-nums; }
+.fin-per-chaine { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.fin-per-chaine li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding: 0.6rem 0.8rem; border: 1px solid var(--lp-trame, #dfe6ea); border-radius: 10px; }
+.fin-per-etape { font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fin-per-formule { font-size: 0.85rem; color: var(--lp-doux, #5d6b7d); }
+.fin-per-valeur { font-weight: 600; color: var(--lp-encre, #0f1f33); }
+@media (max-width: 639px) {
+  .fin-per-chaine li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fin-per-formule { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.fin-pas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.fin-pas-ligne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; }
+.fin-pas-texte { display: grid; gap: 0.1rem; }
+.fin-pas-libelle { font-weight: 600; color: var(--lp-encre, #0f1f33); font-size: 0.92rem; }
+.fin-pas-formule { font-size: 0.82rem; color: var(--lp-doux, #5d6b7d); }
+.fin-pas-valeur { display: grid; justify-items: end; gap: 0.15rem; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+
+.fin-regle { position: relative; height: 4.6rem; margin: 2.2rem 0 0.6rem; }
+.fin-regle-zone { position: absolute; top: 0; height: 2rem; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 600; color: #0f1f33; }
+.fin-regle-zone--bas { background: #e9eff2; border-radius: 6px 0 0 6px; }
+.fin-regle-zone--milieu { background: #c8eef0; }
+.fin-regle-zone--haut { background: #efe3c7; border-radius: 0 6px 6px 0; }
+.fin-regle-repere { position: absolute; top: -1.6rem; height: 3.6rem; border-left: 2px solid var(--ra-nuit, #071d32); }
+.fin-regle-repere span { position: absolute; top: 0; left: 0.3rem; font-size: 0.78rem; font-weight: 600; white-space: nowrap; color: var(--lp-encre, #0f1f33); }
+/* Repère du bas : il part du haut de la barre et descend SOUS elle, son étiquette aussi.
+   (Ancré en haut à -1,6 rem, il s'arrêtait au bas de la barre et son étiquette tombait
+   DANS la barre, sur le libellé de la zone.) */
+.fin-regle-repere--bas { top: 0; }
+.fin-regle-repere--bas span { top: auto; bottom: 0; }
+/* Le libellé de zone passe devant les traits des repères qui le traversent. */
+/* Interligne serré : sur mobile, « PER intermédiaire » tient sur deux lignes DANS la barre. */
+.fin-regle-zone span { position: relative; z-index: 1; padding: 0 0.35rem; border-radius: 4px; background: inherit; line-height: 1.1; text-align: center; }
+.fin-regle-liste { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.2rem; font-size: 0.88rem; color: var(--lp-texte, #2b3a4d); }

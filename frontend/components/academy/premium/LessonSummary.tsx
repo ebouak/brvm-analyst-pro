@@ -19,6 +19,8 @@ export default function LessonSummary({
   chiffres,
   source,
   avertissement,
+  titreQuestions = 'Les questions à se poser',
+  titreOrdre = 'L’ordre de lecture',
 }: {
   titre: string;
   questions: readonly string[];
@@ -26,6 +28,8 @@ export default function LessonSummary({
   chiffres: readonly { libelle: string; chiffre: Chiffre }[];
   source: string;
   avertissement?: string | null;
+  titreQuestions?: string;
+  titreOrdre?: string;
 }) {
   const fiche = useRef<HTMLElement>(null);
   const imprimer = () => {
@@ -58,7 +62,7 @@ export default function LessonSummary({
       </div>
       <div className="fiche-memo-colonnes">
         <div>
-          <p className="fiche-memo-sous-titre">Les questions à se poser</p>
+          <p className="fiche-memo-sous-titre">{titreQuestions}</p>
           <ol>
             {questions.map((q) => (
               <li key={q}>{q}</li>
@@ -66,7 +70,7 @@ export default function LessonSummary({
           </ol>
         </div>
         <div>
-          <p className="fiche-memo-sous-titre">L’ordre de lecture</p>
+          <p className="fiche-memo-sous-titre">{titreOrdre}</p>
           <ol>
             {ordre.map((o) => (
               <li key={o}>{o}</li>
