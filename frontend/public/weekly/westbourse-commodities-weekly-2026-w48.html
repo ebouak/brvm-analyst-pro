@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matières premières S48/2026 : le sucre gagne 9,38 %, l&#x27;argent recule de 2,60 %</title>
+<meta name="description" content="Sur la semaine, le sucre gagne 9,38 %, le coton gagne 6,74 % et le Brent gagne 3,76 %, à 95,44 dollars. Ce que ces mouvements changent, ou ne changent pas, pour les valeurs cotées à la BRVM.">
+<meta property="og:title" content="Matières premières S48/2026 : le sucre gagne 9,38 %, l&#x27;argent recule de 2,60 %">
+<meta property="og:type" content="article">
+<style>
+:root { --font-sans: 'Helvetica Neue', Arial; --font-display: Georgia; --font-mono: ui-monospace; }
+body { margin: 0; }
+/**
+ * Hebdo matières premières — feuille de papier, portée par `.wk`.
+ *
+ * MÊME GRAMMAIRE QUE LE DOSSIER VALEUR (`../../rapports/dossier/[code]/dossier.css`) :
+ * mêmes jetons d'encre et de papier, mêmes familles, panneaux numérotés,
+ * mesures encadrées, tableaux à filets. Un lecteur qui passe d'un dossier à
+ * l'hebdo doit reconnaître le même éditeur.
+ *
+ * Deux différences assumées : l'hebdo est une feuille CONTINUE (sa longueur
+ * dépend de la semaine, on ne force pas des A4 à hauteur fixe) et son HTML
+ * vient du générateur Python, qui n'écrit QUE des classes `wk-*` et aucun
+ * style en ligne hors les positions calculées (repères de fourchette).
+ *
+ * Ce fichier est AUSSI lu par `commodity_weekly_generator.py`, qui l'embarque
+ * dans le fichier HTML autonome : une seule source pour le site et l'export.
+ */
+
+.wk {
+  --wk-encre: #12161c;
+  --wk-encre-douce: #5b6672;
+  --wk-faible: #8b949e;
+  --wk-papier: #ffffff;
+  --wk-fond: #f4f6f8;
+  --wk-trame: #dfe4ea;
+  --wk-accent: #0b6c84;
+  --wk-accent-clair: #e6f2f5;
+  --wk-hausse: #15803d;
+  --wk-baisse: #b91c1c;
+  --wk-alerte: #92580b;
+
+  background: var(--wk-fond);
+  color: var(--wk-encre);
+  font-family: var(--font-sans), 'Helvetica Neue', system-ui, sans-serif;
+  font-size: 11pt;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 24px 12px 64px;
+}
+
+.wk * { box-sizing: border-box; }
+
+.wk-nav {
+  width: 210mm;
+  margin: 0 auto 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 10pt;
+  color: var(--wk-encre-douce);
+}
+.wk-nav a { color: var(--wk-encre-douce); text-decoration: underline; }
+.wk-nav a:hover { color: var(--wk-encre); }
+
+/* ── Feuille ─────────────────────────────────────────────────────────────── */
+
+.wk-feuille {
+  width: 210mm;
+  margin: 0 auto;
+  padding: 15mm 14mm 12mm;
+  background: var(--wk-papier);
+  box-shadow: 0 1px 3px rgba(18, 22, 28, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 8mm;
+}
+
+.wk-courant {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6mm;
+  border-bottom: 1px solid var(--wk-trame);
+  padding-bottom: 3mm;
+  font-size: 9pt;
+  color: var(--wk-faible);
+}
+.wk-marque {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.22em;
+  color: var(--wk-encre);
+}
+
+.wk-entete { display: flex; flex-direction: column; gap: 3mm; }
+.wk-surtitre { margin: 0; font-size: 9pt; color: var(--wk-accent); font-weight: 600; }
+.wk-h1 {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 22pt;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.wk-chapeau { margin: 0; font-size: 12pt; line-height: 1.5; color: var(--wk-encre-douce); max-width: 64ch; text-wrap: pretty; }
+.wk-signature { margin: 0; font-size: 9pt; color: var(--wk-faible); }
+.wk-valeurs { display: flex; flex-wrap: wrap; gap: 2mm; margin: 0; padding: 0; list-style: none; }
+.wk-valeurs a {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 8.5pt;
+  color: var(--wk-accent);
+  text-decoration: none;
+  border: 1px solid var(--wk-trame);
+  border-radius: 3px;
+  padding: 0.6mm 2mm;
+}
+.wk-valeurs a:hover { border-color: var(--wk-accent); }
+
+/* ── Illustration de tête ────────────────────────────────────────────────── */
+
+.wk-illustration { margin: 0; }
+.wk-illustration svg { display: block; width: 100%; height: auto; border-radius: 3px; }
+.wk-illustration figcaption { margin-top: 1.5mm; font-size: 8pt; color: var(--wk-faible); }
+
+/* ── Niveaux de lecture ──────────────────────────────────────────────────── */
+
+.wk-niveau {
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  padding-top: 4mm;
+  border-top: 2px solid var(--wk-encre);
+  font-size: 9pt;
+  color: var(--wk-encre-douce);
+}
+.wk-badge {
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.6mm 2.2mm;
+  border-radius: 2px;
+  background: var(--wk-encre);
+  color: var(--wk-papier);
+}
+.wk-niveau--essentiel .wk-badge { background: var(--wk-hausse); }
+.wk-niveau--investisseur .wk-badge { background: var(--wk-accent); }
+.wk-niveau--pro .wk-badge { background: var(--wk-encre); }
+
+/* ── Panneaux ────────────────────────────────────────────────────────────── */
+
+.wk-panneau { display: flex; flex-direction: column; gap: 2.5mm; }
+
+.wk-titre {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 14pt;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+}
+.wk-numero {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9pt;
+  font-weight: 500;
+  color: var(--wk-accent);
+}
+.wk-chapo { margin: 0; font-size: 9.5pt; color: var(--wk-encre-douce); max-width: 66ch; }
+.wk-prose { margin: 0; font-size: 10.5pt; line-height: 1.55; max-width: 68ch; text-wrap: pretty; }
+.wk-note { margin: 0; font-size: 8.5pt; color: var(--wk-faible); max-width: 70ch; }
+
+/* ── Mesures ─────────────────────────────────────────────────────────────── */
+
+.wk-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(38mm, 1fr));
+  gap: 3mm;
+  margin: 0;
+}
+.wk-mesure {
+  border: 1px solid var(--wk-trame);
+  border-radius: 3px;
+  padding: 3mm 3.5mm;
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  min-width: 0;
+  break-inside: avoid;
+}
+.wk-mesure dt { font-size: 8pt; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wk-faible); }
+.wk-mesure dd {
+  margin: 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13pt;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.wk-mesure dd + dd {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 8pt;
+  font-weight: 400;
+  color: var(--wk-encre-douce);
+}
+
+.wk-hausse { color: var(--wk-hausse); }
+.wk-baisse { color: var(--wk-baisse); }
+.wk-faible { color: var(--wk-faible); }
+
+/* ── Encadrés et listes ──────────────────────────────────────────────────── */
+
+.wk-encadre {
+  border: 1px solid var(--wk-trame);
+  border-left: 3px solid var(--wk-accent);
+  border-radius: 2px;
+  padding: 3mm 4mm;
+  background: var(--wk-papier);
+  break-inside: avoid;
+}
+.wk-encadre h3 { margin: 0 0 1.5mm; font-size: 9pt; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--wk-encre-douce); }
+
+.wk-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.6mm; }
+.wk-liste li {
+  display: grid;
+  grid-template-columns: 3mm 1fr;
+  gap: 3mm;
+  align-items: start;
+  font-size: 10pt;
+  padding-bottom: 1.6mm;
+  border-bottom: 1px solid var(--wk-trame);
+}
+.wk-liste li:last-child { border-bottom: 0; padding-bottom: 0; }
+/* Le filet porte la polarité ; le texte reste en encre. */
+.wk-liste li::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 100%;
+  min-height: 4mm;
+  border-radius: 2px;
+  background: var(--wk-trame);
+}
+.wk-liste li.wk-cede::before { background: var(--wk-baisse); }
+.wk-liste li.wk-tient::before { background: var(--wk-hausse); }
+
+/* ── Tableaux ────────────────────────────────────────────────────────────── */
+
+.wk-tableau-cadre { overflow-x: auto; }
+.wk-tableau { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+.wk-tableau th,
+.wk-tableau td { padding: 1.8mm 2mm; text-align: right; border-bottom: 1px solid var(--wk-trame); vertical-align: middle; }
+.wk-tableau th:first-child,
+.wk-tableau td:first-child { text-align: left; }
+.wk-tableau thead th {
+  font-size: 8pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wk-faible);
+  font-weight: 500;
+  border-bottom: 1px solid var(--wk-encre-douce);
+  white-space: nowrap;
+}
+.wk-tableau td.wk-num { font-family: var(--font-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wk-tableau td.wk-texte { text-align: left; font-size: 9pt; color: var(--wk-encre-douce); }
+.wk-tableau .wk-code { font-family: var(--font-mono), ui-monospace, monospace; font-size: 8pt; color: var(--wk-faible); margin-left: 1.5mm; }
+
+/* Place de la clôture dans la fourchette de la semaine. */
+.wk-position { position: relative; display: block; width: 26mm; height: 1.2mm; margin-left: auto; background: var(--wk-trame); border-radius: 1mm; }
+.wk-position span { position: absolute; top: -1.1mm; width: 3.4mm; height: 3.4mm; margin-left: -1.7mm; border-radius: 50%; background: var(--wk-encre); }
+
+/* ── Graphique ───────────────────────────────────────────────────────────── */
+
+.wk-figure { margin: 0; break-inside: avoid; }
+.wk-figure svg { display: block; width: 100%; height: auto; }
+.wk-figure text { font-family: var(--font-sans), system-ui, sans-serif; font-size: 12px; fill: var(--wk-encre); dominant-baseline: middle; }
+.wk-figure .wk-g-fin { text-anchor: end; }
+.wk-figure .wk-g-val { font-family: var(--font-mono), ui-monospace, monospace; font-size: 11px; }
+.wk-figure .wk-g-faible { fill: var(--wk-faible); font-size: 10px; }
+.wk-figure .wk-g-hausse { fill: var(--wk-hausse); }
+.wk-figure .wk-g-baisse { fill: var(--wk-baisse); }
+.wk-figure .wk-g-neutre { fill: var(--wk-faible); }
+.wk-figure figcaption { margin-top: 1.5mm; font-size: 8pt; color: var(--wk-faible); }
+
+/* ── Analyse par matière (texte vérifié) ─────────────────────────────────── */
+
+.wk-legende-preuve { margin: 0; font-size: 8.5pt; color: var(--wk-encre-douce); }
+.wk-legende-preuve strong { color: var(--wk-encre); }
+
+.wk-blocs { display: flex; flex-direction: column; }
+.wk-blocs > div { border-top: 1px solid var(--wk-trame); padding: 4mm 0 1mm; break-inside: avoid; }
+.wk-blocs > div:first-child { border-top: 0; padding-top: 1mm; }
+.wk-blocs h4 { margin: 0 0 1mm; font-size: 8pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wk-accent); }
+.wk-blocs h3 { margin: 0 0 2mm; font-family: var(--font-display), Georgia, serif; font-size: 12.5pt; font-weight: 500; line-height: 1.25; }
+.wk-blocs p { margin: 0 0 2mm; font-size: 10.5pt; line-height: 1.55; max-width: 68ch; text-wrap: pretty; }
+/* Étiquette de preuve : petites capitales, puis le texte en encre. */
+.wk-blocs p > strong:first-child {
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wk-encre-douce);
+  margin-right: 1.5mm;
+}
+
+/* ── Sources et avertissement ────────────────────────────────────────────── */
+
+.wk-sources { margin: 0; padding-left: 4mm; display: flex; flex-direction: column; gap: 1mm; font-size: 8.5pt; color: var(--wk-encre-douce); columns: 1; }
+.wk-sources a { color: var(--wk-encre); text-decoration: underline; text-decoration-color: var(--wk-trame); }
+.wk-sources a:hover { text-decoration-color: var(--wk-encre); }
+
+.wk-pied {
+  margin-top: 2mm;
+  padding-top: 4mm;
+  border-top: 1px solid var(--wk-trame);
+  font-size: 8pt;
+  color: var(--wk-faible);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+}
+.wk-pied strong { color: var(--wk-encre-douce); }
+
+/* ── Impression ──────────────────────────────────────────────────────────── */
+
+@page { size: A4 portrait; margin: 12mm 0; }
+
+@media print {
+  .wk { background: #fff; padding: 0; min-height: 0; }
+  .wk-nav { display: none; }
+  .wk-feuille { box-shadow: none; width: auto; padding: 0 13mm; gap: 6mm; }
+  .wk-panneau, .wk-tableau tr { break-inside: avoid; }
+  .wk-titre, .wk-niveau { break-after: avoid; }
+  .wk-badge, .wk-numero, .wk-liste li::before, .wk-encadre, .wk-figure, .wk-illustration, .wk-position span {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@media screen and (max-width: 230mm) {
+  .wk-nav, .wk-feuille { width: 100%; }
+  .wk-feuille { padding: 8mm 6mm; }
+  .wk-h1 { font-size: 18pt; }
+  .wk-position { width: 18mm; }
+}
+
+/* Corps injecté (HTML du générateur) : même rythme vertical que la feuille. */
+.wk-corps { display: flex; flex-direction: column; gap: 8mm; }
+
+</style>
+</head>
+<body>
+<div class="wk">
+<article class="wk-feuille">
+<div class="wk-courant"><span class="wk-marque">WESTBOURSE</span><span>Hebdo matières premières</span></div>
+<header class="wk-entete">
+<h1 class="wk-h1">Matières premières S48/2026 : le sucre gagne 9,38 %, l&#x27;argent recule de 2,60 %</h1>
+<p class="wk-chapeau">Sur la semaine, le sucre gagne 9,38 %, le coton gagne 6,74 % et le Brent gagne 3,76 %, à 95,44 dollars. Ce que ces mouvements changent, ou ne changent pas, pour les valeurs cotées à la BRVM.</p>
+<p class="wk-signature">Rédaction WESTBOURSE · semaine 48/2026 · clôtures du vendredi · édition « Note d&#x27;analyste »</p>
+</header>
+<figure class="wk-illustration"><svg viewBox="0 0 640 200" role="img" aria-label="Illustration : des cabosses de cacao sur leur branche"><rect x="0" y="0" width="640" height="200" fill="#e6f2f5"></rect><rect x="0" y="160" width="640" height="40" fill="#cfe3ea"></rect><path d="M110 52 Q320 18 530 56" fill="none" stroke="#7a5a3a" stroke-width="7" stroke-linecap="round"></path><path d="M258 110 A28 48 0 1 0 314 110 A28 48 0 1 0 258 110 Z" fill="#e2a52e" stroke="#12161c" stroke-width="2"></path><path d="M286 64 V156 M272 70 Q264 110 272 150 M300 70 Q308 110 300 150" fill="none" stroke="#8f6a14" stroke-width="2"></path><path d="M344 112 A25 42 0 1 0 394 112 A25 42 0 1 0 344 112 Z" fill="#c4622e" stroke="#12161c" stroke-width="2"></path><path d="M369 72 V152 M357 78 Q351 112 357 146 M381 78 Q387 112 381 146" fill="none" stroke="#7a3614" stroke-width="2"></path><path d="M190 48 Q214 82 182 98 Q168 70 190 48 Z M450 44 Q482 66 458 94 Q436 72 450 44 Z" fill="#15803d"></path></svg><figcaption>Illustration WESTBOURSE : des cabosses de cacao sur leur branche. Le plus fort mouvement de la semaine concerne le sucre.</figcaption></figure>
+<div class="wk-niveau wk-niveau--essentiel"><span class="wk-badge">Essentiel</span><span>Pour tous : la semaine en trente secondes</span></div>
+<dl class="wk-grille"><div class="wk-mesure"><dt>Plus forte baisse</dt><dd class="wk-baisse">−2,60 %</dd><dd>Argent · 43,17 USD/oz</dd></div><div class="wk-mesure"><dt>Plus forte hausse</dt><dd class="wk-hausse">+9,38 %</dd><dd>Sucre · 18,77 USc/lb</dd></div><div class="wk-mesure"><dt>Brent en francs CFA</dt><dd class="wk-hausse">57 058 F</dd><dd>par baril · +3,74 % sur la semaine</dd></div><div class="wk-mesure"><dt>Sens du marché</dt><dd class="">4 / 2 / 2</dd><dd>hausses / baisses / stables</dd></div></dl><ul class="wk-liste"><li>Le mouvement de la semaine : le sucre gagne 9,38 %, à 18,77 USc/lb.</li><li>Une matière première qui bouge ne fait pas, à elle seule, bouger une action : le panneau « Valeurs BRVM exposées » dit par quel canal elle peut peser.</li></ul>
+<div class="wk-encadre"><h3>Depuis la dernière édition : les seuils que nous surveillions</h3><ul class="wk-liste"><li class="wk-cede"><span><strong>Seuil franchi.</strong> Argent : le plus bas de 40,93 USD/oz a été enfoncé (nouveau plus bas : 40,05).</span></li><li class="wk-cede"><span><strong>Seuil franchi.</strong> Or : le plus bas de 3 502,90 USD/oz a été enfoncé (nouveau plus bas : 3 425,20).</span></li><li class="wk-tient"><span><strong>Seuil tenu.</strong> Sucre : le plus bas de 16,82 USc/lb a tenu (plus bas de la semaine : 16,82).</span></li></ul></div>
+<div class="wk-niveau wk-niveau--investisseur"><span class="wk-badge">Investisseur</span><span>Pour suivre la cote : l'analyse</span></div>
+<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">01</span>Tableau de bord de la semaine</h2><p class="wk-chapo">Huit contrats à terme de référence, clôtures du vendredi.</p><figure class="wk-figure"><svg viewBox="0 0 640 232" role="img" aria-label="Variations des matières premières sur cinq séances"><line x1="360" y1="6" x2="360" y2="226" stroke="#8b949e" stroke-width="1"></line><text class="wk-g-fin" x="160" y="22">Sucre</text><rect class="wk-g-hausse" x="360.0" y="14" width="180.0" height="16" rx="2"></rect><text class="wk-g-val wk-g-fin" x="636" y="22">+9,38 %</text><text class="wk-g-fin" x="160" y="48">Coton</text><rect class="wk-g-hausse" x="360.0" y="40" width="129.3" height="16" rx="2"></rect><text class="wk-g-val wk-g-fin" x="636" y="48">+6,74 %</text><text class="wk-g-fin" x="160" y="74">Cacao</text><rect class="wk-g-hausse" x="360.0" y="66" width="122.0" height="16" rx="2"></rect><text class="wk-g-val wk-g-fin" x="636" y="74">+6,36 %</text><text class="wk-g-fin" x="160" y="100">Brent</text><rect class="wk-g-hausse" x="360.0" y="92" width="72.2" height="16" rx="2"></rect><text class="wk-g-val wk-g-fin" x="636" y="100">+3,76 %</text><text class="wk-g-fin" x="160" y="126">WTI</text><rect class="wk-g-neutre" x="356.9" y="118" width="3.1" height="16" rx="2"></rect><text class="wk-g-val wk-g-fin" x="636" y="126">−0,16 %</text><text class="wk-g-fin" x="160" y="152">Café</text><rect class="wk-g-neutre" x="351.7" y="144" width="8.3" height="16" rx="2"></rect><text class="wk-g-val wk-g-fin" x="636" y="152">−0,43 %</text><text class="wk-g-fin" x="160" y="178">Or</text><rect class="wk-g-baisse" x="336.0" y="170" width="24.0" height="16" rx="2"></rect><text class="wk-g-val wk-g-fin" x="636" y="178">−1,25 %</text><text class="wk-g-fin" x="160" y="204">Argent</text><rect class="wk-g-baisse" x="310.1" y="196" width="49.9" height="16" rx="2"></rect><text class="wk-g-val wk-g-fin" x="636" y="204">−2,60 %</text></svg><figcaption>Variation sur cinq séances, de la clôture du vendredi précédent à celle de vendredi.</figcaption></figure><div class="wk-tableau-cadre"><table class="wk-tableau"><thead><tr><th>Contrat</th><th>Clôture</th><th>Semaine</th><th>Fourchette</th><th>Amplitude</th><th>Position</th></tr></thead><tbody><tr><td><strong>Sucre</strong><span class="wk-code">SB=F</span></td><td class="wk-num">18,77 <span class="wk-faible">USc/lb</span></td><td class="wk-num wk-hausse">▲ +9,38 %</td><td class="wk-num">16,82 – 19,10</td><td class="wk-num">12,1 %</td><td><span class="wk-position"><span style="left:86%"></span></span></td></tr><tr><td><strong>Coton</strong><span class="wk-code">CT=F</span></td><td class="wk-num">81,07 <span class="wk-faible">USc/lb</span></td><td class="wk-num wk-hausse">▲ +6,74 %</td><td class="wk-num">75,10 – 81,50</td><td class="wk-num">7,9 %</td><td><span class="wk-position"><span style="left:93%"></span></span></td></tr><tr><td><strong>Cacao</strong><span class="wk-code">CC=F</span></td><td class="wk-num">5 385 <span class="wk-faible">USD/t</span></td><td class="wk-num wk-hausse">▲ +6,36 %</td><td class="wk-num">4 987 – 5 385</td><td class="wk-num">7,4 %</td><td><span class="wk-position"><span style="left:100%"></span></span></td></tr><tr><td><strong>Brent</strong><span class="wk-code">BZ=F</span></td><td class="wk-num">95,44 <span class="wk-faible">USD/bbl</span></td><td class="wk-num wk-hausse">▲ +3,76 %</td><td class="wk-num">88,11 – 98,00</td><td class="wk-num">10,4 %</td><td><span class="wk-position"><span style="left:74%"></span></span></td></tr><tr><td><strong>Argent</strong><span class="wk-code">SI=F</span></td><td class="wk-num">43,17 <span class="wk-faible">USD/oz</span></td><td class="wk-num wk-baisse">▼ −2,60 %</td><td class="wk-num">40,05 – 44,30</td><td class="wk-num">9,8 %</td><td><span class="wk-position"><span style="left:73%"></span></span></td></tr><tr><td><strong>Or</strong><span class="wk-code">GC=F</span></td><td class="wk-num">3 639,60 <span class="wk-faible">USD/oz</span></td><td class="wk-num wk-baisse">▼ −1,25 %</td><td class="wk-num">3 425,20 – 3 691</td><td class="wk-num">7,3 %</td><td><span class="wk-position"><span style="left:81%"></span></span></td></tr><tr><td><strong>Café</strong><span class="wk-code">KC=F</span></td><td class="wk-num">280,85 <span class="wk-faible">USc/lb</span></td><td class="wk-num ">■ −0,43 %</td><td class="wk-num">265,00 – 282,40</td><td class="wk-num">6,2 %</td><td><span class="wk-position"><span style="left:91%"></span></span></td></tr><tr><td><strong>WTI</strong><span class="wk-code">CL=F</span></td><td class="wk-num">83,08 <span class="wk-faible">USD/bbl</span></td><td class="wk-num ">■ −0,16 %</td><td class="wk-num">79,07 – 86,60</td><td class="wk-num">9,1 %</td><td><span class="wk-position"><span style="left:53%"></span></span></td></tr></tbody></table></div><p class="wk-note">Position : place de la clôture dans la fourchette de la semaine, du plus bas (à gauche) au plus haut (à droite). Amplitude : écart entre plus haut et plus bas, rapporté à la clôture.</p></div>
+<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">02</span>Analyse par matière</h2><p class="wk-legende-preuve"><strong>Fait vérifié</strong> : chiffre de marché contrôlé. <strong>Lecture</strong> : explication donnée par une source nommée. <strong>Hypothèse</strong> : ce qui pourrait suivre, sans certitude.</p><div class="wk-blocs">
+<div>
+<h4>Agriculture</h4>
+<h3>Le sucre progresse de 9,38 %</h3>
+<p><strong>Fait vérifié.</strong> Le sucre clôture à 18,77 USc/lb, soit 247 FCFA/kg, et progresse de 9,38 %. La clôture se situe à 86 % d'une fourchette de 16,82 à 19,10, près du plus haut.</p>
+<p><strong>Lecture.</strong> Selon [Tendance des marchés], le cours du sucre s'envole.</p>
+<p><strong>Hypothèse.</strong> Un franchissement de 19,10 USc/lb pourrait prolonger la hausse du sucre.</p>
+<p><strong>Transmission à la BRVM.</strong> Sucrivoire (SCRC) transmet le sucre par le prix de vente domestique encadré. Le cours mondial reste une référence indirecte.</p>
+</div>
+<div>
+<h4>Agriculture</h4>
+<h3>Le coton progresse de 6,74 %</h3>
+<p><strong>Fait vérifié.</strong> Le coton clôture à 81,07 USc/lb, soit 1 069 FCFA/kg, et progresse de 6,74 %. La clôture se situe à 93 % d'une fourchette de 75,10 à 81,50, près du plus haut.</p>
+<p><strong>Lecture.</strong> La revue hebdomadaire du USDA place le prix spot du coton à 78,05 cents [IndexBox]. Le coton-graine affiche jusqu'à 50 FCFA d'écart par kilo dans l'UEMOA.</p>
+<p><strong>Hypothèse.</strong> Un franchissement de 81,50 USc/lb pourrait soutenir encore le coton.</p>
+<p><strong>Transmission à la BRVM.</strong> Aucune société cotée n'est exposée directement.</p>
+</div>
+<div>
+<h4>Agriculture</h4>
+<h3>Le cacao clôture au plus haut, le café près du plus haut</h3>
+<p><strong>Fait vérifié.</strong> Le cacao clôture à 5 385 USD/t, soit 3 219 FCFA/kg, et progresse de 6,36 %. La clôture du cacao se situe à 100 % d'une fourchette de 4 987 à 5 385, au plus haut. Le café clôture à 280,85 USc/lb, soit 3 702 FCFA/kg, et recule de 0,43 %. La clôture du café se situe à 91 % d'une fourchette de 265,00 à 282,40, près du plus haut.</p>
+<p><strong>Lecture.</strong> Aucune cause identifiée dans nos sources.</p>
+<p><strong>Hypothèse.</strong> Un maintien au-dessus de 4 987 USD/t pourrait garder le cacao vers 5 385 USD/t. Le café pourrait glisser vers 265,00 USc/lb si la pression revient.</p>
+<p><strong>Transmission à la BRVM.</strong> Aucune société cotée n'est exposée directement.</p>
+</div>
+<div>
+<h4>Énergie</h4>
+<h3>Le pétrole Brent progresse de 3,76 %</h3>
+<p><strong>Fait vérifié.</strong> Le pétrole Brent clôture à 95,44 USD/bbl, soit 57 058 FCFA/baril, et progresse de 3,76 %. La clôture se situe à 74 % d'une fourchette de 88,11 à 98,00.</p>
+<p><strong>Lecture.</strong> Le Gabon profite du regain d'intérêt chinois pour le brut ouest-africain [Direct Infos Gabon]. Les qualités nigérianes progressent sous l'effet des achats de Total [Zonebourse Suisse].</p>
+<p><strong>Hypothèse.</strong> Un test de 98,00 USD/bbl pourrait prolonger la hausse du Brent.</p>
+<p><strong>Transmission à la BRVM.</strong> Vivo Energy CI (SHEC), TotalEnergies Marketing CI (TTLC) et TotalEnergies Marketing Sénégal (TTLS) transmettent le pétrole par les stocks et la trésorerie. Les prix à la pompe restent administrés. SMB CI (SMBC) utilise le brut comme matière première du bitume.</p>
+</div>
+<div>
+<h4>Énergie</h4>
+<h3>Le pétrole WTI recule de 0,16 %</h3>
+<p><strong>Fait vérifié.</strong> Le pétrole WTI clôture à 83,08 USD/bbl, soit 49 669 FCFA/baril, et recule de 0,16 %. La clôture se situe à 53 % d'une fourchette de 79,07 à 86,60.</p>
+<p><strong>Lecture.</strong> Le Gabon profite du regain d'intérêt chinois pour le brut ouest-africain [Direct Infos Gabon]. Les qualités nigérianes progressent sous l'effet des achats de Total [Zonebourse Suisse].</p>
+<p><strong>Hypothèse.</strong> Un retour vers 79,07 USD/bbl pourrait peser sur le WTI.</p>
+<p><strong>Transmission à la BRVM.</strong> Vivo Energy CI (SHEC), TotalEnergies Marketing CI (TTLC) et TotalEnergies Marketing Sénégal (TTLS) transmettent le pétrole par les stocks et la trésorerie. Les prix à la pompe restent administrés. SMB CI (SMBC) utilise le brut comme matière première du bitume.</p>
+</div>
+<div>
+<h4>Métaux précieux</h4>
+<h3>L'argent recule de 2,60 %</h3>
+<p><strong>Fait vérifié.</strong> L'argent clôture à 43,17 USD/oz, soit 830 FCFA/gramme, et recule de 2,60 %. La clôture se situe à 73 % d'une fourchette de 40,05 à 44,30.</p>
+<p><strong>Lecture.</strong> Les attentes de hausse des taux s'intensifient et le choc de liquidité s'aggrave [Revue hebdomadaire].</p>
+<p><strong>Hypothèse.</strong> Un retour vers 40,05 USD/oz pourrait se produire si la pression de taux persiste.</p>
+<p><strong>Transmission à la BRVM.</strong> Aucune société cotée n'est exposée directement.</p>
+</div>
+<div>
+<h4>Métaux précieux</h4>
+<h3>L'or recule de 1,25 %</h3>
+<p><strong>Fait vérifié.</strong> L'or clôture à 3 639,60 USD/oz, soit 69 957 FCFA/gramme, et recule de 1,25 %. La clôture se situe à 81 % d'une fourchette de 3 425,20 à 3 691,00, près du plus haut.</p>
+<p><strong>Lecture.</strong> Goldman Sachs abaisse ses prévisions sur l'or pour 2027. L'or rebondit après un plus bas de 15 mois [IndexBox].</p>
+<p><strong>Hypothèse.</strong> Un test de 3 691,00 USD/oz pourrait suivre si le rebond se prolonge.</p>
+<p><strong>Transmission à la BRVM.</strong> Aucune société cotée n'est exposée directement.</p>
+</div>
+</div></div>
+<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">03</span>Valeurs BRVM exposées</h2><div class="wk-tableau-cadre"><table class="wk-tableau"><thead><tr><th>Valeur</th><th>Matière et mouvement</th><th>Canal de transmission</th><th>Lecture</th></tr></thead><tbody><tr><td><strong>Vivo Energy CI</strong><span class="wk-code">SHEC</span></td><td class="wk-texte">Pétrole +3,76 % (Brent, semaine)</td><td class="wk-texte">Stocks et trésorerie ; prix à la pompe administrés</td><td class="wk-texte">Effet ambigu : stocks revalorisés, besoin de trésorerie accru.</td></tr><tr><td><strong>TotalEnergies Marketing CI</strong><span class="wk-code">TTLC</span></td><td class="wk-texte">Pétrole +3,76 % (Brent, semaine)</td><td class="wk-texte">Stocks et trésorerie ; prix à la pompe administrés</td><td class="wk-texte">Effet ambigu : stocks revalorisés, besoin de trésorerie accru.</td></tr><tr><td><strong>TotalEnergies Marketing Sénégal</strong><span class="wk-code">TTLS</span></td><td class="wk-texte">Pétrole +3,76 % (Brent, semaine)</td><td class="wk-texte">Stocks et trésorerie ; prix à la pompe administrés</td><td class="wk-texte">Effet ambigu : stocks revalorisés, besoin de trésorerie accru.</td></tr><tr><td><strong>SMB CI</strong><span class="wk-code">SMBC</span></td><td class="wk-texte">Pétrole +3,76 % (Brent, semaine)</td><td class="wk-texte">Le brut est la matière première du bitume</td><td class="wk-texte">Effet ambigu : stocks revalorisés, besoin de trésorerie accru.</td></tr><tr><td><strong>Sucrivoire</strong><span class="wk-code">SCRC</span></td><td class="wk-texte">Sucre +9,38 % (sucre brut, semaine)</td><td class="wk-texte">Prix de vente domestique encadré ; cours mondial en référence indirecte</td><td class="wk-texte">Effet limité : le prix de vente domestique est encadré.</td></tr><tr><td><strong>Palm CI</strong><span class="wk-code">PALC</span></td><td class="wk-texte">Huile de palme −5,08 % (mois de 2026-10, Banque mondiale)</td><td class="wk-texte">Prix de vente de l&#x27;huile brute</td><td class="wk-texte">Prix de vente orienté à la baisse.</td></tr><tr><td><strong>SOGB</strong><span class="wk-code">SOGC</span></td><td class="wk-texte">Huile de palme −5,08 % (mois de 2026-10, Banque mondiale) ; Caoutchouc +5,81 % (mois de 2026-10, Banque mondiale)</td><td class="wk-texte">Prix de vente de l&#x27;huile brute et du caoutchouc</td><td class="wk-texte">Huile de palme : prix de vente orienté à la baisse. Caoutchouc : prix de vente orienté à la hausse.</td></tr><tr><td><strong>SAPH</strong><span class="wk-code">SPHC</span></td><td class="wk-texte">Caoutchouc +5,81 % (mois de 2026-10, Banque mondiale)</td><td class="wk-texte">Prix de vente du caoutchouc naturel</td><td class="wk-texte">Prix de vente orienté à la hausse.</td></tr></tbody></table></div><p class="wk-note">Ce tableau décrit par où un cours peut atteindre les comptes d'une société. Il ne note pas les titres et ne dit pas dans quel sens ils évolueront.</p></div>
+<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">04</span>Les mêmes prix en francs CFA</h2><div class="wk-tableau-cadre"><table class="wk-tableau"><thead><tr><th>Matière</th><th>Prix</th><th>En dollars</th><th>En francs CFA</th></tr></thead><tbody><tr><td><strong>Sucre</strong></td><td class="wk-num">247 <span class="wk-faible">FCFA/kg</span></td><td class="wk-num wk-hausse">+9,38 %</td><td class="wk-num wk-hausse">+9,36 %</td></tr><tr><td><strong>Coton</strong></td><td class="wk-num">1 069 <span class="wk-faible">FCFA/kg</span></td><td class="wk-num wk-hausse">+6,74 %</td><td class="wk-num wk-hausse">+6,72 %</td></tr><tr><td><strong>Cacao</strong></td><td class="wk-num">3 219 <span class="wk-faible">FCFA/kg</span></td><td class="wk-num wk-hausse">+6,36 %</td><td class="wk-num wk-hausse">+6,34 %</td></tr><tr><td><strong>Brent</strong></td><td class="wk-num">57 058 <span class="wk-faible">FCFA/baril</span></td><td class="wk-num wk-hausse">+3,76 %</td><td class="wk-num wk-hausse">+3,74 %</td></tr><tr><td><strong>Argent</strong></td><td class="wk-num">830 <span class="wk-faible">FCFA/gramme</span></td><td class="wk-num wk-baisse">−2,60 %</td><td class="wk-num wk-baisse">−2,62 %</td></tr><tr><td><strong>Or</strong></td><td class="wk-num">69 957 <span class="wk-faible">FCFA/gramme</span></td><td class="wk-num wk-baisse">−1,25 %</td><td class="wk-num wk-baisse">−1,27 %</td></tr><tr><td><strong>Café</strong></td><td class="wk-num">3 702 <span class="wk-faible">FCFA/kg</span></td><td class="wk-num ">−0,43 %</td><td class="wk-num ">−0,45 %</td></tr><tr><td><strong>WTI</strong></td><td class="wk-num">49 669 <span class="wk-faible">FCFA/baril</span></td><td class="wk-num ">−0,16 %</td><td class="wk-num ">−0,18 %</td></tr></tbody></table></div><p class="wk-note">1 dollar = 597,8 FCFA : parité fixe de 655,957 FCFA pour 1 euro, euro à 1,0972 dollar. La variation en francs CFA ajoute l'effet du change à celle du cours.</p></div>
+<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">05</span>Scénarios : et si le Brent bougeait de 10 % ?</h2><div class="wk-tableau-cadre"><table class="wk-tableau"><thead><tr><th>Scénario</th><th>Écart</th><th>Baril</th><th>Litre de brut</th></tr></thead><tbody><tr><td><strong>Brent à 85 USD</strong></td><td class="wk-num">−10,9 %</td><td class="wk-num">50 816 F</td><td class="wk-num">319,6 F</td></tr><tr><td><strong>Brent à 105 USD</strong></td><td class="wk-num">+10,0 %</td><td class="wk-num">62 773 F</td><td class="wk-num">394,8 F</td></tr></tbody></table></div><p class="wk-note">Calcul à change constant depuis la clôture de 95,44 USD. Ce ne sont pas des prévisions. Le litre de brut n'est pas le prix à la pompe, fixé par les États ; l'effet sur le résultat des distributeurs cotés n'est pas chiffré, leurs niveaux de stock n'étant pas publiés.</p></div>
+<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">06</span>Seuils à surveiller la semaine prochaine</h2><ul class="wk-liste"><li><span>Sucre : plus haut de la semaine à <strong>19,10 USc/lb</strong></span></li><li><span>Coton : plus haut de la semaine à <strong>81,50 USc/lb</strong></span></li><li><span>Cacao : plus haut de la semaine à <strong>5 385,00 USD/t</strong></span></li></ul><p class="wk-note">Le prochain numéro dira si chacun a tenu ou cédé.</p></div>
+<div class="wk-niveau wk-niveau--pro"><span class="wk-badge">Pro</span><span>Pour aller plus loin : méthode, corrélations, sources</span></div>
+<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">07</span>Méthode et limites</h2><ul class="wk-liste"><li><span>Variations de clôture à clôture sur cinq séances, contrat à terme le plus proche (Yahoo Finance).</span></li><li><span>Chaque chiffre du texte est comparé aux données avant publication ; un chiffre absent des données fait refuser le texte.</span></li><li><span>Les explications reprennent des titres de presse datés et nommés ; ce ne sont pas des certitudes.</span></li><li><span>Huile de palme et caoutchouc : moyennes mensuelles de la Banque mondiale, sans cotation hebdomadaire.</span></li></ul></div>
+<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">08</span>Corrélations historiques</h2><div class="wk-tableau-cadre"><table class="wk-tableau"><thead><tr><th>Filière</th><th>Valeurs</th><th>Corrélation</th><th>Intensité</th><th>Période</th></tr></thead><tbody><tr><td><strong>Huile de palme</strong></td><td class="wk-num">PALC, SOGC</td><td class="wk-num">+0,26</td><td class="wk-texte">faible</td><td class="wk-num">59 mois</td></tr><tr><td><strong>Caoutchouc</strong></td><td class="wk-num">SPHC, SOGC</td><td class="wk-num">−0,06</td><td class="wk-texte">faible</td><td class="wk-num">59 mois</td></tr><tr><td><strong>Sucre</strong></td><td class="wk-num">SCRC</td><td class="wk-num">+0,00</td><td class="wk-texte">faible</td><td class="wk-num">59 mois</td></tr></tbody></table></div><p class="wk-note">Corrélation de Pearson entre les variations mensuelles du cours de la matière (Banque mondiale) et du cours moyen des actions (BRVM). Une corrélation faible ne permet pas de déduire un cours d'action d'un mouvement de matière première.</p></div>
+<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">09</span>Sources consultées</h2><ol class="wk-sources"><li><a href="https://news.google.com/rss/articles/CBMirgFBVV95cUxPODJSQTFhdnNkdm9JNmpRdHRuZGVNY2JfX2lSUXhqYVdrX3dzQ0VJWjBLN01td2o3QTdXa19EOW1YSXVTZXdhRUNidnYwdTNRSjB4eVFpWmJVcWktQjZORms4bV95NVE5bWl0c1lUb0taWWYzYTJhYlZRUHQyZnE2b2V6T1B1dnRDeXFoZXpzeG1sek5DcXV6WXFiWG5SMXUwRXhrU2xvSWdWZEhpQkE?oc=5" target="_blank" rel="noopener noreferrer">Pétrole : Le Gabon profite du regain d’intérêt chinois pour le brut ouest-africain - Direct Infos Gabon</a> — 2026-11-27</li><li><a href="https://news.google.com/rss/articles/CBMi6wFBVV95cUxPcUZrSTViUmVtZUFLVmxicTZjNlBQMFNoXzdaWmJhWFhjNkZGR2pDRlNJT3RnTmJOazNNZEQ3T1hZWnNGbkwzbEhyWGZPLVhJV2liRUVHZ18wOUZqRWhDdWVzUG9zcHdraWhlRl81VUtVQ1JHRzFSUGoxZDBLVVJfUU9JcVRiTi1NQ1pyUU9UM2pOREJQdWxBaGhXd3RYNEcwcFFfLVI3Z0g2VjBzdlNNa3dnR0h3VW93Z2VCamlBclZJQVp3QmRIdlIyN3pra1hyQUgyQ05jNU5FdGx5bVdBcHYxTGRsZmI5amdV?oc=5" target="_blank" rel="noopener noreferrer">Pétrole brut d’Afrique de l’Ouest — les qualités nigérianes progressent sous l’effet des achats de Total - Zonebourse Suisse</a> — 2026-11-26</li><li><a href="https://prixdubaril.com/news-petrole/75214-petrole-le-brent-cede-2-52-sur-la-semaine-l-espoir-iranien-s-estompe.html" target="_blank" rel="noopener noreferrer">Pétrole : le Brent cède 2,52 % sur la semaine, l&#x27;espoir iranien s&#x27;estompe</a> — 2026-11-14</li><li><a href="https://prixdubaril.com/news-petrole/75257-petrole-frappes-houthies-et-opep-le-brent-reprend-6-10.html" target="_blank" rel="noopener noreferrer">Pétrole : frappes houthies et OPEP+, le Brent reprend 6,10 %</a> — 2026-11-28</li><li><a href="https://prixdubaril.com/news-petrole/75243-le-prix-du-petrole-recule-avec-la-perspective-d-un-surplus-d-offre.html" target="_blank" rel="noopener noreferrer">Le prix du pétrole recule avec la perspective d&#x27;un surplus d&#x27;offre</a> — 2026-11-23</li><li><a href="https://prixdubaril.com/news-petrole/75254-le-brent-depasse-92-dollars-a-deux-jours-d-une-opep-sous-tension.html" target="_blank" rel="noopener noreferrer">Le Brent dépasse 92 dollars à deux jours d&#x27;une OPEP+ sous tension</a> — 2026-11-27</li><li><a href="https://fr.finance.yahoo.com/actualites/p%C3%A9trole-recule-malgr%C3%A9-tensions-l-014734194.html" target="_blank" rel="noopener noreferrer">Le pétrole recule malgré les tensions en Iran et le risque d&#x27;excédent mondial</a> — 2026-11-23</li><li><a href="https://banqueentreprise.bnpparibas/post/croissance/article/matieres-premieres-tendances-persistantes-malgre-la-baisse-du-brent-gqzvede40s0bim320ropnllq" target="_blank" rel="noopener noreferrer">L&#x27;Hebdo Salle des Marchés : Tendances tenaces, Brent recule</a> — 2026-11-23</li><li><a href="https://kivia.finance/actualites/article/sika-commodities-weekly-45-des-marches-contrastes-entre-repli-du-petrole-et-rebond-du-ca-65745" target="_blank" rel="noopener noreferrer">SIKA COMMODITIES WEEKLY 45 : Des marchés contrastés, entre…</a> — 2026-11-16</li><li><a href="https://www.agri-mutuel.com/politique-economie/le-cours-du-sucre-senvole/" target="_blank" rel="noopener noreferrer">- Le cours du sucre s&#x27;envole - Tendance des marchés</a> — 2026-11-27</li><li><a href="https://prixdubaril.com/news-petrole/75244-petrole-le-surplus-d-offre-attendu-tire-le-brent-sous-87-dollars.html" target="_blank" rel="noopener noreferrer">Pétrole : le surplus d&#x27;offre attendu tire le Brent sous 87 dollars</a> — 2026-11-24</li><li><a href="https://www.ftmercati.com/fr/le-wti-se-stabilise-a-83-78-dollars-et-le-brent-a-92-69-dollars-les-attaques-de-217762.html" target="_blank" rel="noopener noreferrer">Le WTI se stabilise à 83,78 dollars et le Brent à 92,69 dollars, les attaques de pétroliers dans le détroit d&#x27;Ormuz compensant les prévisions de surplus de l&#x27;AIE — FT Mercati</a> — 2026-11-19</li><li><a href="https://financefeeds.com/fr/prix-brent-9257-avant-opep-plus-quotas-2027/" target="_blank" rel="noopener noreferrer">Prix du Brent à 92,57 $ avant que l&#x27;OPEP+ fixe les quotas 2027</a> — 2026-11-22</li><li><a href="https://vantemio.com/fr/news/v8-oil-brent-week-2026-11-15/" target="_blank" rel="noopener noreferrer">Le Brent grimpe en dollars, et plus vite encore en euros</a> — 2026-11-15</li><li><a href="https://www.agri-mutuel.com/cultures/le-cours-du-sucre-recule-cette-semaine/" target="_blank" rel="noopener noreferrer">- Le cours du sucre recule cette semaine - Grandes cultures, Tendance des marchés</a> — 2026-11-20</li><li><a href="https://fr.finance.yahoo.com/actualites/goldman-sachs-abaisse-pr%C3%A9visions-l-123840622.html" target="_blank" rel="noopener noreferrer">Goldman Sachs abaisse ses prévisions sur l&#x27;or pour 2027</a> — 2026-11-14</li><li><a href="https://www.indexbox.io/fr/blog/usda-weekly-cotton-review-shows-firmer-spot-prices/" target="_blank" rel="noopener noreferrer">Revue hebdomadaire du USDA : le prix spot du coton monte à 78,05 cents - Actualités et statistiques - IndexBox</a> — 2026-11-27</li><li><a href="https://fr.economies.com/markets/europe-news/lor-reprend-ses-pertes-face-aux-inqui%C3%A9tudes-persistantes-concernant-les-taux-dint%C3%A9r%C3%AAt-am%C3%A9ricains.-3496" target="_blank" rel="noopener noreferrer">L&#x27;or reprend ses pertes face aux inquiétudes persistantes concernant les taux d&#x27;intérêt américains.</a> — 2026-11-26</li><li><a href="https://www.indexbox.io/fr/blog/gold-rebounds-from-15-month-low-in-thanksgiving-shortened-week/" target="_blank" rel="noopener noreferrer">L&#x27;or rebondit après un plus bas de 15 mois : enquête hebdomadaire et perspectives des analystes - Actualités et statistiques - IndexBox</a> — 2026-11-28</li><li><a href="https://news.metal.com/fr/newscontent/NV5URUIRPZTJTKBFKVE55A6YBXHNMWJ6GD623ZA-les-attentes-de-hausse-des-taux-sintensifient-le-choc-de-liquidit%C3%A9-saggrave-largent-plonge-vers-un-nouveau-plus-bas-de-phase-revue-hebdomadaire-de-largent-smm" target="_blank" rel="noopener noreferrer">Les attentes de hausse des taux s&#x27;intensifient, le choc de liquidité s&#x27;aggrave ; l&#x27;argent plonge vers un nouveau plus bas de phase [Revue hebdomadaire de l&#x27;argent SMM]</a> — 2026-11-19</li><li><a href="https://fr.12punto.com.tr/economie/mauvaise-nouvelle-pour-les-investisseurs-dans-l-or-les-prix-s-effondrent-et-approchent-leur-plus-bas-niveau-en-13-mois-159038" target="_blank" rel="noopener noreferrer">Mauvaise nouvelle pour les investisseurs dans l&#x27;or ! Les prix s&#x27;effondrent et approchent leur plus bas niveau en 13 mois</a> — 2026-11-14</li><li><a href="https://www.sikafinance.com/marches/sika-commodities-weekly-45-des-marches-contrastes-entre-repli-du-petrole-et-rebond-du-caoutchouc_65745" target="_blank" rel="noopener noreferrer">SIKA COMMODITIES WEEKLY 45 : Des marchés contrastés, entre repli du pétrole et rebond du caoutchouc</a> — 2026-11-16</li><li><a href="https://bifinances.com/actualites/coton-graine-prix-uemoa-2026-2027" target="_blank" rel="noopener noreferrer">Coton-graine : jusqu’à 50 FCFA d’écart par kilo dans l’UEMOA</a> — 2026-11-25</li><li><a href="https://news.metal.com/fr/newscontent/4GKKUGS54SIH3Z5RK25BJQEJRSJ4WCIRILBAI6Q-principales-donn%C3%A9es-de-r%C3%A9sonance-les-pressions-font-chuter-les-prix-de-largent-de-plus-de-10--apr%C3%A8s-une-reprise-suite-%C3%A0-la-survente-les-prix-se-consolident-%C3%A0-des-niveaux-bas-revue-hebdomadaire-de-largent-smm" target="_blank" rel="noopener noreferrer">Principales données de résonance : les pressions font chuter les prix de l&#x27;argent de plus de 10 % ; après une reprise suite à la survente, les prix se consolident à des niveaux bas [Revue hebdomadaire de l&#x27;argent SMM]</a> — 2026-11-26</li><li><a href="https://fr.12punto.com.tr/economie/forte-hausse-des-prix-de-l-argent-lors-de-la-derniere-seance-de-la-semaine-160481" target="_blank" rel="noopener noreferrer">Forte hausse des prix de l&#x27;argent lors de la dernière séance de la semaine</a> — 2026-11-27</li></ol></div>
+<div class="wk-pied"><p><strong>Avertissement.</strong> Document d'information produit par WESTBOURSE. Il ne constitue ni un conseil en investissement ni une sollicitation d'achat ou de vente. Les performances passées ne préjugent pas des performances futures.</p><p><strong>Sources des données.</strong> Contrats à terme : Yahoo Finance (COMEX, NYMEX, ICE). Cours mensuels : Banque mondiale (Pink Sheet). Actions : BRVM.</p><p>© 2026 WESTBOURSE.</p></div>
+</article>
+</div>
+</body>
+</html>
