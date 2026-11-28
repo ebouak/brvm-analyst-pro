@@ -39,6 +39,7 @@ export const EXTRAITS = {
     legende:
       'Extrait du communiqué « Groupe Sonatel : Résultats financiers 2025 », publié le 16 février 2026, page 20 du PDF.',
     pagePdf: 20,
-    annotations: [{ id: 'resultat-net', x: 0, y: 87, largeur: 100, hauteur: 5 }],
+    // Ligne mesurée dans le PDF (PyMuPDF search_for) : 87,7 % → 91,3 % de la hauteur de l'extrait.
+    annotations: [{ id: 'resultat-net', x: 0, y: 87.5, largeur: 100, hauteur: 4 }],
   },
 } as const satisfies Record<string, Extrait>;

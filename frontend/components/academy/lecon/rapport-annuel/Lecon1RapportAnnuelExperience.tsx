@@ -78,11 +78,14 @@ export default function Lecon1RapportAnnuelExperience({
           zone: hero.annotations[0],
           annotation: ANNOTATION_HERO,
         }}
-      >
-        <Texte contenu={lesson.resume} />
-      </LessonHero>
+      />
 
       <LessonStepper libelle="Plan de la leçon" prefixe={PREFIXE} etapes={etapes} active={active} visitees={visitees} />
+
+      {/* Le résumé sort du bandeau : il l'allongeait au point de repousser le document sous la ligne de flottaison. */}
+      <div className="ra-intro lp-col">
+        <Texte contenu={lesson.resume} />
+      </div>
 
       <LearningObjectives objectifs={OBJECTIFS} />
 

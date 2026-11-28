@@ -29,8 +29,9 @@
   margin-bottom: 1.5rem;
 }
 @media (min-width: 1024px) {
-  .ra-hero { grid-template-columns: 1.05fr 0.95fr; align-items: center; }
+  .ra-hero { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; }
 }
+.ra-intro { margin-bottom: 1.75rem; font-size: 1.06rem; }
 .ra-hero-titre {
   font-family: var(--font-display);
   font-size: clamp(1.9rem, 4.2vw, 2.9rem);
@@ -47,6 +48,9 @@
   border-radius: 999px;
   padding: 0.3rem 0.75rem;
   font-size: 0.82rem;
+}
+@media (max-width: 639px) {
+  .ra-reperes li { font-size: 0.76rem; padding: 0.2rem 0.6rem; }
 }
 .ra-hero-resume { margin-top: 1.25rem; }
 .ra-hero-resume, .ra-hero-resume p { color: var(--ra-sur-nuit); }
