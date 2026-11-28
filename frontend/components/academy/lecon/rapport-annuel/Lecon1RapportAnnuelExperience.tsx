@@ -17,6 +17,9 @@ import FinancialKpiCard from '../../finance/FinancialKpiCard';
 import FinancialWaterfallChart from '../../finance/FinancialWaterfallChart';
 import BalanceSheetVisualization from '../../finance/BalanceSheetVisualization';
 import DividendCard from '../../finance/DividendCard';
+import DividendSimulator from '../../finance/DividendSimulator';
+import PracticalExercise from '../../premium/PracticalExercise';
+import LessonSummary from '../../premium/LessonSummary';
 import { useEtapesVisitees } from '../../premium/useEtapesVisitees';
 import { reperesLecon } from '@/lib/academy/premium/reperes';
 import { extrait, SOURCE_SONATEL_2025 } from '@/lib/academy/cas/documents';
@@ -27,12 +30,18 @@ import {
   cascadeResultat,
   indicateursBilan,
   indicateursResultat,
+  remplir,
+  valeursExercices,
   type Indicateur,
 } from '@/lib/academy/cas/derivations';
 import { ancreDe, ancresManquantes, indexAncre, PIECES, type IdAncre } from './ancres';
 import {
   ANNOTATION_HERO,
   CAS,
+  EXERCICES,
+  MEMO,
+  SIMULATEUR,
+  TITRE_EXERCICES,
   GRAPHIQUES,
   LEGENDE_GRAPHIQUES,
   LIBELLES_DIVIDENDE,
@@ -142,13 +151,45 @@ function graphiquesPour(id: IdAncre): ReactNode {
             ]}
           />
         </div>
+        <div className="lp-bloc lp-large">
+          <DividendSimulator titre={SIMULATEUR.titre} consigne={SIMULATEUR.consigne} avertissement={SIMULATEUR.avertissement} />
+        </div>
       </>
     );
   }
   return null;
 }
 
-function slotsPour(id: IdAncre | undefined, s: Section): SlotsSection | undefined {
+/** §10 : la fiche mémo reprend les questions de l'essentiel, l'ordre de lecture et les chiffres du cas. */
+function ficheMemo(s: Section, lesson: Lesson): ReactNode {
+  const ordre = lesson.sections.find((x, i) => ancreDe(lesson.sections, i)?.id === 'ordre')?.etapes.map((e) => e.titre) ?? [];
+  const r = indicateursResultat();
+  const b = indicateursBilan();
+  const d = carteDividende();
+  const pick = (liste: readonly Indicateur[], id: string) => liste.find((i) => i.id === id)!;
+  return (
+    <div className="lp-bloc lp-large">
+      <LessonSummary
+        titre={MEMO.titre}
+        questions={s.points.map((p) => p.titre)}
+        ordre={ordre}
+        chiffres={[
+          { libelle: 'Chiffre d’affaires', chiffre: pick(r, 'ca').chiffre },
+          { libelle: 'Résultat d’exploitation', chiffre: pick(r, 're').chiffre },
+          { libelle: 'Résultat net consolidé', chiffre: pick(r, 'rn').chiffre },
+          { libelle: 'Capitaux propres', chiffre: pick(b, 'cp').chiffre },
+          { libelle: 'Dettes financières', chiffre: pick(b, 'dettes').chiffre },
+          { libelle: 'Disponibilités', chiffre: pick(b, 'dispo').chiffre },
+          { libelle: 'Dividende brut par action d’avant le fractionnement', chiffre: d.brut },
+        ]}
+        source={MEMO.source}
+        avertissement={lesson.avertissement}
+      />
+    </div>
+  );
+}
+
+function slotsPour(id: IdAncre | undefined, s: Section, lesson: Lesson): SlotsSection | undefined {
   switch (id) {
     case 'pieces':
       return {
@@ -213,6 +254,31 @@ function slotsPour(id: IdAncre | undefined, s: Section): SlotsSection | undefine
           </div>
         ),
       };
+    case 'pieges': {
+      const valeurs = valeursExercices();
+      return {
+        apresBlocs: (
+          <div className="lp-bloc lp-large">
+            <section className="fin-exercices" aria-label={TITRE_EXERCICES}>
+              <p className="fin-graph-titre">{TITRE_EXERCICES}</p>
+              {EXERCICES.map((e, i) => (
+                <PracticalExercise
+                  key={e.id}
+                  numero={i + 1}
+                  titre={e.titre}
+                  question={remplir(e.question, valeurs)}
+                  choix={e.choix.map((c) => remplir(c, valeurs))}
+                  correct={e.correct}
+                  explication={remplir(e.explication, valeurs)}
+                />
+              ))}
+            </section>
+          </div>
+        ),
+      };
+    }
+    case 'essentiel':
+      return { apresBlocs: ficheMemo(s, lesson) };
     default:
       return undefined;
   }
@@ -283,7 +349,7 @@ export default function Lecon1RapportAnnuelExperience({
 
       {lesson.sections.map((s, i) => (
         <div key={i} id={`${PREFIXE}s${i}`} className="ra-etape">
-          <SectionLecon s={s} i={i} donnees={donnees?.[i]} slots={slotsPour(ancreDe(lesson.sections, i)?.id, s)} />
+          <SectionLecon s={s} i={i} donnees={donnees?.[i]} slots={slotsPour(ancreDe(lesson.sections, i)?.id, s, lesson)} />
         </div>
       ))}
 

@@ -314,3 +314,103 @@
 .fin-dividende-ligne dt { font-size: 0.85rem; color: var(--lp-texte, #2b3a4d); }
 .fin-dividende-ligne dd { margin: 0.25rem 0 0; display: grid; gap: 0.25rem; justify-items: start; }
 .fin-dividende-valeur { font-size: 1.15rem; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+
+/* ── Phase 4 : simulateur, mises en situation, fiche mémo ─────────── */
+.fin-simulateur,
+.fiche-memo {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--lp-trame, #dfe6ea);
+  border-radius: 16px;
+  padding: clamp(0.9rem, 2.5vw, 1.5rem);
+}
+.fin-simulateur-saisie { display: grid; gap: 0.5rem; margin: 0.8rem 0; }
+.fin-simulateur-saisie > label { font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fin-simulateur-saisie input:not([type='radio']) {
+  max-width: 12rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #8a97a6;
+  border-radius: 8px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.fin-simulateur-saisie input[aria-invalid='true'] { border-color: #a3401f; }
+.fin-simulateur-base { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; color: var(--lp-texte, #2b3a4d); }
+.fin-simulateur-base legend { width: 100%; font-size: 0.85rem; color: var(--lp-doux, #5d6b7d); margin-bottom: 0.2rem; }
+.fin-simulateur-resultat { display: grid; gap: 0.6rem; margin: 0.4rem 0 0; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+
+.fin-exercices { display: grid; gap: 0.9rem; }
+.fin-exercice { border: 1px solid var(--lp-trame, #dfe6ea); border-radius: 14px; padding: 0.95rem 1rem; background: #fff; }
+.fin-exercice fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.fin-exercice legend { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--lp-encre, #0f1f33); margin-bottom: 0.3rem; }
+.fin-exercice-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--ra-nuit, #071d32);
+  color: #fff;
+  font-size: 0.8rem;
+}
+.fin-exercice-question { margin: 0; color: var(--lp-texte, #2b3a4d); line-height: 1.55; }
+.fin-exercice-choix {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--lp-trame, #dfe6ea);
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--lp-texte, #2b3a4d);
+}
+.fin-exercice-choix input { margin-top: 0.25rem; }
+.fin-exercice-choix.is-juste { border-color: #1d7a46; background: rgb(29 122 70 / 0.06); }
+.fin-exercice-verifier {
+  margin-top: 0.7rem;
+  border: 1px solid var(--lp-accent, #0a6f83);
+  background: var(--lp-accent, #0a6f83);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+.fin-exercice-verifier:disabled { opacity: 0.45; cursor: default; }
+.fin-exercice-retour { margin: 0.7rem 0 0; padding: 0.6rem 0.75rem; border-radius: 10px; background: #fbece6; color: #2b3a4d; line-height: 1.5; }
+.fin-exercice-retour.is-juste { background: #eaf6ef; }
+
+.fiche-memo-entete { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; }
+.fiche-memo-entete .fin-graph-titre { margin: 0; }
+.fiche-memo-imprimer {
+  border: 1px solid var(--lp-accent, #0a6f83);
+  background: #fff;
+  color: var(--lp-accent, #0a6f83);
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+.fiche-memo-colonnes { display: grid; gap: 1rem; margin-top: 0.9rem; }
+@media (min-width: 720px) {
+  .fiche-memo-colonnes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fiche-memo-sous-titre { margin: 0.6rem 0 0.4rem; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fiche-memo ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; color: var(--lp-texte, #2b3a4d); }
+.fiche-memo-chiffres { display: grid; gap: 0.4rem 1rem; margin: 0; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.fiche-memo-chiffres div { display: flex; justify-content: space-between; gap: 0.6rem; border-bottom: 1px solid var(--lp-trame, #dfe6ea); padding: 0.25rem 0; }
+.fiche-memo-chiffres dt { color: var(--lp-texte, #2b3a4d); }
+.fiche-memo-chiffres dd { margin: 0; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+
+/* Impression de la seule fiche : LessonSummary pose une copie de la fiche dans <body>
+   (#impression-fiche-memo) et l'attribut ; tout le reste sort du flux (display:none),
+   sinon la page garde sa hauteur et imprime des pages blanches. */
+#impression-fiche-memo { display: none; }
+@media print {
+  html[data-impression='fiche-memo'] body > :not(#impression-fiche-memo) { display: none !important; }
+  html[data-impression='fiche-memo'] #impression-fiche-memo { display: block; }
+  #impression-fiche-memo .fiche-memo { border: 0; padding: 0; }
+  #impression-fiche-memo .fiche-memo-imprimer { display: none !important; }
+  #impression-fiche-memo ol { list-style: decimal !important; }
+  #impression-fiche-memo .fiche-memo-chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

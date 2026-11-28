@@ -45,6 +45,13 @@ describe('expérience Leçon 1', () => {
     expect(html.match(/<figure class="fin-bilan"/g)).toHaveLength(1);
     expect(html.match(/class="fin-dividende"/g)).toHaveLength(1);
   });
+  it('phase 4 : simulateur, quatre mises en situation, fiche mémo', () => {
+    const html = rendre();
+    expect(html.match(/class="fin-simulateur"/g)).toHaveLength(1);
+    expect(html.match(/class="fin-exercice"/g)).toHaveLength(4);
+    expect(html.match(/class="fiche-memo"/g)).toHaveLength(1);
+    expect(html).not.toMatch(/\{\w+\}/);
+  });
   it('le texte des quatre pièces reste entier dans les cartes', () => {
     const html = rendre();
     for (const p of lesson.sections[0].points) {

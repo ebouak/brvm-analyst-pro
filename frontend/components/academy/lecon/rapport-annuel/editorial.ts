@@ -96,3 +96,77 @@ export const LIBELLES_DIVIDENDE = {
   taux: 'Taux de distribution',
   reliquat: 'Report en réserves',
 };
+
+/** Phase 4 — interactivité. Les {clés} sont remplies depuis lib/academy/cas/derivations.ts. */
+export const SIMULATEUR = {
+  titre: 'Simulez le dividende Sonatel sur vos propres actions',
+  consigne:
+    'Saisissez un nombre d’actions : le calcul applique le dividende proposé pour l’exercice, brut puis net de la retenue à la source.',
+  avertissement:
+    'Exemple de calcul sur un dividende déjà proposé : il ne dit rien des dividendes futurs. Ceci n’est pas un conseil en investissement.',
+};
+
+export const TITRE_EXERCICES = 'Mises en situation';
+
+export const EXERCICES: readonly {
+  id: string;
+  titre: string;
+  question: string;
+  choix: readonly string[];
+  correct: number;
+  explication: string;
+}[] = [
+  {
+    id: 'provisoire',
+    titre: 'Provisoire ou définitif ?',
+    question:
+      'Le communiqué de février présente des comptes arrêtés par le conseil d’administration, accompagnés d’une attestation des commissaires. Peut-on les tenir pour définitifs ?',
+    choix: [
+      'Oui : arrêtés par le conseil, ils sont définitifs.',
+      'Pas encore : il faut l’approbation de l’assemblée générale et le rapport de certification complet.',
+      'Oui, dès que le cours de bourse a réagi.',
+    ],
+    correct: 1,
+    explication:
+      'Le conseil arrête les comptes ; l’assemblée générale les approuve, sur la base du rapport annuel et du rapport de certification. Le communiqué donne des comptes arrêtés, pas encore approuvés.',
+  },
+  {
+    id: 'exceptionnel',
+    titre: 'Un résultat exceptionnel ?',
+    question:
+      'Le résultat net progresse de {var_rn}, le résultat d’exploitation de {var_re}. La hausse du bénéfice vient-elle d’un élément exceptionnel ?',
+    choix: [
+      'Oui, sans doute d’une cession d’actifs.',
+      'Non : l’activité courante progresse plus vite que le résultat net lui-même.',
+      'Impossible à dire sans le cours de bourse.',
+    ],
+    correct: 1,
+    explication:
+      'Quand le résultat d’exploitation progresse au moins autant que le résultat net, la hausse vient de l’activité. Le piège inverse : un résultat net qui bondit alors que l’exploitation stagne.',
+  },
+  {
+    id: 'perimetre',
+    titre: 'Quel périmètre ?',
+    question:
+      'Le résultat net de l’ensemble consolidé vaut {rn}, dont {groupe} pour les actionnaires de Sonatel et {minoritaires} pour les minoritaires des filiales. Pour calculer un bénéfice par action Sonatel, lequel prendre ?',
+    choix: ['Le résultat de l’ensemble consolidé.', 'La part du groupe.', 'La part des minoritaires.'],
+    correct: 1,
+    explication:
+      'Le bénéfice par action se calcule sur la part qui revient aux actionnaires de la société cotée : la part du groupe. Prendre l’ensemble consolidé surestime le bénéfice par action.',
+  },
+  {
+    id: 'unite',
+    titre: 'Quelle unité ?',
+    question:
+      'Dans le tableau publié, le chiffre d’affaires s’écrit {ca_brut}, sous la mention « en millions FCFA ». Combien cela fait-il ?',
+    choix: ['Environ deux millions de FCFA.', '{ca_md}.', 'Environ deux mille FCFA.'],
+    correct: 1,
+    explication:
+      'L’unité est écrite en tête du tableau. Lue de travers, elle fausse le montant d’un facteur mille, voire d’un million.',
+  },
+];
+
+export const MEMO = {
+  titre: 'Fiche mémo : lire un rapport annuel',
+  source: 'Cas étudié : communiqué de résultats de Sonatel, comptes consolidés, en milliards de FCFA.',
+};
