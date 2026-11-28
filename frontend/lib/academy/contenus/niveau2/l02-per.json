@@ -3,6 +3,7 @@
  "module": "Module 1 — Lire et analyser une entreprise",
  "categorie": "evaluation",
  "duree_min": 17,
+ "experience": "per",
  "sous_titre": "Combien d’années de bénéfices vous payez en achetant une action, et pourquoi ce chiffre ne se lit jamais seul.",
  "resume": "Le PER rapporte le cours d’une action à son bénéfice par action. Il dit combien le marché paie pour un franc de bénéfice. Cette leçon montre comment le calculer, comment le lire sur de vraies valeurs de la BRVM, et ses limites. Elle le calcule aussi pas à pas sur les comptes 2025 de Sonatel.",
  "sections": [
