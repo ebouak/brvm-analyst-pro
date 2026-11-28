@@ -246,3 +246,62 @@ export function geometrieCascade(etapes: readonly Pick<EtapeCascade, 'nature' | 
     largeur: Math.round((Math.abs(b - a) / max) * 10000) / 100,
   }));
 }
+
+/**
+ * Simulateur de dividende (phase 4) : le nombre d'actions est un EXEMPLE saisi par
+ * le lecteur ; les montants par action sont ceux de la carte du dividende (publiés
+ * avant le fractionnement, calculés après). La retenue = brut − net publiés.
+ */
+export type BaseActions = 'apres' | 'avant';
+
+export function simulerDividende(nombre: number, base: BaseActions): { brut: Chiffre; retenue: Chiffre; net: Chiffre } {
+  const d = carteDividende();
+  const n = Number.isFinite(nombre) ? Math.max(0, Math.floor(nombre)) : 0;
+  const [brutPA, netPA] =
+    base === 'avant' ? [d.brut.valeur, d.net.valeur] : [d.brutApresFractionnement.valeur, d.netApresFractionnement.valeur];
+  const montant = (v: number, perimetre: string): Chiffre => {
+    const arrondi = Math.round(v * 10) / 10;
+    return {
+      valeur: arrondi,
+      unite: 'FCFA',
+      decimales: Number.isInteger(arrondi) ? 0 : 1,
+      categorie: 'exemple',
+      exercice: EXERCICE_SONATEL,
+      perimetre,
+    };
+  };
+  return {
+    brut: montant(n * brutPA, 'Dividende brut pour le nombre d’actions saisi'),
+    retenue: montant(n * (brutPA - netPA), 'Retenue à la source'),
+    net: montant(n * netPA, 'Dividende net pour le nombre d’actions saisi'),
+  };
+}
+
+/** Valeurs injectées dans les mises en situation : jamais écrites à la main. */
+export function valeursExercices(): Record<string, string> {
+  const r = indicateursResultat();
+  const val = (id: string) => r.find((i) => i.id === id)!;
+  const groupe = lire(CR, 'Résultat net part du groupe (propriétaires de la maison mère)');
+  const minoritaires = lire(CR, 'Résultat net des participations ne donnant pas le contrôle (minoritaires)');
+  const caM = lire(CR, 'Chiffre d’affaires');
+  const fmt = (c: Chiffre) => `${c.valeur.toLocaleString('fr-FR', { minimumFractionDigits: c.decimales ?? 0, maximumFractionDigits: c.decimales ?? 0 })}\u00a0${c.unite}`;
+  const signe = (c: Chiffre) => `${c.valeur > 0 ? '+' : c.valeur < 0 ? '−' : ''}${fmt({ ...c, valeur: Math.abs(c.valeur) })}`;
+  return {
+    rn: fmt(val('rn').chiffre),
+    groupe: fmt(md(groupe, 'publie')),
+    minoritaires: fmt(md(minoritaires, 'publie')),
+    var_rn: signe(val('rn').variation!),
+    var_re: signe(val('re').variation!),
+    ca_brut: caM.toLocaleString('fr-FR'),
+    ca_md: `${(caM / 1000).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} milliards de FCFA`,
+  };
+}
+
+/** Remplace les {clés} ; une clé inconnue est une erreur, jamais un trou silencieux. */
+export function remplir(texte: string, valeurs: Record<string, string>): string {
+  return texte.replace(/\{(\w+)\}/g, (_, cle: string) => {
+    const v = valeurs[cle];
+    if (v === undefined) throw new Error(`Valeur manquante : ${cle}`);
+    return v;
+  });
+}
