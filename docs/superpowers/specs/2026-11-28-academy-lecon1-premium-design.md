@@ -187,9 +187,10 @@ texte alternatif décrivant le document ; rien ne repose sur la seule couleur.
 - Jetons préfixés `.ra` : nuit `#071D32`, bleu profond `#0B304B`, turquoise `#16C7BD`,
   doré `#C6A66A`, blanc `#FFFFFF`, fond éditorial `#F5F7F7`, gris clair `#E9EFF2`.
 - **Contraste** : turquoise et doré font environ 2:1 sur fond clair, donc **réservés au
-  bandeau nuit** (environ 8:1) et aux aplats. Sur fond clair, le texte d'accent garde
-  `#0b7d93` (4,9:1, déjà utilisé par `.lp`) et le doré de texte `#8a6a12`. Un test
-  vérifie les paires texte/fond déclarées (AA, 4,5:1).
+  bandeau nuit** (8,1:1 et 7,4:1) et aux aplats. Sur le fond `#F5F7F7`, l'accent actuel
+  de `.lp` (`#0b7d93`) ne fait que 4,47:1 : le texte d'accent passe à `#0a6f83`
+  (5,40:1) ; doré de texte `#8a6a12` (4,70:1) ; texte secondaire sur nuit `#B8C7D3`
+  (9,87:1). Un test vérifie les paires texte/fond déclarées (AA, 4,5:1).
 - Typographie du site : Bespoke Serif pour les titres, Supreme pour le texte,
   `.tabular` (JetBrains Mono) pour les chiffres.
 - Surface claire dans le shell sombre, comme `.lp` et la Leçon 7. Mouvement sobre,
