@@ -591,7 +591,7 @@ export const lessonSchema = z.object({
   // Nom du module — regroupe les leçons dans le sommaire (organisation par niveau).
   module: z.string().max(200).nullable().optional(),
   /** Expérience de lecture dédiée (2026-11-27). Absente : rendu éditorial standard. */
-  experience: z.enum(['risques', 'rapport-annuel', 'per']).nullable().optional(),
+  experience: z.enum(['risques', 'rapport-annuel', 'per', 'pb-roe']).nullable().optional(),
 });
 
 export const glossaireItemSchema = z.object({
