@@ -22,6 +22,18 @@ export function calculerPer(resultat: number, actions: number, cours: number): R
   return { bpa, per, rendementPct: 100 / per };
 }
 
+/**
+ * Bénéfice par action affiché par le calculateur : une décimale d'ordinaire, mais un
+ * BPA minuscule (quelques francs de perte sur des millions d'actions) garde deux
+ * chiffres significatifs. Arrondi à une décimale, il s'afficherait « -0,0 » : un
+ * zéro signé qui ne dit ni l'ordre de grandeur ni qu'il y a perte.
+ */
+export function formaterBpa(bpa: number): string {
+  const a = Math.abs(bpa);
+  const decimales = a === 0 || a >= 0.1 ? 1 : Math.min(8, 1 - Math.floor(Math.log10(a)));
+  return bpa.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: decimales });
+}
+
 function lire(tableau: string, ligne: string, colonne = 0): number {
   const v = valeurSonatel2025(tableau, ligne, colonne);
   if (v === null) throw new Error(`Donnée absente de la source : ${tableau} / ${ligne}`);

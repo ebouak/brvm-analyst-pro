@@ -2,10 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import donnees from '@/lib/academy/contenus/niveau2/sources/sonatel-2025.json';
-import { calculerPer, perSonatelPasAPas, valeursExercicesPer, zonesPer } from './per';
+import { calculerPer, formaterBpa, perSonatelPasAPas, valeursExercicesPer, zonesPer } from './per';
 
 const R = donnees.ratios_calcules;
 const L02 = JSON.parse(readFileSync(join(__dirname, '../contenus/niveau2/l02-per.json'), 'utf8'));
+
+describe('PER : affichage du bénéfice par action', () => {
+  it('une décimale d’ordinaire, mais jamais un « -0,0 » pour une perte minuscule', () => {
+    expect(formaterBpa(200)).toBe('200,0');
+    expect(formaterBpa(342.0)).toBe('342,0');
+    expect(formaterBpa(0)).toBe('0,0');
+    expect(formaterBpa(-0.001)).toBe('-0,001');
+    expect(formaterBpa(0.0234)).toBe('0,023');
+    expect(formaterBpa(0.1)).toBe('0,1');
+  });
+});
 
 describe('PER : calculs de la Leçon 2', () => {
   it('reproduit l’exemple fictif de la leçon (BPA 200, PER 15, rendement ≈ 6,7 %)', () => {

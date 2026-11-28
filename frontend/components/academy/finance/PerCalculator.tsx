@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { calculerPer } from '@/lib/academy/cas/per';
+import { calculerPer, formaterBpa } from '@/lib/academy/cas/per';
 import './finance.css';
 
 const lire = (s: string) => Number(s.replace(/[\s  ]/g, '').replace(',', '.'));
@@ -46,7 +46,7 @@ export default function PerCalculator({
         <li>
           <span className="fin-per-etape">Bénéfice par action</span>
           <span className="fin-per-formule">résultat ÷ actions</span>
-          <span className="fin-per-valeur tabular">{r.bpa === null ? '—' : `${fmt(r.bpa, 1)} FCFA`}</span>
+          <span className="fin-per-valeur tabular">{r.bpa === null ? '—' : `${formaterBpa(r.bpa)} FCFA`}</span>
         </li>
         <li>
           <span className="fin-per-etape">PER</span>
@@ -59,7 +59,8 @@ export default function PerCalculator({
           <span className="fin-per-valeur tabular">{r.rendementPct === null ? '—' : `${fmt(r.rendementPct, 1)} %`}</span>
         </li>
       </ol>
-      {r.bpa !== null && r.per === null && <p className="fin-exercice-retour">{notePerte}</p>}
+      {/* Le texte parle d'un bénéfice NÉGATIF : un bénéfice nul n'a pas de PER non plus, mais pas cette explication. */}
+      {r.bpa !== null && r.bpa < 0 && <p className="fin-exercice-retour">{notePerte}</p>}
       <p className="fin-graph-legende">Exemple de calcul : les valeurs saisies ne décrivent aucune société.</p>
     </section>
   );

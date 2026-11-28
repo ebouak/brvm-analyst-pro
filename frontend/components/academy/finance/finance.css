@@ -401,7 +401,8 @@
 .fiche-memo-chiffres { display: grid; gap: 0.4rem 1rem; margin: 0; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 .fiche-memo-chiffres div { display: flex; justify-content: space-between; gap: 0.6rem; border-bottom: 1px solid var(--lp-trame, #dfe6ea); padding: 0.25rem 0; }
 .fiche-memo-chiffres dt { color: var(--lp-texte, #2b3a4d); }
-.fiche-memo-chiffres dd { margin: 0; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fiche-memo-chiffres dd { margin: 0; font-weight: 600; color: var(--lp-encre, #0f1f33); white-space: nowrap; }
+/* La valeur ne se coupe jamais (« 4 040 F / CFA ») : c'est le libellé qui passe à la ligne. */
 
 /* Impression de la seule fiche : LessonSummary pose une copie de la fiche dans <body>
    (#impression-fiche-memo) et l'attribut ; tout le reste sort du flux (display:none),
@@ -444,5 +445,12 @@
 .fin-regle-zone--haut { background: #efe3c7; border-radius: 0 6px 6px 0; }
 .fin-regle-repere { position: absolute; top: -1.6rem; height: 3.6rem; border-left: 2px solid var(--ra-nuit, #071d32); }
 .fin-regle-repere span { position: absolute; top: 0; left: 0.3rem; font-size: 0.78rem; font-weight: 600; white-space: nowrap; color: var(--lp-encre, #0f1f33); }
+/* Repère du bas : il part du haut de la barre et descend SOUS elle, son étiquette aussi.
+   (Ancré en haut à -1,6 rem, il s'arrêtait au bas de la barre et son étiquette tombait
+   DANS la barre, sur le libellé de la zone.) */
+.fin-regle-repere--bas { top: 0; }
 .fin-regle-repere--bas span { top: auto; bottom: 0; }
+/* Le libellé de zone passe devant les traits des repères qui le traversent. */
+/* Interligne serré : sur mobile, « PER intermédiaire » tient sur deux lignes DANS la barre. */
+.fin-regle-zone span { position: relative; z-index: 1; padding: 0 0.35rem; border-radius: 4px; background: inherit; line-height: 1.1; text-align: center; }
 .fin-regle-liste { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.2rem; font-size: 0.88rem; color: var(--lp-texte, #2b3a4d); }
