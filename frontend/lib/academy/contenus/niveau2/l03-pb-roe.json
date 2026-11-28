@@ -3,6 +3,7 @@
  "module": "Module 1 — Lire et analyser une entreprise",
  "categorie": "evaluation",
  "duree_min": 18,
+ "experience": "pb-roe",
  "sous_titre": "Ce que vaut l’entreprise dans ses livres, ce qu’elle rapporte sur ses fonds propres, et le lien entre les deux.",
  "resume": "Le PER ne regarde que le bénéfice. Le P/B compare le cours aux fonds propres, le ROE mesure la rentabilité de ces fonds propres, et le rendement du dividende dit ce que vous touchez. Lus ensemble, ces ratios disent si un prix élevé est justifié. La leçon les calcule sur les comptes 2025 de Sonatel.",
  "sections": [
@@ -156,7 +157,7 @@
       "56,5 %"
      ]
     ],
-    "note": "Dividende de l’exercice 2025, par action nouvelle (après le fractionnement du 26 octobre 2026). Source : communiqué Sonatel du 16 février 2026 ; cours de clôture BRVM du 20 novembre 2026."
+    "note": "Dividende de l’exercice 2025, par action nouvelle (après le fractionnement du 26 octobre 2026). Source : communiqué Sonatel du 16 février 2026 ; cours de clôture BRVM du 20 novembre 2026. Le taux de distribution rapporte le dividende total (dividende par action × nombre d’actions) au résultat consolidé part du groupe : c’est une convention d’analyste. Le dividende est voté sur le résultat social de Sonatel SA, qui ne figure pas dans ce communiqué, et les actions propres, qui ne touchent pas de dividende, n’en sont pas déduites."
    },
    "donnees_reelles": {
     "vue": "ratios",

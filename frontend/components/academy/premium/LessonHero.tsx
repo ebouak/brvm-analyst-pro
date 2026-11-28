@@ -18,12 +18,15 @@ export default function LessonHero({
   sousTitre,
   reperes,
   visuel,
+  panneau,
   children,
 }: {
   titre: string;
   sousTitre?: string | null;
   reperes: readonly string[];
   visuel?: VisuelHero;
+  /** À la place de l'extrait : un panneau (indicateurs d'un cas, parcours). */
+  panneau?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -40,7 +43,8 @@ export default function LessonHero({
         )}
         {children && <div className="ra-hero-resume">{children}</div>}
       </div>
-      {visuel && (
+      {panneau && <div className="ra-hero-visuel">{panneau}</div>}
+      {!panneau && visuel && (
         <figure className="ra-hero-visuel">
           <div className="ra-document">
             {/* eslint-disable-next-line @next/next/no-img-element */}
