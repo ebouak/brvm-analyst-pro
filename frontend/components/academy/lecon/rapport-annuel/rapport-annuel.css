@@ -1,0 +1,186 @@
+/**
+ * Leçon 1 « Lire un rapport annuel » — identité premium, portée par `.lp.ra`.
+ * Spec : docs/superpowers/specs/2026-11-28-academy-lecon1-premium-design.md
+ * Paires texte/fond vérifiées par lib/academy/premium/contraste.test.ts :
+ * turquoise et doré JAMAIS en texte sur fond clair (≈ 2:1).
+ */
+.lp.ra {
+  --ra-nuit: #071D32;
+  --ra-profond: #0B304B;
+  --ra-turquoise: #16C7BD;
+  --ra-dore: #C6A66A;
+  --ra-fond: #F5F7F7;
+  --ra-gris: #E9EFF2;
+  --ra-sur-nuit: #B8C7D3;
+  --lp-papier: var(--ra-fond);
+  --lp-accent: #0a6f83;
+  --lp-trame: #dfe6ea;
+  background: var(--lp-papier);
+}
+
+/* ── Bandeau d'ouverture ─────────────────────────────────────────── */
+.ra-hero {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 2.75rem);
+  background: var(--ra-nuit);
+  color: #fff;
+  border-radius: 18px;
+  padding: clamp(1.4rem, 4.5vw, 3rem);
+  margin-bottom: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .ra-hero { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; }
+}
+.ra-intro { margin-bottom: 1.75rem; font-size: 1.06rem; }
+.ra-hero-titre {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4.2vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #fff;
+  margin: 0;
+}
+.ra-hero-sous-titre { margin: 0.9rem 0 0; color: var(--ra-sur-nuit); font-size: 1.08rem; line-height: 1.55; }
+.ra-reperes { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.ra-reperes li {
+  border: 1px solid rgb(22 199 189 / 0.45);
+  color: var(--ra-turquoise);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.82rem;
+}
+@media (max-width: 639px) {
+  .ra-reperes li { font-size: 0.76rem; padding: 0.2rem 0.6rem; }
+}
+.ra-hero-resume { margin-top: 1.25rem; }
+.ra-hero-resume, .ra-hero-resume p { color: var(--ra-sur-nuit); }
+
+.ra-hero-visuel { margin: 0; }
+.ra-document {
+  position: relative;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  transform: rotate(-1.6deg);
+}
+.ra-document img { display: block; width: 100%; height: auto; }
+.ra-document-zone {
+  position: absolute;
+  outline: 2px solid var(--ra-turquoise);
+  outline-offset: 1px;
+  border-radius: 3px;
+  background: rgb(22 199 189 / 0.12);
+}
+.ra-hero-annotation {
+  margin: 1.1rem 0 0;
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--ra-dore);
+  color: var(--ra-dore);
+  font-size: 0.95rem;
+}
+.ra-hero-legende { margin-top: 0.6rem; color: var(--ra-sur-nuit); font-size: 0.78rem; line-height: 1.5; }
+.ra-hero-legende a { color: var(--ra-turquoise); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── Navigation collante (sous l'en-tête du shell : 3.5rem) ──────── */
+.ra-stepper {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 20;
+  background: var(--ra-profond);
+  color: #fff;
+  border-radius: 12px;
+  padding: 0.6rem 0.75rem 0.7rem;
+  margin-bottom: 2rem;
+}
+.ra-stepper-progression { display: flex; align-items: center; gap: 0.75rem; font-size: 0.78rem; color: #fff; }
+.ra-stepper-barre { flex: 1; height: 3px; background: rgb(255 255 255 / 0.18); border-radius: 2px; overflow: hidden; }
+.ra-stepper-barre > span { display: block; height: 100%; background: var(--ra-turquoise); transition: width 0.4s ease; }
+.ra-stepper-liste {
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.ra-etape-lien {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  color: var(--ra-sur-nuit);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+.ra-etape-lien:hover, .ra-etape-lien:focus-visible { color: #fff; background: rgb(255 255 255 / 0.08); }
+.ra-etape-lien.is-lue .ra-etape-num { color: var(--ra-turquoise); }
+.ra-etape-lien[aria-current='step'] { color: #fff; background: rgb(22 199 189 / 0.16); }
+.ra-etape-num { font-size: 0.72rem; color: var(--ra-sur-nuit); }
+
+/* ── Objectifs ───────────────────────────────────────────────────── */
+.ra-objectifs {
+  max-width: 52rem;
+  margin: 0 auto 1rem;
+  background: #fff;
+  border: 1px solid var(--lp-trame);
+  border-radius: 14px;
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+}
+.ra-objectifs-titre { font-family: var(--font-display); font-size: 1.35rem; color: var(--lp-encre); margin: 0 0 0.75rem; }
+.ra-objectifs-liste { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.45rem; color: var(--lp-texte); }
+.ra-objectifs-liste li::marker { color: var(--lp-accent); font-weight: 600; }
+
+/* ── Ordre de lecture ────────────────────────────────────────────── */
+.ra-frise { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.ra-frise > li { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.9rem; align-items: start; }
+.ra-frise-num {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--ra-nuit);
+  color: #fff;
+  font-size: 0.9rem;
+}
+.ra-frise > li.is-cle .ra-frise-num { background: var(--ra-turquoise); color: var(--ra-nuit); }
+.ra-frise-titre { margin: 0.35rem 0 0; font-weight: 600; color: var(--lp-encre); }
+.ra-frise-cle {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--lp-accent);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+}
+.ra-frise-detail { margin: 0.2rem 0 0; color: var(--lp-texte); }
+
+/* ── Conclusion ──────────────────────────────────────────────────── */
+.ra-conclusion { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--lp-trame); }
+.ra-conclusion-titre { font-family: var(--font-display); font-size: 1.35rem; color: var(--lp-encre); margin: 0 0 0.75rem; }
+.ra-conclusion-liens { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.ra-conclusion-liens a {
+  display: inline-block;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--lp-trame);
+  color: var(--lp-accent);
+  text-decoration: none;
+}
+.ra-conclusion-liens a:hover { border-color: var(--lp-accent); }
+.ra-avertissement { margin-top: 1.5rem; font-size: 0.85rem; color: var(--lp-doux); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ra-stepper-barre > span { transition: none; }
+  .ra-document { transform: none; }
+}
+@media print {
+  .ra-stepper { display: none; }
+  .ra-hero { background: #fff; color: #000; }
+}
