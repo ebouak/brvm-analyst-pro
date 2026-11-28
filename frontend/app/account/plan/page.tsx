@@ -11,6 +11,8 @@ import { PlanClient, type PlanOption } from './PlanClient';
 import { produitsActifs } from '@/lib/billing/chariow/catalogue';
 import AchatChariow from '@/components/billing/AchatChariow';
 import SignalOffre from '@/components/crm/SignalOffre';
+import { RenouvellementCarte } from './RenouvellementCarte';
+import { etatRenouvellement } from '@/lib/billing/renouvellement';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Mon abonnement' };
@@ -79,6 +81,16 @@ export default async function Page(props: { searchParams: Promise<{ from?: strin
   const subStatus = sub?.status as string | undefined;
   const canSubscribe = !sub;
 
+  // Renouvellement assisté : proposé seulement à un abonnement payant actif (spec 2026-11-28).
+  const { data: renouv } =
+    subStatus === 'active'
+      ? await db.from('renouvellements').select('actif, pause_jusqu_au').eq('user_id', user.id).maybeSingle()
+      : { data: null };
+  const etatRenouv = etatRenouvellement(
+    renouv as { actif: boolean; pause_jusqu_au: string | null } | null,
+    new Date().toISOString().slice(0, 10),
+  );
+
   return (
     <div className="max-w-4xl mx-auto px-6 py-8 space-y-6">
       <SectionHeader title="Mon abonnement" subtitle="Votre formule et vos options Premium." />
@@ -110,6 +122,14 @@ export default async function Page(props: { searchParams: Promise<{ from?: strin
           </p>
         )}
       </div>
+
+      {subStatus === 'active' && (
+        <RenouvellementCarte
+          etat={etatRenouv}
+          echeance={(sub?.renews_at as string | null) ?? null}
+          pauseJusquAu={(renouv as { pause_jusqu_au: string | null } | null)?.pause_jusqu_au ?? null}
+        />
+      )}
 
       <SignalOffre page="/account/plan" />
       <p className="max-w-[65ch] text-sm text-muted">
