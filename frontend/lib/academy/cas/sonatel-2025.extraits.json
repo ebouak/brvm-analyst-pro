@@ -567,9 +567,9 @@
       "annotations": [
         {
           "id": "att-cp",
-          "x": 0.93,
+          "x": 0,
           "y": 33.58,
-          "largeur": 17.77,
+          "largeur": 100,
           "hauteur": 12.26,
           "donnee": [
             "bilan_passif",
@@ -581,9 +581,9 @@
         },
         {
           "id": "att-actif",
-          "x": 0.93,
+          "x": 0,
           "y": 51.23,
-          "largeur": 10.96,
+          "largeur": 100,
           "hauteur": 12.26,
           "donnee": [
             "bilan_actif",
@@ -595,9 +595,9 @@
         },
         {
           "id": "att-ca",
-          "x": 0.93,
+          "x": 0,
           "y": 68.87,
-          "largeur": 17.02,
+          "largeur": 100,
           "hauteur": 12.26,
           "donnee": [
             "compte_de_resultat",

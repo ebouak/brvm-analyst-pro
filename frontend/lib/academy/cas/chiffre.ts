@@ -18,9 +18,17 @@ export interface Chiffre {
   categorie: CategorieChiffre;
   exercice?: string;
   perimetre?: string;
+  /** Décimales affichées (0 par défaut). */
+  decimales?: number;
 }
 
 /** « 1 923 122 M FCFA », « 10 % » : espaces insécables, jamais de retour à la ligne dans le chiffre. */
-export function formaterChiffre(c: Pick<Chiffre, 'valeur' | 'unite'>): string {
-  return `${fmtNumber(c.valeur)} ${c.unite}`;
+export function formaterChiffre(c: Pick<Chiffre, 'valeur' | 'unite' | 'decimales'>): string {
+  return `${fmtNumber(c.valeur, c.decimales ?? 0)} ${c.unite}`;
+}
+
+/** Même chose avec le signe toujours écrit (« +8,3 % », « −273,5 Md FCFA ») : le sens ne repose pas sur la couleur. */
+export function formaterSigne(c: Pick<Chiffre, 'valeur' | 'unite' | 'decimales'>): string {
+  const signe = c.valeur > 0 ? '+' : c.valeur < 0 ? '−' : '';
+  return `${signe}${formaterChiffre({ ...c, valeur: Math.abs(c.valeur) })}`;
 }

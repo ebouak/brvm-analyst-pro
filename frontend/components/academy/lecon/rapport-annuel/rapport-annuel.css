@@ -185,3 +185,7 @@
   .ra-stepper { display: none; }
   .ra-hero { background: #fff; color: #000; }
 }
+
+/* ── Tableaux 2025 / 2024 (phase 3) : en-tête souligné, chiffres alignés ─ */
+.lp.ra .lp-table thead th { border-bottom: 2px solid var(--ra-nuit); color: var(--lp-encre); }
+.lp.ra .lp-table .lp-num { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; }

@@ -66,3 +66,33 @@ export const RESSOURCES_WESTBOURSE: readonly { titre: string; description: strin
     nature: 'Sur WestBourse',
   },
 ];
+
+/** Phase 3 — graphiques. Aucun chiffre : les valeurs viennent de lib/academy/cas/derivations.ts. */
+export const GRAPHIQUES = {
+  reperesResultat: 'Les repères du compte de résultat',
+  cascadeResultat: 'Du chiffre d’affaires au résultat net',
+  reperesBilan: 'Les repères du bilan',
+  bilan: 'Le bilan à l’échelle : ce que le groupe possède, et qui le finance',
+  cascadeFlux: 'De la trésorerie d’ouverture à celle de clôture',
+  dividende: 'Le dividende proposé au titre de l’exercice 2025',
+};
+
+export const NOTE_ARRONDI =
+  'Le communiqué arrondit chaque ligne au million de FCFA : la somme des lignes s’écarte du total publié de';
+
+export const LEGENDE_GRAPHIQUES =
+  'Chiffres du communiqué de résultats de Sonatel, en milliards de FCFA. Les lignes « Calculé par WestBourse » sont déduites des lignes publiées.';
+
+export const NOTE_DIVIDENDE =
+  'Le dividende se vote sur les comptes de Sonatel SA. Le taux de distribution le rapporte ici au résultat part du groupe consolidé : c’est un repère de lecture, pas le calcul de l’assemblée.';
+
+export const LIBELLES_DIVIDENDE = {
+  brut: 'Dividende brut par action d’avant le fractionnement',
+  retenue: 'Retenue à la source',
+  net: 'Dividende net par action d’avant le fractionnement',
+  brutApres: 'Brut, par action d’après le fractionnement',
+  netApres: 'Net, par action d’après le fractionnement',
+  total: 'Montant total distribué',
+  taux: 'Taux de distribution',
+  reliquat: 'Report en réserves',
+};
