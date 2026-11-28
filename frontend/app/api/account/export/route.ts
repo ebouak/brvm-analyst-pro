@@ -163,6 +163,12 @@ export async function GET() {
   // l'export reste complet pour le reste.
   const whatsappLiaisons = await supabase.from('whatsapp_liaisons').select('chat_id, telephone, lie_le').eq('user_id', user.id);
 
+  // Renouvellement assisté (0282) : état et raisons de départ, lus serveur, filtrés sur le compte.
+  const [renouvellement, renouvellementEvenements] = await Promise.all([
+    sbSec.from('renouvellements').select('actif, formule, pause_jusqu_au, reprise_envoyee_le, active_le, modifie_le').eq('user_id', user.id),
+    sbSec.from('renouvellement_evenements').select('type, raison, commentaire, formule, created_at').eq('user_id', user.id).order('created_at', { ascending: false }),
+  ]);
+
   const payload = {
     exported_at: new Date().toISOString(),
     account: {
@@ -210,6 +216,8 @@ export async function GET() {
     // valeurs ont été adressées, quand et par quel canal. Donnée personnelle
     // liée au compte, rétention 90 jours — elle relève du droit d'accès.
     dossier_envois: dossierEnvois.data ?? [],
+    renouvellement: renouvellement.data ?? [],
+    renouvellement_evenements: renouvellementEvenements.data ?? [],
     formation_inscriptions: formationInscriptions.data ?? [],
     emails_bienvenue: emailsBienvenue.data ?? [],
     user_entitlements: userEntitlements.data ?? [],
