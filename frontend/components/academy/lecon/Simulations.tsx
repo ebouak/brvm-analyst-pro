@@ -78,7 +78,7 @@ function Reinvestissement({ sim }: { sim: Extract<Simulation, { type: 'reinvesti
       </div>
       <p className="lp-note">Axe vertical : revenu de dividendes de l’année, en milliers de FCFA.</p>
 
-      <div className="lp-table-wrap lp-bloc">
+      <div className="lp-table-wrap lp-bloc" role="region" tabIndex={0} aria-label="Tableau, défilable">
         <table className="lp-table">
           <caption className="sr-only">Détail de la simulation, année par année</caption>
           <thead>

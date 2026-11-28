@@ -172,7 +172,7 @@ export default function SimulateurTechnique({ sim }: { sim: Sim }) {
       {calc && !calc.ok && <p className="lp-alerte-texte" role="status">{calc.message}</p>}
 
       {calc && calc.ok && 'lignes' in calc.r && (
-        <div className="lp-table-wrap">
+        <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
           <table className="lp-table">
             <caption className="sr-only">Variation du cours selon l’horizon</caption>
             <thead><tr><th scope="col">Horizon</th><th scope="col">Depuis la séance du</th><th scope="col" className="lp-num">Variation</th></tr></thead>

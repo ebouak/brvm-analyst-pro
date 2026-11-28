@@ -58,7 +58,7 @@ export default function AtelierRsi({ sim }: { sim: Sim }) {
         </div>
       </div>
 
-      <div className="lp-table-wrap">
+      <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau de calcul, défilable">
         <table className="lp-table lp-saisie-cours">
           <caption className="sr-only">Clôtures modifiables, variations, moyennes lissées et RSI à chaque séance</caption>
           <thead>

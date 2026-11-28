@@ -144,7 +144,7 @@ function Carnet({ sim }: { sim: Extract<Simulation, { type: 'carnet' }> }) {
       )}
 
       {pret && (
-        <div className="lp-table-wrap">
+        <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
           <table className="lp-table">
             <caption className="sr-only">Quantités proposées à la vente, par prix</caption>
             <thead>
@@ -229,7 +229,7 @@ function Carnet({ sim }: { sim: Extract<Simulation, { type: 'carnet' }> }) {
           <>
             <p className={`lp-verdict lp-verdict--${r.statut}`}>{r.explication}</p>
             {r.lignes.length > 0 && (
-              <div className="lp-table-wrap">
+              <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
                 <table className="lp-table">
                   <caption className="sr-only">Exécutions de votre ordre</caption>
                   <thead>
@@ -415,7 +415,7 @@ function Scenario({ sim }: { sim: Extract<Simulation, { type: 'scenario_baisse' 
 
       <div className="lp-resultat" aria-live="polite" aria-atomic="true">
         <p className="lp-verdict">{phrase}</p>
-        <div className="lp-table-wrap">
+        <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
           <table className="lp-table">
             <caption className="sr-only">Capital et revenu annuel avant et après le scénario</caption>
             <thead>

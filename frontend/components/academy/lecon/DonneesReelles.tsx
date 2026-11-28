@@ -58,7 +58,7 @@ export default function DonneesReelles({ donnees }: { donnees: DonneesSection | 
     return (
       <figure className="lp-figure">
         <Entete titre="Le même calcul, sur des valeurs de la BRVM" />
-        <div className="lp-table-wrap">
+        <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
           <table className="lp-table">
             <caption className="sr-only">Dernier dividende, cours et rendement de valeurs de la BRVM</caption>
             <thead>
@@ -112,7 +112,7 @@ export default function DonneesReelles({ donnees }: { donnees: DonneesSection | 
     return (
       <figure className="lp-figure">
         <Entete titre="Le prix d’une action, sur des valeurs de la BRVM" />
-        <div className="lp-table-wrap">
+        <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
           <table className="lp-table">
             <caption className="sr-only">Dernier cours de valeurs de la BRVM</caption>
             <thead>
@@ -152,7 +152,7 @@ export default function DonneesReelles({ donnees }: { donnees: DonneesSection | 
     return (
       <figure className="lp-figure">
         <Entete titre="Les ratios, calculés sur des valeurs de la BRVM" />
-        <div className="lp-table-wrap">
+        <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
           <table className="lp-table">
             <caption className="sr-only">BPA, PER, P/B et ROE de valeurs de la BRVM</caption>
             <thead>
@@ -199,7 +199,7 @@ export default function DonneesReelles({ donnees }: { donnees: DonneesSection | 
     return (
       <figure className="lp-figure">
         <Entete titre="Moyennes mobiles et RSI, sur des valeurs de la BRVM" />
-        <div className="lp-table-wrap">
+        <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
           <table className="lp-table">
             <caption className="sr-only">Cours, moyennes mobiles 20 et 50 séances et RSI 14 de valeurs de la BRVM</caption>
             <thead>
@@ -282,7 +282,7 @@ export default function DonneesReelles({ donnees }: { donnees: DonneesSection | 
   return (
     <figure className="lp-figure">
       <Entete titre={`Dividende par action, exercices ${exercices[0]} à ${exercices[exercices.length - 1]}`} />
-      <div className="lp-table-wrap">
+      <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
         <table className="lp-table">
           <caption className="sr-only">Historique des dividendes par action de valeurs de la BRVM</caption>
           <thead>

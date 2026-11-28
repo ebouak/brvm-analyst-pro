@@ -125,7 +125,8 @@
   font-weight: 600;
 }
 .fv-legende { margin-top: 0.9rem; font-size: 0.8rem; line-height: 1.5; color: var(--fv-doux); }
-.fv-legende a { color: var(--fv-accent); }
+/* Souligné : un lien dans un texte ne se distingue pas par la seule couleur (axe link-in-text-block). */
+.fv-legende a { color: var(--fv-accent); text-decoration: underline; text-underline-offset: 2px; }
 
 .fv-dialogue {
   width: min(96vw, 1200px);
