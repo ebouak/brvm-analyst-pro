@@ -213,6 +213,7 @@ export const REGISTRE: EntreeNav[] = [
   { chemin: '/profil', libelle: 'Mon profil', parent: '/parametres/compte', statut: 'secondaire', raison: COMPTE },
   { chemin: '/account/plan', libelle: 'Mon abonnement', parent: '/parametres/compte', statut: 'secondaire', raison: COMPTE },
   { chemin: '/account/billing', libelle: 'Facturation', parent: '/parametres/compte', statut: 'secondaire', raison: COMPTE },
+  { chemin: '/account/renouvellement/arreter', libelle: 'Arrêter le renouvellement', parent: '/account/plan', statut: 'secondaire', raison: COMPTE },
   { chemin: '/account/security', libelle: 'Sécurité', parent: '/parametres/compte', statut: 'secondaire', raison: COMPTE },
   { chemin: '/account/security/verify', libelle: 'Vérification', parent: '/account/security', statut: 'parcours', raison: 'étape de double authentification' },
   { chemin: '/account/achats', libelle: 'Mes achats', parent: '/parametres/compte', statut: 'secondaire', raison: COMPTE },
