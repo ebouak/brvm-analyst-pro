@@ -1,108 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Lesson, Section } from '@/lib/academy/types';
-import { CATEGORIE_LABEL, libelleSection, type Categorie } from '@/lib/academy/types';
+import type { Lesson } from '@/lib/academy/types';
+import { CATEGORIE_LABEL, type Categorie } from '@/lib/academy/types';
 import type { PublicExercise } from '@/lib/academy/exercises';
 import QcmBlock from './QcmBlock';
 import LessonChart from './LessonChart';
 import ExerciseBlock from './ExerciseBlock';
-import { ChiffresCles, Encadres, Flux, Formules, Frise, Points, Tableau, Texte } from './lecon/Blocs';
+import { Texte } from './lecon/Blocs';
 import { badgeNouveaute } from '@/lib/academy/nouveaute';
-import SimulationLecon from './lecon/Simulations';
-import DonneesReelles from './lecon/DonneesReelles';
-import Illustration from './lecon/Illustration';
 import Lecon7RisquesExperience from './lecon/risques/Lecon7RisquesExperience';
+import Lecon1RapportAnnuelExperience from './lecon/rapport-annuel/Lecon1RapportAnnuelExperience';
+import SectionLecon from './lecon/SectionLecon';
 import type { DonneesSection } from '@/lib/academy/donneesServer';
 import './lecon/lecon.css';
-
-function role(s: Section): string | null {
-  if (s.type === 'piege' || s.type === 'retenir' || (s.type === 'cas' && s.reel)) return libelleSection(s);
-  return null;
-}
-
-function SectionLecon({ s, i, donnees }: { s: Section; i: number; donnees?: DonneesSection | null }) {
-  const largeFrise = s.etapes.length > 0 && s.etapes_style === 'frise';
-  return (
-    <section className={`lp-section lp-large lp-section--${s.type}`} aria-labelledby={`lp-s${i}`}>
-      <div className="lp-col">
-        <h2 id={`lp-s${i}`} className="lp-h2">
-          {s.titre}
-          {role(s) && <span className="lp-role">{role(s)}</span>}
-        </h2>
-      </div>
-      <div className="lp-col lp-corps">
-        <Texte contenu={s.contenu} />
-      </div>
-
-      {s.flux.length > 0 && (
-        <div className="lp-bloc">
-          <Flux etapes={s.flux} titre={s.titre} />
-        </div>
-      )}
-      {s.illustration && (
-        <div className="lp-bloc lp-large">
-          <Illustration illustration={s.illustration} />
-        </div>
-      )}
-      {s.formules.length > 0 && (
-        <div className="lp-bloc lp-col">
-          <Formules formules={s.formules} />
-        </div>
-      )}
-      {s.stats.length > 0 && (
-        <div className="lp-bloc lp-col">
-          <ChiffresCles stats={s.stats} />
-        </div>
-      )}
-      {s.simulation && (
-        <div className="lp-bloc">
-          <SimulationLecon sim={s.simulation} />
-        </div>
-      )}
-      {s.simulations.map((sm, k) => (
-        <div key={k} className="lp-bloc">
-          <SimulationLecon sim={sm} />
-        </div>
-      ))}
-      {s.donnees_reelles && (
-        <div className="lp-bloc">
-          <DonneesReelles donnees={donnees} />
-        </div>
-      )}
-      {s.tableau && (
-        <div className="lp-bloc lp-col">
-          <Tableau tableau={s.tableau} />
-        </div>
-      )}
-      {s.tableaux.map((t, k) => (
-        <div key={`t${k}`} className="lp-bloc lp-col">
-          <Tableau tableau={t} />
-        </div>
-      ))}
-      {s.graphiques.map((g, k) => (
-        <div key={`g${k}`} className="lp-bloc">
-          <LessonChart chart={g} variant="slide" />
-        </div>
-      ))}
-      {s.etapes.length > 0 && (
-        <div className={`lp-bloc ${largeFrise ? 'lp-large' : 'lp-col'}`}>
-          <Frise etapes={s.etapes} style={s.etapes_style} />
-        </div>
-      )}
-      {s.points.length > 0 && (
-        <div className="lp-bloc lp-col lp-corps">
-          <Points points={s.points} />
-        </div>
-      )}
-      {s.encadres.length > 0 && (
-        <div className="lp-bloc lp-col">
-          <Encadres encadres={s.encadres} />
-        </div>
-      )}
-    </section>
-  );
-}
 
 export default function LessonContent({
   lesson,
@@ -129,7 +40,7 @@ export default function LessonContent({
   const [scrollPct, setScrollPct] = useState(0);
 
   useEffect(() => {
-    if (lesson.experience === 'risques') return;
+    if (lesson.experience === 'risques' || lesson.experience === 'rapport-annuel') return;
     const update = () => {
       const el = articleRef.current;
       if (!el) return;
@@ -154,6 +65,28 @@ export default function LessonContent({
   if (lesson.experience === 'risques') {
     return (
       <Lecon7RisquesExperience
+        lesson={lesson}
+        quizPassed={quizPassed}
+        onQuizAnswer={onQuizAnswer}
+        exerciseSlot={
+          exercise ? (
+            <ExerciseBlock
+              exercise={exercise}
+              courseId={courseId}
+              lessonIdx={lessonIdx}
+              alreadyPassed={exercicePassed}
+              onResult={onExerciseResult}
+            />
+          ) : undefined
+        }
+        donnees={donnees}
+      />
+    );
+  }
+
+  if (lesson.experience === 'rapport-annuel') {
+    return (
+      <Lecon1RapportAnnuelExperience
         lesson={lesson}
         quizPassed={quizPassed}
         onQuizAnswer={onQuizAnswer}
