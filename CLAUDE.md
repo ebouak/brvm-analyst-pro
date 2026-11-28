@@ -1914,6 +1914,47 @@ préalable requis : le contenu n'utilise que des blocs déjà acceptés par le s
   des quatre offres (352,13) moins les trois autres. Exemples de valorisation sur une
   banque FICTIVE. Les cours après IPO sont lus en base (`donnees_reelles` vue `cours`).
 
+### Ajouts (passage 2026-11-28) — Leçon 1 premium « Lire un rapport annuel » (cas Sonatel 2025)
+
+Spec `docs/superpowers/specs/2026-11-28-academy-lecon1-premium-design.md`, plans
+`docs/superpowers/plans/2026-11-28-academy-lecon1-premium-phase1.md` et `-phase2.md`.
+PR #427 à #431. Migration `0283` **appliquée** (pose `experience: 'rapport-annuel'` sur la
+leçon d'index 8 du Niveau 2 ; à appliquer APRÈS déploiement, sinon le cours est illisible).
+
+- **Expérience dédiée** sur le modèle de la Leçon 7 (`LessonContent` aiguille).
+  Le texte de la base est rendu EN ENTIER via `SectionLecon` (sorti de `LessonContent`) ;
+  les composants passent par des **emplacements optionnels** (`slots` : points, étapes,
+  avant/après les blocs). Rattachement par index ET titre (`ancres.ts`) : un titre retouché
+  rend la section en rendu standard, jamais un texte perdu.
+- **Documents authentiques** : `scripts/academy/extraits_sonatel_2025.py` (PyMuPDF,
+  `python -P`) télécharge le communiqué officiel, vérifie son SHA-256, recadre 10 extraits,
+  calcule chaque zone d'annotation DANS le PDF et compare le chiffre imprimé à
+  `sonatel-2025.json` (36 annotations ; un écart arrête tout). Il écrit
+  `lib/academy/cas/sonatel-2025.extraits.json` (généré, ne pas éditer). Aucune signature ni
+  nom d'associé. C'est un **communiqué**, pas le rapport annuel : la page le dit.
+- **Chiffres** : `lib/academy/cas/derivations.ts` (pur, testé). Chaque chiffre porte une
+  étiquette publié / calculé / exemple. Trois **arrondis du communiqué** sont montrés, jamais
+  absorbés (flux +1 M, résultat −1 M, capitaux propres part du groupe + minoritaires = total
+  − 1 M). Test de **traçabilité** : tout chiffre affiché (`tabular`) doit venir de la source
+  ou d'un calcul testé. Les mots (`sonatel2025Textes.ts`, `editorial.ts`) ne contiennent
+  aucun chiffre (test) ; les mises en situation injectent les valeurs par `{clés}`.
+- **Composants réutilisables** `components/academy/premium/` (bandeau, navigation collante,
+  objectifs, frise, mises en situation, bibliothèque, fiche mémo) et `finance/` (visionneuse
+  annotée avec zoom `<dialog>`, cartes, indicateurs, cascade, bilan à l'échelle, dividende,
+  simulateur, étiquette). Graphiques en listes lisibles, barres décoratives, pas de Recharts.
+- ⚠️ **Raccourci ← / → du lecteur** : il changeait de leçon depuis les onglets d'une
+  visionneuse. `lib/academy/raccourcis.ts` (testé) ignore désormais une touche déjà traitée,
+  avec modificateur, ou venue d'onglets / curseur / liste / dialogue ouvert.
+- ⚠️ **Impression isolée** : masquer le reste en `visibility: hidden` imprimait la fiche
+  puis des dizaines de pages blanches. La fiche mémo pose une COPIE dans `<body>` et passe
+  le reste en `display: none` le temps de l'impression.
+- ⚠️ **React 19 précharge toute image non différée** : l'image du zoom n'existe que
+  dialogue ouvert (sinon ≈ 150 ko par visionneuse dès l'ouverture de la page).
+- Tableaux défilants des leçons (`.lp-table-wrap`, toutes leçons) : région focalisable et
+  nommée (axe `scrollable-region-focusable`). Audit axe WCAG A/AA de la leçon : 0 violation
+  (mesuré avec « réduire les animations » : l'animation au défilement fausse le contraste
+  mesuré en cours d'entrée).
+
 ## 9. Bugs connus / limites
 
 - **Calibrage scraping requis** : les sélecteurs CSS et noms de contrôles

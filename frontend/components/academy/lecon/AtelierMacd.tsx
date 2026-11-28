@@ -49,7 +49,7 @@ export default function AtelierMacd({ sim }: { sim: Sim }) {
       </div>
       {sim.consigne && <p className="lp-note lp-note--haut">{sim.consigne}</p>}
 
-      <div className="lp-table-wrap">
+      <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau de calcul, défilable">
         <table className="lp-table lp-saisie-cours">
           <caption className="sr-only">Clôtures modifiables et composantes du MACD calculées séance par séance</caption>
           <thead>

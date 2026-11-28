@@ -14,6 +14,7 @@ import SlideDeck from './SlideDeck';
 import FicheRevision from './FicheRevision';
 import LessonVideo from './LessonVideo';
 import BadgeNouveaute from './BadgeNouveaute';
+import { flecheChangeDeLecon } from '@/lib/academy/raccourcis';
 
 const DAILY_GOAL_KEY = 'wb_academy_daily_goal';
 const DAILY_OPTIONS = [1, 2, 3] as const;
@@ -108,10 +109,17 @@ export default function AcademyShell({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable) return;
-      if (e.key === 'ArrowRight' && !freeTrial) goTo(idx + 1);
-      if (e.key === 'ArrowLeft' && !freeTrial) goTo(idx - 1);
+      if (freeTrial) return;
+      const sens = flecheChangeDeLecon({
+        key: e.key,
+        defaultPrevented: e.defaultPrevented,
+        altKey: e.altKey,
+        ctrlKey: e.ctrlKey,
+        metaKey: e.metaKey,
+        target: e.target as HTMLElement | null,
+      });
+      if (sens === 'suivante') goTo(idx + 1);
+      if (sens === 'precedente') goTo(idx - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

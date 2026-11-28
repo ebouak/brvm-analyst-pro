@@ -145,7 +145,9 @@ export function Tableau({ tableau }: { tableau: NonNullable<Section['tableau']> 
   );
   return (
     <div>
-      <div className="lp-table-wrap">
+      {/* Défilable sur mobile : une région focalisable et nommée, sinon les colonnes
+          masquées sont inaccessibles au clavier (axe scrollable-region-focusable). */}
+      <div className="lp-table-wrap" role="region" tabIndex={0} aria-label={`Tableau : ${tableau.colonnes.join(', ')}`}>
         <table className="lp-table">
           <thead>
             <tr>

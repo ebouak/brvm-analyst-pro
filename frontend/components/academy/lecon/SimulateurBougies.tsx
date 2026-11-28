@@ -220,7 +220,7 @@ function Atelier({ sim }: { sim: SimAtelier }) {
         <span className="lp-badge">Simulation pédagogique</span>
       </div>
       {sim.consigne && <p className="lp-note lp-note--haut">{sim.consigne}</p>}
-      <div className="lp-table-wrap">
+      <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
         <table className="lp-table lp-saisie-bougies">
           <caption className="sr-only">Prix de chaque bougie, modifiables</caption>
           <thead>

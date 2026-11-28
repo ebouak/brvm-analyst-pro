@@ -685,7 +685,7 @@ function RendementNet({ sim }: { sim: Extract<Simulation, { type: 'rendement_net
       </Grille>
       <Resultat calc={calc}>
         {calc.ok && (
-          <div className="lp-table-wrap">
+          <div className="lp-table-wrap" role="region" tabIndex={0} aria-label="Tableau, défilable">
             <table className="lp-table">
               <caption className="sr-only">Dividende net et rendement net selon le pays de la société</caption>
               <thead>
