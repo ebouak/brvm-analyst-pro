@@ -7,6 +7,7 @@ import SeanceSite, { calculerSeanceSite } from './seance-site';
 import Ecosysteme, { calculerEcosysteme } from './ecosysteme';
 import Canaux, { calculerCanaux } from './canaux';
 import AcademyLecon, { calculerLecon } from './academy-lecon';
+import AcademyPresentateur, { calculerPresentateur } from './academy-presentateur';
 import Etudiants, { calculerEtudiants } from './etudiants';
 
 // 16 s × 30 fps = 480 frames (intro 75 + 4 écrans × 83 + outro 72 = 479 ≤ 480)
@@ -104,6 +105,18 @@ export function RemotionRoot() {
         height={1080}
         defaultProps={{ lecon: 'n1-l1', section: null, plan: null }}
         calculateMetadata={calculerLecon}
+      />
+      {/* Leçon Academy présentée : présentatrice dans un coin carré, micro de
+          studio, halo qui suit la voix réelle. --props='{"lecon":"n2-l1"}'. */}
+      <Composition
+        id="academy-presentateur"
+        component={AcademyPresentateur}
+        durationInFrames={300}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ lecon: 'n2-l1', plan: null, extraits: null }}
+        calculateMetadata={calculerPresentateur}
       />
       {/* Deux présentations pour les étudiants (2026-11-18), verticales, voix off
           et sous-titres mot à mot. Durée dérivée des pistes de voix

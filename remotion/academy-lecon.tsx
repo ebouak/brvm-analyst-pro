@@ -33,8 +33,8 @@ import { C, FPS, Logo, t } from './ecosysteme';
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type SceneA = { id: string; gabarit: string; voix: string; [k: string]: any };
-type Section = { n: number; type: string; titre: string; scenes: SceneA[] };
+export type SceneA = { id: string; gabarit: string; voix: string; [k: string]: any };
+export type Section = { n: number; type: string; titre: string; scenes: SceneA[] };
 export type PlanLecon = {
   id: string;
   cours: string;
@@ -45,10 +45,10 @@ export type PlanLecon = {
 };
 type Props = { lecon: string; section: number | null; plan: PlanLecon | null };
 
-const RESPIRATION = 0.7;
-const QUEUE_FIN = 45;
+export const RESPIRATION = 0.7;
+export const QUEUE_FIN = 45;
 
-const dureeScene = (plan: PlanLecon, s: SceneA) =>
+export const dureeScene = (plan: PlanLecon, s: SceneA) =>
   Math.ceil((plan.durees[s.id] + RESPIRATION + (s.gabarit === 'chapitre' ? 0.6 : 0)) * FPS) + (s.gabarit === 'fin' ? QUEUE_FIN : 0);
 
 const scenesRendues = (plan: PlanLecon, section: number | null) =>
@@ -61,7 +61,7 @@ export const calculerLecon: CalculateMetadataFunction<Props> = async ({ props })
 };
 
 /** Teinte et libellé par type de section, comme les badges de la page de leçon. */
-const TYPES: Record<string, { label: string; teinte: string }> = {
+export const TYPES: Record<string, { label: string; teinte: string }> = {
   intro: { label: 'Introduction', teinte: C.cyan },
   definition: { label: 'Définition', teinte: C.cyan },
   importance: { label: 'Pourquoi c’est important', teinte: '#F0B23A' },
@@ -75,10 +75,10 @@ const ROUGE = '#ff6b6b';
 
 const entier = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const alea = (i: number) => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
-const asset = (chemin: string) => staticFile(`academy/_assets/${chemin}`);
+export const asset = (chemin: string) => staticFile(`academy/_assets/${chemin}`);
 
 /** Instant (en images) où la voix prononce la n-ième occurrence de `mot`. */
-function quand(s: SceneA, dv: number, mot: string, n = 0, avance = 4): number {
+export function quand(s: SceneA, dv: number, mot: string, n = 0, avance = 4): number {
   const v = s.voix.toLowerCase();
   let i = -1;
   for (let k = 0; k <= n; k++) { i = v.indexOf(mot.toLowerCase(), i + 1); if (i < 0) return 6; }
@@ -86,7 +86,7 @@ function quand(s: SceneA, dv: number, mot: string, n = 0, avance = 4): number {
 }
 
 // ── Ambiance : aurore, grille en perspective, particules, balayage ─────────
-function Ambiance({ teinte }: { teinte: string }) {
+export function Ambiance({ teinte }: { teinte: string }) {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: C.fond, overflow: 'hidden' }}>
@@ -105,7 +105,7 @@ function Ambiance({ teinte }: { teinte: string }) {
   );
 }
 
-function Balayage({ teinte }: { teinte: string }) {
+export function Balayage({ teinte }: { teinte: string }) {
   const f = useCurrentFrame();
   if (f > 24) return null;
   const x = t(f, 0, 22, -900, 2300);
@@ -113,7 +113,7 @@ function Balayage({ teinte }: { teinte: string }) {
 }
 
 /** Entrée de scène : léger zoom arrière, flou dissipé ; sortie en fondu. */
-function Cadre({ duree, children }: { duree: number; children: React.ReactNode }) {
+export function Cadre({ duree, children }: { duree: number; children: React.ReactNode }) {
   const f = useCurrentFrame();
   const o = Math.min(t(f, 0, 12), t(f, duree - 10, duree, 1, 0));
   const z = 1.05 - 0.05 * t(f, 0, 24) + 0.012 * (f / Math.max(1, duree));
@@ -124,7 +124,7 @@ function Cadre({ duree, children }: { duree: number; children: React.ReactNode }
   );
 }
 
-function Habillage({ plan, sec, rang, nb, teinte, duree }: { plan: PlanLecon; sec: Section; rang: number; nb: number; teinte: string; duree: number }) {
+export function Habillage({ plan, sec, rang, nb, teinte, duree }: { plan: PlanLecon; sec: Section; rang: number; nb: number; teinte: string; duree: number }) {
   const f = useCurrentFrame();
   const sections = plan.sections.filter((x) => x.n > 0);
   const enCours = (rang + t(f, 0, duree)) / nb;
@@ -154,14 +154,14 @@ function Habillage({ plan, sec, rang, nb, teinte, duree }: { plan: PlanLecon; se
 }
 
 // ── Briques ─────────────────────────────────────────────────────────────────
-function Entre({ debut, children, dy = 36, style }: { debut: number; children: React.ReactNode; dy?: number; style?: React.CSSProperties }) {
+export function Entre({ debut, children, dy = 36, style }: { debut: number; children: React.ReactNode; dy?: number; style?: React.CSSProperties }) {
   const f = useCurrentFrame();
   const p = t(f, debut, debut + 16);
   return <div style={{ opacity: p, transform: `translateY(${(1 - p) * dy}px)`, filter: `blur(${(1 - p) * 8}px)`, ...style }}>{children}</div>;
 }
 
 /** Texte révélé mot par mot, chaque mot montant de derrière un masque. */
-function Mots({ texte, debut, pas = 3, barre, style }: { texte: string; debut: number; pas?: number; barre?: { mot: string; a: number }; style?: React.CSSProperties }) {
+export function Mots({ texte, debut, pas = 3, barre, style }: { texte: string; debut: number; pas?: number; barre?: { mot: string; a: number }; style?: React.CSSProperties }) {
   const f = useCurrentFrame();
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: '0.26em', ...style }}>
@@ -181,7 +181,7 @@ function Mots({ texte, debut, pas = 3, barre, style }: { texte: string; debut: n
   );
 }
 
-function Badge({ teinte, children, style }: { teinte: string; children: React.ReactNode; style?: React.CSSProperties }) {
+export function Badge({ teinte, children, style }: { teinte: string; children: React.ReactNode; style?: React.CSSProperties }) {
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12, padding: '10px 22px', borderRadius: 999, border: `1px solid ${teinte}99`, background: `${teinte}1c`, color: teinte, fontFamily: MONO, fontSize: 22, letterSpacing: '.22em', ...style }}>
       {children}
@@ -189,14 +189,14 @@ function Badge({ teinte, children, style }: { teinte: string; children: React.Re
   );
 }
 
-const panneau = (teinte: string, actif = true): React.CSSProperties => ({
+export const panneau = (teinte: string, actif = true): React.CSSProperties => ({
   borderRadius: 26,
   background: `linear-gradient(165deg, ${teinte}${actif ? '26' : '12'}, ${C.surface} 60%)`,
   border: `1px solid ${teinte}${actif ? '88' : '33'}`,
   boxShadow: actif ? `0 0 50px ${teinte}22, inset 0 1px 0 rgba(255,255,255,.06)` : 'none',
 });
 
-function LogoTuile({ chemin, taille = 72 }: { chemin: string; taille?: number }) {
+export function LogoTuile({ chemin, taille = 72 }: { chemin: string; taille?: number }) {
   return (
     <div style={{ width: taille, height: taille, borderRadius: taille * 0.22, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: taille * 0.1, boxShadow: '0 8px 24px rgba(0,0,0,.45)', flexShrink: 0 }}>
       <Img src={asset(chemin)} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
@@ -204,16 +204,16 @@ function LogoTuile({ chemin, taille = 72 }: { chemin: string; taille?: number })
   );
 }
 
-const Titre = ({ children, debut = 2 }: { children: React.ReactNode; debut?: number }) => (
+export const Titre = ({ children, debut = 2 }: { children: React.ReactNode; debut?: number }) => (
   <Entre debut={debut} style={{ position: 'absolute', top: 150, left: 90, right: 90 }}>
     <div style={{ fontFamily: SERIF, fontSize: 60, fontWeight: 600, lineHeight: 1.1 }}>{children}</div>
   </Entre>
 );
 
-type G = { s: SceneA; dv: number; teinte: string; plan: PlanLecon; sec: Section };
+export type G = { s: SceneA; dv: number; teinte: string; plan: PlanLecon; sec: Section };
 
 // ── Gabarits ────────────────────────────────────────────────────────────────
-function Ouverture({ s, plan, teinte }: G) {
+export function Ouverture({ s, plan, teinte }: G) {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const items: string[] = s.sommaire ?? [];
@@ -241,7 +241,7 @@ function Ouverture({ s, plan, teinte }: G) {
   );
 }
 
-function Chapitre({ s, dv, sec, teinte }: G) {
+export function Chapitre({ s, dv, sec, teinte }: G) {
   const f = useCurrentFrame();
   const type = TYPES[sec.type] ?? TYPES.definition;
   const num = String(sec.n).padStart(2, '0');
@@ -838,12 +838,12 @@ function Etapes({ s, dv, teinte }: G) {
 }
 
 /** Trois cartes : l'erreur au recto, le bon réflexe au verso. */
-function Pieges({ s, dv }: G) {
+export function Pieges({ s, dv }: G) {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const pieges: { erreur: string; detail: string; reflexe: string; mot: string }[] = s.pieges;
   return (
-    <div style={{ position: 'absolute', left: 90, right: 90, top: 160, bottom: 120, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 30, perspective: 1800 }}>
+    <div style={{ position: 'absolute', left: 90, right: 90, top: 160, bottom: 120, display: 'grid', gridTemplateColumns: `repeat(${pieges.length}, 1fr)`, gap: 30, perspective: 1800 }}>
       {pieges.map((p, i) => {
         const k = spring({ frame: f - quand(s, dv, p.mot), fps, config: { damping: 14, stiffness: 120 } });
         const tour = spring({ frame: f - quand(s, dv, 'bon réflexe', i), fps, config: { damping: 16, stiffness: 90 } });
@@ -961,7 +961,7 @@ function Secteurs({ s, dv }: G) {
   );
 }
 
-function Fin({ s, teinte }: G) {
+export function Fin({ s, teinte }: G) {
   const f = useCurrentFrame();
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 220px' }}>
@@ -972,7 +972,7 @@ function Fin({ s, teinte }: G) {
         <span style={{ fontFamily: MONO, fontSize: 34, letterSpacing: '.32em' }}>WESTBOURSE</span>
       </div>
       <Entre debut={70}><div style={{ fontSize: 22, color: C.sourd, marginTop: 34 }}>Contenu pédagogique · pas un conseil en investissement</div></Entre>
-      <Entre debut={76}><div style={{ fontSize: 19, color: C.sourd, marginTop: 10 }}>Chiffres de la leçon, recoupés avec la base WestBourse le 14.10.2026</div></Entre>
+      <Entre debut={76}><div style={{ fontSize: 19, color: C.sourd, marginTop: 10 }}>{s.recoupe ?? 'Chiffres de la leçon, recoupés avec la base WestBourse le 14.10.2026'}</div></Entre>
     </div>
   );
 }

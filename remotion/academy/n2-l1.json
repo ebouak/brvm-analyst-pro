@@ -1,0 +1,234 @@
+{
+  "_": "Niveau 2 · Leçon 1 « Lire un rapport annuel », format présentatrice (composition academy-presentateur). Chaque chiffre vient de la leçon publiée et de frontend/lib/academy/contenus/niveau2/sources/sonatel-2025.json (communiqué Sonatel du 16/02/2026, recoupé le 23/11/2026). Les zones des documents viennent du manifeste généré par scripts/academy/extraits_sonatel_2025.py.",
+  "voixTts": "fr-FR-VivienneMultilingualNeural",
+  "debitTts": "-6%",
+  "presentateur": {
+    "portrait": "video/capsule-module/logos/presentatrice-studio.png",
+    "role": "Votre professeure · WestBourse Academy"
+  },
+  "fichiers": [
+    "video/capsule-module/logos/presentatrice-studio.png",
+    "frontend/lib/academy/cas/sonatel-2025.extraits.json"
+  ],
+  "slug": "academy-niveau-2-fondamental",
+  "numero": 9,
+  "cours": "Niveau 2 — Analyse fondamentale",
+  "lecon": "Leçon 1",
+  "titreLecon": "Lire un rapport annuel",
+  "sections": [
+    {
+      "n": 0,
+      "type": "intro",
+      "titre": "Introduction",
+      "scenes": [
+        {
+          "id": "intro",
+          "gabarit": "ouverture",
+          "sommaire": [
+            "Les quatre pièces",
+            "Du chiffre d’affaires au résultat",
+            "L’ordre de lecture",
+            "Le compte de résultat de Sonatel",
+            "Le bilan",
+            "La trésorerie et le dividende",
+            "L’attestation des commissaires",
+            "Les pièges de lecture"
+          ],
+          "voix": "Bonjour, et bienvenue. Dans cette leçon, nous allons apprendre à lire un rapport annuel. Quatre documents, un ordre de lecture, puis les vrais comptes 2025 de Sonatel, ligne par ligne."
+        }
+      ]
+    },
+    {
+      "n": 1,
+      "type": "definition",
+      "titre": "Les quatre pièces d’un rapport annuel",
+      "scenes": [
+        { "id": "s1-chapitre", "gabarit": "chapitre", "voix": "Commençons par les quatre pièces d’un rapport annuel." },
+        {
+          "id": "s1-pieces",
+          "gabarit": "pieces",
+          "titre": "Quatre documents, quatre questions",
+          "pieces": [
+            { "titre": "Le bilan", "detail": "Ce que la société possède, et comment c’est financé.", "logo": "academy/documents/sonatel-2025/bilan-actif-vignette.webp", "mot": "bilan" },
+            { "titre": "Le compte de résultat", "detail": "Le film de l’année : du chiffre d’affaires au résultat net.", "logo": "academy/documents/sonatel-2025/compte-de-resultat-vignette.webp", "mot": "film" },
+            { "titre": "Le tableau des flux", "detail": "L’argent réellement entré et sorti.", "logo": "academy/documents/sonatel-2025/flux-activite-vignette.webp", "mot": "argent" },
+            { "titre": "Le rapport des commissaires", "detail": "Les comptes sont-ils certifiés, avec ou sans réserve ?", "logo": "academy/documents/sonatel-2025/attestation-titre-vignette.webp", "mot": "commissaires" }
+          ],
+          "voix": "Un rapport annuel tient en quatre pièces. Le bilan, une photographie de ce que la société possède et de la façon dont elle est financée. Le compte de résultat, c’est le film de l’année. Le tableau des flux de trésorerie montre l’argent réellement entré et sorti. Et le rapport des commissaires aux comptes dit si les comptes sont certifiés. Ce que vous voyez à l’écran, ce sont les vrais documents publiés par Sonatel."
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "type": "importance",
+      "titre": "Du chiffre d’affaires au résultat net",
+      "scenes": [
+        { "id": "s2-chapitre", "gabarit": "chapitre", "voix": "Deuxième étape : suivre le chemin du chiffre d’affaires jusqu’au bénéfice." },
+        {
+          "id": "s2-cascade",
+          "gabarit": "cascade",
+          "titre": "Sonatel, exercice 2025, en milliards de FCFA",
+          "etapes": [
+            { "libelle": "Chiffre d’affaires", "valeur": 1923.1, "nature": "total", "mot": "chiffre d’affaires atteint" },
+            { "libelle": "Charges et autres éléments d’exploitation (calcul WestBourse)", "valeur": -1253.3, "nature": "variation", "mot": "charges" },
+            { "libelle": "Résultat d’exploitation", "valeur": 669.8, "nature": "total", "mot": "il reste" },
+            { "libelle": "Résultat financier", "valeur": -20.8, "nature": "variation", "mot": "financier" },
+            { "libelle": "Impôt sur les sociétés", "valeur": -235.4, "nature": "variation", "mot": "impôt" },
+            { "libelle": "Résultat net consolidé", "valeur": 413.6, "nature": "total", "mot": "bout du chemin" }
+          ],
+          "note": "Communiqué Sonatel du 16 février 2026. Charges = chiffre d’affaires moins résultat d’exploitation (calcul WestBourse). Le communiqué arrondit chaque ligne au million : la somme s’écarte du résultat net publié d’un million de FCFA.",
+          "voix": "Prenons Sonatel en 2025. Le chiffre d’affaires atteint 1 923,1 milliards de francs CFA. On retire les charges d’exploitation, et il reste un résultat d’exploitation de 669,8 milliards. Viennent ensuite le résultat financier, puis l’impôt sur les sociétés. Au bout du chemin, le résultat net : 413,6 milliards. Un détail honnête : le communiqué arrondit chaque ligne au million, alors la somme s’écarte d’un million. Nous le disons plutôt que de le cacher."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "type": "cas",
+      "titre": "Un ordre de lecture en cinq étapes",
+      "scenes": [
+        {
+          "id": "s3-ordre",
+          "gabarit": "ordre",
+          "titre": "Lire dans le bon ordre",
+          "etapes": [
+            { "titre": "Le rapport des commissaires aux comptes", "detail": "Des comptes certifiés sans réserve sont le point de départ.", "mot": "commissaires" },
+            { "titre": "Le compte de résultat sur deux exercices", "detail": "Le résultat suit-il le chiffre d’affaires ?", "mot": "deux exercices" },
+            { "titre": "Le tableau des flux", "detail": "Le bénéfice devient-il de la trésorerie ?", "mot": "flux" },
+            { "titre": "Le bilan", "detail": "Fonds propres et dette évoluent-ils dans le bon sens ?", "mot": "bilan" },
+            { "titre": "L’affectation du résultat", "detail": "Quelle part est distribuée, quelle part est gardée.", "mot": "affectation" }
+          ],
+          "voix": "Lisez toujours dans le même ordre. D’abord le rapport des commissaires aux comptes : une réserve change tout le reste. Ensuite le compte de résultat, sur deux exercices côte à côte. Puis le tableau des flux. Puis le bilan. Et enfin l’affectation du résultat, qui dit ce que devient le bénéfice."
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "type": "cas",
+      "titre": "Le compte de résultat de Sonatel",
+      "scenes": [
+        { "id": "s4-chapitre", "gabarit": "chapitre", "voix": "Passons aux vrais comptes. Le compte de résultat de Sonatel pour 2025." },
+        {
+          "id": "s4-document",
+          "gabarit": "document",
+          "extrait": "compte-de-resultat",
+          "logo": "academy/documents/sonatel-2025/compte-de-resultat.webp",
+          "titre": "Compte de résultat consolidé, tel que publié",
+          "annotations": [
+            { "id": "cr-ca", "titre": "Chiffre d’affaires", "valeur": "1 923 122 M FCFA", "mot": "première ligne" },
+            { "id": "cr-exploitation", "titre": "Résultat d’exploitation", "valeur": "669 792 M FCFA", "mot": "plus bas" },
+            { "id": "cr-net", "titre": "Résultat net consolidé", "valeur": "413 588 M FCFA", "mot": "surligné" },
+            { "id": "cr-groupe", "titre": "Part du groupe", "valeur": "341 963 M FCFA", "mot": "actionnaires de sonatel" }
+          ],
+          "voix": "Voici le compte de résultat publié par Sonatel, en millions de francs CFA. Première ligne, le chiffre d’affaires : 1 923 122 millions. Plus bas, le résultat d’exploitation : 669 792 millions. Puis le résultat net de l’ensemble consolidé, surligné par la société elle-même : 413 588 millions. Attention, ce total comprend la part des minoritaires des filiales. Ce qui revient aux actionnaires de Sonatel, c’est la part du groupe : 341 963 millions."
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "type": "cas",
+      "titre": "Le bilan au 31 décembre 2025",
+      "scenes": [
+        {
+          "id": "s5-document",
+          "gabarit": "document",
+          "extrait": "bilan-passif",
+          "logo": "academy/documents/sonatel-2025/bilan-passif.webp",
+          "titre": "Bilan consolidé, côté passif",
+          "annotations": [
+            { "id": "cp-total", "titre": "Total des capitaux propres", "valeur": "1 399 263 M FCFA", "mot": "capitaux propres" },
+            { "id": "dettes-fin-nc", "titre": "Dettes financières à plus d’un an", "valeur": "232 660 M FCFA", "mot": "plus d’un an" },
+            { "id": "dettes-fin-c", "titre": "Dettes financières à moins d’un an", "valeur": "170 026 M FCFA", "mot": "moins d’un an" },
+            { "id": "passif-total", "titre": "Total du bilan", "valeur": "3 270 175 M FCFA", "mot": "total du bilan" }
+          ],
+          "voix": "Le bilan, côté passif, dit qui finance le groupe. Les capitaux propres totalisent 1 399 263 millions. Les dettes financières se lisent sur deux lignes : à plus d’un an, 232 660 millions, et à moins d’un an, 170 026 millions. Enfin, le total du bilan : 3 270 175 millions, exactement égal au total de l’actif."
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "type": "cas",
+      "titre": "Du bénéfice à la trésorerie, puis au dividende",
+      "scenes": [
+        {
+          "id": "s6-cascade",
+          "gabarit": "cascade",
+          "titre": "Trésorerie de Sonatel en 2025, en milliards de FCFA",
+          "etapes": [
+            { "libelle": "Trésorerie à l’ouverture", "valeur": 460.4, "nature": "total", "mot": "part de" },
+            { "libelle": "Activités d’exploitation", "valeur": 681.6, "nature": "variation", "mot": "activité" },
+            { "libelle": "Activités d’investissement", "valeur": -273.5, "nature": "variation", "mot": "investissements" },
+            { "libelle": "Activités de financement", "valeur": -298.0, "nature": "variation", "mot": "financement" },
+            { "libelle": "Effet des taux de change", "valeur": -34.4, "nature": "variation", "mot": "change" },
+            { "libelle": "Trésorerie à la clôture", "valeur": 536.1, "nature": "total", "mot": "clôture" }
+          ],
+          "note": "Tableau des flux de trésorerie du communiqué Sonatel. Le communiqué arrondit au million : ouverture plus flux donne la clôture publiée à un million près.",
+          "voix": "Un bénéfice n’est pas encore de l’argent. En 2025, la trésorerie de Sonatel part de 460,4 milliards. L’activité rapporte 681,6 milliards. Les investissements en consomment 273,5. Le financement, dividendes compris, 298. Le change retire 34,4 milliards. On arrive à 536,1 milliards à la clôture."
+        },
+        {
+          "id": "s6-dividende",
+          "gabarit": "document",
+          "extrait": "affectation",
+          "logo": "academy/documents/sonatel-2025/affectation.webp",
+          "titre": "Projet de résolution : affectation du résultat",
+          "annotations": [
+            { "id": "div-brut", "titre": "Dividende brut par action", "valeur": "1 933 FCFA", "mot": "bruts" },
+            { "id": "div-retenue", "titre": "Retenue à la source", "valeur": "10 %", "mot": "retenue" },
+            { "id": "div-net", "titre": "Dividende net par action", "valeur": "1 740 FCFA", "mot": "nets" },
+            { "id": "div-reliquat", "titre": "Mis en réserves", "valeur": "53,3 Md FCFA", "mot": "réserves" }
+          ],
+          "voix": "Et le dividende ? Le projet de résolution propose 1 933 francs CFA bruts par action. Après la retenue à la source de dix pour cent, cela fait 1 740 francs nets. Attention : ces montants sont exprimés par action d’avant le fractionnement d’octobre 2026. Le reste du bénéfice de Sonatel SA, 53,3 milliards, est mis en réserves."
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "type": "cas",
+      "titre": "Ce que dit l’attestation des commissaires",
+      "scenes": [
+        {
+          "id": "s7-document",
+          "gabarit": "document",
+          "extrait": "attestation-conclusion",
+          "logo": "academy/documents/sonatel-2025/attestation-conclusion.webp",
+          "titre": "Attestation des commissaires aux comptes",
+          "annotations": [
+            { "id": "att-conclusion", "titre": "La conclusion", "valeur": "Aucune anomalie significative", "mot": "conclusion" }
+          ],
+          "voix": "Revenons au premier document de notre ordre de lecture : l’attestation des commissaires aux comptes. Leur conclusion : aucune anomalie significative relevée. Lisez ce texte exactement. C’est une attestation sur les informations publiées, pas le rapport de certification complet, qui accompagne le rapport annuel avec ses notes."
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "type": "piege",
+      "titre": "Les pièges de lecture",
+      "scenes": [
+        {
+          "id": "s8-pieges",
+          "gabarit": "pieges",
+          "pieges": [
+            { "erreur": "Confondre provisoire et définitif", "detail": "Des états « provisoires » peuvent encore changer.", "reflexe": "Lire la mention en tête du document.", "mot": "provisoire" },
+            { "erreur": "Prendre l’exceptionnel pour une tendance", "detail": "Une cession gonfle le résultat d’une seule année.", "reflexe": "Regarder le résultat d’exploitation.", "mot": "exceptionnel" },
+            { "erreur": "Comparer des périmètres différents", "detail": "Comptes sociaux et consolidés ne se comparent pas.", "reflexe": "Lire le titre exact du document.", "mot": "périmètres" },
+            { "erreur": "Oublier l’unité", "detail": "Millions, FCFA, devise : tout change d’échelle.", "reflexe": "Lire l’unité sous le titre du tableau.", "mot": "unité" }
+          ],
+          "voix": "Quatre pièges guettent le lecteur. Confondre provisoire et définitif : le bon réflexe, lire la mention en tête du document. Prendre un résultat exceptionnel pour une tendance : le bon réflexe, regarder le résultat d’exploitation. Comparer des périmètres différents : le bon réflexe, lire le titre exact du document. Et oublier l’unité : le bon réflexe, la lire sous le titre du tableau."
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "type": "retenir",
+      "titre": "L’essentiel",
+      "scenes": [
+        {
+          "id": "fin",
+          "gabarit": "fin",
+          "retenir": "Certifiés ? Courants ? Encaissés ? Bien financés ? Quatre questions, dans l’ordre.",
+          "recoupe": "Chiffres du communiqué de résultats de Sonatel (16 février 2026), recoupés avec la base WestBourse le 23.11.2026",
+          "voix": "Retenez quatre questions, dans l’ordre. Les comptes sont-ils certifiés sans réserve ? Le résultat vient-il de l’activité courante ? Devient-il de la trésorerie ? Les fonds propres et la dette évoluent-ils dans le bon sens ? À vous de jouer, avec les comptes de votre prochaine société. Ceci n’est pas un conseil en investissement."
+        }
+      ]
+    }
+  ]
+}
