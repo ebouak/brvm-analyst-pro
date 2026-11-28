@@ -1,0 +1,228 @@
+/**
+ * Composants financiers des leçons premium (visionneuse, cartes, étiquettes,
+ * ressources). Ils lisent les jetons de la surface de leçon (.lp, .ra) avec repli,
+ * pour rester réutilisables hors de la Leçon 1. Contrastes : texte d'accent
+ * #0a6f83, doré #8a6a12, gris #5d6b7d sur blanc (tous ≥ 4,5:1).
+ */
+.fv {
+  --fv-accent: var(--lp-accent, #0a6f83);
+  --fv-encre: var(--lp-encre, #0f1f33);
+  --fv-texte: var(--lp-texte, #2b3a4d);
+  --fv-doux: var(--lp-doux, #5d6b7d);
+  --fv-trame: var(--lp-trame, #dfe6ea);
+  --fv-surligne: var(--ra-turquoise, #16c7bd);
+  --fv-nuit: var(--ra-nuit, #071d32);
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--fv-trame);
+  border-radius: 16px;
+  padding: clamp(0.9rem, 2.5vw, 1.5rem);
+}
+.fv-entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+.fv-titre { margin: 0; font-weight: 600; color: var(--fv-encre); }
+.fv-onglets { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.fv-onglet {
+  border: 1px solid var(--fv-trame);
+  background: #fff;
+  color: var(--fv-texte);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.fv-onglet[aria-selected='true'] { background: var(--fv-nuit); border-color: var(--fv-nuit); color: #fff; }
+.fv-onglet:focus-visible,
+.fv-note:focus-visible,
+.fv-agrandir:focus-visible,
+.fv-dialogue-actions button:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: 2px; }
+
+/* Empilé : le document garde toute la largeur de la leçon, sinon ses lignes deviennent illisibles. */
+.fv-panneau { display: grid; gap: 1.1rem; }
+.fv-scene { display: grid; gap: 0.6rem; }
+/* Gouttière à gauche : les repères numérotés s'y alignent sur leur ligne, sans masquer le texte. */
+.fv-image { padding-left: 1.75rem; }
+.fv-cadre { position: relative; border: 1px solid var(--fv-trame); border-radius: 8px; background: #fff; }
+.fv-cadre img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.fv-zone { position: absolute; border-radius: 3px; transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+.fv-zone:hover,
+.fv-zone.is-actif { background: rgb(22 199 189 / 0.16); box-shadow: 0 0 0 2px var(--fv-surligne); }
+.fv-repere {
+  position: absolute;
+  left: -1.6rem;
+  transform: translateY(-50%);
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.66rem;
+  background: var(--fv-nuit);
+  color: #fff;
+}
+.fv-repere.is-actif { background: var(--fv-surligne); color: var(--fv-nuit); }
+@media (max-width: 639px) {
+  .fv-image { padding-left: 0; }
+  .fv-repere { display: none; }
+}
+.fv-agrandir {
+  justify-self: start;
+  border: 1px solid var(--fv-trame);
+  background: #fff;
+  color: var(--fv-accent);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.fv-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+@media (min-width: 720px) {
+  .fv-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fv-notes > li {
+  border: 1px solid var(--fv-trame);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.fv-notes > li.is-actif { border-color: var(--fv-accent); background: rgb(10 111 131 / 0.05); }
+.fv-note {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--fv-encre);
+  cursor: pointer;
+}
+.fv-note-num {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  background: var(--fv-nuit);
+  color: #fff;
+}
+.fv-notes > li.is-actif .fv-note-num { background: var(--fv-surligne); color: var(--fv-nuit); }
+.fv-note-texte { margin: 0.3rem 0 0 1.85rem; color: var(--fv-texte); font-size: 0.92rem; line-height: 1.5; }
+.fv-note-valeur {
+  margin: 0.35rem 0 0 1.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  color: var(--fv-encre);
+  font-weight: 600;
+}
+.fv-legende { margin-top: 0.9rem; font-size: 0.8rem; line-height: 1.5; color: var(--fv-doux); }
+.fv-legende a { color: var(--fv-accent); }
+
+.fv-dialogue {
+  width: min(96vw, 1200px);
+  max-width: none;
+  max-height: 92vh;
+  border: 0;
+  border-radius: 14px;
+  padding: 0;
+  background: #fff;
+  color: #0f1f33;
+}
+.fv-dialogue::backdrop { background: rgb(7 29 50 / 0.72); }
+.fv-dialogue-barre {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #dfe6ea;
+}
+.fv-dialogue-titre { margin: 0; font-weight: 600; }
+.fv-dialogue-actions { display: flex; gap: 0.4rem; align-items: center; }
+.fv-dialogue-actions button {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: 1px solid #dfe6ea;
+  background: #fff;
+  color: #0f1f33;
+  font: inherit;
+  cursor: pointer;
+}
+.fv-dialogue-actions button:disabled { opacity: 0.4; cursor: default; }
+.fv-dialogue-actions .fv-fermer { padding: 0 0.9rem; }
+.fv-dialogue-scene { overflow: auto; max-height: calc(92vh - 3.7rem); padding: 1rem; }
+.fv-dialogue-scene img { display: block; max-width: none; height: auto; }
+
+/* ── Étiquette de donnée ─────────────────────────────────────────── */
+.fin-etiquette { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; font-size: 0.72rem; font-weight: 500; }
+.fin-etiquette-categorie { border: 1px solid currentColor; border-radius: 999px; padding: 0.05rem 0.5rem; }
+.fin-etiquette--publie .fin-etiquette-categorie { color: var(--lp-accent, #0a6f83); }
+.fin-etiquette--calcule .fin-etiquette-categorie { color: #8a6a12; }
+.fin-etiquette--exemple .fin-etiquette-categorie { color: var(--lp-doux, #5d6b7d); }
+.fin-etiquette-details { color: var(--lp-doux, #5d6b7d); }
+
+/* ── Cartes des pièces ───────────────────────────────────────────── */
+.fin-cartes { display: grid; gap: 1rem; }
+@media (min-width: 720px) {
+  .fin-cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fin-carte {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--lp-trame, #dfe6ea);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.fin-carte-vignette { aspect-ratio: 560 / 300; overflow: hidden; border-bottom: 1px solid var(--lp-trame, #dfe6ea); background: #fff; }
+.fin-carte-vignette img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.fin-carte-corps { display: grid; gap: 0.45rem; padding: 0.9rem 1rem 1rem; }
+.fin-carte-titre { margin: 0; font-family: var(--font-display); font-size: 1.15rem; color: var(--lp-encre, #0f1f33); }
+.fin-carte-detail,
+.fin-carte-verifier { margin: 0; font-size: 0.93rem; line-height: 1.5; color: var(--lp-texte, #2b3a4d); }
+.fin-carte-lien { justify-self: start; font-size: 0.9rem; font-weight: 600; color: var(--lp-accent, #0a6f83); }
+
+/* ── Ressources ──────────────────────────────────────────────────── */
+.fin-ressources-titre { margin: 0 0 0.7rem; font-family: var(--font-display); font-size: 1.15rem; color: var(--lp-encre, #0f1f33); }
+.fin-ressources-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+@media (min-width: 720px) {
+  .fin-ressources-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fin-ressource {
+  display: grid;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--lp-trame, #dfe6ea);
+  border-radius: 12px;
+  background: #fff;
+  text-decoration: none;
+}
+.fin-ressource:hover { border-color: var(--lp-accent, #0a6f83); }
+.fin-ressource-titre { font-weight: 600; color: var(--lp-accent, #0a6f83); }
+.fin-ressource-description { font-size: 0.88rem; line-height: 1.5; color: var(--lp-texte, #2b3a4d); }
+.fin-ressource-nature { font-size: 0.75rem; color: var(--lp-doux, #5d6b7d); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fv-zone,
+  .fv-notes > li { transition: none; }
+}
+@media print {
+  .fv-agrandir,
+  .fv-dialogue { display: none; }
+}

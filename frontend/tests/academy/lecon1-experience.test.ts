@@ -30,6 +30,22 @@ describe('expérience Leçon 1', () => {
     expect(html).toContain('https://sonatel.sn/');
     expect(html).toContain('href="/societes/SNTS"');
   });
+  it('phase 2 : quatre cartes authentiques, quatre visionneuses, une bibliothèque', () => {
+    const html = rendre();
+    expect(html.match(/class="fin-carte"/g)).toHaveLength(4);
+    expect(html.match(/-vignette\.webp/g)).toHaveLength(4);
+    expect(html.match(/<figure class="fv"/g)).toHaveLength(4);
+    expect(html).toContain('href="/calendrier"');
+    expect(html).toContain('Où lire ces documents');
+  });
+  it('le texte des quatre pièces reste entier dans les cartes', () => {
+    const html = rendre();
+    for (const p of lesson.sections[0].points) {
+      expect(html).toContain(echapper(p.titre));
+      if (p.detail) expect(html).toContain(echapper(p.detail));
+      if (p.verifier) expect(html).toContain(echapper(p.verifier));
+    }
+  });
   it('titre retouché : la section reste, en rendu standard', () => {
     const sections = lesson.sections.map((s, i) => (i === 2 ? { ...s, titre: 'Lire autrement' } : s));
     const html = rendre({ ...lesson, sections });

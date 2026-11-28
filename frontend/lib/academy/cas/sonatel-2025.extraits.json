@@ -1,0 +1,635 @@
+{
+  "source": {
+    "url": "https://sonatel.sn/wp-content/uploads/2026/03/BRVM-FY-2025-FR-VF.pdf",
+    "sha256": "7adcc2719664c8a1c2294e991fb568b1f23b9fffe0ca7afdb98496cf863306ca",
+    "pages": 31
+  },
+  "extraits": {
+    "compte-de-resultat": {
+      "pagePdf": 20,
+      "zonePdf": [
+        94.7,
+        11.6,
+        680.6,
+        389.8
+      ],
+      "fichier": "/academy/documents/sonatel-2025/compte-de-resultat.webp",
+      "largeur": 1759,
+      "hauteur": 1136,
+      "vignette": "/academy/documents/sonatel-2025/compte-de-resultat-vignette.webp",
+      "annotations": [
+        {
+          "id": "cr-ca",
+          "x": 0,
+          "y": 5.21,
+          "largeur": 100,
+          "hauteur": 3.89,
+          "donnee": [
+            "compte_de_resultat",
+            "Chiffre d’affaires"
+          ],
+          "valeurPdf": 1923122,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "cr-exploitation",
+          "x": 0,
+          "y": 45.45,
+          "largeur": 100,
+          "hauteur": 3.89,
+          "donnee": [
+            "compte_de_resultat",
+            "Résultat d’exploitation"
+          ],
+          "valeurPdf": 669792,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "cr-financier",
+          "x": 0,
+          "y": 68.55,
+          "largeur": 100,
+          "hauteur": 3.9,
+          "donnee": [
+            "compte_de_resultat",
+            "Résultat financier"
+          ],
+          "valeurPdf": -20805,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "cr-impot",
+          "x": 0,
+          "y": 71.97,
+          "largeur": 100,
+          "hauteur": 3.9,
+          "donnee": [
+            "compte_de_resultat",
+            "Impôt sur les sociétés"
+          ],
+          "valeurPdf": -235398,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "cr-net",
+          "x": 0,
+          "y": 75.41,
+          "largeur": 100,
+          "hauteur": 3.89,
+          "donnee": [
+            "compte_de_resultat",
+            "Résultat net de l’ensemble consolidé"
+          ],
+          "valeurPdf": 413588,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "cr-groupe",
+          "x": 0,
+          "y": 78.83,
+          "largeur": 100,
+          "hauteur": 3.89,
+          "donnee": [
+            "compte_de_resultat",
+            "Résultat net part du groupe (propriétaires de la maison mère)"
+          ],
+          "valeurPdf": 341963,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "cr-minoritaires",
+          "x": 0,
+          "y": 82.25,
+          "largeur": 100,
+          "hauteur": 3.9,
+          "donnee": [
+            "compte_de_resultat",
+            "Résultat net des participations ne donnant pas le contrôle (minoritaires)"
+          ],
+          "valeurPdf": 71625,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        }
+      ]
+    },
+    "bilan-actif": {
+      "pagePdf": 22,
+      "zonePdf": [
+        61.7,
+        37.2,
+        637.8,
+        390.2
+      ],
+      "fichier": "/academy/documents/sonatel-2025/bilan-actif.webp",
+      "largeur": 1730,
+      "hauteur": 1060,
+      "vignette": "/academy/documents/sonatel-2025/bilan-actif-vignette.webp",
+      "annotations": [
+        {
+          "id": "actif-non-courant",
+          "x": 0,
+          "y": 47.67,
+          "largeur": 100,
+          "hauteur": 4.65,
+          "donnee": [
+            "bilan_actif",
+            "Total de l’actif non courant"
+          ],
+          "valeurPdf": 1626021,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "disponibilites",
+          "x": 0,
+          "y": 81.42,
+          "largeur": 100,
+          "hauteur": 4.65,
+          "donnee": [
+            "bilan_actif",
+            "Disponibilités et quasi-disponibilités"
+          ],
+          "valeurPdf": 536105,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "actif-total",
+          "x": 0,
+          "y": 94.08,
+          "largeur": 100,
+          "hauteur": 4.65,
+          "donnee": [
+            "bilan_actif",
+            "Total de l’actif"
+          ],
+          "valeurPdf": 3270175,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        }
+      ]
+    },
+    "bilan-passif": {
+      "pagePdf": 23,
+      "zonePdf": [
+        70.3,
+        7.8,
+        662.2,
+        384.1
+      ],
+      "fichier": "/academy/documents/sonatel-2025/bilan-passif.webp",
+      "largeur": 1777,
+      "hauteur": 1130,
+      "vignette": null,
+      "annotations": [
+        {
+          "id": "cp-groupe",
+          "x": 0,
+          "y": 25.38,
+          "largeur": 100,
+          "hauteur": 3.92,
+          "donnee": [
+            "bilan_passif",
+            "Capitaux propres part du groupe"
+          ],
+          "valeurPdf": 1160715,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "cp-minoritaires",
+          "x": 0,
+          "y": 28.84,
+          "largeur": 100,
+          "hauteur": 3.92,
+          "donnee": [
+            "bilan_passif",
+            "Capitaux propres des minoritaires"
+          ],
+          "valeurPdf": 238547,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "cp-total",
+          "x": 0,
+          "y": 32.29,
+          "largeur": 100,
+          "hauteur": 3.92,
+          "donnee": [
+            "bilan_passif",
+            "Total capitaux propres"
+          ],
+          "valeurPdf": 1399263,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "dettes-fin-nc",
+          "x": 0,
+          "y": 35.74,
+          "largeur": 100,
+          "hauteur": 3.92,
+          "donnee": [
+            "bilan_passif",
+            "Passifs financiers non courants"
+          ],
+          "valeurPdf": 232660,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "dettes-fin-c",
+          "x": 0,
+          "y": 56.46,
+          "largeur": 100,
+          "hauteur": 3.92,
+          "donnee": [
+            "bilan_passif",
+            "Passifs financiers courants"
+          ],
+          "valeurPdf": 170026,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "passif-total",
+          "x": 0,
+          "y": 94.89,
+          "largeur": 100,
+          "hauteur": 3.91,
+          "donnee": [
+            "bilan_passif",
+            "Total du passif et des capitaux propres"
+          ],
+          "valeurPdf": 3270175,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        }
+      ]
+    },
+    "flux-activite": {
+      "pagePdf": 24,
+      "zonePdf": [
+        85.7,
+        9.1,
+        653.1,
+        407.8
+      ],
+      "fichier": "/academy/documents/sonatel-2025/flux-activite.webp",
+      "largeur": 1703,
+      "hauteur": 1188,
+      "vignette": "/academy/documents/sonatel-2025/flux-activite-vignette.webp",
+      "annotations": [
+        {
+          "id": "flux-resultat",
+          "x": 0,
+          "y": 6.68,
+          "largeur": 100,
+          "hauteur": 3.27,
+          "donnee": [
+            "compte_de_resultat",
+            "Résultat net de l’ensemble consolidé"
+          ],
+          "valeurPdf": 413588,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "flux-exploitation",
+          "x": 0,
+          "y": 67.81,
+          "largeur": 100,
+          "hauteur": 3.27,
+          "donnee": [
+            "flux_de_tresorerie",
+            "Trésorerie générée par les activités d’exploitation"
+          ],
+          "valeurPdf": 681606,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "flux-acquisitions",
+          "x": 0,
+          "y": 76.15,
+          "largeur": 100,
+          "hauteur": 3.27,
+          "donnee": [
+            "flux_de_tresorerie",
+            "Acquisitions d’immobilisations corporelles et incorporelles"
+          ],
+          "valeurPdf": -289218,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "flux-investissement",
+          "x": 0,
+          "y": 95.6,
+          "largeur": 100,
+          "hauteur": 3.27,
+          "donnee": [
+            "flux_de_tresorerie",
+            "Trésorerie générée par les activités d’investissement"
+          ],
+          "valeurPdf": -273519,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        }
+      ]
+    },
+    "flux-financement": {
+      "pagePdf": 25,
+      "zonePdf": [
+        92.6,
+        55.6,
+        648.9,
+        351.2
+      ],
+      "fichier": "/academy/documents/sonatel-2025/flux-financement.webp",
+      "largeur": 1670,
+      "hauteur": 888,
+      "vignette": null,
+      "annotations": [
+        {
+          "id": "flux-financement",
+          "x": 0,
+          "y": 60.23,
+          "largeur": 100,
+          "hauteur": 4.7,
+          "donnee": [
+            "flux_de_tresorerie",
+            "Trésorerie générée par les activités de financement"
+          ],
+          "valeurPdf": -297966,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "flux-change",
+          "x": 0,
+          "y": 68.63,
+          "largeur": 100,
+          "hauteur": 4.69,
+          "donnee": [
+            "flux_de_tresorerie",
+            "Incidence des taux de change sur la trésorerie"
+          ],
+          "valeurPdf": -34377,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "flux-variation",
+          "x": 0,
+          "y": 72.81,
+          "largeur": 100,
+          "hauteur": 4.7,
+          "donnee": [
+            "flux_de_tresorerie",
+            "Variation nette de trésorerie"
+          ],
+          "valeurPdf": 75744,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "flux-ouverture",
+          "x": 0,
+          "y": 81.2,
+          "largeur": 100,
+          "hauteur": 4.7,
+          "donnee": [
+            "flux_de_tresorerie",
+            "Disponibilités à l’ouverture"
+          ],
+          "valeurPdf": 460360,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "flux-cloture",
+          "x": 0,
+          "y": 93.78,
+          "largeur": 100,
+          "hauteur": 4.7,
+          "donnee": [
+            "flux_de_tresorerie",
+            "Disponibilités à la clôture"
+          ],
+          "valeurPdf": 536105,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        }
+      ]
+    },
+    "affectation": {
+      "pagePdf": 27,
+      "zonePdf": [
+        30.0,
+        105.0,
+        628.0,
+        284.0
+      ],
+      "fichier": "/academy/documents/sonatel-2025/affectation.webp",
+      "largeur": 1794,
+      "hauteur": 537,
+      "vignette": null,
+      "annotations": [
+        {
+          "id": "div-brut",
+          "x": 4.57,
+          "y": 33.48,
+          "largeur": 43.51,
+          "hauteur": 11.5,
+          "donnee": [
+            "affectation_du_resultat_2025",
+            "dividende_brut_par_action_avant_fractionnement"
+          ],
+          "valeurPdf": 1933,
+          "unite": "FCFA par action",
+          "perimetre": "Sonatel SA, par action avant le fractionnement"
+        },
+        {
+          "id": "div-retenue",
+          "x": 23.46,
+          "y": 43.96,
+          "largeur": 33.39,
+          "hauteur": 11.51,
+          "donnee": [
+            "affectation_du_resultat_2025",
+            "retenue_irvm_pct"
+          ],
+          "valeurPdf": 10,
+          "unite": "%",
+          "perimetre": "Retenue au titre de l’IRVM"
+        },
+        {
+          "id": "div-net",
+          "x": 4.57,
+          "y": 54.88,
+          "largeur": 45.07,
+          "hauteur": 11.51,
+          "donnee": [
+            "affectation_du_resultat_2025",
+            "dividende_net_par_action_avant_fractionnement"
+          ],
+          "valeurPdf": 1740,
+          "unite": "FCFA par action",
+          "perimetre": "Sonatel SA, par action avant le fractionnement"
+        },
+        {
+          "id": "div-reliquat",
+          "x": 53.44,
+          "y": 76.3,
+          "largeur": 19.18,
+          "hauteur": 11.5,
+          "donnee": [
+            "affectation_du_resultat_2025",
+            "reliquat_reporte_en_reserves_libres_fcfa"
+          ],
+          "valeurPdf": 53318839013,
+          "unite": "FCFA",
+          "perimetre": "Sonatel SA"
+        }
+      ]
+    },
+    "attestation-titre": {
+      "pagePdf": 28,
+      "zonePdf": [
+        100.0,
+        300.0,
+        495.0,
+        525.0
+      ],
+      "fichier": "/academy/documents/sonatel-2025/attestation-titre.webp",
+      "largeur": 1185,
+      "hauteur": 675,
+      "vignette": "/academy/documents/sonatel-2025/attestation-titre-vignette.webp",
+      "annotations": [
+        {
+          "id": "att-titre",
+          "x": 3.51,
+          "y": 61.11,
+          "largeur": 83.3,
+          "hauteur": 7.71
+        }
+      ]
+    },
+    "attestation-perimetre": {
+      "pagePdf": 29,
+      "zonePdf": [
+        50.0,
+        412.0,
+        548.0,
+        522.0
+      ],
+      "fichier": "/academy/documents/sonatel-2025/attestation-perimetre.webp",
+      "largeur": 1494,
+      "hauteur": 330,
+      "vignette": null,
+      "annotations": [
+        {
+          "id": "att-controle",
+          "x": 8.28,
+          "y": 17.92,
+          "largeur": 55.57,
+          "hauteur": 15.16
+        },
+        {
+          "id": "att-notes",
+          "x": 0.93,
+          "y": 83.37,
+          "largeur": 41.79,
+          "hauteur": 15.16
+        }
+      ]
+    },
+    "attestation-chiffres": {
+      "pagePdf": 29,
+      "zonePdf": [
+        50.0,
+        532.0,
+        548.0,
+        668.0
+      ],
+      "fichier": "/academy/documents/sonatel-2025/attestation-chiffres.webp",
+      "largeur": 1494,
+      "hauteur": 408,
+      "vignette": null,
+      "annotations": [
+        {
+          "id": "att-cp",
+          "x": 0.93,
+          "y": 33.58,
+          "largeur": 17.77,
+          "hauteur": 12.26,
+          "donnee": [
+            "bilan_passif",
+            "Total capitaux propres"
+          ],
+          "valeurPdf": 1399263,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "att-actif",
+          "x": 0.93,
+          "y": 51.23,
+          "largeur": 10.96,
+          "hauteur": 12.26,
+          "donnee": [
+            "bilan_actif",
+            "Total de l’actif"
+          ],
+          "valeurPdf": 3270175,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        },
+        {
+          "id": "att-ca",
+          "x": 0.93,
+          "y": 68.87,
+          "largeur": 17.02,
+          "hauteur": 12.26,
+          "donnee": [
+            "compte_de_resultat",
+            "Chiffre d’affaires"
+          ],
+          "valeurPdf": 1923122,
+          "unite": "M FCFA",
+          "perimetre": "Groupe, comptes consolidés"
+        }
+      ]
+    },
+    "attestation-conclusion": {
+      "pagePdf": 30,
+      "zonePdf": [
+        50.0,
+        70.0,
+        548.0,
+        145.0
+      ],
+      "fichier": "/academy/documents/sonatel-2025/attestation-conclusion.webp",
+      "largeur": 1494,
+      "hauteur": 225,
+      "vignette": null,
+      "annotations": [
+        {
+          "id": "att-conclusion",
+          "x": 55.96,
+          "y": 2.13,
+          "largeur": 43.15,
+          "hauteur": 22.24
+        }
+      ]
+    }
+  }
+}

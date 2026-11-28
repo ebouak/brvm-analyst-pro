@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type { Section } from '@/lib/academy/types';
 import { libelleSection } from '@/lib/academy/types';
 import type { DonneesSection } from '@/lib/academy/donneesServer';
@@ -19,7 +20,29 @@ function role(s: Section): string | null {
   return null;
 }
 
-export default function SectionLecon({ s, i, donnees }: { s: Section; i: number; donnees?: DonneesSection | null }) {
+/**
+ * Emplacements optionnels d'une expérience dédiée : remplacer le rendu des points
+ * ou des étapes (même contenu, autre présentation), insérer avant ou après les blocs.
+ * Sans eux, le rendu est exactement le rendu standard.
+ */
+export interface SlotsSection {
+  points?: ReactNode;
+  etapes?: ReactNode;
+  avantBlocs?: ReactNode;
+  apresBlocs?: ReactNode;
+}
+
+export default function SectionLecon({
+  s,
+  i,
+  donnees,
+  slots,
+}: {
+  s: Section;
+  i: number;
+  donnees?: DonneesSection | null;
+  slots?: SlotsSection;
+}) {
   const largeFrise = s.etapes.length > 0 && s.etapes_style === 'frise';
   return (
     <section className={`lp-section lp-large lp-section--${s.type}`} aria-labelledby={`lp-s${i}`}>
@@ -32,6 +55,7 @@ export default function SectionLecon({ s, i, donnees }: { s: Section; i: number;
       <div className="lp-col lp-corps">
         <Texte contenu={s.contenu} />
       </div>
+      {slots?.avantBlocs}
 
       {s.flux.length > 0 && (
         <div className="lp-bloc">
@@ -83,21 +107,24 @@ export default function SectionLecon({ s, i, donnees }: { s: Section; i: number;
           <LessonChart chart={g} variant="slide" />
         </div>
       ))}
-      {s.etapes.length > 0 && (
-        <div className={`lp-bloc ${largeFrise ? 'lp-large' : 'lp-col'}`}>
-          <Frise etapes={s.etapes} style={s.etapes_style} />
-        </div>
-      )}
-      {s.points.length > 0 && (
-        <div className="lp-bloc lp-col lp-corps">
-          <Points points={s.points} />
-        </div>
-      )}
+      {s.etapes.length > 0 &&
+        (slots?.etapes ?? (
+          <div className={`lp-bloc ${largeFrise ? 'lp-large' : 'lp-col'}`}>
+            <Frise etapes={s.etapes} style={s.etapes_style} />
+          </div>
+        ))}
+      {s.points.length > 0 &&
+        (slots?.points ?? (
+          <div className="lp-bloc lp-col lp-corps">
+            <Points points={s.points} />
+          </div>
+        ))}
       {s.encadres.length > 0 && (
         <div className="lp-bloc lp-col">
           <Encadres encadres={s.encadres} />
         </div>
       )}
+      {slots?.apresBlocs}
     </section>
   );
 }

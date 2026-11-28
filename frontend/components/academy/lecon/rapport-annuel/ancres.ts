@@ -1,3 +1,5 @@
+import type { IdExtrait } from '@/lib/academy/cas/documents';
+
 /**
  * Leçon 1 « Lire un rapport annuel » — rattachement des composants premium aux
  * sections de la base. Index ET titre : si le titre ne correspond plus (contenu
@@ -44,4 +46,20 @@ export function ancreDe(sections: readonly { titre: string }[], index: number): 
 
 export function ancresManquantes(sections: readonly { titre: string }[]): IdAncre[] {
   return ANCRES.filter((a) => ancreDe(sections, a.index) === null).map((a) => a.id);
+}
+
+/**
+ * §1 « Les quatre pièces » : chaque pièce (reconnue à son titre) → son extrait
+ * authentique et la section où il est lu ligne à ligne. Une pièce non reconnue
+ * garde sa carte, sans vignette ni lien : rien n'est deviné.
+ */
+export const PIECES: readonly { motif: RegExp; extrait: IdExtrait; section: IdAncre }[] = [
+  { motif: /bilan/i, extrait: 'bilan-actif', section: 'bilan' },
+  { motif: /compte de résultat/i, extrait: 'compte-de-resultat', section: 'resultat' },
+  { motif: /flux/i, extrait: 'flux-activite', section: 'tresorerie' },
+  { motif: /commissaires/i, extrait: 'attestation-titre', section: 'attestation' },
+];
+
+export function indexAncre(id: IdAncre): number {
+  return ANCRES.find((a) => a.id === id)?.index ?? -1;
 }
