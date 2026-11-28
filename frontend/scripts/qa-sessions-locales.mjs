@@ -5,8 +5,9 @@
 //   npm run e2e:connecte              → prépare les comptes, ouvre les sessions,
 //                                       lance TOUTE la suite Playwright avec elles
 //   npm run e2e:connecte -- e2e/screener.spec.ts   → idem, fichiers choisis
-//   node scripts/qa-sessions-locales.mjs --fermer  → révoque les sessions de test
-//                                       et supprime leur portefeuille virtuel
+//   node scripts/qa-sessions-locales.mjs --fermer  → révoque les sessions de test,
+//                                       supprime leur portefeuille virtuel, l'abonnement
+//                                       fictif et les traces de renouvellement
 //
 // POURQUOI LOCAL : la connexion exige un jeton anti-robot jusque dans Supabase
 // (`captcha_failed` sans lui). Ouvrir une session à la CI demanderait une porte
@@ -107,6 +108,7 @@ async function preparerActif(userId) {
     const { error: e } = await admin.from('profiles').update({ is_premium: true, premium_since: new Date().toISOString() }).eq('id', userId);
     verifier('Premium du compte actif', e);
   }
+  await assurerAbonnementDeTest(userId);
   const { count, error: e2 } = await admin.from('portfolios_positions').select('id', { count: 'exact', head: true }).eq('user_id', userId).gt('quantite', 0);
   verifier('positions du compte actif', e2);
   if (count) return;
@@ -122,6 +124,36 @@ async function preparerActif(userId) {
   const { error: e4 } = await admin.from('portfolios_positions').insert(lignes);
   verifier('positions de test', e4);
   console.log('Positions de test ajoutées au compte actif.');
+}
+
+/**
+ * Abonnement payant FICTIF du compte actif, le temps des sessions seulement :
+ * le parcours de renouvellement (/account/plan, /account/renouvellement/arreter)
+ * exige un abonnement « active » sur une formule payante. Marqué source 'qa-e2e' :
+ * jamais 'chariow' (les relances de renouvellement l'ignorent), aucune transaction de
+ * paiement (le chiffre d'affaires reste juste). Supprimé par --fermer, avec les
+ * traces de renouvellement des comptes de test, pour ne pas gonfler les compteurs
+ * d'abonnés de l'administration.
+ */
+async function assurerAbonnementDeTest(userId) {
+  const { data: existant, error } = await admin.from('subscriptions').select('id').eq('user_id', userId).eq('source', 'qa-e2e').eq('status', 'active').limit(1);
+  verifier('abonnement de test', error);
+  if (existant?.length) return;
+  const { data: plan, error: eP } = await admin.from('subscription_plans').select('id').eq('code', 'premium').maybeSingle();
+  verifier('formule premium', eP);
+  if (!plan) throw new Error('Formule « premium » introuvable.');
+  const maintenant = new Date();
+  const { error: eI } = await admin.from('subscriptions').insert({
+    user_id: userId,
+    plan_id: plan.id,
+    status: 'active',
+    billing_cycle: 'monthly',
+    started_at: maintenant.toISOString(),
+    renews_at: new Date(maintenant.getTime() + 30 * 86_400_000).toISOString(),
+    source: 'qa-e2e',
+  });
+  verifier('création de l’abonnement de test', eI);
+  console.log('Abonnement de test (fictif, source qa-e2e) ajouté au compte actif.');
 }
 
 async function preparerDebutant(userId) {
@@ -165,6 +197,13 @@ async function fermer() {
     // (ordres, exécutions et positions suivent par cascade sur account_id).
     const { error: ePaper } = await admin.from('paper_trading_accounts').delete().eq('user_id', u.id);
     verifier(`portefeuille virtuel de ${email}`, ePaper);
+    // Abonnement fictif et traces du parcours de renouvellement : rien ne survit aux sessions.
+    const { error: eSub } = await admin.from('subscriptions').delete().eq('user_id', u.id).eq('source', 'qa-e2e');
+    verifier(`abonnement de test de ${email}`, eSub);
+    for (const table of ['renouvellement_evenements', 'renouvellements']) {
+      const { error: eR } = await admin.from(table).delete().eq('user_id', u.id);
+      verifier(`${table} de ${email}`, eR);
+    }
     const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email });
     verifier(`lien ${email}`, error);
     const pub = createClient(URL_SB, CLE_PUBLIQUE, { auth: { persistSession: false }, global: { headers: ENTETES } });
