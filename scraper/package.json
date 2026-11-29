@@ -114,6 +114,7 @@
     "stress:daily": "tsx --env-file-if-exists=.env.local src/index.ts stress:daily"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.131.0",
     "@supabase/supabase-js": "^2.117.2",
     "axios": "^1.20.0",
     "axios-cookiejar-support": "^5.0.3",

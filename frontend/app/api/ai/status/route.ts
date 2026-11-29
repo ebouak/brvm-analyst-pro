@@ -7,11 +7,14 @@ export async function GET() {
   if (!user) return Response.json({ error: 'Non authentifié' }, { status: 401 });
 
   // Même liste, même ordre que la cascade réellement utilisée par l'assistant.
-  const dispo = new Set((await redacteursDisponibles()).map((r) => r.fournisseur));
+  const ordre = (await redacteursDisponibles()).map((r) => r.fournisseur);
+  const dispo = new Set(ordre);
   return Response.json({
     deepseek: dispo.has('deepseek'),
+    anthropic: dispo.has('anthropic'),
     gemini: dispo.has('gemini'),
     xai: dispo.has('xai'),
-    active: dispo.has('deepseek') ? 'deepseek' : dispo.has('gemini') ? 'gemini' : dispo.has('xai') ? 'xai' : null,
+    openai: dispo.has('openai'),
+    active: ordre[0] ?? null,
   });
 }

@@ -50,6 +50,20 @@ export const MODELE_LLM = {
    * Flux mesuré : premier mot à 18 s, ~22 mots/s.
    */
   codecraft: 'claude-opus-5.5',
+  /**
+   * Claude, API officielle (SDK Anthropic) : repli juste après DeepSeek et
+   * premier fournisseur des réponses aux e-mails (2026-11-29). Même modèle que
+   * le diagnostic (redacteurClaude.ts).
+   */
+  anthropic: 'claude-opus-5-5',
+  /**
+   * Dernier repli. Modèle recommandé par la documentation OpenAI au
+   * 2026-11-29 pour un usage courant ; nom NON ENCORE ÉPROUVÉ par un appel réel
+   * (aucune clé à ce jour) — le contrôle quotidien sante:llm le vérifie dès
+   * qu'une clé existe. Les outils exigent chez lui l'API Responses : voir
+   * `accepteOutils` (redacteur.ts).
+   */
+  openai: 'gpt-6.2-sol',
 } as const;
 
 export const URL_LLM = {
@@ -59,4 +73,7 @@ export const URL_LLM = {
   /** Endpoint compatible OpenAI de l'API Gemini officielle (Bearer). */
   gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
   codecraft: 'https://codecraftapi.com/v1/chat/completions',
+  /** Non utilisée : Claude passe par le SDK (appelFournisseur.ts). */
+  anthropic: 'https://api.anthropic.com/v1/messages',
+  openai: 'https://api.openai.com/v1/chat/completions',
 } as const;

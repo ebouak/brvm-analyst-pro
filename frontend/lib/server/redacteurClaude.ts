@@ -2,6 +2,7 @@ import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import { resolveApiKey } from '@/lib/server/apiKeys';
 import { avecCharte, avecFormatFr, type MessageLlm } from '@/lib/llm/redaction';
+import { plafondClaude } from '@/lib/server/appelFournisseur';
 
 /**
  * Claude en tête de la rédaction du diagnostic (choix produit du 2026-10-07).
@@ -29,12 +30,18 @@ export interface RedactionClaudeEnFlux {
 
 export async function redigerClaudeEnFlux(
   messages: MessageLlm[],
-  o: { maxTokens: number; timeoutMs: number; effort?: 'low' | 'medium' | 'high' },
+  o: {
+    maxTokens: number;
+    timeoutMs: number;
+    effort?: 'low' | 'medium' | 'high';
+    /** Charte et format FR déjà ajoutés par l'appelant (redigerEnFlux) : ne pas les doubler. */
+    consignesAppliquees?: boolean;
+  },
 ): Promise<RedactionClaudeEnFlux | null> {
   const cle = await resolveApiKey('anthropic');
   if (!cle) return null;
 
-  const complets = avecFormatFr(avecCharte(messages));
+  const complets = o.consignesAppliquees ? messages : avecFormatFr(avecCharte(messages));
   const system = complets.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
   const conversation = complets
     .filter((m) => m.role !== 'system')
@@ -46,7 +53,8 @@ export async function redigerClaudeEnFlux(
     // toujours active sur Opus 5.5 et partage `max_tokens` avec le texte.
     const flux = client.messages.stream({
       model: MODELE_CLAUDE,
-      max_tokens: o.maxTokens,
+      // Appelé depuis la cascade, la réflexion partage `max_tokens` avec le texte.
+      max_tokens: o.consignesAppliquees ? plafondClaude(o.maxTokens) : o.maxTokens,
       system,
       messages: conversation,
       output_config: { effort: o.effort ?? 'low' },

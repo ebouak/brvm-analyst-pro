@@ -2,9 +2,11 @@ import 'server-only';
 import { resolveApiKey } from '@/lib/server/apiKeys';
 import { MODELE_LLM, URL_LLM } from '@/lib/server/llmModels';
 import { avecCharte, avecFormatFr, LecteurSse, type MessageLlm } from '@/lib/llm/redaction';
+import { appelerFournisseur, corpsChatCompletions } from '@/lib/server/appelFournisseur';
+import { redigerClaudeEnFlux } from '@/lib/server/redacteurClaude';
 
 /**
- * Cascade UNIQUE de rédaction : DeepSeek → Gemini Flash → Grok.
+ * Cascade UNIQUE de rédaction : DeepSeek → Claude → Gemini Flash → Grok → OpenAI.
  *
  * Avant ce module, chaque route portait sa propre liste de fournisseurs, en
  * dur, et elles avaient divergé (Mistral seul ici, Grok absent là). Mesuré le
@@ -14,16 +16,31 @@ import { avecCharte, avecFormatFr, LecteurSse, type MessageLlm } from '@/lib/llm
  * toujours, il ne servait de repli qu'en apparence.
  *
  * L'ordre ne dit pas « le meilleur d'abord » : sur des données fournies et des
- * consignes strictes, les trois écrivent un texte équivalent. Il dit « le plus
- * rapide et le moins cher d'abord, deux secours réels derrière ».
+ * consignes strictes, ils écrivent un texte équivalent. Il dit « le plus
+ * rapide et le moins cher d'abord, des secours réels derrière ».
+ *
+ * CLAUDE ET OPENAI (choix de l'exploitant, 2026-11-29). Claude (API officielle,
+ * SDK Anthropic — voir appelFournisseur.ts) prend la main dès que DeepSeek
+ * tombe (crédit épuisé, panne), et passe EN TÊTE des réponses aux e-mails
+ * (`CASCADE_EMAIL`). OpenAI ferme la marche. Un fournisseur sans clé est
+ * simplement absent de la cascade, comme avant.
  */
-export type FournisseurRedaction = 'codecraft' | 'deepseek' | 'gemini' | 'xai';
+export type FournisseurRedaction = 'codecraft' | 'deepseek' | 'anthropic' | 'gemini' | 'xai' | 'openai';
 
 /** Cascade par défaut : CodeCraft n'y figure pas (diagnostic seulement). */
-export const CASCADE_REDACTION: readonly FournisseurRedaction[] = ['deepseek', 'gemini', 'xai'];
+export const CASCADE_REDACTION: readonly FournisseurRedaction[] = ['deepseek', 'anthropic', 'gemini', 'xai', 'openai'];
 
-/** Ordre de tous les fournisseurs connus ; `fournisseurs` en choisit un sous-ensemble. */
-const ORDRE_COMPLET: readonly FournisseurRedaction[] = ['codecraft', 'deepseek', 'gemini', 'xai'];
+/** Réponses aux e-mails : Claude d'abord, pour des réponses très structurées. */
+export const CASCADE_EMAIL: readonly FournisseurRedaction[] = ['anthropic', 'deepseek', 'gemini', 'xai', 'openai'];
+
+/**
+ * Peut-il appeler des outils par Chat Completions ? Pas OpenAI : sur ses
+ * modèles GPT-6.2, l'appel d'outils exige l'API Responses (documentation
+ * OpenAI, 2026-11). Une boucle d'outils le saute ; Claude couvre ce repli.
+ */
+export function accepteOutils(f: FournisseurRedaction): boolean {
+  return f !== 'openai';
+}
 
 export interface Redacteur {
   fournisseur: FournisseurRedaction;
@@ -43,6 +60,8 @@ export interface OptionsRedaction {
    * seulement pour une sortie qui n'est pas lue par un humain (routage JSON).
    */
   charte?: boolean;
+  /** Profondeur de réflexion de Claude (défaut : low). */
+  effortClaude?: 'low' | 'medium' | 'high';
   /** Demande une sortie JSON (`response_format: json_object`). */
   json?: boolean;
   /**
@@ -52,7 +71,8 @@ export interface OptionsRedaction {
    */
   accepter?: (texte: string) => boolean;
   /**
-   * Sous-ensemble de la cascade, dans son ordre. Pour un texte attendu dans une
+   * Sous-ensemble de la cascade, DANS L'ORDRE DONNÉ (CASCADE_EMAIL met Claude
+   * en tête). Pour un texte attendu dans une
    * page, Grok (65 s mesurées) ferait attendre le lecteur : mieux vaut le repli
    * déterministe.
    */
@@ -69,7 +89,7 @@ export interface Redaction {
 export async function redacteursDisponibles(
   fournisseurs: readonly FournisseurRedaction[] = CASCADE_REDACTION,
 ): Promise<Redacteur[]> {
-  const ordre = ORDRE_COMPLET.filter((f) => fournisseurs.includes(f));
+  const ordre = fournisseurs.filter((f, i) => fournisseurs.indexOf(f) === i);
   const cles = await Promise.all(ordre.map((f) => resolveApiKey(f)));
   return ordre.flatMap((f, i) => {
     const cle = cles[i];
@@ -89,18 +109,6 @@ function consignes(messages: MessageLlm[], o: OptionsRedaction): MessageLlm[] {
   return o.formatFr === false ? avecStyle : avecFormatFr(avecStyle);
 }
 
-function corps(r: Redacteur, messages: MessageLlm[], o: OptionsRedaction, stream: boolean) {
-  return JSON.stringify({
-    model: r.modele,
-    messages: consignes(messages, o),
-    max_tokens: o.maxTokens ?? 1500,
-    temperature: o.temperature ?? 0.3,
-    ...(o.json ? { response_format: { type: 'json_object' } } : {}),
-    ...(stream ? { stream: true } : {}),
-    ...parametresFournisseur(r.fournisseur),
-  });
-}
-
 /**
  * Rédaction complète (non diffusée). Renvoie null si aucun fournisseur n'a
  * produit un texte accepté — à l'appelant de retomber sur son texte
@@ -111,35 +119,28 @@ export async function rediger(
   options: OptionsRedaction = {},
 ): Promise<Redaction | null> {
   for (const r of await redacteursDisponibles(options.fournisseurs)) {
-    try {
-      const resp = await fetch(r.url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${r.cle}` },
-        body: corps(r, messages, options, false),
-        signal: AbortSignal.timeout(options.timeoutMs ?? 60_000),
-      });
-      if (!resp.ok) {
-        // Le début de la réponse dit QUI refuse : un 403 de CodeCraft depuis
-        // Vercel (2026-10-07) pouvait venir de Cloudflare ou du revendeur.
-        const motif = (await resp.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160);
-        console.warn(`[redacteur] ${r.fournisseur} HTTP ${resp.status} ${motif}`);
-        continue;
-      }
-      const j = (await resp.json()) as {
-        choices?: Array<{ message?: { content?: string | null }; finish_reason?: string }>;
-      };
-      const texte = j.choices?.[0]?.message?.content?.trim();
-      // Une réponse coupée par la limite de jetons n'est pas un texte : elle
-      // s'arrête au milieu d'une phrase et passerait les garde-fous.
-      if (!texte || j.choices?.[0]?.finish_reason === 'length') continue;
-      if (options.accepter && !options.accepter(texte)) {
-        console.warn(`[redacteur] ${r.fournisseur} : sortie refusée par le garde-fou`);
-        continue;
-      }
-      return { texte, fournisseur: r.fournisseur, modele: r.modele };
-    } catch (e) {
-      console.warn(`[redacteur] ${r.fournisseur} : ${(e as Error).name}`);
+    const rep = await appelerFournisseur(r, {
+      messages: consignes(messages, options),
+      maxTokens: options.maxTokens,
+      temperature: options.temperature,
+      json: options.json,
+      effortClaude: options.effortClaude,
+      timeoutMs: options.timeoutMs ?? 60_000,
+    });
+    if (!rep.ok) {
+      // Le motif dit QUI refuse (fournisseur, Cloudflare…), jamais la clé.
+      console.warn(`[redacteur] ${r.fournisseur} : ${rep.motif}`);
+      continue;
     }
+    const texte = rep.message.content?.trim();
+    // Une réponse coupée par la limite de jetons n'est pas un texte : elle
+    // s'arrête au milieu d'une phrase et passerait les garde-fous.
+    if (!texte || rep.finish_reason === 'length') continue;
+    if (options.accepter && !options.accepter(texte)) {
+      console.warn(`[redacteur] ${r.fournisseur} : sortie refusée par le garde-fou`);
+      continue;
+    }
+    return { texte, fournisseur: r.fournisseur, modele: r.modele };
   }
   return null;
 }
@@ -160,11 +161,28 @@ export async function redigerEnFlux(
   options: OptionsRedaction = {},
 ): Promise<RedactionEnFlux | null> {
   for (const r of await redacteursDisponibles(options.fournisseurs)) {
+    if (r.fournisseur === 'anthropic') {
+      // Claude diffuse par le SDK (événements typés, pas de SSE brut).
+      const flux = await redigerClaudeEnFlux(consignes(messages, options), {
+        maxTokens: options.maxTokens ?? 1500,
+        timeoutMs: options.timeoutMs ?? 110_000,
+        effort: options.effortClaude,
+        consignesAppliquees: true,
+      });
+      if (flux) return flux;
+      continue;
+    }
     try {
       const resp = await fetch(r.url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${r.cle}` },
-        body: corps(r, messages, options, true),
+        body: JSON.stringify(
+          corpsChatCompletions(
+            r,
+            { messages: consignes(messages, options), maxTokens: options.maxTokens, temperature: options.temperature, json: options.json },
+            true,
+          ),
+        ),
         signal: AbortSignal.timeout(options.timeoutMs ?? 110_000),
       });
       if (!resp.ok || !resp.body) {

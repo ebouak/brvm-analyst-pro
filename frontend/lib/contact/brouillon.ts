@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildSystemPrompt } from '@/lib/whatsappAgent/systemPrompt';
 import { callAgentLlm, type ChatMessage } from '@/lib/whatsappAgent/callAgentLlm';
+import { CASCADE_EMAIL } from '@/lib/server/redacteur';
 import { OUTILS, executerOutil } from '@/lib/agent/outils';
 import { FICHE_PRODUIT } from './ficheProduit';
 import { validerBrouillon } from './validerBrouillon';
@@ -59,7 +60,9 @@ export async function genererBrouillon(db: SupabaseClient, m: MessageContact): P
 
   let raison = 'Aucun fournisseur LLM disponible.';
   for (let essai = 0; essai < 2; essai++) {
-    const sortie = await callAgentLlm(messages, outils);
+    // Claude en tête pour les e-mails (réponses très structurées, choix de
+    // l'exploitant du 2026-11-29), la cascade habituelle derrière.
+    const sortie = await callAgentLlm(messages, outils, { fournisseurs: CASCADE_EMAIL, effortClaude: 'medium' });
     if (!sortie) return { brouillon: '', raison };
     const verdict = validerBrouillon(sortie);
     if (verdict.ok) return { brouillon: verdict.texte };
