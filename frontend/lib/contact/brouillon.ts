@@ -29,9 +29,25 @@ export interface MessageContact {
   message: string;
 }
 
+/**
+ * Ce que la réponse automatique doit pouvoir relire après la génération :
+ * les retours d'outils (seule source admise pour les chiffres) et la fin du
+ * dernier appel (texte coupé ou non). Facultatif : la console n'en a pas besoin.
+ */
+export interface TraceGeneration {
+  sortiesOutils: string[];
+  finishReason: string | null | undefined;
+}
+
+export interface OptionsBrouillon {
+  /** Instant (ms epoch) au-delà duquel plus aucun appel IA n'est lancé. */
+  echeance?: number;
+  trace?: TraceGeneration;
+}
+
 export type ResultatBrouillon = { brouillon: string } | { brouillon: ''; raison: string };
 
-export async function genererBrouillon(db: SupabaseClient, m: MessageContact): Promise<ResultatBrouillon> {
+export async function genererBrouillon(db: SupabaseClient, m: MessageContact, options: OptionsBrouillon = {}): Promise<ResultatBrouillon> {
   const systeme = [
     buildSystemPrompt({ watchlist: [], canal: 'email', outils: true }),
     FICHE_PRODUIT,
@@ -51,15 +67,23 @@ export async function genererBrouillon(db: SupabaseClient, m: MessageContact): P
 
   const outils = {
     definitions: OUTILS.filter((o) => OUTILS_MARCHE.has(o.function.name)),
-    executer: (nom: string, args: Record<string, unknown>) =>
-      OUTILS_MARCHE.has(nom)
-        ? executerOutil(db, '', nom, args)
-        : Promise.resolve({ erreur: 'Outil indisponible dans ce contexte.' }),
+    executer: async (nom: string, args: Record<string, unknown>) => {
+      const resultat = OUTILS_MARCHE.has(nom)
+        ? await executerOutil(db, '', nom, args)
+        : { erreur: 'Outil indisponible dans ce contexte.' };
+      options.trace?.sortiesOutils.push(JSON.stringify(resultat));
+      return resultat;
+    },
   };
 
   let raison = 'Aucun fournisseur LLM disponible.';
   for (let essai = 0; essai < 2; essai++) {
-    const sortie = await callAgentLlm(messages, outils);
+    const sortie = await callAgentLlm(messages, outils, {
+      ...(options.echeance !== undefined ? { echeance: options.echeance } : {}),
+      surFin: (fin) => {
+        if (options.trace) options.trace.finishReason = fin;
+      },
+    });
     if (!sortie) return { brouillon: '', raison };
     const verdict = validerBrouillon(sortie);
     if (verdict.ok) return { brouillon: verdict.texte };

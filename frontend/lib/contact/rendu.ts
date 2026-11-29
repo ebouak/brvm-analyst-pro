@@ -19,6 +19,13 @@ export const LOGO = `${SITE}/icon-192.png`;
 export const AVERTISSEMENT =
   "WESTBOURSE est un outil d'information et de formation : nous ne donnons pas de conseil d'investissement personnalisé.";
 export const SUJET_REPONSE = 'Re : votre message à WESTBOURSE';
+/**
+ * Mention FIXE des réponses rédigées par l'assistant et envoyées sans relecture
+ * (lib/contact/reponseAuto.ts) : la personne sait à qui elle a affaire, et
+ * qu'un humain lit sa réponse si elle écrit de nouveau à support@.
+ */
+export const MENTION_AUTOMATIQUE =
+  "Cette réponse a été rédigée automatiquement par l'assistant de WESTBOURSE. Si elle ne répond pas à votre question, répondez simplement à cet email : un membre de l'équipe vous lira.";
 
 /**
  * L'achat se fait depuis un compte : il rattache le paiement Chariow à
@@ -56,6 +63,8 @@ export interface EntreeRendu {
    * une offre ni un prix que le catalogue ne confirme pas.
    */
   offre?: OffreFormation | null;
+  /** Réponse envoyée sans relecture : ajoute MENTION_AUTOMATIQUE. Absent = console (inchangé). */
+  automatique?: boolean;
 }
 
 const esc = (s: string) =>
@@ -142,6 +151,7 @@ export function renduReponse(e: EntreeRendu): { subject: string; html: string; t
     e.reponse.trim(),
     '',
     ...(offre ? [offre.text, ''] : []),
+    ...(e.automatique ? [MENTION_AUTOMATIQUE, ''] : []),
     AVERTISSEMENT,
     '',
     SIGNATURE,
@@ -179,6 +189,7 @@ export function renduReponse(e: EntreeRendu): { subject: string; html: string; t
           ${offre ? offre.html : ''}
           <p style="margin:0 0 4px;font-size:16px;color:${C.encre}">Bien cordialement,</p>
           <p style="margin:0 0 24px;font-size:16px;font-weight:bold;color:${C.marine}">${esc(SIGNATURE)}</p>
+          ${e.automatique ? `<p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:${C.gris}">${esc(MENTION_AUTOMATIQUE)}</p>` : ''}
           <p style="margin:0 0 24px;padding-top:16px;border-top:1px solid ${C.filet};font-size:12px;line-height:1.5;color:${C.gris}">${esc(AVERTISSEMENT)}</p>
         </td></tr>
 

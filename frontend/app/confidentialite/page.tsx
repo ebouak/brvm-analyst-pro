@@ -54,7 +54,10 @@ export default function ConfidentialitePage() {
           </li>
           <li>
             Réponse aux messages du formulaire de contact : mesures précontractuelles et intérêt
-            légitime à répondre à une demande que vous nous adressez.
+            légitime à répondre à une demande que vous nous adressez. Cette réponse peut être rédigée
+            automatiquement par une intelligence artificielle, à partir de votre prénom et de votre message
+            (adresses e-mail et numéros de téléphone masqués) ; elle est alors signalée comme telle, et
+            vous pouvez demander l&apos;intervention d&apos;une personne en répondant simplement à l&apos;e-mail reçu.
           </li>
           <li>
             Vous proposer l&apos;offre Premium lorsque votre activité montre un intérêt (paiement commencé,

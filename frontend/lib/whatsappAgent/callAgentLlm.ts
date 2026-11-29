@@ -50,6 +50,13 @@ export interface OptionsAgentLlm {
    * appel reçoit le temps restant (≤ 60 s) au lieu de 30 s fixes — voir delai.ts.
    */
   echeance?: number;
+  /**
+   * Appelé avec le `finish_reason` du fournisseur quand une réponse finale est
+   * renvoyée (« stop », « length »…), null s'il n'en donne pas. Absent = aucun
+   * changement. Sert à détecter un texte COUPÉ : callAgentLlm ne renvoie que le
+   * contenu, et un texte tronqué par la limite de jetons a l'air d'une réponse.
+   */
+  surFin?: (finishReason: string | null) => void;
 }
 
 export async function callAgentLlm(
@@ -97,7 +104,7 @@ export async function callAgentLlm(
           break; // fournisseur suivant
         }
 
-        const j = (await r.json()) as { choices?: Array<{ message?: ChatMessage }> };
+        const j = (await r.json()) as { choices?: Array<{ message?: ChatMessage; finish_reason?: string | null }> };
         const msg = j.choices?.[0]?.message;
         if (!msg) {
           console.warn(`[agent-llm] ${p.nom} : réponse sans message`);
@@ -106,7 +113,10 @@ export async function callAgentLlm(
 
         const appels = msg.tool_calls;
         if (!outils || !appels || appels.length === 0) {
-          if (msg.content) return msg.content;
+          if (msg.content) {
+            options.surFin?.(j.choices?.[0]?.finish_reason ?? null);
+            return msg.content;
+          }
           console.warn(`[agent-llm] ${p.nom} : réponse vide`);
           break;
         }
