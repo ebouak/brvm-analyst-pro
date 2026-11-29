@@ -43,9 +43,12 @@ describe('niveau 2 — structure', () => {
   });
 });
 
-describe.each(LECONS)('%s — règles éditoriales', (_f, l, brut) => {
-  it('cinq questions, réponses dans les options ; la question unique reprend la première', () => {
-    expect(l.quiz).toHaveLength(5);
+/** Leçons premium dont le quiz a été porté à dix questions (progression de difficulté). */
+const QUIZ_DE_DIX = new Set(['l04-banques.json']);
+
+describe.each(LECONS)('%s — règles éditoriales', (f, l, brut) => {
+  it('cinq questions (dix pour une leçon premium étendue), réponses dans les options ; la question unique reprend la première', () => {
+    expect(l.quiz).toHaveLength(QUIZ_DE_DIX.has(f) ? 10 : 5);
     for (const q of l.quiz!) expect(q.correct).toBeLessThan(q.options.length);
     expect(l.qcm).toEqual(l.quiz![0]);
   });
@@ -97,6 +100,11 @@ describe('réponses de calcul : la bonne option est le bon résultat', () => {
     expect(bonne(3, 1)).toBe(String(8 * 0.25));
     expect(bonne(3, 2)).toBe(`${Math.round((140 / 2000) * 100)} %`);
     expect(bonne(4, 1)).toBe(`${(48 / 120) * 100} %`);
+  });
+  it('banques : crédits ÷ dépôts, couverture, cascade jusqu’au résultat net', () => {
+    expect(bonne(4, 4)).toBe(`${(450 / 500) * 100} %`);
+    expect(bonne(4, 5)).toBe(`${(30 / 40) * 100} %`);
+    expect(bonne(4, 9)).toBe(`${(200 - 110 - 30) * (1 - 0.25)} Md`);
   });
   it('DPS, simulation, fiscalité, obligations, OPCVM', () => {
     expect(bonne(6, 0)).toBe(`${(8000 - 6000) / 4} FCFA`);

@@ -1,0 +1,11 @@
+/**
+ * Leçon 4 « Analyser une banque cotée » : ce qui est propre à la leçon. Les
+ * composants réutilisables vivent dans finance.css, l'ouverture dans
+ * rapport-annuel.css et pb-roe.css (accroche, bouton d'appel). Jetons : --ra-*.
+ */
+.bq .ra-panneau-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bq .ra-panneau-libelle { line-height: 1.3; }
+/* Téléphone : « 276,0 Md FCFA » ne tient pas sur une demi-largeur de panneau. */
+@media (max-width: 479px) {
+  .bq .ra-panneau-kpis { grid-template-columns: minmax(0, 1fr); }
+}
