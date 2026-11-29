@@ -1,3 +1,5 @@
+import { canAccess } from '@/lib/server/featureAccess';
+import VerrouPremium from '@/components/premium/VerrouPremium';
 import Link from 'next/link';
 import { getOutilsData } from '@/lib/premium/outils';
 import OutilsCharts from '@/components/premium/OutilsCharts';
@@ -11,6 +13,8 @@ import {
 export const revalidate = 3600;
 
 export default async function OutilsPage() {
+  const gate = await canAccess('outils_pro');
+  if (!gate.allowed) return <VerrouPremium gate={gate} titre="Outils Pro" description="Outils avancés pour analystes." />;
   const { actionsProchesBas, saisonnalite, reactionsEtats } = await getOutilsData();
 
   const nbProcheBas = actionsProchesBas.filter((a) => a.distance_pct < 5).length;

@@ -1,3 +1,5 @@
+import { canAccess } from '@/lib/server/featureAccess';
+import VerrouPremium from '@/components/premium/VerrouPremium';
 import { getCorrelationsData, getAgroNews } from '@/lib/premium/correlations';
 import CorrelationsCharts from '@/components/premium/CorrelationsCharts';
 import { fmtDateFR } from '@/lib/format';
@@ -11,6 +13,8 @@ import {
 export const revalidate = 3600;
 
 export default async function CorrelationsPage() {
+  const gate = await canAccess('outils_pro');
+  if (!gate.allowed) return <VerrouPremium gate={gate} titre="Corrélations" description="Les titres liés aux matières premières." />;
   const [series, news] = await Promise.all([getCorrelationsData(), getAgroNews()]);
 
   const available = series.filter((s) => s.dataAvailable);
