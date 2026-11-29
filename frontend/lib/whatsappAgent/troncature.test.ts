@@ -7,6 +7,8 @@ vi.mock('@/lib/server/redacteur', () => ({
     { fournisseur: 'second', cle: 'k2', url: 'https://llm.test/2', modele: 'm2' },
   ],
   parametresFournisseur: () => ({}),
+  accepteOutils: () => true,
+  CASCADE_REDACTION: [],
 }));
 
 import { reponseTronquee } from './troncature';

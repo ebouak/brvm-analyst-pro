@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient as createServerClient } from '@/lib/supabase/server';
-import { parametresFournisseur, redacteursDisponibles, type Redacteur } from '@/lib/server/redacteur';
+import { accepteOutils, redacteursDisponibles, type Redacteur } from '@/lib/server/redacteur';
+import { appelerFournisseur } from '@/lib/server/appelFournisseur';
+import type { MessageCompat, OutilCompat } from '@/lib/llm/claudeTraduction';
 import { TOOL_DEFS, runTool } from '@/lib/briefTools';
 import { checkFeature } from '@/lib/server/featureGate';
 import { briefBodySchema } from '@/lib/server/briefAssistantSchema';
@@ -80,28 +82,25 @@ interface ChatMsg {
   tool_call_id?: string;
   tool_calls?: unknown;
   name?: string;
+  /** Blocs de Claude (réflexion comprise), à lui renvoyer tels quels. */
+  claude_blocs?: unknown;
 }
 
 async function callLLM(
   cfg: Redacteur,
-  key: string,
   messages: ChatMsg[],
   withTools: boolean,
 ) {
-  const resp = await fetch(cfg.url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: cfg.modele,
-      messages,
-      temperature: 0.15,
-      ...parametresFournisseur(cfg.fournisseur),
-      ...(withTools ? { tools: TOOL_DEFS, tool_choice: 'auto' } : {}),
-    }),
-    signal: AbortSignal.timeout(50000),
+  // Un seul point d'appel pour tous les fournisseurs (Claude compris, par le SDK).
+  const rep = await appelerFournisseur(cfg, {
+    messages: messages as unknown as MessageCompat[],
+    temperature: 0.15,
+    maxTokens: 4000,
+    outils: withTools ? (TOOL_DEFS as unknown as OutilCompat[]) : undefined,
+    timeoutMs: 50_000,
   });
-  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-  return resp.json();
+  if (!rep.ok) throw new Error(rep.motif);
+  return { choices: [{ message: rep.message, finish_reason: rep.finish_reason }] };
 }
 
 export async function POST(request: Request) {
@@ -122,7 +121,8 @@ export async function POST(request: Request) {
   });
   if (!gate.allowed) return NextResponse.json({ error: gate.reason }, { status: gate.status });
 
-  const redacteurs = await redacteursDisponibles();
+  // OpenAI exclu : ses outils exigent l'API Responses (voir accepteOutils).
+  const redacteurs = (await redacteursDisponibles()).filter((r) => accepteOutils(r.fournisseur));
   if (redacteurs.length === 0) return NextResponse.json({ error: 'Aucune clé IA configurée (page Clés API).' }, { status: 503 });
 
   const ctx = await buildContext();
@@ -141,7 +141,7 @@ export async function POST(request: Request) {
     try {
       // Boucle d'outils — max 5 tours pour questions complexes
       for (let turn = 0; turn < 5; turn++) {
-        const json = await callLLM(chosen, chosen.cle, fil, true);
+        const json = await callLLM(chosen, fil, true);
         const msg = json?.choices?.[0]?.message;
         if (!msg) break;
 
@@ -149,7 +149,7 @@ export async function POST(request: Request) {
         if (toolCalls?.length) {
           // tool_calls recopié TEL QUEL : Gemini y range une signature de
           // pensée sans laquelle il refuse le tour suivant (mesuré).
-          fil.push({ role: 'assistant', content: msg.content ?? '', tool_calls: msg.tool_calls });
+          fil.push({ role: 'assistant', content: msg.content ?? '', tool_calls: msg.tool_calls, claude_blocs: msg.claude_blocs });
           await Promise.all(
             toolCalls.map(async (tc) => {
               let parsed: Record<string, unknown> = {};
@@ -165,7 +165,7 @@ export async function POST(request: Request) {
       }
 
       // Dernier recours sans outils
-      const finalJson = await callLLM(chosen, chosen.cle, fil, false);
+      const finalJson = await callLLM(chosen, fil, false);
       return NextResponse.json({
         answer: finalJson?.choices?.[0]?.message?.content ?? 'Réponse indisponible.',
         provider: chosen.modele,

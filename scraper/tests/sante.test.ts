@@ -122,4 +122,33 @@ describe('evaluerSante', () => {
     expect(message).toContain('xai');
     expect(message).toMatch(/partiel|Alerte/i);
   });
+
+  it('fournisseur facultatif sans clé → « absent », ni panne ni alerte', () => {
+    const v = evaluerSante([
+      { fournisseur: 'deepseek', modele: 'deepseek-chat', statutHttp: 200, cleAbsente: false },
+      { fournisseur: 'anthropic', modele: 'claude-opus-5-5', statutHttp: null, cleAbsente: true, facultatif: true },
+      { fournisseur: 'openai', modele: 'gpt-6.2-sol', statutHttp: null, cleAbsente: true, facultatif: true },
+    ]);
+    expect(v.niveau).toBe('sain');
+    expect(v.enPanne).toHaveLength(0);
+    expect(v.utilisables).toBe(1);
+    expect(v.etats.find((e) => e.fournisseur === 'anthropic')?.etat).toBe('absent');
+  });
+
+  it('fournisseur facultatif AVEC clé mais en erreur → panne comme les autres', () => {
+    const v = evaluerSante([
+      { fournisseur: 'deepseek', modele: 'deepseek-chat', statutHttp: 200, cleAbsente: false },
+      { fournisseur: 'anthropic', modele: 'claude-opus-5-5', statutHttp: 401, cleAbsente: false, facultatif: true },
+    ]);
+    expect(v.niveau).toBe('partiel');
+    expect(v.enPanne.map((e) => e.fournisseur)).toEqual(['anthropic']);
+  });
+
+  it('seuls des facultatifs absents à côté d’une panne → panne totale (aucun utilisable)', () => {
+    const v = evaluerSante([
+      { fournisseur: 'deepseek', modele: 'deepseek-chat', statutHttp: 402, cleAbsente: false },
+      { fournisseur: 'openai', modele: 'gpt-6.2-sol', statutHttp: null, cleAbsente: true, facultatif: true },
+    ]);
+    expect(v.niveau).toBe('total');
+  });
 });

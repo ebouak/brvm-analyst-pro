@@ -1,6 +1,8 @@
 // frontend/lib/whatsappAgent/callAgentLlm.ts
 import 'server-only';
-import { parametresFournisseur, redacteursDisponibles } from '@/lib/server/redacteur';
+import { accepteOutils, redacteursDisponibles, CASCADE_REDACTION, type FournisseurRedaction } from '@/lib/server/redacteur';
+import { appelerFournisseur } from '@/lib/server/appelFournisseur';
+import type { BlocClaude } from '@/lib/llm/claudeTraduction';
 import type { DefinitionOutil } from '@/lib/agent/outils';
 import { delaiAppel } from './delai';
 import { reponseTronquee } from './troncature';
@@ -16,6 +18,8 @@ export interface ChatMessage {
     function: { name: string; arguments: string };
   }>;
   tool_call_id?: string;
+  /** Blocs d'origine d'une réponse de Claude (réflexion comprise), à lui renvoyer tels quels. */
+  claude_blocs?: BlocClaude[];
 }
 
 export interface BoiteAOutils {
@@ -33,8 +37,9 @@ export interface BoiteAOutils {
 const MAX_TOURS = 3;
 
 /**
- * Cascade commune DeepSeek → Gemini → Grok (lib/server/redacteur), adaptée à
- * une conversation multi-tour.
+ * Cascade commune (lib/server/redacteur : DeepSeek → Claude → Gemini → Grok →
+ * OpenAI), adaptée à une conversation multi-tour. Chaque appel passe par
+ * appelerFournisseur, qui parle Chat Completions ou l'API Messages de Claude.
  *
  * Le message de l'assistant portant des appels d'outils est réinjecté TEL QUEL
  * (plus bas) : Gemini y range une signature de pensée et refuse le tour
@@ -65,6 +70,10 @@ export interface OptionsAgentLlm {
    * appel reçoit le temps restant (≤ 60 s) au lieu de 30 s fixes — voir delai.ts.
    */
   echeance?: number;
+  /** Ordre des fournisseurs (défaut : CASCADE_REDACTION ; e-mails : CASCADE_EMAIL). */
+  fournisseurs?: readonly FournisseurRedaction[];
+  /** Profondeur de réflexion de Claude (défaut : low). */
+  effortClaude?: 'low' | 'medium' | 'high';
   /**
    * Appelé avec le `finish_reason` du fournisseur quand une réponse finale est
    * renvoyée (« stop », « length »…), null s'il n'en donne pas. Absent = aucun
@@ -79,13 +88,11 @@ export async function callAgentLlm(
   outils?: BoiteAOutils,
   options: OptionsAgentLlm = {},
 ): Promise<string | null> {
-  const providers = (await redacteursDisponibles()).map((r) => ({
-    nom: r.fournisseur,
-    key: r.cle,
-    url: r.url,
-    model: r.modele,
-    extra: parametresFournisseur(r.fournisseur),
-  }));
+  // Une boucle d'outils saute les fournisseurs qui ne savent pas appeler
+  // d'outils par Chat Completions (OpenAI, voir accepteOutils).
+  const providers = (await redacteursDisponibles(options.fournisseurs ?? CASCADE_REDACTION)).filter(
+    (r) => !outils || accepteOutils(r.fournisseur),
+  );
 
   for (const p of providers) {
     try {
@@ -98,55 +105,45 @@ export async function callAgentLlm(
       for (let tour = 0; tour < MAX_TOURS; tour++) {
         const delai = delaiAppel(Date.now(), options.echeance);
         if (delai === null) {
-          console.warn(`[agent-llm] échéance atteinte avant ${p.nom} (tour ${tour + 1})`);
+          console.warn(`[agent-llm] échéance atteinte avant ${p.fournisseur} (tour ${tour + 1})`);
           return null;
         }
-        const r = await fetch(p.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` },
-          body: JSON.stringify({
-            model: p.model,
-            temperature: 0.3,
-            messages: fil,
-            ...p.extra,
-            ...(outils ? { tools: outils.definitions, tool_choice: 'auto' } : {}),
-          }),
-          signal: AbortSignal.timeout(delai),
+        const rep = await appelerFournisseur(p, {
+          messages: fil,
+          temperature: 0.3,
+          maxTokens: 2000,
+          outils: outils?.definitions,
+          effortClaude: options.effortClaude,
+          timeoutMs: delai,
         });
         // Chaque abandon est journalisé (fournisseur + raison, jamais la clé) :
         // un repli qui échoue en silence ne se voit que le jour où il sert.
-        if (!r.ok) {
-          console.warn(`[agent-llm] ${p.nom} : HTTP ${r.status}`);
+        if (!rep.ok) {
+          console.warn(`[agent-llm] ${p.fournisseur} : ${rep.motif}`);
           break; // fournisseur suivant
         }
-
-        const j = (await r.json()) as { choices?: Array<{ message?: ChatMessage; finish_reason?: string | null }> };
         // Réponse coupée par la limite de jetons : échec de CE fournisseur (jamais
         // de texte tronqué envoyé), on passe au suivant — comme lib/server/redacteur.ts.
-        if (reponseTronquee(j.choices?.[0]?.finish_reason)) {
-          console.warn(`[agent-llm] ${p.nom} : réponse tronquée (finish_reason=length)`);
+        if (reponseTronquee(rep.finish_reason ?? undefined)) {
+          console.warn(`[agent-llm] ${p.fournisseur} : réponse tronquée (finish_reason=length)`);
           break;
         }
-        const msg = j.choices?.[0]?.message;
-        if (!msg) {
-          console.warn(`[agent-llm] ${p.nom} : réponse sans message`);
-          break;
-        }
+        const msg = rep.message as ChatMessage;
 
         const appels = msg.tool_calls;
         if (!outils || !appels || appels.length === 0) {
           if (msg.content) {
-            options.surFin?.(j.choices?.[0]?.finish_reason ?? null);
+            options.surFin?.(rep.finish_reason);
             if (options.trace) {
-              options.trace.fournisseur = p.nom;
+              options.trace.fournisseur = p.fournisseur;
               options.trace.outils = outilsDuFournisseur;
             }
             return msg.content;
           }
-          console.warn(`[agent-llm] ${p.nom} : réponse vide`);
+          console.warn(`[agent-llm] ${p.fournisseur} : réponse vide`);
           break;
         }
-        if (tour === MAX_TOURS - 1) console.warn(`[agent-llm] ${p.nom} : ${MAX_TOURS} tours d'outils sans réponse`);
+        if (tour === MAX_TOURS - 1) console.warn(`[agent-llm] ${p.fournisseur} : ${MAX_TOURS} tours d'outils sans réponse`);
 
         // Le message de l'assistant PORTANT les appels doit être réinjecté tel
         // quel : les fournisseurs rejettent un résultat d'outil orphelin.
@@ -171,7 +168,7 @@ export async function callAgentLlm(
       }
     } catch (e) {
       const nom = (e as Error).name;
-      console.warn(`[agent-llm] ${p.nom} : ${nom === 'TimeoutError' || nom === 'AbortError' ? 'délai dépassé' : `erreur (${nom})`}`);
+      console.warn(`[agent-llm] ${p.fournisseur} : ${nom === 'TimeoutError' || nom === 'AbortError' ? 'délai dépassé' : `erreur (${nom})`}`);
     }
   }
   return null;

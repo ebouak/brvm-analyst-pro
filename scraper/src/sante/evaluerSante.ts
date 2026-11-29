@@ -12,8 +12,13 @@
  * d'alerte. Aucun I/O ici, tout est testable en isolation.
  */
 
-export type Fournisseur = 'deepseek' | 'mistral' | 'xai' | 'gemini';
-export type EtatFournisseur = 'ok' | 'limite' | 'panne';
+export type Fournisseur = 'deepseek' | 'mistral' | 'xai' | 'gemini' | 'anthropic' | 'openai';
+/**
+ * 'absent' = fournisseur FACULTATIF sans clé (Claude, OpenAI tant que
+ * l'exploitant ne les a pas configurés) : ni panne, ni utilisable. Sans cet
+ * état, l'alerte deviendrait quotidienne avant même la première clé.
+ */
+export type EtatFournisseur = 'ok' | 'limite' | 'panne' | 'absent';
 
 export interface SondageFournisseur {
   fournisseur: Fournisseur;
@@ -24,6 +29,8 @@ export interface SondageFournisseur {
   detail?: string;
   /** true si aucune clé n'a pu être résolue — le sondage n'a alors pas été tenté. */
   cleAbsente: boolean;
+  /** Fournisseur facultatif : une clé absente n'est pas une panne (état 'absent'). */
+  facultatif?: boolean;
 }
 
 export interface EtatDetaille {
@@ -74,6 +81,9 @@ function assainirDetail(detail: string | undefined): string | undefined {
 function classer(s: SondageFournisseur): EtatDetaille {
   const detail = assainirDetail(s.detail);
 
+  if (s.cleAbsente && s.facultatif) {
+    return { fournisseur: s.fournisseur, modele: s.modele, etat: 'absent', raison: 'non configuré (facultatif)' };
+  }
   if (s.cleAbsente) {
     return { fournisseur: s.fournisseur, modele: s.modele, etat: 'panne', raison: 'aucune clé configurée' };
   }
@@ -117,6 +127,7 @@ const LIBELLE_ETAT: Record<EtatFournisseur, string> = {
   ok: 'OK',
   limite: 'limité (429, pas une panne)',
   panne: 'EN PANNE',
+  absent: 'non configuré',
 };
 
 /**

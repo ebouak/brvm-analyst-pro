@@ -1,7 +1,7 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 
-export type LlmProvider = 'deepseek' | 'mistral' | 'xai' | 'gemini' | 'anthropic' | 'codecraft';
+export type LlmProvider = 'deepseek' | 'mistral' | 'xai' | 'gemini' | 'anthropic' | 'codecraft' | 'openai';
 
 const ENV_VAR: Record<LlmProvider, string> = {
   deepseek: 'DEEPSEEK_API_KEY',
@@ -10,6 +10,7 @@ const ENV_VAR: Record<LlmProvider, string> = {
   gemini: 'GEMINI_API_KEY',
   anthropic: 'ANTHROPIC_API_KEY',
   codecraft: 'CODECRAFT_API_KEY',
+  openai: 'OPENAI_API_KEY',
 };
 
 /**

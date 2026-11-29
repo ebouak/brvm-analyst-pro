@@ -5,7 +5,8 @@ import type { Signal } from '@/lib/controle/types';
 import { controleBoc } from '@/lib/boc/charger';
 import { loadAttention } from '@/lib/admin/attention';
 import { isTestSender } from '@/lib/server/email';
-import { redacteursDisponibles, parametresFournisseur } from '@/lib/server/redacteur';
+import { redacteursDisponibles } from '@/lib/server/redacteur';
+import { appelerFournisseur } from '@/lib/server/appelFournisseur';
 import { passerelleWhatsapp } from '@/lib/whatsapp/passerelle';
 import { blandConfigure } from '@/lib/voix/bland';
 import { compterAppelsDuJour } from '@/lib/voix/appel';
@@ -172,44 +173,31 @@ export interface SondeCanal {
 export async function sonderSanteCanaux(db: SupabaseClient): Promise<SondeCanal[]> {
   const resultats: SondeCanal[] = [];
 
-  const redacteurs = await redacteursDisponibles(['deepseek', 'gemini', 'xai']);
+  const SONDES = ['deepseek', 'anthropic', 'gemini', 'xai', 'openai'] as const;
+  const redacteurs = await redacteursDisponibles(SONDES);
   const llmProbes = await Promise.all(
-    (['deepseek', 'gemini', 'xai'] as const).map(async (f): Promise<SondeCanal> => {
+    SONDES.map(async (f): Promise<SondeCanal> => {
       const r = redacteurs.find((x) => x.fournisseur === f);
       if (!r) {
         return { nom: `LLM ${f}`, ok: false, statut: 'clé absente', detail: 'Non configuré' };
       }
       const t0 = Date.now();
-      try {
-        const resp = await fetch(r.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${r.cle}` },
-          body: JSON.stringify({
-            model: r.modele,
-            messages: [{ role: 'user', content: 'OK' }],
-            max_tokens: 5,
-            temperature: 0,
-            ...parametresFournisseur(r.fournisseur),
-          }),
-          signal: AbortSignal.timeout(7_000),
-        });
-        const latenceMs = Date.now() - t0;
-        return {
-          nom: `LLM ${f}`,
-          ok: resp.ok,
-          statut: resp.ok ? 'OK' : `HTTP ${resp.status}`,
-          latenceMs,
-          detail: `${r.modele} · ${latenceMs} ms`,
-        };
-      } catch (e) {
-        return {
-          nom: `LLM ${f}`,
-          ok: false,
-          statut: 'timeout/erreur',
-          latenceMs: Date.now() - t0,
-          detail: e instanceof Error ? e.message.slice(0, 80) : 'erreur',
-        };
-      }
+      // Même point d'appel que la cascade : Claude y passe par le SDK. 15 s :
+      // la réflexion d'Opus 5.5, toujours active, allonge le premier mot.
+      const rep = await appelerFournisseur(r, {
+        messages: [{ role: 'user', content: 'Réponds : OK' }],
+        maxTokens: 5,
+        temperature: 0,
+        timeoutMs: 15_000,
+      });
+      const latenceMs = Date.now() - t0;
+      return {
+        nom: `LLM ${f}`,
+        ok: rep.ok,
+        statut: rep.ok ? 'OK' : rep.motif.slice(0, 40),
+        latenceMs,
+        detail: rep.ok ? `${r.modele} · ${latenceMs} ms` : rep.motif.slice(0, 80),
+      };
     }),
   );
   resultats.push(...llmProbes);
