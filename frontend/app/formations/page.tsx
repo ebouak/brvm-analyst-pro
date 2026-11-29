@@ -10,6 +10,9 @@ import { NIVEAUX } from '@/lib/academy/types';
 import { Lecon0Carte, SimulateurSgiCarte } from '@/components/academy/Lecon0Carte';
 import { canAccess } from '@/lib/server/featureAccess';
 import { AccessGate } from '@/components/premium/AccessGate';
+import VisiteGuidee from '@/components/academy/VisiteGuidee';
+import { jsonLdScript } from '@/lib/jsonLd';
+import { TRANSCRIPTION, VISITE_GUIDEE } from '@/lib/academy/visiteGuidee';
 
 export const metadata = { title: 'Formations et conférences' };
 // Garde par utilisateur (plan Platinium) : rendu dynamique.
@@ -42,6 +45,22 @@ const fmtJour = (d: string) => {
     timeZone: 'Africa/Abidjan',
   });
 };
+// Données structurées de la Visite guidée (VideoObject) : mêmes URLs et même
+// transcription que le lecteur, une seule source (lib/academy/visiteGuidee.ts).
+const visiteGuideeLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: 'Visite guidée de la formation WESTBOURSE',
+  description: VISITE_GUIDEE.sousTitre,
+  thumbnailUrl: [VISITE_GUIDEE.affiche],
+  contentUrl: VISITE_GUIDEE.video,
+  uploadDate: '2026-11-29',
+  duration: 'PT1M58S',
+  inLanguage: 'fr',
+  transcript: TRANSCRIPTION.join(' '),
+  isAccessibleForFree: true,
+};
+
 const pluriel = (n: number, mot: string, motPluriel = `${mot}s`) => `${n} ${n > 1 ? motPluriel : mot}`;
 
 /**
@@ -101,14 +120,22 @@ export default async function FormationsPage() {
     return (
       <>
         <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+          {/* Le visiteur sans accès est le premier public de la visite guidée :
+              même vidéo, même balisage VideoObject que la version complète. */}
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(visiteGuideeLd) }} />
           <header className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-accent/10 via-surface to-elevated/50 px-5 py-7 sm:px-8 sm:py-9">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-ink">WestBourse Academy</p>
-            <h1 className="mt-3 max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-ivory sm:text-4xl">
-              Comprendre la BRVM, puis passer à la pratique.
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-              Des repères concrets, des cas réels et des formats pour apprendre à votre rythme.
-            </p>
+            <div className="relative grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-10">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-ink">WestBourse Academy</p>
+                <h1 className="mt-3 max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-ivory sm:text-4xl xl:text-5xl">
+                  Comprendre la BRVM, puis passer à la pratique.
+                </h1>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+                  Des repères concrets, des cas réels et des formats pour apprendre à votre rythme.
+                </p>
+              </div>
+              <VisiteGuidee variante="entete" />
+            </div>
           </header>
           <div className="grid gap-3 md:grid-cols-2">
             <Lecon0Carte />
@@ -150,14 +177,15 @@ export default async function FormationsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-9 px-4 py-8 sm:px-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(visiteGuideeLd) }} />
       <header className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-accent/10 via-surface to-elevated/50 px-5 py-7 sm:px-8 sm:py-9">
-        <div className="relative grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(13rem,0.42fr)] lg:items-end">
+        <div className="relative grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-10">
           <div>
             <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-accent-ink">
               <GraduationCap size={15} aria-hidden />
               Apprendre · comprendre · pratiquer
             </p>
-            <h1 className="mt-3 max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-ivory sm:text-4xl lg:text-5xl">
+            <h1 className="mt-3 max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-ivory sm:text-4xl xl:text-5xl">
               Comprendre la BRVM, puis passer à la pratique.
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
@@ -177,17 +205,20 @@ export default async function FormationsPage() {
                 Voir les sessions
               </Link>
             </div>
+            <dl className="mt-6 flex flex-wrap gap-x-7 gap-y-3 border-t border-border/60 pt-4">
+              <div className="flex items-baseline gap-2">
+                <dt className="sr-only">Niveaux</dt>
+                <dd className="tabular font-display text-2xl text-ivory">{NIVEAUX.length}</dd>
+                <dd className="text-xs text-muted">niveaux pour progresser</dd>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <dt className="sr-only">Cours publiés</dt>
+                <dd className="tabular font-display text-2xl text-ivory">{courses.length}</dd>
+                <dd className="text-xs text-muted">{courses.length > 1 ? 'cours publiés' : 'cours publié'}</dd>
+              </div>
+            </dl>
           </div>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-            <div className="rounded-2xl border border-border bg-bg/55 p-4">
-              <p className="tabular font-display text-3xl text-ivory">{NIVEAUX.length}</p>
-              <p className="mt-1 text-xs text-muted">niveaux pour progresser</p>
-            </div>
-            <div className="rounded-2xl border border-border bg-bg/55 p-4">
-              <p className="tabular font-display text-3xl text-ivory">{courses.length}</p>
-              <p className="mt-1 text-xs text-muted">{courses.length > 1 ? 'cours publiés' : 'cours publié'}</p>
-            </div>
-          </div>
+          <VisiteGuidee variante="entete" />
         </div>
       </header>
 
