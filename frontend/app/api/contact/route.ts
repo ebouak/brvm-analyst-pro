@@ -1,10 +1,17 @@
 import { createHash } from 'node:crypto';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { ACCUSE_FENETRE_SECONDES, accuseReception, normaliserEmail } from '@/lib/contact/accuse';
 import { sendEmail } from '@/lib/server/email';
 import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { champsRappel } from '@/lib/voix/numero';
+
+/**
+ * Marge pour la réponse automatique, exécutée APRÈS l'envoi de la réponse HTTP
+ * (`after`) : la fonction reste vivante jusqu'à cette limite, le visiteur,
+ * lui, n'attend pas.
+ */
+export const maxDuration = 90;
 
 /**
  * Encart « Salut, on se parle ? » — relais email vers la boîte support, puis
@@ -17,6 +24,9 @@ import { champsRappel } from '@/lib/voix/numero';
  * Numéro de téléphone (0250) : seulement si la case de rappel vocal est
  * cochée (consentement daté), pour un rappel par l'assistant vocal (Bland,
  * États-Unis) déclenché à la main depuis /admin/contact. Même conservation.
+ * Réponse automatique par IA (migration 0290, spec 2026-11-29) : lancée après
+ * l'accusé, hors de la réponse au visiteur ; mode « ombre » par défaut (rien
+ * n'est envoyé, l'exploitant reçoit un rapport). Voir lib/contact/reponseAuto.ts.
  * Voir docs/RGPD.md.
  */
 export async function POST(req: NextRequest) {
@@ -146,6 +156,27 @@ export async function POST(req: NextRequest) {
     if (accuseAutorise) {
       const accuse = await sendEmail({ to: e, ...accuseReception() });
       if (!accuse.ok) console.warn('[contact] accusé de réception non envoyé :', accuse.error);
+    }
+
+    // Réponse automatique : après l'accusé, jamais avant ni à la place. Elle ne
+    // lève pas ; `after` garde la fonction vivante sans retarder la réponse.
+    // Sans enregistrement en base (messageId nul) il n'y a rien à répondre.
+    if (messageId) {
+      const id = messageId;
+      try {
+        after(async () => {
+          try {
+            // Import tardif : la pile IA ne se charge que pour ce chemin.
+            const { tenterReponseAuto } = await import('@/lib/contact/reponseAutoDeps');
+            await tenterReponseAuto(id);
+          } catch (err) {
+            console.error('[contact] réponse automatique non lancée :', (err as Error).name);
+          }
+        });
+      } catch {
+        // Hors contexte de requête : le message reste « nouveau » pour la console.
+        console.warn('[contact] réponse automatique non programmée');
+      }
     }
     return NextResponse.json({ ok: true });
   } catch {
