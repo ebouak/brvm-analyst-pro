@@ -1,0 +1,56 @@
+{
+  "_": "Vidéo de présentation de la WestBourse Academy (composition academy-presentation). Chiffres comptés dans academy_courses (4 niveaux publiés, lecture seule) : 42 leçons, 69 simulateurs (méthode de capsules.ts : sections.simulation + sections.simulations), 326 questions de quiz de leçon, 294 questions dans la banque d'examens, 618 minutes de lecture déclarées. Aucun prix, aucune promesse de gain.",
+  "voixTts": "fr-FR-VivienneMultilingualNeural",
+  "debitTts": "+8%",
+  "sections": [
+    {
+      "id": "presentation",
+      "scenes": [
+        {
+          "id": "hook",
+          "voix": "La bourse régionale, enfin expliquée avec ses vraies données. Voici WestBourse Academy."
+        },
+        {
+          "id": "niveaux",
+          "voix": "Quatre niveaux, quarante-deux leçons, plus de dix heures de cours."
+        },
+        {
+          "id": "formats",
+          "voix": "Texte premium, vidéo avec présentatrice sur certaines leçons, mode présentation, fiche mémo imprimable."
+        },
+        {
+          "id": "donnees",
+          "voix": "Des chiffres réels et datés : les comptes publiés de Sonatel et de la Société Générale Côte d'Ivoire, les cours de la BRVM."
+        },
+        {
+          "id": "simulateurs",
+          "voix": "Soixante-neuf simulateurs interactifs : changez un chiffre, le résultat suit. Un PER, un dividende net, une banque sous tension."
+        },
+        {
+          "id": "exercices",
+          "voix": "Des exercices et des mises en situation. Refaites les calculs de Sonatel, puis vérifiez votre résultat."
+        },
+        {
+          "id": "quiz",
+          "voix": "Un quiz à chaque leçon : trois cent vingt-six questions, avec la correction expliquée."
+        },
+        {
+          "id": "revision",
+          "voix": "Flashcards de révision, notes, objectif du jour, progression : tout pour retenir."
+        },
+        {
+          "id": "examen",
+          "voix": "Un examen de vingt questions par niveau, seuil de soixante-dix pour cent. Puis un certificat vérifiable en ligne, à ajouter sur LinkedIn."
+        },
+        {
+          "id": "offre",
+          "voix": "La leçon un est offerte. Le cas Sonatel s'ouvre avec un compte gratuit. Le reste est Premium."
+        },
+        {
+          "id": "fin",
+          "voix": "WestBourse Academy. Apprenez la BRVM avec les vrais chiffres."
+        }
+      ]
+    }
+  ]
+}

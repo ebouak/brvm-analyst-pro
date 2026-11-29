@@ -8,6 +8,7 @@ import Ecosysteme, { calculerEcosysteme } from './ecosysteme';
 import Canaux, { calculerCanaux } from './canaux';
 import AcademyLecon, { calculerLecon } from './academy-lecon';
 import AcademyPresentateur, { calculerPresentateur } from './academy-presentateur';
+import AcademyPresentation, { calculerPresentation } from './academy-presentation';
 import Etudiants, { calculerEtudiants } from './etudiants';
 
 // 16 s × 30 fps = 480 frames (intro 75 + 4 écrans × 83 + outro 72 = 479 ≤ 480)
@@ -117,6 +118,29 @@ export function RemotionRoot() {
         height={1080}
         defaultProps={{ lecon: 'n2-l1', plan: null, extraits: null, avatars: null }}
         calculateMetadata={calculerPresentateur}
+      />
+      {/* Présentation de l'Academy (60-75 s) : captures réelles du produit, voix,
+          musique, jingle au début et à la fin. Deux formats, même source
+          (academy/presentation.json, public/academy/presentation/). */}
+      <Composition
+        id="academy-presentation"
+        component={AcademyPresentation}
+        durationInFrames={300}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ format: '16x9' as const, plan: null }}
+        calculateMetadata={calculerPresentation}
+      />
+      <Composition
+        id="academy-presentation-9x16"
+        component={AcademyPresentation}
+        durationInFrames={300}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ format: '9x16' as const, plan: null }}
+        calculateMetadata={calculerPresentation}
       />
       {/* Deux présentations pour les étudiants (2026-11-18), verticales, voix off
           et sous-titres mot à mot. Durée dérivée des pistes de voix
