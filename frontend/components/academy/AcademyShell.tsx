@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { LienChapitreVisite } from './VisiteGuidee';
 import { ArrowUpRight, Check, ChevronDown, Compass, Layers, Lock, Target } from 'lucide-react';
 import type { LearnData, LessonState } from '@/lib/academy/learn';
 import { markLessonDone, saveQuizResult, saveNote } from '@/app/formations/academy/actions';
@@ -195,6 +196,9 @@ export default function AcademyShell({
             ← Academy
           </Link>
           <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ivory">{data.content.titre}</p>
+          <LienChapitreVisite cle="lecon" className="hidden shrink-0 px-1 text-xs text-muted lg:inline-block">
+            Comment est organisée une leçon ?
+          </LienChapitreVisite>
           {!freeTrial && (
             <div className="hidden items-center gap-2 sm:flex">
               <div className="h-1.5 w-28 overflow-hidden rounded-full bg-border">

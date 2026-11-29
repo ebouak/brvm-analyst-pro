@@ -34,6 +34,7 @@ import { lienOffre, offreDuCours } from '@/lib/academy/leconsOffertes';
 import { Lecon0Carte, SimulateurSgiCarte } from './Lecon0Carte';
 import MissionsPratiques from './MissionsPratiques';
 import QuizPlacement from './QuizPlacement';
+import VisiteGuidee, { ActionsVisite } from './VisiteGuidee';
 
 type TabId = 'explorer' | 'en_cours' | 'missions' | 'termines' | 'certificats';
 
@@ -115,6 +116,27 @@ export default function AcademyCatalogCoursera({
     [accessibleSlugs, courses],
   );
   const hasAnyAccess = accessSet.size > 0;
+  // « Commencer ici » : compte connecté avec accès, qui n'a encore ouvert aucune
+  // leçon. Calculé sur les données du serveur (pas de localStorage) : aucun
+  // changement de mise en page après l'hydratation.
+  const aucuneProgression = !courses.some((c) => c.progress.done > 0);
+
+  // Ouvre le diagnostic « Trouver mon niveau » depuis la visite guidée (fin de
+  // film, bandeaux) ou depuis un lien /formations/academy?diagnostic=1.
+  const ouvrirDiagnostic = () => {
+    setPlacementOpen(true);
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  };
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('diagnostic') === '1') setPlacementOpen(true);
+    } catch {
+      // URL illisible : le diagnostic reste fermé.
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -379,47 +401,75 @@ export default function AcademyCatalogCoursera({
 
       {/* ── Bandeau essai gratuit pour les visiteurs sans accès ── */}
       {!hasAnyAccess && tab === 'explorer' && !query.trim() && (
-        <section className="grid gap-4 rounded-2xl border border-accent/35 bg-accent/[0.05] p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-          <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-up/15 px-2.5 py-0.5 text-[11px] font-semibold text-up">
-              Essai libre inclus
-            </p>
-            <h2 className="mt-2 font-display text-xl text-ivory">
-              Découvrez la méthode gratuitement : vidéo d’ouverture, Leçon 1 et un cas réel
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              Testez un cours complet avec graphiques réels BRVM, simulateur de variation et quiz interactif à 10 questions avant de débloquer les niveaux.
-              Avec un compte gratuit, lisez aussi les vrais comptes 2025 de Sonatel (Niveau 2).
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link
-              href="/formations/academy/academy-niveau-1-initiation?lecon=1"
-              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition hover:bg-gold-2"
-            >
-              Essayer la Leçon 1 gratuite →
-            </Link>
-            {OFFRE_NIVEAU_2 && (
+        <section className="grid gap-5 rounded-2xl border border-accent/35 bg-accent/[0.05] p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-start">
+          <div className="space-y-4">
+            <div>
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-up/15 px-2.5 py-0.5 text-[11px] font-semibold text-up">
+                Essai libre inclus
+              </p>
+              <h2 className="mt-2 font-display text-xl text-ivory">
+                Découvrez la méthode gratuitement : vidéo d’ouverture, Leçon 1 et un cas réel
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Testez un cours complet avec graphiques réels BRVM, simulateur de variation et quiz interactif à 10 questions avant de débloquer les niveaux.
+                Avec un compte gratuit, lisez aussi les vrais comptes 2025 de Sonatel (Niveau 2).
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
               <Link
-                href={lienOffre(OFFRE_NIVEAU_2)}
+                href="/formations/academy/academy-niveau-1-initiation?lecon=1"
+                className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition hover:bg-gold-2"
+              >
+                Essayer la Leçon 1 gratuite →
+              </Link>
+              {OFFRE_NIVEAU_2 && (
+                <Link
+                  href={lienOffre(OFFRE_NIVEAU_2)}
+                  className="rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ivory transition hover:border-accent/40"
+                >
+                  Cas Sonatel (Niveau 2)
+                </Link>
+              )}
+              <Link
+                href="/formations/academy/lecon-0"
                 className="rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ivory transition hover:border-accent/40"
               >
-                Cas Sonatel (Niveau 2)
+                Vidéo Leçon 0
               </Link>
-            )}
-            <Link
-              href="/formations/academy/lecon-0"
-              className="rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ivory transition hover:border-accent/40"
-            >
-              Vidéo Leçon 0
-            </Link>
-            <Link
-              href="/formations/academy/simulateur-sgi"
-              className="rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ivory transition hover:border-accent/40"
-            >
-              Guide Simulateur SGI
-            </Link>
+              <Link
+                href="/formations/academy/simulateur-sgi"
+                className="rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ivory transition hover:border-accent/40"
+              >
+                Guide Simulateur SGI
+              </Link>
+            </div>
           </div>
+          <VisiteGuidee variante="bandeau" onTrouverNiveau={ouvrirDiagnostic} />
+        </section>
+      )}
+
+      {/* ── « Commencer ici » : compte connecté, aucune progression. Disparaît à la première leçon ouverte. ── */}
+      {isLoggedIn && hasAnyAccess && aucuneProgression && tab === 'explorer' && !query.trim() && (
+        <section
+          aria-labelledby="commencer-ici"
+          className="grid gap-5 rounded-2xl border border-accent/35 bg-accent/[0.05] p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-start"
+        >
+          <div className="space-y-4">
+            <div>
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent-ink">
+                Première visite
+              </p>
+              <h2 id="commencer-ici" className="mt-2 font-display text-xl text-ivory">
+                Commencer ici
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Deux minutes pour voir comment la formation est organisée, puis la Leçon 0, gratuite, pour poser les bases.
+                Le diagnostic vous indique le niveau qui vous convient.
+              </p>
+            </div>
+            <ActionsVisite variante="bandeau" onTrouverNiveau={ouvrirDiagnostic} />
+          </div>
+          <VisiteGuidee variante="bandeau" onTrouverNiveau={ouvrirDiagnostic} />
         </section>
       )}
 

@@ -23,10 +23,13 @@ export const config = {
   // en action » n'affichait qu'un cadre vide sur la landing PUBLIQUE.
   // L'affiche PNG passait, elle — d'où un défaut invisible au typecheck et
   // visible seulement à l'écran.
+  // `vtt` ajouté le 2026-11-29 : sous-titres de la Visite guidée (public/academy/
+  // visite-guidee/). Sans lui, un visiteur sans compte recevait un 307 vers /login
+  // pour la piste <track> du lecteur, et la vidéo perdait ses sous-titres.
   // Aucun élargissement de surface exposée : tout `public/` est déjà servi
   // statiquement par Next, le middleware n'est pas ce qui le protège —
   // `_next/static` et les images en sont exclus pour la même raison.
   // `avif|ico|woff2?|css|map` ajoutés le 2026-11-18 (quota CPU Vercel) : fichiers
   // de public/ et polices, sans session à rafraîchir ni mur à franchir.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|mp4|webm|woff2?|css|map)$).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|mp4|webm|vtt|woff2?|css|map)$).*)'],
 };
