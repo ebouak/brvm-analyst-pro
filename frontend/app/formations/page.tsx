@@ -120,14 +120,22 @@ export default async function FormationsPage() {
     return (
       <>
         <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+          {/* Le visiteur sans accès est le premier public de la visite guidée :
+              même vidéo, même balisage VideoObject que la version complète. */}
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(visiteGuideeLd) }} />
           <header className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-accent/10 via-surface to-elevated/50 px-5 py-7 sm:px-8 sm:py-9">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-ink">WestBourse Academy</p>
-            <h1 className="mt-3 max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-ivory sm:text-4xl">
-              Comprendre la BRVM, puis passer à la pratique.
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-              Des repères concrets, des cas réels et des formats pour apprendre à votre rythme.
-            </p>
+            <div className="relative grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-10">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-ink">WestBourse Academy</p>
+                <h1 className="mt-3 max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-ivory sm:text-4xl xl:text-5xl">
+                  Comprendre la BRVM, puis passer à la pratique.
+                </h1>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+                  Des repères concrets, des cas réels et des formats pour apprendre à votre rythme.
+                </p>
+              </div>
+              <VisiteGuidee variante="entete" />
+            </div>
           </header>
           <div className="grid gap-3 md:grid-cols-2">
             <Lecon0Carte />

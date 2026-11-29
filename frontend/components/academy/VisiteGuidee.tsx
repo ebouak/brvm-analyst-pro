@@ -190,6 +190,7 @@ function Lecteur({
           }}
           className="aspect-video w-full rounded-xl border border-border/60 bg-black"
         >
+          <source src={VISITE_GUIDEE.video} type="video/mp4" />
           <track kind="subtitles" srcLang="fr" label="Français" src={VISITE_GUIDEE.vtt} />
           Votre navigateur ne peut pas lire cette vidéo. La transcription est disponible sous le lecteur.
         </video>
