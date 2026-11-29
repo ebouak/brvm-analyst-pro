@@ -63,7 +63,7 @@ export interface EntreeRendu {
    * une offre ni un prix que le catalogue ne confirme pas.
    */
   offre?: OffreFormation | null;
-  /** Réponse envoyée sans relecture : ajoute MENTION_AUTOMATIQUE. Absent = console (inchangé). */
+  /** Réponse envoyée sans relecture : ajoute MENTION_AUTOMATIQUE et ne cite PAS le message d'origine. Absent = console (inchangé). */
   automatique?: boolean;
 }
 
@@ -142,6 +142,16 @@ function blocOffre(o: OffreFormation): { text: string; html: string } {
   };
 }
 
+/**
+ * Réponse AUTOMATIQUE : le message d'origine n'est PAS cité. L'adresse du
+ * formulaire n'est pas vérifiée ; citer la saisie ferait renvoyer, depuis
+ * westbourse.com, un texte choisi par un tiers à l'adresse d'une autre
+ * personne. Une ligne neutre suffit à situer l'échange.
+ */
+function rappelAutomatique(recu: string): string {
+  return `Vous nous avez écrit le ${recu} via le formulaire de contact.`;
+}
+
 export function renduReponse(e: EntreeRendu): { subject: string; html: string; text: string } {
   const recu = dateFr(e.recuLe);
   const origine = e.messageOrigine.trim();
@@ -158,8 +168,9 @@ export function renduReponse(e: EntreeRendu): { subject: string; html: string; t
     SITE,
     '',
     '---',
-    `Votre message du ${recu} :`,
-    `« ${origine} »`,
+    ...(e.automatique
+      ? [rappelAutomatique(recu)]
+      : [`Votre message du ${recu} :`, `« ${origine} »`]),
   ].join('\n');
 
   const html = `<!doctype html>
@@ -197,8 +208,12 @@ export function renduReponse(e: EntreeRendu): { subject: string; html: string; t
         <tr><td style="background:#ffffff;padding:0 28px 28px">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6f8fa;border-left:3px solid ${C.filet};border-radius:6px">
             <tr><td style="padding:14px 16px;font-size:13px;line-height:1.5;color:${C.gris}">
-              <p style="margin:0 0 6px;font-weight:bold">Votre message du ${recu} :</p>
-              <p style="margin:0;white-space:pre-wrap">${esc(origine)}</p>
+              ${
+                e.automatique
+                  ? `<p style="margin:0">${esc(rappelAutomatique(recu))}</p>`
+                  : `<p style="margin:0 0 6px;font-weight:bold">Votre message du ${recu} :</p>
+              <p style="margin:0;white-space:pre-wrap">${esc(origine)}</p>`
+              }
             </td></tr>
           </table>
         </td></tr>

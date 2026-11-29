@@ -4,6 +4,7 @@ import { callAgentLlm, type ChatMessage } from '@/lib/whatsappAgent/callAgentLlm
 import { OUTILS, executerOutil } from '@/lib/agent/outils';
 import { FICHE_PRODUIT } from './ficheProduit';
 import { validerBrouillon } from './validerBrouillon';
+import { composerMessageIa } from './champsIa';
 
 /**
  * Brouillon de réponse à un message du formulaire de contact. Il n'est JAMAIS
@@ -59,9 +60,7 @@ export async function genererBrouillon(db: SupabaseClient, m: MessageContact, op
     { role: 'system', content: systeme },
     {
       role: 'user',
-      content: `Message reçu via le formulaire de contact${m.page ? ` (page ${m.page})` : ''}, de ${
-        m.prenom ? `« ${m.prenom} »` : 'un visiteur sans prénom'
-      } :\n<<<\n${m.message}\n>>>\n\nRédige le brouillon de réponse.`,
+      content: composerMessageIa(m),
     },
   ];
 

@@ -84,6 +84,7 @@ describe('envoi partagé — chemin console (inchangé)', () => {
     expect(mail.from).toBe(EXPEDITEUR);
     expect(mail.replyTo).toBe('support@westbourse.com');
     expect(mail.headers).toBeUndefined();
+    expect(String(mail.text)).toContain('Comment acheter des actions ?');
     expect(String(mail.text)).not.toContain(MENTION_AUTOMATIQUE);
     expect(String(mail.html)).not.toContain('rédigée automatiquement');
     const final = ecritures.at(-1)!;
@@ -138,6 +139,8 @@ describe('envoi partagé — chemin automatique', () => {
     expect(res.ok).toBe(true);
     const mail = envoyes[0]!;
     expect(mail.to).toBe('awa@exemple.ci');
+    expect(String(mail.text)).not.toContain('Comment acheter des actions ?');
+    expect(String(mail.html)).not.toContain('Comment acheter des actions ?');
     expect(mail.headers).toEqual({ ...ENTETE_AUTO });
     expect(mail.headers).toEqual({ 'Auto-Submitted': 'auto-replied' });
     expect(String(mail.text)).toContain(MENTION_AUTOMATIQUE);
