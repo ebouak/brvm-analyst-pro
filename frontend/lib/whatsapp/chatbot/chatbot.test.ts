@@ -165,7 +165,7 @@ describe('avertissement « pas un conseil en investissement »', () => {
     expect(FENETRE_AVERTISSEMENT_MS).toBe(86_400_000);
   });
   it('l’horodatage de la mémoire n’est jamais transmis au fournisseur d’IA', async () => {
-    const llm = vi.fn(async () => ({ texte: 'Avec plaisir.', sources: [] }));
+    const llm = vi.fn(async (_m: MessageLlm[]) => ({ texte: 'Avec plaisir.', sources: [] }));
     await repondreChatbot('merci', deps({ llm, maintenant: () => T0, historique: async () => [h(2)] }));
     expect(JSON.stringify(llm.mock.calls[0]![0])).not.toContain('"at"');
   });

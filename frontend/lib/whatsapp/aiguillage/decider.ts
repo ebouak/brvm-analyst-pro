@@ -70,8 +70,6 @@ export function decider(v: AiguillageValide): Decision {
       return { type: 'salutation' };
     case 'analyse':
       return { type: 'agent' };
-    case 'humain':
-      return { type: 'console' };
     default:
       return { type: 'aiguillage_actuel' };
   }
