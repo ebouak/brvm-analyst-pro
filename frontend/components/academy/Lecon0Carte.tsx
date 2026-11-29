@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { GraduationCap } from 'lucide-react';
+import { BookOpen, GraduationCap } from 'lucide-react';
 import { LECON0 } from '@/lib/academy/lecon0';
 import { GUIDE_SGI } from '@/lib/academy/guideSgi';
+import { LECONS_OFFERTES, lienOffre, type LeconOfferte } from '@/lib/academy/leconsOffertes';
 
 /**
  * Carte « Leçon 0 · gratuite » du hub Academy et de /formations. Affichée à
@@ -107,5 +108,46 @@ export function SimulateurSgiCarte({ className = '' }: { className?: string }) {
         <p className="mt-1 line-clamp-2 text-sm text-muted">{GUIDE_SGI.resume}</p>
       </div>
     </Link>
+  );
+}
+
+/**
+ * Carte d'une leçon offerte de l'Academy (lib/academy/leconsOffertes.ts) :
+ * la Leçon 1 du Niveau 1, ouverte à tous, et le cas Sonatel du Niveau 2,
+ * ouvert avec un compte gratuit. Elles étaient offertes mais absentes de la
+ * section « cours gratuits » : seules la Leçon 0 et le guide SGI y figuraient.
+ * Pas de vignette propre : une tuile neutre, même gabarit que les deux autres.
+ */
+export function LeconOfferteCarte({ offre, className = '' }: { offre: LeconOfferte; className?: string }) {
+  return (
+    <Link
+      href={lienOffre(offre)}
+      className={`group flex items-center gap-4 rounded-xl border border-border bg-surface p-3 transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${className}`}
+    >
+      <div
+        aria-hidden
+        className="flex h-[104px] w-24 flex-none items-center justify-center rounded-lg border border-border bg-elevated text-accent-ink"
+      >
+        <BookOpen size={28} strokeWidth={1.5} />
+      </div>
+      <div className="min-w-0">
+        <p className="font-display text-base text-ivory transition-colors group-hover:text-accent-ink">{offre.titre}</p>
+        <p className={`mt-1 text-xs ${offre.acces === 'public' ? 'text-up' : 'text-accent-ink'}`}>
+          {offre.niveau} · {offre.acces === 'public' ? 'leçon offerte, sans compte' : 'leçon offerte avec un compte gratuit'}
+        </p>
+        <p className="mt-1 line-clamp-2 text-sm text-muted">{offre.resume}</p>
+      </div>
+    </Link>
+  );
+}
+
+/** Les leçons offertes, dans l'ordre du registre. */
+export function LeconsOffertesCartes({ className = '' }: { className?: string }) {
+  return (
+    <>
+      {LECONS_OFFERTES.map((o) => (
+        <LeconOfferteCarte key={o.slug} offre={o} className={className} />
+      ))}
+    </>
   );
 }

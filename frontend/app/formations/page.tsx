@@ -7,7 +7,7 @@ import { listPublishedCourses, type AcademyCourseCard } from '@/lib/academy/serv
 import { listerSessionsAVenir, type SessionPublique } from '@/lib/formations/sessions';
 import { listCourses, type VideoCourseCard } from '@/lib/video/server';
 import { NIVEAUX } from '@/lib/academy/types';
-import { Lecon0Carte, SimulateurSgiCarte } from '@/components/academy/Lecon0Carte';
+import { LeconsOffertesCartes, Lecon0Carte, SimulateurSgiCarte } from '@/components/academy/Lecon0Carte';
 import { canAccess } from '@/lib/server/featureAccess';
 import { AccessGate } from '@/components/premium/AccessGate';
 import VisiteGuidee from '@/components/academy/VisiteGuidee';
@@ -140,6 +140,7 @@ export default async function FormationsPage() {
           <div className="grid gap-3 md:grid-cols-2">
             <Lecon0Carte />
             <SimulateurSgiCarte />
+            <LeconsOffertesCartes />
           </div>
           <div className="max-w-4xl">
             <OffresNiveaux userId={acces.userId} possedes={acces.niveaux} retour="/formations" />
@@ -226,14 +227,15 @@ export default async function FormationsPage() {
       <section aria-labelledby="h-gratuit" className="space-y-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-up">Premiers pas sans frais</p>
-          <h2 id="h-gratuit" className="mt-1 font-display text-2xl text-ivory">Cours gratuits en accès libre</h2>
+          <h2 id="h-gratuit" className="mt-1 font-display text-2xl text-ivory">Cours et leçons gratuits</h2>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-            Découvrez l’écosystème de la BRVM puis apprenez à comparer les SGI sur le simulateur avec des scénarios réels avant de choisir un parcours.
+            Quatre portes d’entrée sans achat : la carte des acteurs de la BRVM, le comparateur de SGI, la première leçon du Niveau 1 et, avec un compte gratuit, le cas Sonatel du Niveau 2.
           </p>
         </div>
         <div className="grid gap-3 md:grid-cols-2 md:items-stretch">
           <Lecon0Carte className="h-full" />
           <SimulateurSgiCarte className="h-full" />
+          <LeconsOffertesCartes className="h-full" />
         </div>
       </section>
 

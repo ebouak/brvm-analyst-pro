@@ -30,7 +30,7 @@ import {
 } from '@/lib/academy/capsules';
 import { NIVEAUX, NIVEAU_LABEL } from '@/lib/academy/types';
 import { EMPTY_ACTIVITY_SNAPSHOT, evaluerMissions, type ResumeMissions } from '@/lib/academy/missions';
-import { lienOffre, offreDuCours } from '@/lib/academy/leconsOffertes';
+import { LECONS_OFFERTES, lienOffre, offreDuCours } from '@/lib/academy/leconsOffertes';
 import { Lecon0Carte, SimulateurSgiCarte } from './Lecon0Carte';
 import MissionsPratiques from './MissionsPratiques';
 import QuizPlacement from './QuizPlacement';
@@ -644,7 +644,7 @@ export default function AcademyCatalogCoursera({
               <div className="rounded-xl border border-border bg-surface p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-faint">Accès libre</p>
                 <p className="mt-1 text-sm font-medium text-ivory">Cours gratuits d’initiation</p>
-                <p className="mt-0.5 text-xs text-muted">Ouverts à tous sans compte pour découvrir la méthode.</p>
+                <p className="mt-0.5 text-xs text-muted">Pour découvrir la méthode sans rien acheter.</p>
                 <div className="mt-2.5 flex flex-col gap-1.5">
                   <Link
                     href="/formations/academy/lecon-0"
@@ -658,6 +658,15 @@ export default function AcademyCatalogCoursera({
                   >
                     Guide Simulateur SGI (4 min 15) →
                   </Link>
+                  {LECONS_OFFERTES.map((o) => (
+                    <Link
+                      key={o.slug}
+                      href={lienOffre(o)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:underline"
+                    >
+                      {o.niveau}, {o.acces === 'public' ? 'Leçon 1 offerte' : 'cas Sonatel (compte gratuit)'} →
+                    </Link>
+                  ))}
                 </div>
               </div>
             </aside>
