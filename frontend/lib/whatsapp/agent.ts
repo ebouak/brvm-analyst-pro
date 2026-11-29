@@ -9,6 +9,7 @@ import { OUTILS, executerOutil } from '@/lib/agent/outils';
 import { passerelleWhatsapp } from './passerelle';
 import { compteConsentant } from './liaisons';
 import { versWhatsapp } from './chatbot/textes';
+import { masquerDonneesPersonnelles } from './chatbot/chiffres';
 
 /**
  * Agent conversationnel WhatsApp par la passerelle WAHA (lot D).
@@ -76,10 +77,13 @@ export async function repondreAgent(chatId: string, userId: string, texte: strin
     // La watchlist n'est donnée qu'aux comptes Premium, comme le portefeuille.
     const watchlist = premium ? await getWatchlistContext(db, userId) : [];
 
+    // Même masquage que l'assistant ouvert à tous (chatbot/repondre.ts) : ni e-mail ni
+    // téléphone vers le fournisseur d'IA, ni dans la mémoire de la conversation.
+    const question = masquerDonneesPersonnelles(texte);
     const messages: ChatMessage[] = [
       { role: 'system', content: buildSystemPrompt({ watchlist, canal: 'whatsapp', outils: true, premium }) },
       ...(historique ?? []).reverse().map((h) => ({ role: h.role as 'user' | 'assistant', content: h.contenu as string })),
-      { role: 'user', content: texte },
+      { role: 'user', content: question },
     ];
 
     const reponse = await callAgentLlm(messages, {
@@ -95,7 +99,7 @@ export async function repondreAgent(chatId: string, userId: string, texte: strin
     const finale = reponse ? versWhatsapp(reponse) : 'Je n’arrive pas à répondre pour le moment. Réessayez dans quelques instants, ou tapez *HUMAIN*.';
 
     await db.from('whatsapp_conversations').insert([
-      { user_id: userId, role: 'user', contenu: texte },
+      { user_id: userId, role: 'user', contenu: question },
       { user_id: userId, role: 'assistant', contenu: finale },
     ]);
     await envoyer(finale);
