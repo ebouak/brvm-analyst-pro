@@ -13,6 +13,7 @@ import Lecon7RisquesExperience from './lecon/risques/Lecon7RisquesExperience';
 import Lecon1RapportAnnuelExperience from './lecon/rapport-annuel/Lecon1RapportAnnuelExperience';
 import Lecon2PerExperience from './lecon/per/Lecon2PerExperience';
 import Lecon3PbRoeExperience from './lecon/pb-roe/Lecon3PbRoeExperience';
+import Lecon4BanqueExperience from './lecon/banque/Lecon4BanqueExperience';
 import SectionLecon from './lecon/SectionLecon';
 import type { DonneesSection } from '@/lib/academy/donneesServer';
 import './lecon/lecon.css';
@@ -42,7 +43,7 @@ export default function LessonContent({
   const [scrollPct, setScrollPct] = useState(0);
 
   useEffect(() => {
-    if (lesson.experience === 'risques' || lesson.experience === 'rapport-annuel' || lesson.experience === 'per' || lesson.experience === 'pb-roe') return;
+    if (lesson.experience === 'risques' || lesson.experience === 'rapport-annuel' || lesson.experience === 'per' || lesson.experience === 'pb-roe' || lesson.experience === 'banque') return;
     const update = () => {
       const el = articleRef.current;
       if (!el) return;
@@ -89,6 +90,28 @@ export default function LessonContent({
   if (lesson.experience === 'per') {
     return (
       <Lecon2PerExperience
+        lesson={lesson}
+        quizPassed={quizPassed}
+        onQuizAnswer={onQuizAnswer}
+        exerciseSlot={
+          exercise ? (
+            <ExerciseBlock
+              exercise={exercise}
+              courseId={courseId}
+              lessonIdx={lessonIdx}
+              alreadyPassed={exercicePassed}
+              onResult={onExerciseResult}
+            />
+          ) : undefined
+        }
+        donnees={donnees}
+      />
+    );
+  }
+
+  if (lesson.experience === 'banque') {
+    return (
+      <Lecon4BanqueExperience
         lesson={lesson}
         quizPassed={quizPassed}
         onQuizAnswer={onQuizAnswer}

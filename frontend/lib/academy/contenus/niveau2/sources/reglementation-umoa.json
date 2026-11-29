@@ -1,0 +1,119 @@
+{
+  "_lisez_moi": "Chiffres et règles de la réglementation bancaire de l’UMOA cités par la Leçon 4 du Niveau 2 (« Analyser une banque cotée »). Chaque entrée a été lue sur le PDF officiel téléchargé depuis bceao.int ou cb-umoa.org, à la page indiquée (numéro de page DU FICHIER PDF, et numéro imprimé quand il diffère). Une valeur qui n’a pas pu être confirmée sur le document n’apparaît ni ici ni dans la leçon. Aucun site d’information tiers.",
+  "verifie_le": "2026-11-29",
+  "documents": {
+    "cb-rapport-2025": {
+      "titre": "Rapport annuel 2025 de la Commission Bancaire de l’UMOA",
+      "url": "https://cb-umoa.org/sites/default/files/RAPPORT%20ANNUEL%202025%20DE%20LA%20COMMISSION%20BANCAIRE.pdf",
+      "note": "Les données 2025 du rapport sont marquées « données provisoires » (tableaux A.2 à A.4)."
+    },
+    "bceao-bms-2026-09": {
+      "titre": "BCEAO, Bulletin mensuel des statistiques, septembre 2026",
+      "url": "https://www.bceao.int/sites/default/files/2026-11/Bulletin%20mensuel%20des%20statistiques%20-%20Septembre%202026.pdf",
+      "note": "Tableau 2.2.2.3.1 « Evolution des crédits et des dépôts bancaires », Union. Les situations mensuelles sont signalées comme actualisées entre mai et août 2026."
+    },
+    "decision-013-2016": {
+      "titre": "Décision n°013/24/06/2016/CM/UMOA portant dispositif prudentiel applicable aux établissements de crédit et aux compagnies financières de l’UMOA",
+      "url": "https://www.bceao.int/sites/default/files/2017-11/decision_no013-24-06_cm_umoa_relative_au_dispositif_prudentiel_applicable_aux_ec.pdf",
+      "note": "Document numérisé d’une page ; la date d’entrée en vigueur y est imprimée « 1er janvier 2018 » (lue « 1+1 » par la reconnaissance de caractères). Le rapport 2025 de la Commission Bancaire confirme une entrée en vigueur en janvier 2018 (cb-rapport-2025, page 105)."
+    },
+    "annexe-013-2016": {
+      "titre": "Annexe à la Décision n°013/24/06/2016/CM/UMOA : dispositif prudentiel applicable aux établissements de crédit et aux compagnies financières de l’UMOA",
+      "url": "https://www.bceao.int/sites/default/files/2017-11/_annexe_decision_013_24_06_2016-_bceao-dispositif_prudentiel_de_l_umoa-2016-1.pdf"
+    }
+  },
+  "valeurs": {
+    "solvabilite_moyenne_2025_pct": {
+      "valeur": 15.6,
+      "document": "cb-rapport-2025",
+      "pages": ["PDF 10 (imprimé X)", "PDF 29 (imprimé XXIX, tableau A.4, données provisoires)", "PDF 102 (imprimé 64)"],
+      "citation": "le ratio de solvabilité total de l’UMOA ressort à 15,6% à fin décembre 2025, au-dessus du seuil minimal réglementaire fixé à 11,5%"
+    },
+    "solvabilite_moyenne_2024_pct": {
+      "valeur": 14.7,
+      "document": "cb-rapport-2025",
+      "pages": ["PDF 10 (imprimé X)", "PDF 37 (imprimé XXXVII)"],
+      "citation": "ressortant à 15,6% en moyenne, contre 14,7% en 2024, pour une norme minimale de 11,5%"
+    },
+    "solvabilite_minimum_pct": {
+      "valeur": 11.5,
+      "document": "annexe-013-2016",
+      "pages": ["PDF 40", "cb-rapport-2025 PDF 101 (imprimé 63)"],
+      "citation": "au moins 11,5 % des risques pondérés de l’établissement, au titre des fonds propres effectifs (FPE)"
+    },
+    "solvabilite_definition": {
+      "valeur": "fonds propres effectifs ÷ risques pondérés",
+      "document": "cb-rapport-2025",
+      "pages": ["PDF 101 (imprimé 63), note 19"],
+      "citation": "Cet indicateur est déterminé par les fonds propres effectifs rapportés aux risques pondérés. Le seuil est fixé à 11,5%. […] les fonds propres effectifs obtenus par la somme des fonds propres de base (T1) et des fonds propres complémentaires (T2)."
+    },
+    "injonctions_2025": {
+      "valeur": 40,
+      "document": "cb-rapport-2025",
+      "pages": ["PDF 55 (imprimé 17)"],
+      "citation": "la Commission Bancaire de l’UMOA a donné 40 injonctions et une (1) mise en garde au cours de l’exercice 2025, contre 20 injonctions et une (1) mise en garde en 2024"
+    },
+    "injonctions_2024": {
+      "valeur": 20,
+      "document": "cb-rapport-2025",
+      "pages": ["PDF 55 (imprimé 17)"]
+    },
+    "taux_moyen_credits_2026_09_pct": {
+      "valeur": 6.74,
+      "document": "bceao-bms-2026-09",
+      "pages": ["PDF 42 (imprimé 41), tableau 2.2.2.3.1, colonne sept.-26"],
+      "citation": "Crédits bancaires mis en place — (A) Taux d’intérêt moyen (%) : 6,74"
+    },
+    "taux_moyen_nouveaux_depots_2026_09_pct": {
+      "valeur": 5.3,
+      "document": "bceao-bms-2026-09",
+      "pages": ["PDF 42 (imprimé 41), tableau 2.2.2.3.1, colonne sept.-26"],
+      "citation": "Nouveaux dépôts bancaires — (B) Taux d’intérêt moyen (%) : 5,30"
+    },
+    "marge_moyenne_interet_2026_09_points": {
+      "valeur": 1.44,
+      "document": "bceao-bms-2026-09",
+      "pages": ["PDF 42 (imprimé 41), tableau 2.2.2.3.1, colonne sept.-26"],
+      "citation": "(A)-(B) Marge moyenne d’intérêt (%) : 1,44"
+    },
+    "decision_adoption": {
+      "valeur": "2016-06-24",
+      "document": "decision-013-2016",
+      "pages": ["PDF 1"],
+      "citation": "Fait à Lomé, le 24 juin 2016 — Pour le Conseil des Ministres de l’Union Monétaire Ouest Africaine"
+    },
+    "decision_entree_en_vigueur": {
+      "valeur": "2018-01-01",
+      "document": "decision-013-2016",
+      "pages": ["PDF 1, article 3", "cb-rapport-2025 PDF 105 (imprimé 67) : « le dispositif prudentiel, entré en vigueur en janvier 2018 »"]
+    },
+    "trois_piliers": {
+      "valeur": "exigences minimales de fonds propres ; surveillance prudentielle ; discipline de marché",
+      "document": "annexe-013-2016",
+      "pages": ["PDF 7"],
+      "citation": "L’architecture du présent dispositif repose sur les trois piliers complémentaires suivants : (a) […] exigences minimales de fonds propres en fonction des risques […] ; (b) […] surveillance prudentielle […] ; (c) […] discipline de marché."
+    },
+    "division_des_risques_max_pct": {
+      "valeur": 25,
+      "document": "annexe-013-2016",
+      "pages": ["PDF 111, § 451"],
+      "citation": "L’établissement est tenu de respecter un coefficient maximum de division des risques de 25 %"
+    },
+    "coefficient_liquidite_min_pct": {
+      "valeur": 75,
+      "document": "cb-rapport-2025",
+      "pages": ["PDF 105 (imprimé 67)"],
+      "citation": "des disponibilités ou des emplois, dont la durée résiduelle n’excède pas trois (3) mois, suffisants pour couvrir, à concurrence d’au moins 75% leurs exigibilités de même maturité"
+    },
+    "rlct_rllt_non_applicables": {
+      "valeur": true,
+      "document": "cb-rapport-2025",
+      "pages": ["PDF 105 (imprimé 67)"],
+      "citation": "le dispositif prudentiel, entré en vigueur en janvier 2018, prévoit un ratio de liquidité à court terme (RLCT) et un ratio de liquidité à long terme (RLLT) qui ne sont pas encore applicables"
+    }
+  },
+  "ecartes": [
+    "Aucun seuil de ROE « normal » pour une banque : aucun document officiel consulté n’en fixe, et un tel seuil n’a pas de sens sans le coût des fonds propres.",
+    "LCR et NSFR présentés comme des normes en vigueur : le dispositif les prévoit (RLCT et RLLT, annexe PDF 139) mais le rapport 2025 de la Commission Bancaire indique qu’ils ne sont pas encore applicables."
+  ]
+}

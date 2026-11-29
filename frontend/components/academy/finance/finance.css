@@ -675,3 +675,84 @@
 @media print {
   .fin-lab, .fin-mission, .fin-enquete { break-inside: avoid; }
 }
+
+/* ── Leçon 4 : bilan bancaire cliquable, cascade sur deux exercices, labo bancaire ── */
+.fin-bilan-banque { display: grid; gap: 0.75rem; }
+.fin-bilan-banque .fin-graph-titre { margin: 0; }
+.fin-bilan-banque-intro { margin: 0; }
+.fin-bilan-banque-total { margin: 0; font-size: 0.9rem; color: var(--lp-texte, #2b3a4d); }
+.fin-bilan-banque-total .tabular { font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fin-bilan-banque-nature { color: var(--lp-doux, #5d6b7d); font-size: 0.8rem; }
+.fin-bilan-banque .fin-bilan-pile { height: 24rem; }
+.fin-bilan-banque .fin-bilan-bloc { padding: 0; }
+.fin-bilan-bouton {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  gap: 0.1rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  color: inherit;
+}
+.fin-bilan-bouton:focus-visible { outline: 3px solid var(--ra-dore, #c6a66a); outline-offset: -3px; }
+.fin-bilan-bloc.is-choisi { box-shadow: inset 0 0 0 3px var(--ra-dore, #c6a66a); }
+.fin-bilan-bloc--bq-depots { background: var(--ra-nuit, #071d32); color: #fff; }
+.fin-bilan-bloc--bq-autresRessources { background: var(--ra-gris, #e9eff2); color: #0f1f33; }
+.fin-bilan-bloc--bq-fondsPropres { background: var(--ra-turquoise, #16c7bd); color: var(--ra-nuit, #071d32); }
+.fin-bilan-bloc--bq-credits { background: var(--ra-profond, #0b304b); color: #fff; }
+.fin-bilan-bloc--bq-autresEmplois { background: #d8e6ea; color: #0f1f33; }
+.fin-bilan-detail { border: 1px solid var(--lp-trame, #dfe6ea); border-radius: 12px; padding: 0.85rem 1rem; min-height: 4.5rem; }
+.fin-bilan-detail-titre { margin: 0 0 0.35rem; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fin-bilan-detail-texte { margin: 0; line-height: 1.55; color: var(--lp-texte, #2b3a4d); }
+.fin-bilan-detail-sous { margin: 0.6rem 0 0.35rem; font-size: 0.85rem; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fin-bilan-detail-lignes { margin: 0; padding-left: 1.1rem; color: var(--lp-texte, #2b3a4d); line-height: 1.5; }
+@media (max-width: 639px) {
+  .fin-bilan-banque .fin-bilan-pile { height: auto; }
+  .fin-bilan-banque .fin-bilan-bloc { min-height: max(3.2rem, calc(var(--part, 0) * 26rem)); }
+}
+
+.fin-cascade-banque { display: grid; gap: 0.75rem; }
+.fin-cascade-banque > .fin-graph-titre { margin: 0; }
+.fin-cascade-banque > .fin-graph-note { margin: 0; }
+.fin-onglets { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.fin-onglet {
+  border: 1px solid var(--lp-trame, #dfe6ea);
+  background: #fff;
+  color: var(--lp-texte, #2b3a4d);
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+.fin-onglet[aria-pressed='true'] { background: var(--ra-nuit, #071d32); border-color: var(--ra-nuit, #071d32); color: #fff; font-weight: 600; }
+.fin-onglet:focus-visible { outline: 2px solid var(--lp-accent, #0a6f83); outline-offset: 2px; }
+.fin-diagnostic { border: 1px solid var(--ra-dore, #c6a66a); border-radius: 12px; padding: 0.9rem 1rem; }
+.fin-diagnostic-titre { margin: 0; font-weight: 600; color: var(--lp-encre, #0f1f33); }
+.fin-diagnostic-puces { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin: 0.6rem 0 0; padding: 0; }
+.fin-diagnostic-puces li { border: 1px solid var(--lp-trame, #dfe6ea); border-radius: 999px; padding: 0.15rem 0.7rem; font-size: 0.85rem; color: var(--lp-encre, #0f1f33); }
+.fin-diagnostic-texte { margin: 0.6rem 0 0; line-height: 1.6; color: var(--lp-texte, #2b3a4d); }
+
+.fin-lab-groupes { display: grid; gap: 1rem; }
+.fin-lab-groupe { margin: 0; border: 1px solid var(--lab-trait); border-radius: 14px; padding: 0.9rem clamp(0.75rem, 2.5vw, 1.2rem) 1.1rem; min-width: 0; }
+.fin-lab-groupe-titre { padding: 0 0.4rem; font-weight: 600; color: var(--lab-accent); }
+.fin-lab-banque .fin-lab-explication { margin-top: 1rem; }
+.fin-lab-banque .fin-lab-valeur { font-size: clamp(1.15rem, 2.6vw, 1.45rem); }
+
+.fin-pieges { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.fin-piege { border: 1px solid var(--lp-trame, #dfe6ea); border-radius: 14px; padding: 0.9rem 1rem; background: #fff; display: grid; gap: 0.4rem; align-content: start; }
+.fin-piege-num { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8rem; color: #8a6a12; }
+.fin-piege-titre { margin: 0; font-weight: 600; color: var(--lp-encre, #0f1f33); line-height: 1.35; }
+.fin-piege-detail { margin: 0; color: var(--lp-texte, #2b3a4d); line-height: 1.55; font-size: 0.93rem; }
+.fin-piege-verifier { margin: 0; font-size: 0.85rem; color: var(--lp-doux, #5d6b7d); line-height: 1.5; }
+.fin-piege-verifier strong { color: var(--lp-encre, #0f1f33); font-weight: 600; }
+@media print {
+  .fin-bilan-banque, .fin-cascade-banque, .fin-piege { break-inside: avoid; }
+}
+/* Labo bancaire : neuf sorties dans des colonnes étroites, montants signés : la
+   valeur garde sa ligne, la carte s'élargit plutôt que de laisser déborder le chiffre. */
+.fin-lab-banque .fin-lab-sorties { grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); }
+.fin-lab-banque .fin-lab-sortie { min-width: 0; }
+.fin-lab-banque .fin-lab-valeur { font-size: clamp(1.05rem, 1.9vw, 1.25rem); }
