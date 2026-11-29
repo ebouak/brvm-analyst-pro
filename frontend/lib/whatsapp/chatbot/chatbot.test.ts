@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { repondreChatbot, type DepsChatbot, type Identite, type MessageLlm } from './repondre';
-import { codeCite, estDemandeEffacer, PIED_PREMIER, texteQuota, TEXTE_PLAFOND_INCONNU, versWhatsapp } from './textes';
+import { codeCite, estDemandeEffacer, FENETRE_AVERTISSEMENT_MS, parleDeMarche, PIED_AVERTISSEMENT, PIED_PREMIER, piedPour, texteQuota, TEXTE_PLAFOND_INCONNU, versWhatsapp } from './textes';
 
 const INCONNU: Identite = { palier: 'inconnu', userId: null, perso: false };
 const SOURCE = JSON.stringify({ code: 'SNTS', cours: 39200, variation_pct: -1.53 });
@@ -58,10 +58,11 @@ describe('repondreChatbot', () => {
       { role: 'assistant', content: 'Sonatel cote 39 200 FCFA.' },
     ]);
   });
-  it('pas de pied quand la conversation a déjà un historique', async () => {
+  it('conversation en cours : plus de pied complet, mais l’avertissement court sous un cours', async () => {
     const d = deps({ historique: async () => [{ role: 'user', content: 'bonjour' }] });
     await repondreChatbot('et le cours ?', d);
-    expect(d.envois[0]).toBe('Sonatel cote 39 200 FCFA.');
+    expect(d.envois[0]).toBe(`Sonatel cote 39 200 FCFA.${PIED_AVERTISSEMENT}`);
+    expect(d.envois[0]).not.toContain('EFFACER');
   });
   it('quota atteint : texte fixe, aucun appel IA', async () => {
     const llm = vi.fn();
@@ -104,7 +105,7 @@ describe('repondreChatbot', () => {
       .mockResolvedValueOnce({ texte: 'Le cours est de 39 200 FCFA.', sources: [] });
     const d = deps({ llm, historique: async () => [{ role: 'assistant', content: 'x' }] });
     expect(await repondreChatbot('q', d)).toBe('repondu');
-    expect(d.envois).toEqual(['Le cours est de 39 200 FCFA.']);
+    expect(d.envois).toEqual([`Le cours est de 39 200 FCFA.${PIED_AVERTISSEMENT}`]);
     expect(d.evenements).toContain('chiffre_etranger');
     expect(llm.mock.calls[1]![0].at(-1).content).toContain('9,5');
   });
@@ -127,5 +128,118 @@ describe('repondreChatbot', () => {
   });
   it('envoi impossible : console', async () => {
     expect(await repondreChatbot('q', deps({ envoyer: async () => false }))).toBe('console');
+  });
+});
+
+const T0 = Date.UTC(2026, 10, 29, 12, 0, 0);
+const h = (heures: number): MessageLlm => ({ role: 'assistant', content: 'x', at: T0 - heures * 3600_000 });
+
+describe('avertissement « pas un conseil en investissement »', () => {
+  it('réponse sans marché, échange récent : aucun pied', () => {
+    expect(piedPour({ texte: 'Avec plaisir.', sources: [], premierEchange: false, echangeRecent: true })).toBe('');
+  });
+  it('chiffre, outil ou code de valeur : avertissement court', () => {
+    expect(piedPour({ texte: 'Le cours est de 39 200 FCFA.', sources: [], premierEchange: false, echangeRecent: true })).toBe(PIED_AVERTISSEMENT);
+    expect(piedPour({ texte: 'Voici la fiche.', sources: ['{"code":"SNTS"}'], premierEchange: false, echangeRecent: true })).toBe(PIED_AVERTISSEMENT);
+    expect(piedPour({ texte: 'SNTS est une valeur du secteur télécoms.', sources: [], premierEchange: false, echangeRecent: true })).toBe(PIED_AVERTISSEMENT);
+  });
+  it('sigles et liens ne sont ni une société ni un chiffre', () => {
+    expect(parleDeMarche('Tapez AIDE ou voir https://www.westbourse.com/pricing pour la BRVM et le PER.', [])).toBe(false);
+  });
+  it('au moins une fois par 24 h : sans échange récent, avertissement même sans marché', () => {
+    expect(piedPour({ texte: 'Avec plaisir.', sources: [], premierEchange: false, echangeRecent: false })).toBe(PIED_AVERTISSEMENT);
+  });
+  it('premier échange : pied complet, jamais doublé', () => {
+    const p = piedPour({ texte: 'Le cours est de 39 200 FCFA.', sources: [], premierEchange: true, echangeRecent: false });
+    expect(p).toBe(PIED_PREMIER);
+    expect(p).toContain('pas un conseil en investissement');
+  });
+  it('bout en bout : réponse neutre, historique de 30 h : avertissement ; de 2 h : rien', async () => {
+    const neutre = async () => ({ texte: 'Avec plaisir.', sources: [] });
+    const vieux = deps({ llm: neutre, maintenant: () => T0, historique: async () => [h(30)] });
+    await repondreChatbot('merci', vieux);
+    expect(vieux.envois[0]).toBe(`Avec plaisir.${PIED_AVERTISSEMENT}`);
+    const recent = deps({ llm: neutre, maintenant: () => T0, historique: async () => [h(2)] });
+    await repondreChatbot('merci', recent);
+    expect(recent.envois[0]).toBe('Avec plaisir.');
+    expect(FENETRE_AVERTISSEMENT_MS).toBe(86_400_000);
+  });
+  it('l’horodatage de la mémoire n’est jamais transmis au fournisseur d’IA', async () => {
+    const llm = vi.fn(async () => ({ texte: 'Avec plaisir.', sources: [] }));
+    await repondreChatbot('merci', deps({ llm, maintenant: () => T0, historique: async () => [h(2)] }));
+    expect(JSON.stringify(llm.mock.calls[0]![0])).not.toContain('"at"');
+  });
+});
+
+describe('fiche produit et verrou des chiffres', () => {
+  it('un nombre de la fiche (« 4 niveaux ») passe le verrou sans réécriture', async () => {
+    const llm = vi.fn(async () => ({ texte: 'La formation compte 4 niveaux.', sources: [] }));
+    const d = deps({ llm });
+    expect(await repondreChatbot('c’est quoi la formation ?', d)).toBe('repondu');
+    expect(llm).toHaveBeenCalledTimes(1);
+    expect(d.evenements).not.toContain('chiffre_etranger');
+  });
+  it('un prix inventé reste refusé', async () => {
+    const llm = vi.fn(async () => ({ texte: 'La formation coûte 49 000 FCFA.', sources: [] }));
+    const d = deps({ llm });
+    await repondreChatbot('combien ?', d);
+    expect(d.evenements).toContain('chiffre_etranger_repli');
+    expect(d.envois[0]).not.toContain('49 000');
+  });
+});
+
+describe('compte rendu et alertes à l’exploitant', () => {
+  it('rapporte la réponse envoyée : palier, fournisseur, outils, texte masqué', async () => {
+    const rapporter = vi.fn();
+    const llm = async () => ({ texte: 'Sonatel cote 39 200 FCFA.', sources: [SOURCE], fournisseur: 'deepseek', outils: ['cours_valeur'] });
+    const d = deps({ llm, rapporter });
+    await repondreChatbot('cours de sonatel ? mon mail a.b@c.com', d);
+    expect(rapporter).toHaveBeenCalledTimes(1);
+    const r = rapporter.mock.calls[0]![0];
+    expect(r).toMatchObject({ palier: 'inconnu', fournisseur: 'deepseek', outils: ['cours_valeur'], reponse: 'Sonatel cote 39 200 FCFA.' });
+    expect(r.question).not.toContain('a.b@c.com');
+  });
+  it('pas de compte rendu quand rien n’est parti', async () => {
+    const rapporter = vi.fn();
+    await repondreChatbot('q', deps({ rapporter, envoyer: async () => false }));
+    await repondreChatbot('q', deps({ rapporter, llm: async () => ({ texte: null, sources: [] }) }));
+    expect(rapporter).not.toHaveBeenCalled();
+  });
+  it('un rapporteur qui lève ne casse pas la réponse', async () => {
+    const d = deps({
+      rapporter: () => {
+        throw new Error('Telegram');
+      },
+    });
+    expect(await repondreChatbot('q', d)).toBe('repondu');
+  });
+  it.each([
+    ['plafond global', { budget: async () => 'refuse' as const }, 'plafond_global'],
+    ['budget illisible', { budget: async () => 'erreur' as const }, 'budget_indisponible'],
+    ['aucun fournisseur', { llm: async () => ({ texte: null, sources: [] }) }, 'llm_echec'],
+    ['envoi refusé', { envoyer: async () => false }, 'envoi_echec'],
+  ])('repli console (%s) : alerte, sans texte utilisateur', async (_n, surcharge, motif) => {
+    const alerter = vi.fn();
+    const d = deps({ ...surcharge, alerter });
+    expect(await repondreChatbot('mon secret 0102030405', d)).toBe('console');
+    expect(alerter).toHaveBeenCalledTimes(1);
+    expect(alerter.mock.calls[0]![0]).toBe(motif);
+    expect(alerter.mock.calls[0]![1]).toContain('/admin/contact');
+    expect(alerter.mock.calls[0]![1]).not.toContain('0102030405');
+  });
+  it('quota ou sous-plafond atteint : texte fixe à l’utilisateur, pas d’alerte', async () => {
+    const alerter = vi.fn();
+    await repondreChatbot('q', deps({ quota: async () => false, alerter }));
+    await repondreChatbot('q', deps({ budget: async () => 'plafond_inconnu', alerter }));
+    expect(alerter).not.toHaveBeenCalled();
+  });
+  it('une alerte qui lève ne change pas l’issue', async () => {
+    const d = deps({
+      llm: async () => ({ texte: null, sources: [] }),
+      alerter: () => {
+        throw new Error('Telegram');
+      },
+    });
+    expect(await repondreChatbot('q', d)).toBe('console');
   });
 });
