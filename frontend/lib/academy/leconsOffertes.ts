@@ -30,6 +30,12 @@ export interface LeconOfferte {
   badge: string;
   /** Appel à l'action du catalogue. */
   cta: string;
+  /** Niveau, pour la carte des cours gratuits (/formations, catalogue). */
+  niveau: string;
+  /** Titre lisible de la leçon (sans « Leçon n — »), tel qu'en base. */
+  titre: string;
+  /** Une phrase, reprise du texte d'essai déjà publié dans le catalogue. */
+  resume: string;
 }
 
 export const LECONS_OFFERTES: readonly LeconOfferte[] = [
@@ -40,6 +46,9 @@ export const LECONS_OFFERTES: readonly LeconOfferte[] = [
     acces: 'public',
     badge: 'Leçon 1 offerte',
     cta: 'Essayer la Leçon 1 gratuite →',
+    niveau: 'Niveau 1',
+    titre: 'Qu’est-ce que la BRVM et comment ça marche ?',
+    resume: 'La première leçon du Niveau 1 en entier : graphiques réels de la BRVM, simulateur de variation et quiz.',
   },
   {
     slug: 'academy-niveau-2-fondamental',
@@ -48,6 +57,9 @@ export const LECONS_OFFERTES: readonly LeconOfferte[] = [
     acces: 'compte',
     badge: 'Cas Sonatel offert',
     cta: 'Lire le cas Sonatel gratuitement →',
+    niveau: 'Niveau 2',
+    titre: 'Lire un rapport annuel : le cas Sonatel 2025',
+    resume: 'Les vrais comptes 2025 de Sonatel, lus pas à pas, comme on lit un rapport annuel.',
   },
 ];
 
