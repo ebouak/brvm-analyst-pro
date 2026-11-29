@@ -835,7 +835,7 @@ export default function AcademyCatalogCoursera({
           className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-5 py-4 transition hover:border-accent/30"
         >
           <div>
-            <p className="text-sm font-semibold text-ivory">Édition intégrale (44 leçons) · version classique</p>
+            <p className="text-sm font-semibold text-ivory">Édition intégrale · version classique</p>
             <p className="text-xs text-muted">Format de lecture continu regroupant les 4 niveaux.</p>
           </div>
           <span aria-hidden className="text-muted">→</span>
