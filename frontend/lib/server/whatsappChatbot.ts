@@ -1,5 +1,6 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
+import { waitUntil } from '@vercel/functions';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { checkFeature, getFlag } from '@/lib/server/featureGate';
@@ -8,14 +9,19 @@ import { isAdminEmail } from '@/lib/server/admin-emails';
 import { transcrireAudio, AUDIO_MAX_OCTETS } from '@/lib/server/transcription';
 import { buildSystemPrompt } from '@/lib/whatsappAgent/systemPrompt';
 import { getWatchlistContext } from '@/lib/whatsappAgent/watchlistContext';
-import { callAgentLlm, type ChatMessage } from '@/lib/whatsappAgent/callAgentLlm';
+import { callAgentLlm, type ChatMessage, type TraceAgentLlm } from '@/lib/whatsappAgent/callAgentLlm';
 import { executerOutilChatbot, outilsChatbot } from '@/lib/agent/outilsChatbot';
+import { alerterExploitant } from '@/lib/server/alerteExploitant';
 import { passerelleWhatsapp } from '@/lib/whatsapp/passerelle';
 import { userParChat } from '@/lib/whatsapp/liaisons';
 import { urlFichierPublique, type FichierWaha } from '@/lib/whatsapp/waha';
 import { masquerDonneesPersonnelles } from '@/lib/whatsapp/chatbot/chiffres';
 import { repondreChatbot, type DepsChatbot, type IssueChatbot, type MessageLlm, type OptionsChatbot } from '@/lib/whatsapp/chatbot/repondre';
 import { texteQuota, TEXTE_EFFACE, TEXTE_VOCAL_INCOMPRIS, TEXTE_VOCAL_TROP_LONG } from '@/lib/whatsapp/chatbot/textes';
+import { contexteProduitWhatsapp } from '@/lib/whatsapp/chatbot/produit';
+import { quotaInconnu } from '@/lib/whatsapp/chatbot/regles';
+import { envoyerAvecCadence } from '@/lib/whatsapp/chatbot/rythme';
+import { formaterAlerteRepli, formaterRapportIA, type MotifRepli } from '@/lib/whatsapp/chatbot/rapport';
 import { premiumEffectif } from '@/lib/securite/suspension';
 
 /**
@@ -57,11 +63,39 @@ async function memoriser(db: SupabaseClient, chatHash: string, userId: string | 
   if (error) throw new Error('memoire');
 }
 
+/** Une alerte de repli par motif et par fenêtre : une panne ne doit pas inonder la conversation de l'exploitant. */
+const FENETRE_ALERTE_REPLI_S = 600;
+
+/**
+ * Envoi Telegram à l'exploitant, en arrière-plan : la réponse à l'utilisateur est
+ * déjà partie, et un échec ici n'en change rien (alerterExploitant ne lève pas ;
+ * le catch ne fait que fermer toute autre porte).
+ */
+function enArrierePlan(tache: Promise<unknown>): void {
+  const sure = tache.catch(() => undefined);
+  try {
+    waitUntil(sure);
+  } catch {
+    /* hors Vercel : la promesse court seule */
+  }
+}
+
+function alerterRepli(motif: MotifRepli, texte: string): void {
+  enArrierePlan(
+    (async () => {
+      const { allowed } = await checkRateLimit({ route: `whatsapp-chatbot-repli:${motif}`, ip: 'global', maxHits: 1, windowSeconds: FENETRE_ALERTE_REPLI_S });
+      if (allowed) await alerterExploitant(texte, 'WhatsApp assistant', { longueurMax: 600 });
+    })(),
+  );
+}
+
 function depsChatbot(chatId: string): DepsChatbot {
   const db = getServiceClient();
   const h = hacherChat(chatId);
   const echeance = Date.now() + ECHEANCE_IA_MS;
   let profil: { email: string | null; isPremium: boolean } | null = null;
+  // Rempli par la cascade LLM de CE message : fournisseur retenu et outils appelés.
+  let trace: TraceAgentLlm = { fournisseur: null, outils: [] };
 
   return {
     identifier: async () => {
@@ -76,7 +110,11 @@ function depsChatbot(chatId: string): DepsChatbot {
       return { palier: premium ? 'premium' : 'lie', userId, perso: premium && Boolean(prefs?.agent_optin) };
     },
     quota: async (id) => {
-      if (!id.userId) return (await checkRateLimit({ route: 'whatsapp-ia', ip: h, maxHits: 1, windowSeconds: 86_400, failClosed: true })).allowed;
+      if (!id.userId) {
+        // Quota des numéros non liés : drapeau whatsapp_chatbot.quota_free (repli 1).
+        const flag = await getFlag('whatsapp_chatbot').catch(() => null);
+        return (await checkRateLimit({ route: 'whatsapp-ia', ip: h, maxHits: quotaInconnu(flag?.quota_free), windowSeconds: 86_400, failClosed: true })).allowed;
+      }
       return (await checkFeature('whatsapp_agent', { id: id.userId, email: profil?.email ?? null, isPremium: profil?.isPremium ?? false })).allowed;
     },
     budget: async (id) => {
@@ -97,20 +135,26 @@ function depsChatbot(chatId: string): DepsChatbot {
     historique: async () => {
       const { data, error } = await db
         .from('whatsapp_conversations')
-        .select('role, contenu')
+        .select('role, contenu, created_at')
         .eq('chat_hash', h)
         .gte('created_at', new Date(Date.now() - FENETRE_MS).toISOString())
         .order('created_at', { ascending: false })
         .limit(HISTORIQUE);
       if (error) throw new Error('historique');
-      return (data ?? []).reverse().map((r) => ({ role: r.role as 'user' | 'assistant', content: r.contenu as string }));
+      return (data ?? []).reverse().map((r) => ({
+        role: r.role as 'user' | 'assistant',
+        content: r.contenu as string,
+        at: Date.parse(r.created_at as string) || undefined,
+      }));
     },
     systeme: async (id) => {
       const watchlist = id.perso && id.userId ? await getWatchlistContext(db, id.userId).catch(() => []) : [];
-      return buildSystemPrompt({ watchlist, canal: 'whatsapp', outils: true, premium: id.perso, chatbot: true });
+      // Fiche produit fixe (la même que l'email) : sans elle, aucune réponse sur WESTBOURSE lui-même.
+      return `${buildSystemPrompt({ watchlist, canal: 'whatsapp', outils: true, premium: id.perso, chatbot: true })}\n\n${contexteProduitWhatsapp()}`;
     },
     llm: async (messages, id) => {
       const sources: string[] = [];
+      trace = { fournisseur: null, outils: [] };
       const texte = await callAgentLlm(
         messages as ChatMessage[],
         {
@@ -121,19 +165,30 @@ function depsChatbot(chatId: string): DepsChatbot {
             return r;
           },
         },
-        { echeance },
+        { echeance, trace },
       );
-      return { texte, sources };
+      return { texte, sources, fournisseur: trace.fournisseur, outils: trace.outils };
     },
     enregistrer: (id, lignes) => memoriser(db, h, id.userId, lignes),
-    envoyer: async (t) => (await passerelleWhatsapp().envoyerTexte(chatId, t)).ok,
+    // Cadence anti-bannissement : « écrit… » puis 1,5 à 3,5 s avant chaque réponse.
+    envoyer: (t) => {
+      const passerelle = passerelleWhatsapp();
+      return envoyerAvecCadence({
+        indiquerSaisie: passerelle.indiquerSaisie ? (actif) => passerelle.indiquerSaisie!(chatId, actif) : undefined,
+        envoyer: async () => (await passerelle.envoyerTexte(chatId, t)).ok,
+      });
+    },
     journal: (e) => console.warn('[whatsapp-chatbot]', e),
+    // Compte rendu Telegram de chaque réponse IA envoyée (texte masqué, ni numéro ni identifiant).
+    rapporter: (r) => enArrierePlan(alerterExploitant(formaterRapportIA(r), 'WhatsApp IA', { longueurMax: 3500 })),
+    alerter: (motif, texte) => alerterRepli(motif, texte),
   };
 }
 
 export function repondreChatbotWhatsapp(chatId: string, texte: string, o?: OptionsChatbot): Promise<IssueChatbot> {
   return repondreChatbot(texte, depsChatbot(chatId), o).catch((e) => {
     console.error('[whatsapp-chatbot] non traité :', (e as Error).message);
+    alerterRepli('erreur_interne', formaterAlerteRepli('erreur_interne'));
     return 'console' as const;
   });
 }

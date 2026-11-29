@@ -41,6 +41,10 @@ function nomSeul(v: AiguillageValide): Decision | null {
 
 /** Réponse validée → action. Le doute retombe TOUJOURS sur le chemin actuel. */
 export function decider(v: AiguillageValide): Decision {
+  // Étiquette « humain » : à TOUT niveau de confiance, le message va à la console.
+  // Sous le seuil, il retombait sur le chemin actuel, c'est-à-dire sur l'assistant IA :
+  // une personne qui demande à parler à quelqu'un recevait une réponse de robot.
+  if (v.intention === 'humain') return { type: 'console' };
   const p = v.probabilites[v.intention] ?? 0;
   const second = Math.max(0, ...Object.entries(v.probabilites).filter(([k]) => k !== v.intention).map(([, x]) => x ?? 0));
   if (p < SEUIL_INTENTION || p - second < MARGE_INTENTION) return nomSeul(v) ?? { type: 'aiguillage_actuel' };
@@ -66,8 +70,6 @@ export function decider(v: AiguillageValide): Decision {
       return { type: 'salutation' };
     case 'analyse':
       return { type: 'agent' };
-    case 'humain':
-      return { type: 'console' };
     default:
       return { type: 'aiguillage_actuel' };
   }

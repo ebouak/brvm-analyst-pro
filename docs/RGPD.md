@@ -373,7 +373,8 @@ explicitement (Supabase SQL editor / `supabase db push`). Sans pg_cron, appeler
 - Droits : commande **EFFACER** (supprime toute la conversation) ; pour une conversation liée, export (`/api/account/export`, par `user_id`) et suppression (cascade) inchangés.
 - Sous-traitants : DeepSeek, Google Gemini, xAI (rédaction des réponses) ; Google Gemini (transcription des notes vocales). Information : pied fixe au premier échange + `/confidentialite`.
 - Quotas : inconnus 1 question IA/jour (numéro **haché** dans `rate_limit_hits`), comptes liés selon `whatsapp_agent` ; plafonds `jev_budget` (`whatsapp_ia`, `whatsapp_ia_inconnu`).
-- Interrupteur `whatsapp_chatbot` (livré coupé). Accès : service_role seul (RLS sans policy ; clé publique → `[]`, vérifié le 2026-11-04).
+- Interrupteur `whatsapp_chatbot` (livré coupé, actif depuis le 2026-11-04). Accès : service_role seul (RLS sans policy ; clé publique → `[]`, vérifié le 2026-11-04).
+- **Compte rendu Telegram à l'exploitant (2026-11-29)** : après chaque réponse IA envoyée, la question et la réponse sont copiées dans la conversation Telegram **privée** de l'exploitant (`TELEGRAM_CHAT_ID`), avec le palier (inconnu / lié / Premium), le fournisseur d'IA et les outils appelés. Finalité : contrôle de la qualité des réponses automatiques ; base légale : intérêt légitime. **Masqué avant l'envoi** : adresses e-mail, numéros de téléphone, identifiants WhatsApp, suites de 9 chiffres ou plus ; **jamais** le numéro ni l'identifiant de conversation. Les autres détails que la personne écrit dans son message peuvent subsister dans le texte. Chaque texte est limité à 1 300 caractères. Sous-traitant : Telegram. Conservation : celle de la conversation Telegram de l'exploitant (aucune copie dans notre base ; effacement par l'exploitant). Les alertes de repli (assistant qui renonce) ne contiennent aucun texte de la personne.
 
 ### Profil des sociétés cotées : dirigeants (`societes_profils`, migration 0201)
 

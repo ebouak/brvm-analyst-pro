@@ -3,6 +3,7 @@ import 'server-only';
 import { parametresFournisseur, redacteursDisponibles } from '@/lib/server/redacteur';
 import type { DefinitionOutil } from '@/lib/agent/outils';
 import { delaiAppel } from './delai';
+import { reponseTronquee } from './troncature';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
@@ -44,7 +45,21 @@ const MAX_TOURS = 3;
  * d'activer les outils sur Telegram sans rien changer au chemin WhatsApp, qui
  * est en production et que je ne peux pas éprouver ici.
  */
+/**
+ * Ce que la cascade a réellement fait, pour le compte rendu à l'exploitant.
+ * Objet MUTABLE passé par l'appelant : le type de retour (string | null) reste
+ * celui d'avant, donc aucun autre appelant n'est touché. Jamais de clé ni de contenu.
+ */
+export interface TraceAgentLlm {
+  /** Fournisseur dont la réponse a été retenue ; null tant qu'aucun n'a abouti. */
+  fournisseur: string | null;
+  /** Noms des outils appelés (hors fournisseurs abandonnés). */
+  outils: string[];
+}
+
 export interface OptionsAgentLlm {
+  /** Rempli au fil de l'appel (voir TraceAgentLlm). */
+  trace?: TraceAgentLlm;
   /**
    * Instant (ms epoch) au-delà duquel plus aucun appel n'est lancé. Chaque
    * appel reçoit le temps restant (≤ 60 s) au lieu de 30 s fixes — voir delai.ts.
@@ -78,6 +93,7 @@ export async function callAgentLlm(
          d'outils à moitié construit par un fournisseur tombé en panne serait
          incohérent pour le suivant. */
       const fil: ChatMessage[] = [...messages];
+      const outilsDuFournisseur: string[] = [];
 
       for (let tour = 0; tour < MAX_TOURS; tour++) {
         const delai = delaiAppel(Date.now(), options.echeance);
@@ -105,6 +121,12 @@ export async function callAgentLlm(
         }
 
         const j = (await r.json()) as { choices?: Array<{ message?: ChatMessage; finish_reason?: string | null }> };
+        // Réponse coupée par la limite de jetons : échec de CE fournisseur (jamais
+        // de texte tronqué envoyé), on passe au suivant — comme lib/server/redacteur.ts.
+        if (reponseTronquee(j.choices?.[0]?.finish_reason)) {
+          console.warn(`[agent-llm] ${p.nom} : réponse tronquée (finish_reason=length)`);
+          break;
+        }
         const msg = j.choices?.[0]?.message;
         if (!msg) {
           console.warn(`[agent-llm] ${p.nom} : réponse sans message`);
@@ -115,6 +137,10 @@ export async function callAgentLlm(
         if (!outils || !appels || appels.length === 0) {
           if (msg.content) {
             options.surFin?.(j.choices?.[0]?.finish_reason ?? null);
+            if (options.trace) {
+              options.trace.fournisseur = p.nom;
+              options.trace.outils = outilsDuFournisseur;
+            }
             return msg.content;
           }
           console.warn(`[agent-llm] ${p.nom} : réponse vide`);
@@ -134,6 +160,7 @@ export async function callAgentLlm(
             /* Arguments illisibles : on exécute quand même avec un objet vide,
                l'outil répondra « erreur » plutôt que de faire échouer le tour. */
           }
+          outilsDuFournisseur.push(appel.function.name);
           const resultat = await outils.executer(appel.function.name, args);
           fil.push({
             role: 'tool',

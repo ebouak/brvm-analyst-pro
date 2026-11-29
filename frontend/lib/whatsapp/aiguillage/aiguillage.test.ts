@@ -80,6 +80,15 @@ describe('décision', () => {
     const sal: AiguillageValide = { intention: 'salutation', probabilites: { salutation: 0.6, cours: 0.3 }, societes: { SNTS: 0.95, ORAC: 0 } };
     expect(decider(sal)).toEqual({ type: 'aiguillage_actuel' });
   });
+  it('humain ⇒ console à TOUT niveau de confiance (jamais l’assistant IA)', () => {
+    for (const p of [0.2, 0.5, 0.84, 0.9, 1]) expect(decider(valide('humain', 0, 0, p))).toEqual({ type: 'console' });
+    // Marge serrée avec une autre intention : le doute ne renvoie pas vers l'IA une demande d'humain.
+    const serre: AiguillageValide = { intention: 'humain', probabilites: { humain: 0.45, analyse: 0.4 }, societes: { SNTS: 0.95, ORAC: 0 } };
+    expect(decider(serre)).toEqual({ type: 'console' });
+    // Seule l'étiquette compte : un doute où « humain » n'est que second ne force pas la console.
+    const second: AiguillageValide = { intention: 'analyse', probabilites: { analyse: 0.45, humain: 0.4 }, societes: { SNTS: 0, ORAC: 0 } };
+    expect(decider(second)).toEqual({ type: 'aiguillage_actuel' });
+  });
   it('conseil ⇒ refus, jamais une commande', () => {
     expect(decider(valide('conseil', 1, 0))).toEqual({ type: 'refus_conseil' });
   });
