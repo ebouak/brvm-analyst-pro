@@ -8,6 +8,7 @@ import ReponseForm from './ReponseForm';
 import RappelVocal from './RappelVocal';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { chargerRappelVocal } from '@/lib/voix/lecture';
+import { AUTO_LIBELLE, chargerEtatAuto } from '@/lib/contact/lectureAuto';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Message de contact — Administration' };
@@ -25,6 +26,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const peutRepondre = ctx.isSuperAdmin || ctx.permissions.has('support.reply');
   // Lu à part : sans la migration 0250, la fiche reste lisible et la section le dit.
   const rappel = await chargerRappelVocal(getServiceClient(), m.id);
+  const auto = await chargerEtatAuto(getServiceClient(), m.id);
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8 space-y-6">
@@ -43,6 +45,18 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-ivory">{m.message}</p>
         </div>
       </PremiumPanel>
+
+      {auto && (
+        <PremiumPanel>
+          <div className="rounded-[calc(var(--radius-panel,16px)-6px)] bg-surface p-5">
+            <div className="text-[11px] text-faint">Réponse automatique</div>
+            <p className={`mt-2 text-sm ${auto.statut === 'a_traiter' ? 'text-down font-medium' : 'text-muted'}`}>
+              {AUTO_LIBELLE[auto.statut]}
+              {auto.raison ? ` Raison : ${auto.raison}` : ''}
+            </p>
+          </div>
+        </PremiumPanel>
+      )}
 
       {(rappel.aNumero || !rappel.disponible) && (
         <PremiumPanel>

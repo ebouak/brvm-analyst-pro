@@ -5,6 +5,7 @@ import { appelerFournisseur } from '@/lib/server/appelFournisseur';
 import type { BlocClaude } from '@/lib/llm/claudeTraduction';
 import type { DefinitionOutil } from '@/lib/agent/outils';
 import { delaiAppel } from './delai';
+import { reponseTronquee } from './troncature';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
@@ -49,7 +50,21 @@ const MAX_TOURS = 3;
  * d'activer les outils sur Telegram sans rien changer au chemin WhatsApp, qui
  * est en production et que je ne peux pas éprouver ici.
  */
+/**
+ * Ce que la cascade a réellement fait, pour le compte rendu à l'exploitant.
+ * Objet MUTABLE passé par l'appelant : le type de retour (string | null) reste
+ * celui d'avant, donc aucun autre appelant n'est touché. Jamais de clé ni de contenu.
+ */
+export interface TraceAgentLlm {
+  /** Fournisseur dont la réponse a été retenue ; null tant qu'aucun n'a abouti. */
+  fournisseur: string | null;
+  /** Noms des outils appelés (hors fournisseurs abandonnés). */
+  outils: string[];
+}
+
 export interface OptionsAgentLlm {
+  /** Rempli au fil de l'appel (voir TraceAgentLlm). */
+  trace?: TraceAgentLlm;
   /**
    * Instant (ms epoch) au-delà duquel plus aucun appel n'est lancé. Chaque
    * appel reçoit le temps restant (≤ 60 s) au lieu de 30 s fixes — voir delai.ts.
@@ -59,6 +74,13 @@ export interface OptionsAgentLlm {
   fournisseurs?: readonly FournisseurRedaction[];
   /** Profondeur de réflexion de Claude (défaut : low). */
   effortClaude?: 'low' | 'medium' | 'high';
+  /**
+   * Appelé avec le `finish_reason` du fournisseur quand une réponse finale est
+   * renvoyée (« stop », « length »…), null s'il n'en donne pas. Absent = aucun
+   * changement. Sert à détecter un texte COUPÉ : callAgentLlm ne renvoie que le
+   * contenu, et un texte tronqué par la limite de jetons a l'air d'une réponse.
+   */
+  surFin?: (finishReason: string | null) => void;
 }
 
 export async function callAgentLlm(
@@ -78,6 +100,7 @@ export async function callAgentLlm(
          d'outils à moitié construit par un fournisseur tombé en panne serait
          incohérent pour le suivant. */
       const fil: ChatMessage[] = [...messages];
+      const outilsDuFournisseur: string[] = [];
 
       for (let tour = 0; tour < MAX_TOURS; tour++) {
         const delai = delaiAppel(Date.now(), options.echeance);
@@ -99,11 +122,24 @@ export async function callAgentLlm(
           console.warn(`[agent-llm] ${p.fournisseur} : ${rep.motif}`);
           break; // fournisseur suivant
         }
+        // Réponse coupée par la limite de jetons : échec de CE fournisseur (jamais
+        // de texte tronqué envoyé), on passe au suivant — comme lib/server/redacteur.ts.
+        if (reponseTronquee(rep.finish_reason ?? undefined)) {
+          console.warn(`[agent-llm] ${p.fournisseur} : réponse tronquée (finish_reason=length)`);
+          break;
+        }
         const msg = rep.message as ChatMessage;
 
         const appels = msg.tool_calls;
         if (!outils || !appels || appels.length === 0) {
-          if (msg.content) return msg.content;
+          if (msg.content) {
+            options.surFin?.(rep.finish_reason);
+            if (options.trace) {
+              options.trace.fournisseur = p.fournisseur;
+              options.trace.outils = outilsDuFournisseur;
+            }
+            return msg.content;
+          }
           console.warn(`[agent-llm] ${p.fournisseur} : réponse vide`);
           break;
         }
@@ -121,6 +157,7 @@ export async function callAgentLlm(
             /* Arguments illisibles : on exécute quand même avec un objet vide,
                l'outil répondra « erreur » plutôt que de faire échouer le tour. */
           }
+          outilsDuFournisseur.push(appel.function.name);
           const resultat = await outils.executer(appel.function.name, args);
           fil.push({
             role: 'tool',

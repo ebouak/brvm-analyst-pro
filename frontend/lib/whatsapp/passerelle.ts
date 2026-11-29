@@ -36,9 +36,16 @@ export interface Passerelle {
   /** Image PNG en mémoire (récap du portefeuille) — jamais d'URL publique. */
   envoyerImage(destinataire: string, png: Buffer, legende: string): Promise<ResultatEnvoi>;
   etatSession(): Promise<EtatSession>;
+  /**
+   * Affiche (actif) ou retire « écrit… » dans la conversation. Facultatif : l'API
+   * officielle Meta n'a pas d'équivalent. Best-effort, ne lève jamais.
+   */
+  indiquerSaisie?(destinataire: string, actif: boolean): Promise<void>;
 }
 
 const DELAI_MS = 10_000;
+/** Un indicateur de saisie est un confort : il ne doit jamais retarder une réponse. */
+const DELAI_SAISIE_MS = 2_500;
 
 function configWaha() {
   const url = process.env.WAHA_URL?.replace(/\/+$/, '');
@@ -92,6 +99,23 @@ const waha: Passerelle = {
       return r.ok ? { ok: true } : { ok: false, erreur: `WAHA HTTP ${r.status}` };
     } catch (e) {
       return { ok: false, erreur: (e as Error).name === 'TimeoutError' ? 'WAHA injoignable (délai dépassé)' : 'WAHA injoignable' };
+    }
+  },
+  async indiquerSaisie(destinataire, actif) {
+    const cfg = configWaha();
+    if (!cfg) return;
+    const chatId = destinataire.includes('@') ? destinataire : chatIdDepuisTelephone(destinataire);
+    if (!chatId) return;
+    try {
+      await fetch(`${cfg.url}/api/${actif ? 'startTyping' : 'stopTyping'}`, {
+        method: 'POST',
+        headers: { 'X-Api-Key': cfg.cle, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session: cfg.session, chatId }),
+        signal: AbortSignal.timeout(DELAI_SAISIE_MS),
+        cache: 'no-store',
+      });
+    } catch {
+      /* confort seulement */
     }
   },
   async etatSession() {

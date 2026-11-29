@@ -128,7 +128,7 @@ explicitement (Supabase SQL editor / `supabase db push`). Sans pg_cron, appeler
   légitime à répondre à une sollicitation volontaire.
 - Conservation : **12 mois après `derniere_activite_at`** (`purge_rgpd_retention`).
 - Sous-traitants : brouillon rédigé par DeepSeek → Gemini → xAI à partir du **prénom et
-  du message seulement** (jamais l'adresse) ; aucun envoi sans relecture humaine.
+  du message seulement** (jamais l'adresse) ; aucun envoi sans relecture humaine, sauf le mode « actif » de la réponse automatique (ci-dessous).
   Cloudflare achemine `support@westbourse.com` vers la boîte de l'exploitant.
 - Droits : export (`/api/account/export`, si l'adresse du compte est **confirmée** — sinon
   un compte créé avec l'adresse d'un tiers exporterait ses messages) ; suppression sur
@@ -140,6 +140,20 @@ explicitement (Supabase SQL editor / `supabase db push`). Sans pg_cron, appeler
   donnée nouvelle, la raison d'un rejet (`livraison_detail`, 300 caractères au plus, peut
   citer l'adresse du destinataire) — même table, même RLS, même purge 12 mois. Ouvertures
   et clics ne sont PAS suivis.
+- **Réponse automatique par IA (migration 0290, 2026-11-29)** : une première réponse aux
+  messages **email** peut être rédigée par IA (DeepSeek → Gemini → xAI) à partir du **prénom et
+  du message seulement**, adresses e-mail et numéros de téléphone **masqués avant l'envoi au
+  fournisseur** (jamais l'adresse du visiteur). Livrée en **mode ombre** : rien n'est envoyé,
+  l'exploitant reçoit un rapport Telegram (question masquée, réponse, vérifications — sans adresse
+  ni téléphone). En mode actif, la réponse part **à l'adresse qui a écrit, et à elle seule**, au plus
+  une fois par adresse et par 24 h, avec l'en-tête `Auto-Submitted` et une mention fixe qui renvoie
+  vers une personne. Donnée nouvelle : un **code d'état** et une raison technique
+  (`contact_messages.auto_statut` / `auto_raison` / `auto_at`), jamais le texte du message ; même
+  table, même RLS (service_role seul), même conservation (12 mois). Finalité et base légale
+  inchangées (répondre à la demande — mesures précontractuelles / intérêt légitime) ; mention dans
+  `/confidentialite`. Garde-fous : pas de conseil d'investissement (filtre déterministe), chiffres
+  vérifiés contre les données, texte tronqué refusé ; au moindre doute le message reste à traiter à
+  la main dans `/admin/contact`. Interrupteur : `feature_flags.mode` (`off` / `ombre` / `actif`).
 - **WhatsApp (migration 0160, 2026-10-23)** : messages reçus sur le numéro WESTBOURSE via la
   passerelle WAHA (serveur Hetzner, Allemagne) → même table, `canal = 'whatsapp'`. Donnée nouvelle :
   `whatsapp_chat_id` (numéro ou identifiant `@lid`) et le nom affiché choisi par la personne. Même
@@ -359,7 +373,8 @@ explicitement (Supabase SQL editor / `supabase db push`). Sans pg_cron, appeler
 - Droits : commande **EFFACER** (supprime toute la conversation) ; pour une conversation liée, export (`/api/account/export`, par `user_id`) et suppression (cascade) inchangés.
 - Sous-traitants : DeepSeek, Google Gemini, xAI (rédaction des réponses) ; Google Gemini (transcription des notes vocales). Information : pied fixe au premier échange + `/confidentialite`.
 - Quotas : inconnus 1 question IA/jour (numéro **haché** dans `rate_limit_hits`), comptes liés selon `whatsapp_agent` ; plafonds `jev_budget` (`whatsapp_ia`, `whatsapp_ia_inconnu`).
-- Interrupteur `whatsapp_chatbot` (livré coupé). Accès : service_role seul (RLS sans policy ; clé publique → `[]`, vérifié le 2026-11-04).
+- Interrupteur `whatsapp_chatbot` (livré coupé, actif depuis le 2026-11-04). Accès : service_role seul (RLS sans policy ; clé publique → `[]`, vérifié le 2026-11-04).
+- **Compte rendu Telegram à l'exploitant (2026-11-29)** : après chaque réponse IA envoyée, la question et la réponse sont copiées dans la conversation Telegram **privée** de l'exploitant (`TELEGRAM_CHAT_ID`), avec le palier (inconnu / lié / Premium), le fournisseur d'IA et les outils appelés. Finalité : contrôle de la qualité des réponses automatiques ; base légale : intérêt légitime. **Masqué avant l'envoi** : adresses e-mail, numéros de téléphone, identifiants WhatsApp, suites de 9 chiffres ou plus ; **jamais** le numéro ni l'identifiant de conversation. Les autres détails que la personne écrit dans son message peuvent subsister dans le texte. Chaque texte est limité à 1 300 caractères. Sous-traitant : Telegram. Conservation : celle de la conversation Telegram de l'exploitant (aucune copie dans notre base ; effacement par l'exploitant). Les alertes de repli (assistant qui renonce) ne contiennent aucun texte de la personne.
 
 ### Profil des sociétés cotées : dirigeants (`societes_profils`, migration 0201)
 

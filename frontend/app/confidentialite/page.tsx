@@ -54,7 +54,10 @@ export default function ConfidentialitePage() {
           </li>
           <li>
             Réponse aux messages du formulaire de contact : mesures précontractuelles et intérêt
-            légitime à répondre à une demande que vous nous adressez.
+            légitime à répondre à une demande que vous nous adressez. Cette réponse peut être rédigée
+            automatiquement par une intelligence artificielle, à partir de votre prénom et de votre message
+            (adresses e-mail et numéros de téléphone masqués) ; elle est alors signalée comme telle, et
+            vous pouvez demander l&apos;intervention d&apos;une personne en répondant simplement à l&apos;e-mail reçu.
           </li>
           <li>
             Vous proposer l&apos;offre Premium lorsque votre activité montre un intérêt (paiement commencé,
@@ -68,6 +71,13 @@ export default function ConfidentialitePage() {
           <li>
             Réponses de l&apos;assistant WhatsApp aux questions que vous lui adressez : mesures précontractuelles et
             intérêt légitime à répondre à votre demande. Tapez EFFACER pour effacer l&apos;historique de la conversation.
+          </li>
+          <li>
+            Contrôle de la qualité des réponses automatiques de l&apos;assistant WhatsApp (intérêt légitime) : votre
+            question et la réponse sont copiées dans la conversation Telegram privée de l&apos;exploitant. Les adresses
+            e-mail, numéros de téléphone, identifiants WhatsApp et longues suites de chiffres en sont retirés ; les autres
+            détails que vous écrivez peuvent y figurer. Ces copies restent dans cette conversation, tant que l&apos;exploitant
+            ne l&apos;efface pas.
           </li>
           <li>
             Rappel par l&apos;assistant vocal automatisé de WESTBOURSE, à votre demande : consentement (case
@@ -180,7 +190,8 @@ export default function ConfidentialitePage() {
           </li>
           <li>
             <strong>Telegram</strong> et <strong>WhatsApp (Meta)</strong> — acheminement des messages et
-            alertes que vous demandez de recevoir, et des échanges avec l&apos;assistant.
+            alertes que vous demandez de recevoir, et des échanges avec l&apos;assistant. Telegram reçoit aussi
+            la copie masquée des échanges avec l&apos;assistant WhatsApp, destinée à l&apos;exploitant.
           </li>
           <li>
             <strong>Synthèse vocale (Microsoft Edge TTS, ElevenLabs)</strong> — voix des vidéos de séance. Seuls

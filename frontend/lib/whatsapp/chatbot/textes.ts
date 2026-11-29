@@ -4,6 +4,8 @@
  * et la changer ne doit pas rendre un texte faux.
  */
 
+import { extraireNombres } from './chiffres';
+
 export type Palier = 'inconnu' | 'lie' | 'premium';
 
 const SITE = 'https://www.westbourse.com';
@@ -18,7 +20,7 @@ export function versWhatsapp(texte: string): string {
 export function texteQuota(palier: Palier): string {
   if (palier === 'inconnu') {
     return [
-      'Vous avez utilisé votre question du jour à l’assistant.',
+      'Vous avez utilisé vos questions du jour à l’assistant.',
       ILLIMITE,
       '',
       `Pour davantage de questions chaque jour, créez un compte gratuit puis liez ce WhatsApp : ${LIEN_COMPTE}`,
@@ -45,7 +47,39 @@ export const TEXTE_PLAFOND_INCONNU = [
 export const PIED_PREMIER =
   '\n\n_Réponse générée par IA à partir des données WESTBOURSE, pas un conseil en investissement. Tapez *EFFACER* pour effacer cet échange. Confidentialité : westbourse.com/confidentialite_';
 
-export const TEXTE_EFFACE = 'C’est fait : l’historique de cette conversation est effacé.';
+/** Avertissement court, sous toute réponse qui parle de marché ou de sociétés. */
+export const PIED_AVERTISSEMENT = '\n\n_Information, pas un conseil en investissement._';
+
+/** Fenêtre de rappel : l'avertissement est redonné au moins une fois par 24 h d'échange. */
+export const FENETRE_AVERTISSEMENT_MS = 24 * 3600 * 1000;
+
+/** Sigles de 3 à 5 capitales qui ne désignent pas une société cotée. */
+const SIGLES = new Set(['FCFA', 'XOF', 'BRVM', 'UEMOA', 'AMF', 'SGI', 'PER', 'AIDE', 'EFFACER', 'HUMAIN', 'WESTBOURSE', 'DIV', 'COURS', 'PRIX', 'STOP', 'ROE', 'BPA', 'OPV', 'IRVM', 'ESG']);
+
+/**
+ * La réponse parle-t-elle de marché ? Un chiffre (hors liens), un retour d'outil
+ * (cours, dividende, fiche… donc une société) ou un code de valeur en capitales.
+ * Heuristique volontairement large : un avertissement en trop coûte une ligne,
+ * un avertissement manquant sous un cours est le défaut à éviter.
+ */
+export function parleDeMarche(texte: string, sources: string[]): boolean {
+  if (sources.length > 0) return true;
+  if (extraireNombres(texte).length > 0) return true;
+  return (texte.match(/\b[A-Z]{3,5}\b/g) ?? []).some((c) => !SIGLES.has(c));
+}
+
+/**
+ * Pied de la réponse. Premier échange de la conversation : le pied complet
+ * (IA, EFFACER, confidentialité). Ensuite : l'avertissement court dès que la
+ * réponse parle de marché, ou si aucun échange des dernières 24 h n'a pu le porter.
+ */
+export function piedPour(o: { texte: string; sources: string[]; premierEchange: boolean; echangeRecent: boolean }): string {
+  if (o.premierEchange) return PIED_PREMIER;
+  if (parleDeMarche(o.texte, o.sources) || !o.echangeRecent) return PIED_AVERTISSEMENT;
+  return '';
+}
+
+export const TEXTE_EFFACE ='C’est fait : l’historique de cette conversation est effacé.';
 
 export const TEXTE_VOCAL_INCOMPRIS = 'Je n’ai pas pu comprendre cette note vocale. Pouvez-vous écrire votre question ?';
 

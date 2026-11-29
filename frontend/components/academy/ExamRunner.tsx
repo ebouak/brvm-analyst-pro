@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { LienChapitreVisite } from './VisiteGuidee';
 import { Award, Check, ChevronLeft, ChevronRight, Clock, Flag, RotateCcw, X } from 'lucide-react';
 
 interface Q {
@@ -124,6 +125,11 @@ export default function ExamRunner({ niveau }: { niveau: string }) {
           >
             {busy ? 'Préparation…' : 'Commencer l’examen →'}
           </button>
+          <p className="mt-4 text-xs text-muted">
+            <LienChapitreVisite cle="examen" className="text-accent-ink">
+              Comment fonctionnent l’examen et le certificat ?
+            </LienChapitreVisite>
+          </p>
         </div>
       </div>
     );

@@ -1368,9 +1368,11 @@ Specs `2026-11-04-recherche-societes-jev-design.md` (PR #163, #165) et
   cours (#166 : Jev reconnaît la société à 0,89-0,98 mais hésite sur la demande).
 - **Constat** : 0 conversation avec l'agent en 30 jours, 21 messages partis à la
   console — l'agent exigeait compte + appairage + case `agent_optin` (1 compte).
-- **Assistant ouvert à tous** (`whatsapp_chatbot`, **livré COUPÉ**) : tout message
+- **Assistant ouvert à tous** (`whatsapp_chatbot` ; livré coupé, **ACTIF depuis le
+  2026-11-04** : `whatsapp_chatbot` et `whatsapp_jev` sont `free`, relevé en base le
+  2026-11-29) : tout message
   libre que ni les commandes ni Jev ne traitent va à l'agent au lieu de la console.
-  Inconnus 1 question IA/jour, liés selon `whatsapp_agent`, Premium + `agent_optin`
+  Inconnus : `quota_free` du drapeau (2 au 2026-11-29, repli 1), liés selon `whatsapp_agent`, Premium + `agent_optin`
   pour portefeuille/alertes. Plafond global `whatsapp_ia` (300) + sous-plafond
   `whatsapp_ia_inconnu` (150) dans `jev_budget`. Commandes et réponses Jev illimitées.
 - **Verrou des chiffres** (`lib/whatsapp/chatbot/chiffres.ts`) : tout nombre de la
@@ -1954,6 +1956,53 @@ leçon d'index 8 du Niveau 2 ; à appliquer APRÈS déploiement, sinon le cours 
   nommée (axe `scrollable-region-focusable`). Audit axe WCAG A/AA de la leçon : 0 violation
   (mesuré avec « réduire les animations » : l'animation au défilement fausse le contraste
   mesuré en cours d'entrée).
+
+### Ajouts (passage 2026-11-29) — Assistant WhatsApp : correctifs et compte rendu Telegram
+
+Branche `fix/whatsapp-chatbot-cr`. Relevé en base le 2026-11-29 (lecture seule) :
+`whatsapp_chatbot` = `free` (quota_free 2), `whatsapp_jev` = `free` (quota_free 1),
+`whatsapp_agent` = `free` (3 / 100), tous les deux posés le 2026-11-04 : l'assistant est
+**ACTIF**, la mention « livré COUPÉ » ci-dessus ne décrit que la livraison.
+
+- **Jev « humain » à toute confiance → console** (`aiguillage/decider.ts`) : sous le
+  seuil, l'étiquette retombait sur `aiguillage_actuel`, c'est-à-dire sur l'IA. Seule
+  l'étiquette retenue compte (un « humain » simple second ne force rien).
+- **Fiche produit** : `lib/contact/ficheProduit.ts` (source UNIQUE, celle de l'email)
+  est ajoutée au prompt WhatsApp par `chatbot/produit.ts`, avec une note : aucun bloc
+  fixe ne suit la réponse, aucun montant écrit, tarif = lien `/pricing`. Ses nombres
+  (« 4 niveaux »…) sont admis par le verrou des chiffres ; un prix inventé reste refusé.
+- **Cadence anti-bannissement** (`chatbot/rythme.ts`) : « écrit… » (WAHA `startTyping` /
+  `stopTyping`, `Passerelle.indiquerSaisie`, facultatif, best-effort, 2,5 s max) puis
+  1,5 à 3,5 s aléatoires avant CHAQUE réponse de l'assistant. Un échec de l'indicateur
+  n'empêche jamais l'envoi. ⚠️ Endpoints WAHA non éprouvés sur le serveur réel.
+- **Réponse tronquée** : `callAgentLlm` traite `finish_reason: 'length'` comme un échec
+  du fournisseur (suivant essayé, jamais de texte coupé envoyé), y compris sur des
+  arguments d'outil coupés. Même règle que `lib/server/redacteur.ts`.
+- **Avertissement** (`textes.ts`, `piedPour`) : pied complet au premier échange ; ensuite
+  « _Information, pas un conseil en investissement._ » sous toute réponse qui parle de
+  marché (chiffre, retour d'outil, code de valeur) ET au moins une fois par 24 h (aucun
+  échange assistant de moins de 24 h dans la mémoire). Heuristique large, assumée.
+- **Quota des numéros non liés** : lu dans `feature_flags.whatsapp_chatbot.quota_free`
+  (`chatbot/regles.ts`, repli 1) au lieu du 1 codé en dur. Le texte de quota est au
+  pluriel (« vos questions du jour »).
+- **Masquage** : `whatsapp/agent.ts` (abonnés liés) masque e-mail et téléphone avant
+  l'IA et la mémoire, comme l'assistant ouvert à tous.
+- **Compte rendu Telegram à CHAQUE réponse IA envoyée** (`chatbot/rapport.ts`,
+  `lib/server/whatsappChatbot.ts`) : conversation privée de l'exploitant
+  (`TELEGRAM_CHAT_ID`, préfixe « WhatsApp IA »). Contenu : canal, palier
+  (inconnu/lié/Premium), fournisseur LLM retenu, outils appelés, question et réponse
+  (masquées : e-mail, téléphone, identifiants WhatsApp, suites de 9 chiffres ou plus ;
+  1 300 caractères chacune, message < 3 500). **Jamais de numéro ni d'identifiant de
+  conversation.** Envoi en arrière-plan (`waitUntil`), APRÈS l'envoi à l'utilisateur :
+  un échec Telegram ne change rien. `alerterExploitant` accepte `longueurMax`
+  (défaut 900, inchangé pour les autres appelants).
+- **Alerte de repli** : quand l'assistant renonce et passe à la console (plafond
+  global, compteur de budget illisible, aucun fournisseur, envoi refusé, erreur
+  interne), une alerte courte part, sans texte utilisateur, au plus une par motif et
+  par 10 minutes (une panne ne doit pas inonder la conversation de l'exploitant).
+- ⚠️ **RGPD** : le texte des questions (masqué) est désormais relayé vers Telegram
+  (conversation privée de l'exploitant). Décision de l'exploitant ; à mentionner dans
+  `docs/RGPD.md` et `/confidentialite` si ce n'est pas déjà couvert.
 
 ## 9. Bugs connus / limites
 
