@@ -1,9 +1,13 @@
+import { canAccess } from '@/lib/server/featureAccess';
+import VerrouPremium from '@/components/premium/VerrouPremium';
 import { getAnomaliesData } from '@/lib/premium/anomalies';
 import { AnomalieCharts } from '@/components/premium/AnomalieCharts';
 import { SectionHeader, StatPill, PremiumPanel, MetricCard, EmptyStatePremium } from '@/components/ui/premium';
 import EtMaintenant from '@/components/navigation/EtMaintenant';
 
 export default async function AnomaliesPage() {
+  const gate = await canAccess('outils_pro');
+  if (!gate.allowed) return <VerrouPremium gate={gate} titre="Anomalies de marché" description="Les mouvements atypiques de la séance." />;
   const data = await getAnomaliesData();
 
   const totalSignaux =

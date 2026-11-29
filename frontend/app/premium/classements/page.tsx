@@ -1,3 +1,5 @@
+import { canAccess } from '@/lib/server/featureAccess';
+import VerrouPremium from '@/components/premium/VerrouPremium';
 import type { Metadata } from 'next';
 import { getClassement, type CritereClassement } from '@/lib/premium/classements';
 import { ClassementsTable } from '@/components/premium/ClassementsTable';
@@ -15,6 +17,8 @@ export default async function ClassementsPage(
     searchParams: Promise<{ critere?: string }>;
   }
 ) {
+  const gate = await canAccess('palmares');
+  if (!gate.allowed) return <VerrouPremium gate={gate} titre="Palmarès" description="Les valeurs classées par critère." />;
   const searchParams = await props.searchParams;
   const critereInit = (CRITERES.includes(searchParams.critere as CritereClassement)
     ? searchParams.critere
