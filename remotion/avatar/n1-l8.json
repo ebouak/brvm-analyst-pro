@@ -1,0 +1,699 @@
+{
+  "id": "n1-l8",
+  "slug": "academy-niveau-1-initiation",
+  "numero": 8,
+  "titreCours": "NIVEAU 1 · LEÇON 8 · FINANCER LES ÉTUDES",
+  "bandeau": "WESTBOURSE ACADEMY · NIVEAU 1",
+  "presentateur": {
+    "nom": "Amina · Journaliste",
+    "role": "Studio WESTBOURSE Academy"
+  },
+  "avatarImage": "avatars/amina-westbourse-wide.jpg",
+  "voice": {
+    "voiceId": "O31r762Gb3WFygrEOGh0",
+    "fallbackVoiceId": "EXAVITQu4vr4xnSDxMaL"
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "mode": "split_top_bottom",
+      "badge": "LEÇON 08 · CAS PRATIQUE",
+      "titre": "Financer la scolarité de vos enfants",
+      "voix": "Bienvenue dans la huitième leçon. Aujourd'hui, un cas pratique que beaucoup de parents se posent : peut-on financer les études de ses enfants avec la bourse ?",
+      "contenu": {
+        "type": "browser_hero",
+        "prompt": "Payer les études avec la bourse ?",
+        "url": "westbourse.com/formations/academy",
+        "badgeCard": "LEÇON 08",
+        "titre": "Un objectif daté",
+        "chips": [
+          "Horizon long",
+          "Dividendes",
+          "Plan en 5 étapes"
+        ],
+        "stat": {
+          "label": "Horizon",
+          "valeur": "8 à 12 ans"
+        }
+      }
+    },
+    {
+      "id": "intro_b",
+      "mode": "split_top_bottom",
+      "badge": "LEÇON 08 · CAS PRATIQUE",
+      "titre": "Financer la scolarité de vos enfants",
+      "voix": "Un objectif connu des années à l'avance, c'est justement le terrain où la BRVM peut travailler pour vous, à condition d'être honnête sur les chiffres.",
+      "contenu": {
+        "type": "browser_hero",
+        "prompt": "Payer les études avec la bourse ?",
+        "url": "westbourse.com/formations/academy",
+        "badgeCard": "LEÇON 08",
+        "titre": "Un objectif daté",
+        "chips": [
+          "Horizon long",
+          "Dividendes",
+          "Plan en 5 étapes"
+        ],
+        "stat": {
+          "label": "Horizon",
+          "valeur": "8 à 12 ans"
+        }
+      }
+    },
+    {
+      "id": "principe",
+      "mode": "split_top_bottom",
+      "badge": "LE PRINCIPE · 4 TEMPS",
+      "titre": "De l'objectif au revenu",
+      "voix": "Le principe tient en quatre temps. D'abord, vous fixez un budget et une année d'entrée en études. Ensuite, vous investissez un premier capital, puis des versements réguliers.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "4 temps, un objectif",
+        "sousTitre": "Le temps fait l'essentiel du travail",
+        "items": [
+          {
+            "tag": "01",
+            "titre": "Objectif daté",
+            "texte": "Un budget et une année d'entrée"
+          },
+          {
+            "tag": "02",
+            "titre": "Capital investi",
+            "texte": "Un premier achat, puis des versements"
+          },
+          {
+            "tag": "03",
+            "titre": "Dividendes réinvestis",
+            "texte": "De nouvelles actions chaque année"
+          },
+          {
+            "tag": "04",
+            "titre": "Revenu à l'échéance",
+            "texte": "Dividendes et capital paient les études"
+          }
+        ]
+      }
+    },
+    {
+      "id": "principe_b",
+      "mode": "split_top_bottom",
+      "badge": "LE PRINCIPE · 4 TEMPS",
+      "titre": "De l'objectif au revenu",
+      "voix": "Chaque année, les dividendes rachètent de nouvelles actions. Et à l'échéance, dividendes et capital financent les études.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "4 temps, un objectif",
+        "sousTitre": "Le temps fait l'essentiel du travail",
+        "items": [
+          {
+            "tag": "01",
+            "titre": "Objectif daté",
+            "texte": "Un budget et une année d'entrée"
+          },
+          {
+            "tag": "02",
+            "titre": "Capital investi",
+            "texte": "Un premier achat, puis des versements"
+          },
+          {
+            "tag": "03",
+            "titre": "Dividendes réinvestis",
+            "texte": "De nouvelles actions chaque année"
+          },
+          {
+            "tag": "04",
+            "titre": "Revenu à l'échéance",
+            "texte": "Dividendes et capital paient les études"
+          }
+        ]
+      }
+    },
+    {
+      "id": "calendrier",
+      "mode": "split_top_bottom",
+      "badge": "CALENDRIER OFFICIEL BRVM",
+      "titre": "Des dividendes avant la rentrée",
+      "voix": "Bonne nouvelle : à la BRVM, la plupart des dividendes sont versés entre mai et septembre, juste avant les frais de rentrée d'octobre.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "Paiements de dividendes · exercice 2025",
+        "sousTitre": "Source : calendrier officiel des dividendes BRVM",
+        "items": [
+          {
+            "tag": "26 MAI",
+            "titre": "BOA Bénin",
+            "texte": "BOAB"
+          },
+          {
+            "tag": "29 JUIN",
+            "titre": "PALMCI",
+            "texte": "PALC"
+          },
+          {
+            "tag": "13 AOÛT",
+            "titre": "SITAB",
+            "texte": "STBC"
+          },
+          {
+            "tag": "30 SEPT.",
+            "titre": "Servair Abidjan",
+            "texte": "ABJC"
+          }
+        ]
+      }
+    },
+    {
+      "id": "calendrier_b",
+      "mode": "split_top_bottom",
+      "badge": "CALENDRIER OFFICIEL BRVM",
+      "titre": "Des dividendes avant la rentrée",
+      "voix": "Sur l'exercice deux mille vingt-cinq, Bank of Africa Bénin a payé le vingt-six mai, Palmci le vingt-neuf juin, la Sitab le treize août, et Servair Abidjan le trente septembre.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "Paiements de dividendes · exercice 2025",
+        "sousTitre": "Source : calendrier officiel des dividendes BRVM",
+        "items": [
+          {
+            "tag": "26 MAI",
+            "titre": "BOA Bénin",
+            "texte": "BOAB"
+          },
+          {
+            "tag": "29 JUIN",
+            "titre": "PALMCI",
+            "texte": "PALC"
+          },
+          {
+            "tag": "13 AOÛT",
+            "titre": "SITAB",
+            "texte": "STBC"
+          },
+          {
+            "tag": "30 SEPT.",
+            "titre": "Servair Abidjan",
+            "texte": "ABJC"
+          }
+        ]
+      }
+    },
+    {
+      "id": "capital",
+      "mode": "split_top_bottom",
+      "badge": "LE CAPITAL NÉCESSAIRE",
+      "titre": "Revenu visé ÷ rendement",
+      "voix": "Soyons honnêtes sur l'effort. Pour qu'un portefeuille verse un million de francs par an, avec un rendement net hypothétique de huit pour cent, il faut un capital de douze millions cinq cent mille francs : un million divisé par huit pour cent.",
+      "contenu": {
+        "type": "calculator_kpis",
+        "titre": "Capital = revenu ÷ rendement",
+        "sousTitre": "Hypothèse pédagogique : 8 % net par an",
+        "items": [
+          {
+            "cible": 1000000,
+            "suffixe": " F",
+            "label": "Revenu annuel visé",
+            "detail": "Une année d'études",
+            "accent": "#16B6A4"
+          },
+          {
+            "cible": 8,
+            "prefixe": "÷ ",
+            "suffixe": " %",
+            "label": "Rendement net",
+            "detail": "Hypothèse prudente",
+            "accent": "#D97706"
+          },
+          {
+            "cible": 12500000,
+            "prefixe": "= ",
+            "suffixe": " F",
+            "label": "Capital nécessaire",
+            "detail": "1 000 000 ÷ 0,08",
+            "accent": "#2563EB"
+          }
+        ]
+      }
+    },
+    {
+      "id": "capital_b",
+      "mode": "split_top_bottom",
+      "badge": "LE CAPITAL NÉCESSAIRE",
+      "titre": "Revenu visé ÷ rendement",
+      "voix": "C'est pourquoi un capital de départ, seul, ne suffit pas.",
+      "contenu": {
+        "type": "calculator_kpis",
+        "titre": "Capital = revenu ÷ rendement",
+        "sousTitre": "Hypothèse pédagogique : 8 % net par an",
+        "items": [
+          {
+            "cible": 1000000,
+            "suffixe": " F",
+            "label": "Revenu annuel visé",
+            "detail": "Une année d'études",
+            "accent": "#16B6A4"
+          },
+          {
+            "cible": 8,
+            "prefixe": "÷ ",
+            "suffixe": " %",
+            "label": "Rendement net",
+            "detail": "Hypothèse prudente",
+            "accent": "#D97706"
+          },
+          {
+            "cible": 12500000,
+            "prefixe": "= ",
+            "suffixe": " F",
+            "label": "Capital nécessaire",
+            "detail": "1 000 000 ÷ 0,08",
+            "accent": "#2563EB"
+          }
+        ]
+      }
+    },
+    {
+      "id": "net",
+      "mode": "split_top_bottom",
+      "badge": "PARTIR DU NET",
+      "titre": "Impôt et frais d'abord",
+      "voix": "Partez toujours du rendement net. En Côte d'Ivoire, l'impôt sur les dividendes, l'IRVM, retient douze pour cent à la source.",
+      "contenu": {
+        "type": "alerts_grid",
+        "titre": "Ce qui réduit le rendement",
+        "items": [
+          {
+            "tag": "IMPÔT",
+            "titre": "IRVM 12 %",
+            "texte": "Retenu à la source (Côte d'Ivoire)"
+          },
+          {
+            "tag": "FRAIS",
+            "titre": "≈ 1 % par achat",
+            "texte": "Courtage de la SGI"
+          },
+          {
+            "tag": "PRUDENCE",
+            "titre": "Dividende variable",
+            "texte": "Il peut baisser"
+          }
+        ],
+        "note": "TOUJOURS RAISONNER EN NET"
+      }
+    },
+    {
+      "id": "net_b",
+      "mode": "split_top_bottom",
+      "badge": "PARTIR DU NET",
+      "titre": "Impôt et frais d'abord",
+      "voix": "Comptez aussi environ un pour cent de frais de courtage à chaque achat. Et bâtissez votre plan sur une hypothèse prudente : un dividende peut baisser.",
+      "contenu": {
+        "type": "alerts_grid",
+        "titre": "Ce qui réduit le rendement",
+        "items": [
+          {
+            "tag": "IMPÔT",
+            "titre": "IRVM 12 %",
+            "texte": "Retenu à la source (Côte d'Ivoire)"
+          },
+          {
+            "tag": "FRAIS",
+            "titre": "≈ 1 % par achat",
+            "texte": "Courtage de la SGI"
+          },
+          {
+            "tag": "PRUDENCE",
+            "titre": "Dividende variable",
+            "texte": "Il peut baisser"
+          }
+        ],
+        "note": "TOUJOURS RAISONNER EN NET"
+      }
+    },
+    {
+      "id": "temps",
+      "mode": "split_top_bottom",
+      "badge": "LE TEMPS",
+      "titre": "Le réinvestissement fait boule de neige",
+      "voix": "Ce qui fait l'essentiel du travail, c'est le temps. Exemple pédagogique : mille francs placés à dix pour cent par an deviennent environ deux mille cinq cent quatre-vingt-quatorze francs en dix ans, quand les gains sont réinvestis.",
+      "contenu": {
+        "type": "calculator_kpis",
+        "titre": "1 000 × 1,10 ^ 10",
+        "sousTitre": "Exemple pédagogique, taux constant, hors frais et impôts",
+        "items": [
+          {
+            "cible": 1000,
+            "suffixe": " F",
+            "label": "Montant placé",
+            "detail": "Année 0",
+            "accent": "#16B6A4"
+          },
+          {
+            "cible": 10,
+            "prefixe": "+ ",
+            "suffixe": " % / an",
+            "label": "Taux pédagogique",
+            "detail": "Gains réinvestis",
+            "accent": "#D97706"
+          },
+          {
+            "cible": 2594,
+            "prefixe": "≈ ",
+            "suffixe": " F",
+            "label": "Après 10 ans",
+            "detail": "Valeur future",
+            "accent": "#2563EB"
+          }
+        ]
+      }
+    },
+    {
+      "id": "temps_b",
+      "mode": "split_top_bottom",
+      "badge": "LE TEMPS",
+      "titre": "Le réinvestissement fait boule de neige",
+      "voix": "Chaque année perdue réduit cet effet : commencer tôt, même petit, compte plus que choisir le bon jour.",
+      "contenu": {
+        "type": "calculator_kpis",
+        "titre": "1 000 × 1,10 ^ 10",
+        "sousTitre": "Exemple pédagogique, taux constant, hors frais et impôts",
+        "items": [
+          {
+            "cible": 1000,
+            "suffixe": " F",
+            "label": "Montant placé",
+            "detail": "Année 0",
+            "accent": "#16B6A4"
+          },
+          {
+            "cible": 10,
+            "prefixe": "+ ",
+            "suffixe": " % / an",
+            "label": "Taux pédagogique",
+            "detail": "Gains réinvestis",
+            "accent": "#D97706"
+          },
+          {
+            "cible": 2594,
+            "prefixe": "≈ ",
+            "suffixe": " F",
+            "label": "Après 10 ans",
+            "detail": "Valeur future",
+            "accent": "#2563EB"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan",
+      "mode": "split_top_bottom",
+      "badge": "LE PLAN · 5 ÉTAPES",
+      "titre": "Un plan en cinq étapes",
+      "voix": "Voici le plan. Un : fixez le budget et la date. Deux : ouvrez un compte titres auprès d'une S G I agréée.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "5 étapes",
+        "sousTitre": "De la décision à la rentrée",
+        "items": [
+          {
+            "tag": "01",
+            "titre": "Budget et date",
+            "texte": "Combien, pour quelle rentrée"
+          },
+          {
+            "tag": "02",
+            "titre": "Compte titres",
+            "texte": "Auprès d'une SGI agréée"
+          },
+          {
+            "tag": "03",
+            "titre": "Investir régulièrement",
+            "texte": "Chaque mois ou trimestre"
+          },
+          {
+            "tag": "04",
+            "titre": "Réinvestir",
+            "texte": "Les dividendes, chaque année"
+          },
+          {
+            "tag": "05",
+            "titre": "Sécuriser",
+            "texte": "2 à 3 ans avant l'échéance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_b",
+      "mode": "split_top_bottom",
+      "badge": "LE PLAN · 5 ÉTAPES",
+      "titre": "Un plan en cinq étapes",
+      "voix": "Trois : investissez régulièrement, chaque mois ou chaque trimestre, même un petit montant. Quatre : réinvestissez les dividendes. Cinq : sécurisez le capital deux à trois ans avant les études.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "5 étapes",
+        "sousTitre": "De la décision à la rentrée",
+        "items": [
+          {
+            "tag": "01",
+            "titre": "Budget et date",
+            "texte": "Combien, pour quelle rentrée"
+          },
+          {
+            "tag": "02",
+            "titre": "Compte titres",
+            "texte": "Auprès d'une SGI agréée"
+          },
+          {
+            "tag": "03",
+            "titre": "Investir régulièrement",
+            "texte": "Chaque mois ou trimestre"
+          },
+          {
+            "tag": "04",
+            "titre": "Réinvestir",
+            "texte": "Les dividendes, chaque année"
+          },
+          {
+            "tag": "05",
+            "titre": "Sécuriser",
+            "texte": "2 à 3 ans avant l'échéance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "securiser",
+      "mode": "split_top_bottom",
+      "badge": "AVANT L'ÉCHÉANCE",
+      "titre": "Ne pas vendre en pleine baisse",
+      "voix": "Pourquoi sécuriser ? Parce qu'une baisse de la bourse juste avant la rentrée vous obligerait à vendre au mauvais moment.",
+      "contenu": {
+        "type": "checklist_app",
+        "url": "westbourse.com/obligations",
+        "badgeCard": "2 À 3 ANS AVANT",
+        "titre": "Sécuriser progressivement",
+        "items": [
+          {
+            "tag": "VENDRE PAR ÉTAPES",
+            "texte": "Dans les bonnes périodes",
+            "couleur": "#16B6A4"
+          },
+          {
+            "tag": "OBLIGATIONS UEMOA",
+            "texte": "6,15 % à 6,30 % par an",
+            "couleur": "#2563EB"
+          },
+          {
+            "tag": "DÉPÔTS À TERME",
+            "texte": "Capital disponible à la date",
+            "couleur": "#7C3AED"
+          },
+          {
+            "tag": "OBJECTIF",
+            "texte": "Ne jamais vendre contraint",
+            "couleur": "#D97706"
+          }
+        ]
+      }
+    },
+    {
+      "id": "securiser_b",
+      "mode": "split_top_bottom",
+      "badge": "AVANT L'ÉCHÉANCE",
+      "titre": "Ne pas vendre en pleine baisse",
+      "voix": "Deux à trois ans avant l'échéance, vendez une partie des actions dans les bonnes périodes, et basculez vers des obligations d'État de l'UEMOA, entre six virgule quinze et six virgule trente pour cent par an, ou vers des dépôts à terme.",
+      "contenu": {
+        "type": "checklist_app",
+        "url": "westbourse.com/obligations",
+        "badgeCard": "2 À 3 ANS AVANT",
+        "titre": "Sécuriser progressivement",
+        "items": [
+          {
+            "tag": "VENDRE PAR ÉTAPES",
+            "texte": "Dans les bonnes périodes",
+            "couleur": "#16B6A4"
+          },
+          {
+            "tag": "OBLIGATIONS UEMOA",
+            "texte": "6,15 % à 6,30 % par an",
+            "couleur": "#2563EB"
+          },
+          {
+            "tag": "DÉPÔTS À TERME",
+            "texte": "Capital disponible à la date",
+            "couleur": "#7C3AED"
+          },
+          {
+            "tag": "OBJECTIF",
+            "texte": "Ne jamais vendre contraint",
+            "couleur": "#D97706"
+          }
+        ]
+      }
+    },
+    {
+      "id": "erreurs",
+      "mode": "split_top_bottom",
+      "badge": "LES PIÈGES",
+      "titre": "Trois erreurs à éviter",
+      "voix": "Trois erreurs à éviter. Attendre le moment parfait : il n'existe pas.",
+      "contenu": {
+        "type": "alerts_grid",
+        "titre": "3 erreurs qui coûtent cher",
+        "items": [
+          {
+            "tag": "PIÈGE 01",
+            "titre": "Le moment parfait",
+            "texte": "Il n'existe pas : commencez"
+          },
+          {
+            "tag": "PIÈGE 02",
+            "titre": "Un seul titre",
+            "texte": "Répartissez le risque"
+          },
+          {
+            "tag": "PIÈGE 03",
+            "titre": "100 % actions au bout",
+            "texte": "Sécurisez avant la date"
+          }
+        ],
+        "note": "COMMENCER TÔT, MÊME PETIT"
+      }
+    },
+    {
+      "id": "erreurs_b",
+      "mode": "split_top_bottom",
+      "badge": "LES PIÈGES",
+      "titre": "Trois erreurs à éviter",
+      "voix": "Tout miser sur un seul titre : un projet de dix ans traversera de mauvaises années, alors répartissez sur plusieurs valeurs. Et rester tout en actions jusqu'au dernier jour.",
+      "contenu": {
+        "type": "alerts_grid",
+        "titre": "3 erreurs qui coûtent cher",
+        "items": [
+          {
+            "tag": "PIÈGE 01",
+            "titre": "Le moment parfait",
+            "texte": "Il n'existe pas : commencez"
+          },
+          {
+            "tag": "PIÈGE 02",
+            "titre": "Un seul titre",
+            "texte": "Répartissez le risque"
+          },
+          {
+            "tag": "PIÈGE 03",
+            "titre": "100 % actions au bout",
+            "texte": "Sécurisez avant la date"
+          }
+        ],
+        "note": "COMMENCER TÔT, MÊME PETIT"
+      }
+    },
+    {
+      "id": "retenir",
+      "mode": "split_top_bottom",
+      "badge": "L'ESSENTIEL",
+      "titre": "À retenir",
+      "voix": "À retenir : un objectif daté convient bien à la bourse, à condition de commencer des années à l'avance. Le capital nécessaire, c'est le revenu visé divisé par le rendement.",
+      "contenu": {
+        "type": "summary_deck",
+        "titre": "Les 4 réflexes",
+        "items": [
+          {
+            "tag": "01 · OBJECTIF DATÉ",
+            "texte": "Commencer des années à l'avance"
+          },
+          {
+            "tag": "02 · REVENU ÷ RENDEMENT",
+            "texte": "Chiffrer le capital nécessaire"
+          },
+          {
+            "tag": "03 · RÉGULARITÉ",
+            "texte": "Verser et réinvestir"
+          },
+          {
+            "tag": "04 · SÉCURISER",
+            "texte": "Réduire le risque avant la date"
+          }
+        ],
+        "note": "Ceci n’est pas un conseil en investissement."
+      }
+    },
+    {
+      "id": "retenir_b",
+      "mode": "split_top_bottom",
+      "badge": "L'ESSENTIEL",
+      "titre": "À retenir",
+      "voix": "Les versements réguliers et le réinvestissement font l'essentiel du travail. Et l'on réduit le risque quand la date approche.",
+      "contenu": {
+        "type": "summary_deck",
+        "titre": "Les 4 réflexes",
+        "items": [
+          {
+            "tag": "01 · OBJECTIF DATÉ",
+            "texte": "Commencer des années à l'avance"
+          },
+          {
+            "tag": "02 · REVENU ÷ RENDEMENT",
+            "texte": "Chiffrer le capital nécessaire"
+          },
+          {
+            "tag": "03 · RÉGULARITÉ",
+            "texte": "Verser et réinvestir"
+          },
+          {
+            "tag": "04 · SÉCURISER",
+            "texte": "Réduire le risque avant la date"
+          }
+        ],
+        "note": "Ceci n’est pas un conseil en investissement."
+      }
+    },
+    {
+      "id": "outro",
+      "mode": "split_top_bottom",
+      "badge": "PASSEZ À LA PRATIQUE",
+      "titre": "Faites votre propre calcul",
+      "voix": "À vous de jouer : dans la leçon, le simulateur calcule votre propre plan, avec un versement mensuel, et le compare à un départ trois ans plus tard. Faites ensuite le quiz pour valider la leçon. À très vite sur WestBourse.",
+      "contenu": {
+        "type": "cta_browser",
+        "badgeCard": "LEÇON 8 · PRATIQUE",
+        "url": "westbourse.com/formations/academy",
+        "titre": "Passez à la pratique",
+        "cartes": [
+          {
+            "badge": "OUTIL",
+            "titre": "SIMULATEUR DE PLAN",
+            "detail": "Versement mensuel et départ différé"
+          },
+          {
+            "badge": "QUIZ",
+            "titre": "VALIDER LA LEÇON 8",
+            "detail": "Questions de la leçon"
+          }
+        ],
+        "bouton": "Ouvrir la Leçon 8",
+        "note": "Ceci n’est pas un conseil en investissement."
+      }
+    }
+  ]
+}

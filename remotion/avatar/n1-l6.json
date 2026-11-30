@@ -1,0 +1,177 @@
+{
+  "id": "n1-l6",
+  "slug": "academy-niveau-1-initiation",
+  "numero": 6,
+  "titreCours": "NIVEAU 1 · LEÇON 6 · COMPTE SGI & PREMIER ORDRE",
+  "bandeau": "WESTBOURSE ACADEMY · NIVEAU 1",
+  "presentateur": {
+    "nom": "Amina · Journaliste",
+    "role": "Studio WESTBOURSE Academy"
+  },
+  "avatarImage": "avatars/amina-westbourse-wide.jpg",
+  "voice": {
+    "voiceId": "O31r762Gb3WFygrEOGh0",
+    "fallbackVoiceId": "EXAVITQu4vr4xnSDxMaL"
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "mode": "split_top_bottom",
+      "badge": "LEÇON 06 · OUVERTURE",
+      "titre": "Ouvrir un compte et passer son premier ordre à la BRVM",
+      "voix": "Bienvenue dans cette sixième leçon sur WestBourse ! Aujourd'hui, voyons concrètement comment ouvrir un compte boursier et passer votre premier ordre à la BRVM sans erreur.",
+      "contenu": {
+        "type": "browser_hero",
+        "prompt": "Investir à la BRVM ?",
+        "url": "westbourse.com/academy/lecon-6",
+        "badgeCard": "LEÇON 06",
+        "titre": "Compte SGI & 1er ordre",
+        "chips": ["SGI agréée", "Cours limité", "0 erreur"],
+        "stat": {
+          "label": "Parcours",
+          "valeur": "4 étapes"
+        }
+      }
+    },
+    {
+      "id": "etapes",
+      "mode": "split_top_bottom",
+      "badge": "PARCOURS · 4 ÉTAPES",
+      "titre": "Les 4 étapes pour acheter vos premières actions",
+      "voix": "Un particulier ne négocie jamais en direct à la BRVM. Il ouvre son compte chez une S G I agréée, dépose ses fonds, puis transmet son ordre.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "4 étapes pour démarrer",
+        "sousTitre": "Passage obligé par une SGI agréée",
+        "items": [
+          { "tag": "01", "titre": "SGI agréée", "texte": "Choisir un intermédiaire officiel AMF-UMOA" },
+          { "tag": "02", "titre": "Dossier KYC", "texte": "Ouvrir votre compte titres & espèces" },
+          { "tag": "03", "titre": "Dépôt FCFA", "texte": "Alimenter votre compte par virement" },
+          { "tag": "04", "titre": "1er ordre", "texte": "Choisir la valeur, la quantité et le prix" }
+        ],
+        "note": "Ouverture à distance disponible selon les SGI."
+      }
+    },
+    {
+      "id": "choisir_sgi",
+      "mode": "split_top_bottom",
+      "badge": "CRITÈRES SGI",
+      "titre": "Comment choisir votre SGI ?",
+      "voix": "Avant de signer votre convention de compte, comparez toujours quatre critères essentiels : l'agrément officiel de l'A M F U M O A, la grille tarifaire complète, la plateforme en ligne et le dépôt minimum demandé.",
+      "contenu": {
+        "type": "checklist_app",
+        "url": "westbourse.com/comparateur-sgi",
+        "badgeCard": "4 CRITÈRES",
+        "titre": "Comparer avant de signer",
+        "items": [
+          { "tag": "AGRÉMENT AMF-UMOA", "texte": "Liste officielle BRVM", "couleur": "#16B6A4" },
+          { "tag": "GRILLE TARIFAIRE", "texte": "Courtage & minimums", "couleur": "#2563EB" },
+          { "tag": "OUTILS EN LIGNE", "texte": "Ordres & suivi web", "couleur": "#7C3AED" },
+          { "tag": "DÉPÔT MINIMUM", "texte": "Ticket d’ouverture", "couleur": "#D97706" }
+        ],
+        "sceau": {
+          "titre": "AMF-UMOA",
+          "sousTitre": "AGRÉMENT VÉRIFIÉ",
+          "detail": "westbourse.com/comparateur-sgi"
+        }
+      }
+    },
+    {
+      "id": "ordres",
+      "mode": "split_top_bottom",
+      "badge": "TYPES D’ORDRES",
+      "titre": "Ordre à cours limité ou ordre au mieux ?",
+      "voix": "Voici le réflexe numéro un : préférez l'ordre à cours limité pour fixer votre prix maximum, plutôt que l'ordre au mieux qui accepte le prix disponible.",
+      "contenu": {
+        "type": "order_duel",
+        "titre": "Deux ordres BRVM",
+        "gauche": {
+          "badge": "À COURS LIMITÉ",
+          "valeur": "Prix max bloqué",
+          "prixCible": "MAX 10 000 F",
+          "detail": "Exécuté ≤ limite"
+        },
+        "droite": {
+          "badge": "AU MIEUX",
+          "valeur": "Dérive possible",
+          "prixFluctuants": ["10 000 F", "10 450 F", "10 950 F"],
+          "detail": "Prix disponible"
+        },
+        "conclusion": "À cours limité = prix d’entrée protégé"
+      }
+    },
+    {
+      "id": "cout",
+      "mode": "split_top_bottom",
+      "badge": "COÛT & FRAIS",
+      "titre": "Calculer le coût réel de votre ordre",
+      "voix": "Attention aux frais ! Vingt actions à dix mille francs avec un pour cent de frais coûtent deux cent deux mille francs, hors minimums de courtage.",
+      "contenu": {
+        "type": "calculator_kpis",
+        "titre": "Coût réel = Titres + Frais",
+        "sousTitre": "20 actions × 10 000 F (+ 1 %)",
+        "items": [
+          { "cible": 200000, "suffixe": " F", "label": "Valeur des titres", "detail": "20 × 10 000 F", "accent": "#16B6A4" },
+          { "cible": 2000, "prefixe": "+ ", "suffixe": " F", "label": "Frais estimés (1 %)", "detail": "Hors minimum fixe", "accent": "#D97706" },
+          { "cible": 202000, "prefixe": "= ", "suffixe": " F", "label": "Coût total", "detail": "Regrouper les achats", "accent": "#0B1016" }
+        ],
+        "pctTitres": 99,
+        "pctFrais": 1,
+        "note": "Testez votre montant sur le simulateur."
+      }
+    },
+    {
+      "id": "pieges",
+      "mode": "split_top_bottom",
+      "badge": "VIGILANCE",
+      "titre": "Les erreurs fréquentes à éviter",
+      "voix": "Évitez trois erreurs classiques : acheter au mieux sur un titre peu échangé, multiplier les tout petits ordres coûteux et passer hors S G I agréée.",
+      "contenu": {
+        "type": "alerts_grid",
+        "titre": "3 erreurs qui coûtent cher",
+        "items": [
+          { "tag": "PIÈGE 01", "titre": "Au mieux illiquide", "texte": "Prix payé trop cher" },
+          { "tag": "PIÈGE 02", "titre": "Micro-ordres", "texte": "Frais fixes lourds" },
+          { "tag": "PIÈGE 03", "titre": "Hors SGI agréée", "texte": "Risque de fraude" }
+        ],
+        "note": "AUCUN AGRÉMENT = AUCUN DÉPÔT"
+      }
+    },
+    {
+      "id": "retenir",
+      "mode": "split_top_bottom",
+      "badge": "À RETENIR",
+      "titre": "L’essentiel de la Leçon 6",
+      "voix": "En résumé : passez toujours par une S G I agréée, vérifiez les frais avant d'ouvrir votre compte, utilisez l'ordre à cours limité et consultez nos outils comparateur S G I et liquidité.",
+      "contenu": {
+        "type": "summary_deck",
+        "titre": "Les 4 réflexes clés",
+        "items": [
+          { "tag": "01 · SGI AGRÉÉE", "texte": "Liste officielle AMF-UMOA" },
+          { "tag": "02 · FRAIS CLAIRS", "texte": "Grille comparée avant dépôt" },
+          { "tag": "03 · COURS LIMITÉ", "texte": "Prix d’achat plafonné" },
+          { "tag": "04 · OUTILS", "texte": "Comparateur SGI & liquidité" }
+        ],
+        "note": "Ceci n’est pas un conseil en investissement."
+      }
+    },
+    {
+      "id": "outro",
+      "mode": "split_top_bottom",
+      "badge": "PASSER À L’ACTION",
+      "titre": "Testez le simulateur de frais et le quiz de la Leçon 6",
+      "voix": "À vous maintenant sur westbourse point com : testez le simulateur de frais d'ordre et le comparateur S G I. Ceci n'est pas un conseil en investissement !",
+      "contenu": {
+        "type": "cta_browser",
+        "url": "westbourse.com",
+        "titre": "Passez à la pratique",
+        "cartes": [
+          { "badge": "OUTIL 1", "titre": "SIMULATEUR DE FRAIS", "detail": "Coût réel avant ordre" },
+          { "badge": "OUTIL 2", "titre": "COMPARATEUR SGI", "detail": "Grilles UEMOA officielles" }
+        ],
+        "bouton": "Lancer le Quiz · Leçon 6",
+        "note": "Ceci n’est pas un conseil en investissement."
+      }
+    }
+  ]
+}
