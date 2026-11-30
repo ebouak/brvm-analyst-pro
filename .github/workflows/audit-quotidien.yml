@@ -1,0 +1,82 @@
+name: Audit quotidien notations (agent Claude)
+
+# Agent d'audit en LECTURE SEULE (demande de l'exploitant, 2026-11-30), en
+# complément du bilan déterministe de « Coherence Quotidienne » (06:00 UTC).
+#
+# Adapté au dépôt PUBLIC :
+#  - l'agent n'a AUCUN accès à la base : une étape déterministe exporte les
+#    anomalies dans un fichier, l'agent ne peut que le lire (Read/Glob/Grep) ;
+#  - aucun rapport n'est commité, aucune issue publique, aucun artefact : le
+#    rapport part sur Telegram, dans la conversation de l'exploitant ;
+#  - jeton GITHUB_TOKEN en lecture seule.
+# Syntaxe vérifiée dans la documentation de anthropics/claude-code-action
+# (v1 : entrées `prompt`, `anthropic_api_key`, `claude_args` ; sortie
+# `structured_output` avec --json-schema).
+# Secret requis : ANTHROPIC_API_KEY. Sans lui, l'étape de l'agent échoue.
+
+on:
+  schedule:
+    - cron: '30 6 * * *'   # 06:30 UTC, après « Coherence Quotidienne » (06:00)
+  workflow_dispatch: {}
+
+concurrency:
+  group: audit-quotidien
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install scraper deps
+        working-directory: scraper
+        run: npm ci
+
+      - name: Exporter les anomalies (sans donner la base à l'agent)
+        working-directory: scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          LOG_LEVEL: warn
+        run: |
+          mkdir -p ../audit
+          npx tsx src/index.ts coherence:bilan --fichier ../audit/anomalies.json
+
+      - name: Agent d'audit (lecture seule)
+        id: agent
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Lis et applique les consignes du fichier .claude/prompts/audit-quotidien.md.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 8
+            --allowedTools Read,Glob,Grep
+            --disallowedTools Bash,Write,Edit,WebFetch,WebSearch
+            --json-schema '{"type":"object","properties":{"total":{"type":"integer"},"nouvelles":{"type":"integer"},"resolues":{"type":"integer"},"urgentes":{"type":"integer"},"rapport":{"type":"string"}},"required":["total","nouvelles","resolues","urgentes","rapport"]}'
+
+      - name: Envoyer le rapport (Telegram, exploitant seul)
+        if: always() && steps.agent.outputs.structured_output != ''
+        env:
+          RESULTAT: ${{ steps.agent.outputs.structured_output }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ] || { echo "Telegram non configuré"; exit 0; }
+          TEXTE=$(node -e '
+            const r = JSON.parse(process.env.RESULTAT);
+            const tete = `Audit agent ${new Date().toISOString().slice(0,10)} : ${r.total} anomalie(s), ${r.nouvelles} nouvelle(s), ${r.resolues} résolue(s), ${r.urgentes} URGENTE(s).`;
+            process.stdout.write((tete + "\n\n" + r.rapport).slice(0, 3900));')
+          curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${TEXTE}" -o /dev/null
+          echo "$RESULTAT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(JSON.stringify({total:r.total,nouvelles:r.nouvelles,resolues:r.resolues,urgentes:r.urgentes}))})'

@@ -20,7 +20,7 @@ describe('construireEntree', () => {
     notation_json: { agence: 'Bloomfield', date_notation: '2025-07-01' },
   };
   const publications: Publication[] = [
-    { date_publication: '2026-08-26', libelle: 'Notation Financière - PALM CI' },
+    { date_publication: '2026-08-26', libelle: 'Notation Financière - PALM CI', date_reference: '2026-08-26' },
   ];
   const signal: SignalRow = {
     code: 'PALC', date_marche: '2026-09-20',
