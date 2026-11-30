@@ -833,6 +833,42 @@ async function main(): Promise<number> {
       );
       return res.status === 'failed' ? 1 : 0;
     }
+    case 'coherence:bilan': {
+      // Bilan quotidien (2026-11-30) : nouvelles / persistantes / résolues /
+      // URGENT > 7 j, envoyé à l'exploitant seul (Telegram), jamais publié
+      // dans le dépôt (public). Lit 90 jours d'historique de coherence_anomalies.
+      const { calculerBilan, texteBilan, ligneJson } = await import('./coherence/bilan.js');
+      const { getSupabase } = await import('./persistence/supabase.js');
+      const { alerterExploitant } = await import('./alerts/alerteExploitant.js');
+      const sb = getSupabase();
+      const aujourdhui = new Date().toISOString().slice(0, 10);
+      const depuis = new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10);
+      const lignes: { code: string; regle: string; message: string; detectee_le: string; resolue_le: string | null }[] = [];
+      for (let de = 0; ; de += 1000) {
+        const { data, error } = await sb.from('coherence_anomalies')
+          .select('code, regle, message, detectee_le, resolue_le')
+          .gte('detectee_le', depuis).order('detectee_le').range(de, de + 999);
+        if (error) throw new Error(`lecture coherence_anomalies : ${error.message}`);
+        lignes.push(...((data ?? []) as typeof lignes));
+        if ((data ?? []).length < 1000) break;
+      }
+      const bilan = calculerBilan(lignes, aujourdhui);
+      // --fichier <chemin> : export JSON lu par l'agent d'audit (audit-quotidien.yml),
+      // qui n'a ainsi AUCUN accès à la base. L'historique est joint pour qu'il compare.
+      const iFichier = rest.indexOf('--fichier');
+      if (iFichier >= 0 && rest[iFichier + 1]) {
+        const fs = await import('node:fs');
+        fs.writeFileSync(rest[iFichier + 1]!, JSON.stringify({ bilan, historique_90j: lignes }, null, 2));
+        console.log(`Export : ${rest[iFichier + 1]}`);
+        return 0;
+      }
+      const texte = texteBilan(bilan);
+      console.log(texte);
+      console.log(ligneJson(bilan));
+      const res = await alerterExploitant({ sujet: `WESTBOURSE · cohérence ${aujourdhui}`, corps: texte });
+      if (res?.status !== 'sent') logger.warn({ res }, 'Bilan de cohérence non envoyé (Telegram non configuré ou en échec)');
+      return 0;
+    }
     case 'coherence': {
       // Balayage hebdomadaire des 4 règles de cohérence (notation périmée,
       // étiquette technique contredite, publication mal attribuée, comptes

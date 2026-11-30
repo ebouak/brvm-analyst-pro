@@ -1,13 +1,14 @@
-name: Coherence Hebdomadaire
+name: Coherence Quotidienne
 
 env:
   SCRAPER_TRIGGER: ${{ github.event_name == 'schedule' && 'cron' || 'manual' }}
 
 on:
   schedule:
-    # Dimanche 08:00 UTC : après les jobs de la semaine (score, liquidity,
-    # dividends, carnet), avant le début de la suivante.
-    - cron: '0 8 * * 0'
+    # Tous les jours 06:00 UTC (2026-11-30, demande de l'exploitant : bilan
+    # quotidien). Rien n'est retéléchargé deux fois : seules les nouvelles
+    # notices de notation sont lues, le contrôle lui-même ne lit que la base.
+    - cron: '0 6 * * *'
   workflow_dispatch: {}
 
 concurrency:
@@ -73,6 +74,19 @@ jobs:
           done
           echo "❌ Coherence scan failed after $MAX_RETRIES attempts"
           exit 1
+
+      # Bilan quotidien : nouvelles / persistantes / résolues / URGENT > 7 j,
+      # sur Telegram (conversation de l'exploitant), jamais dans le dépôt public.
+      - name: Bilan quotidien (Telegram)
+        if: always()
+        working-directory: scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LOG_LEVEL: info
+        run: npx tsx src/index.ts coherence:bilan
 
       - name: Notify failure on Slack
         if: failure()
