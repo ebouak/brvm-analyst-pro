@@ -398,7 +398,7 @@ function FormulairePorte({
           <Turnstile
             ref={captcha}
             siteKey={TURNSTILE_SITE_KEY}
-            options={{ theme: 'dark', size: 'flexible' }}
+            options={{ theme: 'auto', size: 'flexible' }}
             onSuccess={(t) => {
               jeton.current = t;
             }}
