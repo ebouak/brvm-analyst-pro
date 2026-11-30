@@ -172,6 +172,7 @@ export default async function AcademyCoursePage(
         freeTrial={freeTrial}
         essaiAvecCompte={freeTrial && offre === 'compte'}
         watermark={filigraneUtilisateur(gate.acces.userId)}
+        porteEmail={freeTrial && !connecte}
       />
     </>
   );

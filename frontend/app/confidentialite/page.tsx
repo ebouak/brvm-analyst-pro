@@ -18,7 +18,11 @@ export default function ConfidentialitePage() {
       <section>
         <h2>Données collectées</h2>
         <ul>
-          <li><strong>Compte</strong> : adresse e-mail, identifiant de session.</li>
+          <li>
+            <strong>Compte</strong> : adresse e-mail, identifiant de session. Donner son adresse pour continuer
+            une vidéo gratuite de l&apos;Academy crée ce compte gratuit ; la newsletter n&apos;est envoyée que si
+            la case prévue est cochée, puis confirmée.
+          </li>
           <li><strong>Usage</strong> : watchlist, portefeuille, simulations de paper-trading, préférences.</li>
           <li><strong>Newsletter</strong> : adresse e-mail, si vous y consentez.</li>
           <li>
