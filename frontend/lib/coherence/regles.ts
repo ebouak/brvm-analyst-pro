@@ -59,6 +59,13 @@ export interface Anomalie {
 export interface Publication {
   date_publication: string;
   libelle: string;
+  /**
+   * Pour une notice de NOTATION lue (table `notations_publiees`) : la date que
+   * la notice porte — début de validité (Bloomfield) ou date de l'acte (GCR).
+   * C'est elle, et non la date de mise en ligne, qui se compare à la notation
+   * affichée (correction du 2026-11-30, voir `verifierNotation`).
+   */
+  date_reference?: string | null;
 }
 
 /** Une société cotée, pour la comparaison de la règle d'attribution. */
@@ -217,16 +224,27 @@ export function verifierNotation({ dateNotation, publications }: {
   const dateAffichee = dateValide(dateNotation);
   if (!dateAffichee) return null;
 
-  let plusRecente: { date: Date; date_publication: string; libelle: string } | null = null;
+  // CORRECTION DU 2026-11-30. La règle comparait le MOIS DE NOTATION affiché à
+  // la DATE DE MISE EN LIGNE de la notice : une même notation, publiée un à
+  // six mois après son début de validité, passait pour une notation plus
+  // récente (SPHC, NSBC, BOAS, BNBC, NEIC, SAFC, SIBC, ORAC, SDSC). On compare
+  // désormais la date que la notice PORTE (`date_reference`, lue dans le PDF)
+  // au mois près. Une notice pas encore lue n'accuse rien : l'ingestion
+  // `notations:officielles` signale elle-même, en rouge, celles qu'elle ne lit pas.
+  const moisAffiche = dateNotation.slice(0, 7);
+  let plusRecente: { date: Date; date_publication: string; libelle: string; reference: string } | null = null;
   for (const p of publications) {
     if (!normaliser(p.libelle).includes('NOTATION')) continue;
+    const reference = typeof p.date_reference === 'string' ? p.date_reference : null;
+    if (!reference || !dateValide(reference)) continue;
     const date = dateValide(p.date_publication);
     if (!date) continue;
-    if (!plusRecente || date.getTime() > plusRecente.date.getTime()) {
-      plusRecente = { date, date_publication: p.date_publication, libelle: p.libelle };
+    if (reference.slice(0, 7) <= moisAffiche) continue;
+    if (!plusRecente || reference > plusRecente.reference) {
+      plusRecente = { date, date_publication: p.date_publication, libelle: p.libelle, reference };
     }
   }
-  if (!plusRecente || plusRecente.date.getTime() <= dateAffichee.getTime()) return null;
+  if (!plusRecente) return null;
 
   return {
     regle: 'notation_perimee',
@@ -234,10 +252,11 @@ export function verifierNotation({ dateNotation, publications }: {
     // Le document est CITÉ. Une accusation dont on peut lire la pièce se
     // vérifie ; sans son titre, le lecteur doit nous croire sur parole — et
     // n'aurait aucun moyen de voir qu'elle s'appuie sur le mauvais document.
-    message: `La notation affichée date de ${moisAnnee(dateAffichee)} ; une notation plus récente a été publiée le ${jourMoisAnnee(plusRecente.date)} (« ${plusRecente.libelle} ») et n'est pas encore reprise.`,
+    message: `La notation affichée date de ${moisAnnee(dateAffichee)} ; la notice officielle publiée le ${jourMoisAnnee(plusRecente.date)} (« ${plusRecente.libelle} ») porte une notation de ${moisAnnee(dateValide(plusRecente.reference)!)}, qui n'est pas encore reprise.`,
     preuve: {
       date_notation: dateNotation,
       date_publication: plusRecente.date_publication,
+      date_reference: plusRecente.reference,
       libelle_publication: plusRecente.libelle,
     },
   };

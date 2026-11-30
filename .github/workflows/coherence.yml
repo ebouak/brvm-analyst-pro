@@ -21,7 +21,7 @@ permissions:
 jobs:
   coherence:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       max-parallel: 1
     steps:
@@ -33,7 +33,24 @@ jobs:
         working-directory: scraper
         run: npm ci
 
+      # Notations : lues dans les NOTICES OFFICIELLES BRVM déjà en base
+      # (publications), juste avant le contrôle qui les compare. Seules les
+      # notices nouvelles sont téléchargées (2 s d'intervalle). Rouge si une
+      # notice de moins de 400 jours est illisible : c'est une notation que le
+      # site n'afficherait pas. Remplace l'ancienne lecture RichBourse (refus
+      # des robots depuis le 2026-11-06, jamais planifiée).
+      - name: Lire les notices de notation officielles
+        working-directory: scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          LOG_LEVEL: info
+        run: npx tsx src/index.ts notations:officielles --ecrire
+
       - name: Run coherence scan with retry
+        # Le contrôle tourne même si une notice est illisible : il ne s'appuie
+        # que sur les notices LUES, et son propre résultat reste utile.
+        if: always()
         working-directory: scraper
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

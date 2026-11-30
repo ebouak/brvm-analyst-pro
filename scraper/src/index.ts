@@ -1268,9 +1268,32 @@ async function main(): Promise<number> {
       return 0;
     }
     case 'notations': {
+      // RETIRÉE le 2026-11-30 : RichBourse refuse les robots (2026-11-06) et
+      // cette commande contournait sa protection. La source est désormais la
+      // notice officielle BRVM : `notations:officielles`. Le mock reste pour les tests.
+      if (!mock) {
+        logger.error('Commande « notations » (RichBourse) retirée : utiliser « notations:officielles ».');
+        return 1;
+      }
       const res = await runNotations({ mock });
       logger.info(res, 'Notations terminées');
       return res.errors > 0 ? 1 : 0;
+    }
+    case 'notations:officielles': {
+      const { runNotationsOfficielles } = await import('./notations/runNotationsOfficielles.js');
+      const res = await runNotationsOfficielles({ ecrire: rest.includes('--ecrire'), relire: rest.includes('--relire') });
+      console.log(`\nNotices de notation en base : ${res.noticesConnues} · lues ce passage : ${res.noticesLues} · ${res.ecrit ? 'ÉCRIT EN BASE' : 'À BLANC (rien écrit)'}`);
+      console.log('\nValeur | avant → après | raison');
+      for (const r of res.remplacements) console.log(`${r.code.padEnd(6)} | ${r.avant} → ${r.apres} | ${r.raison}`);
+      console.log(`\nInchangées : ${res.inchanges}`);
+      for (const v of res.aVerifier) console.log(`À VÉRIFIER ${v.code.padEnd(6)} | ${v.raison}`);
+      for (const e of res.erreursLecture) console.log(`::warning title=Notice illisible ${e.code}::${e.erreur}`);
+      console.log(`Rapport : ${res.rapport}`);
+      // Une notice récente illisible doit se voir (run rouge) : c'est une
+      // notation que le site n'affichera pas. Une vieille notice scannée, non.
+      const limite = new Date(Date.now() - 400 * 86_400_000).toISOString().slice(0, 10);
+      const recentes = res.erreursLecture.filter((e) => e.date_publication >= limite);
+      return recentes.length > 0 ? 1 : 0;
     }
     case 'flottant': {
       const { runFlottant } = await import('./refdata/runFlottant.js');

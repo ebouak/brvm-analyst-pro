@@ -37,6 +37,7 @@ export interface InstrumentRow {
 /** Une ligne de `publications`, avec son code — `Publication` (pure/regles.ts) ne l'a pas. */
 export interface PublicationRow extends Publication {
   code: string;
+  source_url?: string | null;
 }
 
 export interface SignalRow {
@@ -244,7 +245,7 @@ function runMock(): CoherenceRunResult {
   ];
   const autresSocietes: RefSociete[] = instruments.map((i) => ({ code: i.code, designation: i.designation ?? '' }));
   const publicationsParCode = new Map<string, Publication[]>([
-    ['AAAA', [{ date_publication: today, libelle: 'Notation Financière - AAAA CI' }]],
+    ['AAAA', [{ date_publication: today, libelle: 'Notation Financière - AAAA CI', date_reference: today }]],
     ['BBBB', []],
   ]);
 
@@ -315,15 +316,31 @@ export async function runCoherence(opts: { mock?: boolean } = {}): Promise<Coher
   const publications = await fetchPaginated<PublicationRow>(async (offset, limit) => {
     const { data, error } = await sb
       .from('publications')
-      .select('code, date_publication, libelle')
+      .select('code, date_publication, libelle, source_url')
       .order('code', { ascending: true })
       .range(offset, offset + limit - 1);
     if (error) throw new Error(`lecture publications : ${error.message}`);
     return (data ?? []) as PublicationRow[];
   });
+  // 2b) Date que chaque notice de notation PORTE (lue dans le PDF, table
+  //     notations_publiees, migration 0291) : c'est elle que la règle compare
+  //     à la notation affichée — jamais la date de mise en ligne.
+  const references = new Map<string, string>();
+  {
+    const { data, error } = await sb.from('notations_publiees')
+      .select('source_url, date_reference').eq('statut', 'lue');
+    if (error) throw new Error(`lecture notations_publiees (migration 0291 appliquée ?) : ${error.message}`);
+    for (const n of (data ?? []) as { source_url: string; date_reference: string | null }[]) {
+      if (n.date_reference) references.set(n.source_url, n.date_reference);
+    }
+  }
   const publicationsParCode = new Map<string, Publication[]>();
   for (const p of publications) {
-    const ligne: Publication = { date_publication: p.date_publication, libelle: p.libelle };
+    const ligne: Publication = {
+      date_publication: p.date_publication,
+      libelle: p.libelle,
+      date_reference: p.source_url ? references.get(p.source_url) ?? null : null,
+    };
     const liste = publicationsParCode.get(p.code);
     if (liste) liste.push(ligne);
     else publicationsParCode.set(p.code, [ligne]);
@@ -421,6 +438,24 @@ export async function runCoherence(opts: { mock?: boolean } = {}): Promise<Coher
         { cause: error },
       );
     }
+  }
+
+  // 7) Fermer ce qui n'est plus vrai — CORRECTION DU 2026-11-30.
+  //    Chaque passage réinscrit, datées du jour, les anomalies encore vraies ;
+  //    rien ne fermait les anciennes. Le tableau montrait donc une ligne par
+  //    semaine et par valeur (177 lignes pour 20 valeurs), et une anomalie
+  //    disparue restait ouverte (SNTS, plus détectée depuis le 2026-10-11).
+  //    Le balayage étant COMPLET (il lève plutôt que de lire à moitié), toute
+  //    anomalie ouverte antérieure au jour est soit réinscrite aujourd'hui,
+  //    soit résolue : on la ferme. Rien n'est supprimé — `resolue_le` se remet
+  //    à null pour annuler.
+  {
+    const { error } = await sb.from('coherence_anomalies')
+      .update({ resolue_le: today })
+      .is('resolue_le', null)
+      .lt('detectee_le', today)
+      .in('regle', TOUTES_REGLES);
+    if (error) throw new Error(`Fermeture des anomalies périmées impossible : ${error.message}`, { cause: error });
   }
 
   return {
