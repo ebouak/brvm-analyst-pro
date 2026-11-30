@@ -119,6 +119,20 @@ explicitement (Supabase SQL editor / `supabase db push`). Sans pg_cron, appeler
 - Droits : désabonnement = suppression de la ligne ; couvert par l'effacement compte (par email).
 - Sécurité : pas d'autre donnée perso ; pas de partage tiers.
 
+**Porte e-mail des vidéos offertes de l'Academy (2026-11-30, aucune migration)**
+- Données : adresse e-mail (compte Supabase Auth créé par `signInWithOtp`) ; si la case
+  marketing est cochée, la même adresse dans `newsletter_subscribers` (`source = 'academy_video'`).
+  Drapeau `wb_academy_porte_email` en localStorage (aucune donnée personnelle, fonctionnel).
+  Événements PostHog `porte_email_vue/envoye/ferme` : identifiant de leçon et booléen
+  `marketing` seulement, jamais l'adresse ; soumis au bandeau cookies.
+- Finalité : accès au cours (compte gratuit, progression) ; newsletter séparément.
+- Base légale : **contrat** (accès au service demandé) pour le compte ; **consentement**
+  (case décochée par défaut, puis double opt-in) pour la newsletter.
+- Conservation : celle du compte ; newsletter comme ci-dessus.
+- Droits : export et suppression du compte existants ; désabonnement newsletter par lien.
+- Sécurité : clé publique côté navigateur, Turnstile exigé par Supabase, inscription
+  newsletter par la route serveur existante (service_role, limitée en débit).
+
 **Formulaire de contact — messages conservés et réponses (2026-10-21, migration 0158)**
 - ⚠️ **Remplace le « non persisté » ci-dessous** : 4 visiteurs sur 7 n'avaient jamais
   reçu la réponse promise, faute de trace. Les messages sont désormais conservés dans
