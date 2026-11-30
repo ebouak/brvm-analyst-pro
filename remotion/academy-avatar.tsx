@@ -340,7 +340,7 @@ function SousTitres({ mots, tSec, split, bas }: { mots: Mot[]; tSec: number; spl
             boxShadow: '0 14px 34px rgba(0,0,0,0.52)',
             display: 'flex',
             alignItems: 'center',
-            gap: 15,
+            gap: 26,
           }}
         >
           {actif.map((w, idx) => {
@@ -357,8 +357,9 @@ function SousTitres({ mots, tSec, split, bas }: { mots: Mot[]; tSec: number; spl
                   letterSpacing: '0.02em',
                   lineHeight: 1.08,
                   color: isWord ? (isKey ? '#2DD4BF' : '#FFFFFF') : '#8B94A5',
-                  transform: isWord ? 'scale(1.07)' : 'scale(1)',
+                  transform: isWord ? 'scale(1.04)' : 'scale(1)',
                   display: 'inline-block',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {w.m.toUpperCase()}
@@ -902,7 +903,16 @@ function SceneOrderDuel({ c, cues }: { c: Extract<ContenuSplit, { type: 'order_d
 }
 
 // ── 5. Scène 5 : calculator_kpis (chiffres XXL animés + punch 202 000 F) ────
-const fmtNum = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+// Nombre au format français : autant de décimales que la cible, virgule décimale, espace insécable (milliers).
+const decimalesDe = (n: number) => {
+  const m = String(n).match(/\.(\d+)$/);
+  return m ? m[1].length : 0;
+};
+const fmtNum = (n: number, decimales = 0) => {
+  const [ent, dec] = n.toFixed(decimales).split('.');
+  const milliers = ent.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return dec ? `${milliers},${dec}` : milliers;
+};
 
 function SceneCalculatorKpis({ c, cues }: { c: Extract<ContenuSplit, { type: 'calculator_kpis' }>; cues?: Cue[] }) {
   const f = useCurrentFrame();
@@ -925,7 +935,7 @@ function SceneCalculatorKpis({ c, cues }: { c: Extract<ContenuSplit, { type: 'ca
         {c.items.map((it, idx) => {
           const p = spring({ frame: Math.max(0, f - Math.max(0, stepF[idx] - 10)), fps, config: { damping: 13, stiffness: 150 } });
           const countP = interpolate(f, [Math.max(4, stepF[idx] - 10), stepF[idx] + 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) });
-          const val = fmtNum(it.cible * countP);
+          const val = fmtNum(it.cible * countP, decimalesDe(it.cible));
           const isTotal = idx === 2 && f >= stepF[2];
           const totalPop = isTotal ? spring({ frame: f - stepF[2], fps, config: { damping: 10, stiffness: 180 } }) : 1;
 
@@ -1309,12 +1319,15 @@ function SceneBloc({ scene, plan, sceneIdx, totalScenes }: { scene: SceneAvatar;
   const tSec = f / fps;
   const isSpeaking = tSec <= scene.duree;
   const fixe = !scene.avatarFramesDir;
+  // Scène de suite (contenu identique à la précédente) : état final d'emblée, sans animation d'entrée.
+  const precedente = sceneIdx > 0 ? plan.scenes[sceneIdx - 1] : null;
+  const suite = !!precedente && !!scene.contenu && JSON.stringify(precedente.contenu) === JSON.stringify(scene.contenu);
   const progress = Math.min(1, tSec / Math.max(1, scene.duree));
 
   // Transition RGB Chromatic Split Glitch sur les 6 premières frames (scènes 2..8)
-  const isGlitch = sceneIdx > 0 && f < 6;
+  const isGlitch = sceneIdx > 0 && f < 6 && !suite;
   const glitchOff = isGlitch ? (6 - f) * 4.5 : 0;
-  const entryPunch = sceneIdx > 0 && f < 7 ? interpolate(f, [0, 6], [1.045, 1]) : 1;
+  const entryPunch = sceneIdx > 0 && f < 7 && !suite ? interpolate(f, [0, 6], [1.045, 1]) : 1;
 
   return (
     <AbsoluteFill style={{ background: PALETTE.nuit }}>
@@ -1354,7 +1367,13 @@ function SceneBloc({ scene, plan, sceneIdx, totalScenes }: { scene: SceneAvatar;
 
         {/* Contenu principal avec punch d'entrée */}
         <div style={{ position: 'relative', height: fixe ? 690 : HAUT_H - 76, padding: '4px 56px 18px', zIndex: 4, boxSizing: 'border-box', transform: fixe ? `scale(${entryPunch * 1.1})` : `scale(${entryPunch})`, transformOrigin: fixe ? '50% 0%' : undefined }}>
-          <ContenuHaut scene={scene} />
+          {suite ? (
+            <Sequence from={-3000} layout="none">
+              <ContenuHaut scene={scene} />
+            </Sequence>
+          ) : (
+            <ContenuHaut scene={scene} />
+          )}
         </div>
 
         {/* Tranches RGB Chromatic Split Glitch à l'ouverture de la scène */}
