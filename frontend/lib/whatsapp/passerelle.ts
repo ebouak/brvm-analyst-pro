@@ -44,6 +44,14 @@ export interface Passerelle {
 }
 
 const DELAI_MS = 10_000;
+/**
+ * Délai d'un ENVOI de texte, plus long que les autres appels (2026-11-30).
+ * Avec `linkPreview`, WAHA charge la page citée pour fabriquer l'aperçu : le
+ * 30/11 à 23:56 UTC, la réponse de l'assistant a mis plus de 10 s, la requête a
+ * été abandonnée, et la personne n'a reçu que le repli (« envoi_echec » sur
+ * Telegram). La route dispose de 120 s ; l'envoi en reçoit 30.
+ */
+const DELAI_ENVOI_MS = 30_000;
 /** Un indicateur de saisie est un confort : il ne doit jamais retarder une réponse. */
 const DELAI_SAISIE_MS = 2_500;
 
@@ -67,7 +75,7 @@ const waha: Passerelle = {
         headers: { 'X-Api-Key': cfg.cle, 'Content-Type': 'application/json' },
         // linkPreview : WhatsApp affiche l'aperçu illustré du premier lien (image de partage du site).
         body: JSON.stringify({ session: cfg.session, chatId, text: texte.slice(0, 4096), linkPreview: true }),
-        signal: AbortSignal.timeout(DELAI_MS),
+        signal: AbortSignal.timeout(DELAI_ENVOI_MS),
         cache: 'no-store',
       });
       if (!r.ok) return { ok: false, erreur: `WAHA HTTP ${r.status}` };
