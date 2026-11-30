@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { repondreChatbot, type DepsChatbot, type Identite, type MessageLlm } from './repondre';
-import { codeCite, estDemandeEffacer, FENETRE_AVERTISSEMENT_MS, parleDeMarche, PIED_AVERTISSEMENT, PIED_PREMIER, piedPour, texteQuota, TEXTE_PLAFOND_INCONNU, versWhatsapp } from './textes';
+import { BLOC_OFFRE_PREMIER_CONTACT, codeCite, estDemandeEffacer, FENETRE_AVERTISSEMENT_MS, parleDeMarche, PIED_AVERTISSEMENT, PIED_PREMIER, piedPour, texteQuota, TEXTE_PLAFOND_INCONNU, versWhatsapp } from './textes';
 
 const INCONNU: Identite = { palier: 'inconnu', userId: null, perso: false };
 const SOURCE = JSON.stringify({ code: 'SNTS', cours: 39200, variation_pct: -1.53 });
@@ -52,16 +52,17 @@ describe('repondreChatbot', () => {
   it('réponse vérifiée : envoyée avec le pied au premier échange, mémorisée', async () => {
     const d = deps();
     expect(await repondreChatbot('cours de sonatel ?', d)).toBe('repondu');
-    expect(d.envois).toEqual([`Sonatel cote 39 200 FCFA.${PIED_PREMIER}`]);
+    // Contact sans compte : l'offre formation + inscription suit, une fois.
+    expect(d.envois).toEqual([`Sonatel cote 39 200 FCFA.${PIED_PREMIER}${BLOC_OFFRE_PREMIER_CONTACT}`]);
     expect(d.lignes[0]).toEqual([
       { role: 'user', content: 'cours de sonatel ?' },
-      { role: 'assistant', content: 'Sonatel cote 39 200 FCFA.' },
+      { role: 'assistant', content: `Sonatel cote 39 200 FCFA.${BLOC_OFFRE_PREMIER_CONTACT}` },
     ]);
   });
   it('conversation en cours : plus de pied complet, mais l’avertissement court sous un cours', async () => {
     const d = deps({ historique: async () => [{ role: 'user', content: 'bonjour' }] });
     await repondreChatbot('et le cours ?', d);
-    expect(d.envois[0]).toBe(`Sonatel cote 39 200 FCFA.${PIED_AVERTISSEMENT}`);
+    expect(d.envois[0]).toBe(`Sonatel cote 39 200 FCFA.${PIED_AVERTISSEMENT}${BLOC_OFFRE_PREMIER_CONTACT}`);
     expect(d.envois[0]).not.toContain('EFFACER');
   });
   it('quota atteint : texte fixe, aucun appel IA', async () => {
@@ -105,7 +106,7 @@ describe('repondreChatbot', () => {
       .mockResolvedValueOnce({ texte: 'Le cours est de 39 200 FCFA.', sources: [] });
     const d = deps({ llm, historique: async () => [{ role: 'assistant', content: 'x' }] });
     expect(await repondreChatbot('q', d)).toBe('repondu');
-    expect(d.envois).toEqual([`Le cours est de 39 200 FCFA.${PIED_AVERTISSEMENT}`]);
+    expect(d.envois).toEqual([`Le cours est de 39 200 FCFA.${PIED_AVERTISSEMENT}${BLOC_OFFRE_PREMIER_CONTACT}`]);
     expect(d.evenements).toContain('chiffre_etranger');
     expect(llm.mock.calls[1]![0].at(-1).content).toContain('9,5');
   });
@@ -158,10 +159,10 @@ describe('avertissement « pas un conseil en investissement »', () => {
     const neutre = async () => ({ texte: 'Avec plaisir.', sources: [] });
     const vieux = deps({ llm: neutre, maintenant: () => T0, historique: async () => [h(30)] });
     await repondreChatbot('merci', vieux);
-    expect(vieux.envois[0]).toBe(`Avec plaisir.${PIED_AVERTISSEMENT}`);
+    expect(vieux.envois[0]).toBe(`Avec plaisir.${PIED_AVERTISSEMENT}${BLOC_OFFRE_PREMIER_CONTACT}`);
     const recent = deps({ llm: neutre, maintenant: () => T0, historique: async () => [h(2)] });
     await repondreChatbot('merci', recent);
-    expect(recent.envois[0]).toBe('Avec plaisir.');
+    expect(recent.envois[0]).toBe(`Avec plaisir.${BLOC_OFFRE_PREMIER_CONTACT}`);
     expect(FENETRE_AVERTISSEMENT_MS).toBe(86_400_000);
   });
   it('l’horodatage de la mémoire n’est jamais transmis au fournisseur d’IA', async () => {
@@ -241,5 +242,23 @@ describe('compte rendu et alertes à l’exploitant', () => {
       },
     });
     expect(await repondreChatbot('q', d)).toBe('console');
+  });
+});
+
+describe('offre au premier contact (formation + inscription)', () => {
+  it('proposée à un contact sans compte qui ne l’a pas encore reçue, jamais deux fois', async () => {
+    const { offrePremierContact, MARQUEUR_OFFRE } = await import('./textes');
+    expect(offrePremierContact('inconnu', [])).toContain(MARQUEUR_OFFRE);
+    expect(offrePremierContact('inconnu', [{ role: 'assistant', content: 'Tapez AIDE' }])).toContain('/signup');
+    expect(offrePremierContact('inconnu', [{ role: 'assistant', content: `… ${MARQUEUR_OFFRE}` }])).toBe('');
+  });
+  it('jamais proposée à un compte lié ou Premium', async () => {
+    const { offrePremierContact } = await import('./textes');
+    expect(offrePremierContact('lie', [])).toBe('');
+    expect(offrePremierContact('premium', [])).toBe('');
+  });
+  it('ni prix ni chiffre de gain dans l’offre', async () => {
+    const { BLOC_OFFRE_PREMIER_CONTACT } = await import('./textes');
+    expect(BLOC_OFFRE_PREMIER_CONTACT).not.toMatch(/FCFA|€|%|\d{3,}/);
   });
 });
