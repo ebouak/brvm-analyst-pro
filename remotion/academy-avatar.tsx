@@ -106,6 +106,7 @@ export type ContenuSplit =
     }
   | {
       type: 'cta_browser';
+      badgeCard?: string;
       url: string;
       titre: string;
       cartes: { badge: string; titre: string; detail: string }[];
@@ -303,7 +304,7 @@ function CompteurPilule({ index, total, progress }: { index: number; total: numb
   );
 }
 
-function SousTitres({ mots, tSec, split }: { mots: Mot[]; tSec: number; split?: boolean }) {
+function SousTitres({ mots, tSec, split, bas }: { mots: Mot[]; tSec: number; split?: boolean; bas?: boolean }) {
   const cleanMots = React.useMemo(() => normaliserMots(mots), [mots]);
   if (!cleanMots.length) return null;
 
@@ -329,7 +330,7 @@ function SousTitres({ mots, tSec, split }: { mots: Mot[]; tSec: number; split?: 
 
   if (split) {
     return (
-      <div style={{ position: 'absolute', left: 0, right: 0, top: HAUT_H, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 35 }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: bas ? 936 : HAUT_H, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 35 }}>
         <div
           style={{
             background: '#0B1016',
@@ -1111,7 +1112,7 @@ function SceneCtaBrowser({ c, cues }: { c: Extract<ContenuSplit, { type: 'cta_br
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
       <div style={{ ...FENETRE_STYLE, width: 1240, overflow: 'hidden', transform: `translateY(${interpolate(cardIn, [0, 1], [24, 0])}px)`, opacity: cardIn }}>
-        <ChromeMac url={c.url} badge="LEÇON 6 · PRATIQUE" />
+        <ChromeMac url={c.url} badge={c.badgeCard ?? 'LEÇON 6 · PRATIQUE'} />
         <div style={{ padding: '24px 36px 28px', display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ fontFamily: SERIF, fontSize: 40, fontWeight: 700, color: PALETTE.encre }}>{c.titre}</div>
@@ -1172,6 +1173,53 @@ function SceneCtaBrowser({ c, cues }: { c: Extract<ContenuSplit, { type: 'cta_br
       </div>
       {c.note ? <div style={{ fontFamily: SANS, fontSize: 17, fontWeight: 600, color: PALETTE.ardoise }}>{c.note}</div> : null}
     </div>
+  );
+}
+
+// ── Portrait fixe : pastille ronde d'Amina, coin bas droit (contenu plein cadre) ──
+function PastilleAmina({ scene, avatarImage, nom }: { scene: SceneAvatar; avatarImage: string; nom: string }) {
+  const f = useCurrentFrame();
+  const tS = f / FPS;
+  const parle = (scene.mots ?? []).some((w) => tS >= w.a - 0.04 && tS <= w.b + 0.14);
+  const prog = Math.min(1, tS / Math.max(1, scene.duree));
+  const respire = 1 + Math.sin(f * 0.06) * 0.006;
+  const D = 240;
+  const FX = 478;
+  const FY = 150;
+  const S = 1.2 * (1 + prog * 0.04) * respire;
+  const amp = parle ? 0.55 + 0.45 * Math.abs(Math.sin(f * 0.22)) : 0;
+  const prenom = nom.split('·')[0].trim();
+  return (
+    <>
+      <div style={{ position: 'absolute', right: 64, bottom: 76, width: D, height: D, zIndex: 30 }}>
+        <div
+          style={{
+            position: 'absolute',
+            inset: -(10 + amp * 9),
+            borderRadius: '50%',
+            border: `${3 + amp * 3}px solid rgba(22,182,164,${0.25 + amp * 0.5})`,
+            opacity: parle ? 1 : 0,
+          }}
+        />
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            borderRadius: '50%',
+            overflow: 'hidden',
+            border: `${parle ? 6 : 4}px solid ${PALETTE.teal}`,
+            boxSizing: 'border-box',
+            boxShadow: '0 14px 34px rgba(11,16,22,0.28)',
+            background: PALETTE.nuit,
+          }}
+        >
+          <div style={{ position: 'absolute', left: D / 2 - FX, top: D / 2 - FY, width: 920, height: 516, transform: `scale(${S})`, transformOrigin: `${FX}px ${FY}px` }}>
+            <Img src={staticFile(avatarImage)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 35%' }} />
+          </div>
+        </div>
+      </div>
+      <div style={{ position: 'absolute', right: 64, bottom: 34, width: D, textAlign: 'center', fontFamily: SANS, fontSize: 18, fontWeight: 800, color: PALETTE.encre, zIndex: 30 }}>{prenom} · Journaliste</div>
+    </>
   );
 }
 
@@ -1260,6 +1308,7 @@ function SceneBloc({ scene, plan, sceneIdx, totalScenes }: { scene: SceneAvatar;
   const { fps } = useVideoConfig();
   const tSec = f / fps;
   const isSpeaking = tSec <= scene.duree;
+  const fixe = !scene.avatarFramesDir;
   const progress = Math.min(1, tSec / Math.max(1, scene.duree));
 
   // Transition RGB Chromatic Split Glitch sur les 6 premières frames (scènes 2..8)
@@ -1273,7 +1322,7 @@ function SceneBloc({ scene, plan, sceneIdx, totalScenes }: { scene: SceneAvatar;
       {scene.sfxFile ? <Audio src={staticFile(scene.sfxFile)} volume={0.92} /> : null}
 
       {/* Moitié haute papier crème */}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: HAUT_H, background: PALETTE.papier, overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: fixe ? 1080 : HAUT_H, background: PALETTE.papier, overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 78% 72% at 50% 42%, rgba(255,255,255,0.92) 0%, transparent 76%)' }} />
         <div
           style={{
@@ -1304,7 +1353,7 @@ function SceneBloc({ scene, plan, sceneIdx, totalScenes }: { scene: SceneAvatar;
         </div>
 
         {/* Contenu principal avec punch d'entrée */}
-        <div style={{ position: 'relative', height: HAUT_H - 76, padding: '4px 56px 18px', zIndex: 4, boxSizing: 'border-box', transform: `scale(${entryPunch})` }}>
+        <div style={{ position: 'relative', height: fixe ? 690 : HAUT_H - 76, padding: '4px 56px 18px', zIndex: 4, boxSizing: 'border-box', transform: fixe ? `scale(${entryPunch * 1.1})` : `scale(${entryPunch})`, transformOrigin: fixe ? '50% 0%' : undefined }}>
           <ContenuHaut scene={scene} />
         </div>
 
@@ -1318,7 +1367,7 @@ function SceneBloc({ scene, plan, sceneIdx, totalScenes }: { scene: SceneAvatar;
       </div>
 
       {/* Moitié basse studio sans couture */}
-      <BasAvatar scene={scene} avatarImage={plan.avatarImage} nom={plan.presentateur.nom} role={plan.presentateur.role} badge={scene.badge} isSpeaking={isSpeaking} />
+      {fixe ? <PastilleAmina scene={scene} avatarImage={plan.avatarImage} nom={plan.presentateur.nom} /> : <BasAvatar scene={scene} avatarImage={plan.avatarImage} nom={plan.presentateur.nom} role={plan.presentateur.role} badge={scene.badge} isSpeaking={isSpeaking} />}
 
       {/* Coupure blanche + scanline glitch */}
       <div
@@ -1327,6 +1376,7 @@ function SceneBloc({ scene, plan, sceneIdx, totalScenes }: { scene: SceneAvatar;
           left: 0,
           right: 0,
           top: HAUT_H - 1.5,
+          display: fixe ? 'none' : undefined,
           height: isGlitch ? 6 : 3,
           background: isGlitch ? '#2DD4BF' : 'linear-gradient(90deg, rgba(255,255,255,0.35) 0%, #FFFFFF 18%, #FFFFFF 82%, rgba(255,255,255,0.35) 100%)',
           boxShadow: '0 2px 10px rgba(0,0,0,0.32)',
@@ -1334,7 +1384,7 @@ function SceneBloc({ scene, plan, sceneIdx, totalScenes }: { scene: SceneAvatar;
         }}
       />
 
-      <SousTitres mots={scene.mots ?? []} tSec={tSec} split />
+      <SousTitres mots={scene.mots ?? []} tSec={tSec} split bas={fixe} />
     </AbsoluteFill>
   );
 }

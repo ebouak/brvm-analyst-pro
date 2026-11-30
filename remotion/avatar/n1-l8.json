@@ -676,6 +676,7 @@
       "voix": "À vous de jouer : dans la leçon, le simulateur calcule votre propre plan, avec un versement mensuel, et le compare à un départ trois ans plus tard. Faites ensuite le quiz pour valider la leçon. À très vite sur WestBourse.",
       "contenu": {
         "type": "cta_browser",
+        "badgeCard": "LEÇON 8 · PRATIQUE",
         "url": "westbourse.com/formations/academy",
         "titre": "Passez à la pratique",
         "cartes": [
