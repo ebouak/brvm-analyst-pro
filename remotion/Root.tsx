@@ -7,6 +7,7 @@ import SeanceSite, { calculerSeanceSite } from './seance-site';
 import Ecosysteme, { calculerEcosysteme } from './ecosysteme';
 import Canaux, { calculerCanaux } from './canaux';
 import AcademyLecon, { calculerLecon } from './academy-lecon';
+import AcademyAvatar, { calculerAvatar } from './academy-avatar';
 import AcademyPresentateur, { calculerPresentateur } from './academy-presentateur';
 import Etudiants, { calculerEtudiants } from './etudiants';
 
@@ -105,6 +106,17 @@ export function RemotionRoot() {
         height={1080}
         defaultProps={{ lecon: 'n1-l1', section: null, plan: null }}
         calculateMetadata={calculerLecon}
+      />
+      {/* Leçon Academy 16:9 avec Avatar vidéo IA (OmniHuman 1.5) + panneaux BRVM. */}
+      <Composition
+        id="academy-avatar"
+        component={AcademyAvatar}
+        durationInFrames={300}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ id: '_modele', plan: null }}
+        calculateMetadata={calculerAvatar}
       />
       {/* Leçon Academy présentée : présentatrice dans un coin carré, micro de
           studio, halo qui suit la voix réelle. --props='{"lecon":"n2-l1"}'. */}
