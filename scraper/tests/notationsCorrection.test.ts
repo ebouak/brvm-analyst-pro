@@ -58,7 +58,10 @@ describe('C — mauvaise date : la date de mise en ligne n’est plus comparée 
   it('date de collecte (RichBourse un autre jour que le 1er) jugée non fiable, et corrigée par la notice', () => {
     expect(dateFiable(affichee('2026-06-07'))).toBe(false);
     expect(dateFiable(affichee('2025-07-01'))).toBe(true);
-    const d = deciderNotation(affichee('2026-06-07'), [notice({ date_reference: '2025-12-01', note_lt: 'A' })]);
+    // Date du jour FIGÉE : avec la date réelle, la notice de 2025-12 a dépassé
+    // ses 12 mois de vigueur le 2026-12-02 et le cas est devenu « a_verifier »
+    // (la CI est tombée sans qu'aucun code ne change).
+    const d = deciderNotation(affichee('2026-06-07'), [notice({ date_reference: '2025-12-01', note_lt: 'A' })], '2026-06-15');
     expect(d.action).toBe('remplacer');
     if (d.action === 'remplacer') {
       expect(d.apres.date_notation).toBe('2025-12-01');
