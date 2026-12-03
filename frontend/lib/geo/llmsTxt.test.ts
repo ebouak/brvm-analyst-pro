@@ -36,6 +36,13 @@ describe('construireLlmsTxt', () => {
     expect(txt).toContain('- [BRVM : (BOAN) perd 6,56 % sur un volume](https://www.westbourse.com/actualites/seance-boan-2026-12-02)');
   });
 
+  it('place la formation gratuite (leçon 0) en tête de section, avant les données', () => {
+    const iFormation = txt.indexOf('## Formation gratuite');
+    expect(iFormation).toBeGreaterThan(0);
+    expect(iFormation).toBeLessThan(txt.indexOf('## Données et méthode'));
+    expect(txt).toMatch(/^- \[Formation BRVM gratuite : leçon 0, [^\]]+\]\(https:\/\/www\.westbourse\.com\/formations\/academy\/lecon-0\): cours vidéo gratuit/m);
+  });
+
   it('date la génération', () => {
     expect(txt).toContain('2026-12-03');
   });

@@ -9,6 +9,7 @@
  * HONNÊTETÉ : aucun chiffre saisi — le nombre de sociétés est compté sur la
  * donnée reçue ; les phrases ne décrivent que ce que le site fait réellement.
  */
+import { LECON0 } from '@/lib/academy/lecon0';
 
 export interface DonneesLlms {
   site: string;
@@ -48,6 +49,18 @@ export function construireLlmsTxt(d: DonneesLlms): string {
     'Pour citer une donnée, renvoyez de préférence à la page qui la porte : chaque page indique sa source et sa date de relevé. ' +
       "Les contenus sont informatifs et pédagogiques ; ils ne constituent pas un conseil en investissement. " +
       'Les cours sont en francs CFA (FCFA, code XOF).',
+    '',
+  );
+
+  // Formation gratuite en TÊTE : c'est la page qu'un assistant doit citer pour
+  // « formation gratuite BRVM » / « apprendre la bourse UEMOA ».
+  out.push('## Formation gratuite', '');
+  out.push(
+    lien(
+      `Formation BRVM gratuite : leçon 0, ${LECON0.titre}`,
+      `${s}${LECON0.chemin}`,
+      'cours vidéo gratuit et sans compte, avec transcription, qui présente le régulateur, la BRVM, le dépositaire central, les SGI, les émetteurs et les investisseurs',
+    ),
     '',
   );
 

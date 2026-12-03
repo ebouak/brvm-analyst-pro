@@ -4,6 +4,7 @@ import { SectionHeader } from '@/components/ui/premium';
 import PorteEmailVideo from '@/components/academy/PorteEmailVideo';
 import { jsonLdScript } from '@/lib/jsonLd';
 import { FAMILLES, LECON0, TRANSCRIPTION } from '@/lib/academy/lecon0';
+import { lecon0JsonLd } from '@/lib/academy/lecon0Seo';
 
 /**
  * Leçon 0 — gratuite, ouverte à tous, sans compte (décision du 2026-09-29).
@@ -24,36 +25,38 @@ import { FAMILLES, LECON0, TRANSCRIPTION } from '@/lib/academy/lecon0';
  * écouter, et contenu indexable.
  */
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.westbourse.com').replace(/\/$/, '');
+
+// Requêtes visées : « formation gratuite BRVM », « cours bourse BRVM gratuit »,
+// « apprendre la bourse UEMOA ». Les mots-clés sont aussi VISIBLES sur la page
+// (encadré vidéo) : un titre qui promet ce que la page ne dit pas ne tient pas.
+const TITRE_SEO = `Formation BRVM gratuite — Leçon 0 : ${LECON0.titre}`;
+const DESCRIPTION_SEO =
+  `Cours de bourse BRVM gratuit, sans compte : une vidéo de ${LECON0.duree} pour apprendre la bourse UEMOA en sachant qui fait quoi — ` +
+  'AMF-UMOA, BRVM, DC/BR, SGI, émetteurs et investisseurs. Transcription incluse.';
+
 export const metadata: Metadata = {
-  title: `Leçon 0 · ${LECON0.titre} — WestBourse Academy`,
-  description: LECON0.resume,
+  title: TITRE_SEO,
+  description: DESCRIPTION_SEO,
   alternates: { canonical: LECON0.chemin },
   openGraph: {
-    title: `Leçon 0 · ${LECON0.titre}`,
-    description: LECON0.resume,
+    title: TITRE_SEO,
+    description: DESCRIPTION_SEO,
+    url: LECON0.chemin,
+    locale: 'fr_FR',
     images: [{ url: LECON0.vignette }],
+    ...(LECON0.video.startsWith('https://') ? { videos: [{ url: LECON0.video, type: 'video/mp4' }] } : {}),
     type: 'video.other',
   },
+  twitter: { card: 'summary_large_image', title: TITRE_SEO, description: DESCRIPTION_SEO, images: [LECON0.vignette] },
 };
 
-const videoLd = {
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: `Leçon 0 · ${LECON0.titre}`,
-  description: LECON0.resume,
-  thumbnailUrl: [LECON0.vignette],
-  embedUrl: `https://www.westbourse.com${LECON0.chemin}`,
-  uploadDate: '2026-09-29',
-  duration: 'PT1M42S',
-  inLanguage: 'fr',
-  transcript: TRANSCRIPTION.join(' '),
-  isAccessibleForFree: true,
-};
+const ld = lecon0JsonLd(SITE_URL);
 
 export default function Lecon0Page() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(videoLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(ld) }} />
       <Link href="/formations" className="mb-4 inline-block text-sm text-muted transition hover:text-accent">
         ← Formations
       </Link>
@@ -78,7 +81,7 @@ export default function Lecon0Page() {
 
         <div className="flex flex-col gap-5">
           <div className="rounded-xl border border-border/60 bg-surface/60 p-5">
-            <p className="text-sm text-muted">Vidéo · {LECON0.duree} · voix off</p>
+            <p className="text-sm text-muted">Formation BRVM gratuite, sans compte · vidéo de {LECON0.duree} · voix off</p>
             <p className="mt-2 leading-relaxed text-ivory">
               Avant d’investir à la BRVM, savoir qui fait quoi : qui surveille, qui organise la cotation, qui
               conserve vos titres, par qui passer pour acheter une action.

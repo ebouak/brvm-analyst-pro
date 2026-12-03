@@ -54,7 +54,7 @@ export function Lecon0Carte({ className = '' }: { className?: string }) {
           {LECON0.titre}
         </p>
         <p className="mt-1 text-xs text-accent-ink">
-          Leçon 0 · gratuite · vidéo <span className="tabular">{LECON0.duree}</span>
+          Formation BRVM gratuite · Leçon 0 · vidéo <span className="tabular">{LECON0.duree}</span>
         </p>
         <p className="mt-1 line-clamp-2 text-sm text-muted">{LECON0.resume}</p>
       </div>
