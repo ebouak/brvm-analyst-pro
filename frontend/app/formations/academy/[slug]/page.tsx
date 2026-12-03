@@ -10,6 +10,8 @@ import AcademyShell from '@/components/academy/AcademyShell';
 import ApercuCours, { type LeconApercu } from '@/components/academy/ApercuCours';
 import type { Nouveaute } from '@/lib/academy/nouveaute';
 import { accesOffert, leconOuverte, LECONS_OFFERTES } from '@/lib/academy/leconsOffertes';
+import { accesCoursGratuit, coursOuvert } from '@/lib/academy/coursGratuits';
+import Link from 'next/link';
 import { minutesIso, noeudsCoursGratuit } from '@/lib/academy/seoGratuit';
 import { cleOffre } from '@/lib/academy/parcoursGratuit';
 import { NavLeconsGratuites } from '@/components/academy/NavLeconsGratuites';
@@ -90,6 +92,17 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const params = await props.params;
   const card = await getCard(params.slug);
   const canonical = `${SITE_URL}/formations/academy/${params.slug}`;
+  // Cours offert en entier, ouvert sans compte (lib/academy/coursGratuits.ts).
+  if (card && accesCoursGratuit(params.slug) === 'public') {
+    const title = `Cours gratuit — ${card.titre}`;
+    const description = `Cours gratuit, sans compte, de la WestBourse Academy. ${card.resume ?? ''}`.trim();
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: { title, description, url: canonical, locale: 'fr_FR', type: 'website' },
+    };
+  }
   const offre = card ? offrePubliqueParDefaut(params.slug) : null;
   if (card && offre) {
     // Angle propre (la Leçon 0 vise « formation gratuite BRVM ») : comprendre la
@@ -133,11 +146,15 @@ export default async function AcademyCoursePage(
 
   // Abonnement premium OU niveau du cours acheté à l'unité (Chariow) OU leçon offerte
   // (lib/academy/leconsOffertes.ts : reconnue à son titre, ouverte à tous ou avec un compte).
+  // Cours offert EN ENTIER (lib/academy/coursGratuits.ts) : toutes les leçons
+  // s'ouvrent, comme pour un acheteur ; seule la progression exige un compte.
   const gate = await peutSuivreNiveau(card.niveau);
   const connecte = Boolean(gate.acces.userId);
-  const apercu = gate.allowed ? null : await getContenuApercu(params.slug);
+  const coursLibre = !gate.allowed && coursOuvert(params.slug, connecte);
+  const allowed = gate.allowed || coursLibre;
+  const apercu = allowed ? null : await getContenuApercu(params.slug);
   const offre = apercu ? accesOffert(params.slug, apercu.lessons[requestedIdx]?.titre) : null;
-  const freeTrial = !gate.allowed && leconOuverte(offre, connecte);
+  const freeTrial = !allowed && leconOuverte(offre, connecte);
 
   const chemin = `/formations/academy/${params.slug}`;
   const parcoursLd: Record<string, unknown> = {
@@ -164,6 +181,16 @@ export default async function AcademyCoursePage(
     graphe.push(noeud);
     parcoursLd.hasPart = { '@id': noeud['@id'] };
   }
+  if (accesCoursGratuit(params.slug) === 'public') {
+    const [noeud] = noeudsCoursGratuit({
+      site: SITE_URL,
+      chemin,
+      nom: `Cours gratuit — ${card.titre}`,
+      description: card.resume ?? card.titre,
+    });
+    graphe.push(noeud);
+    parcoursLd.hasPart = { '@id': noeud['@id'] };
+  }
   const courseLd = { '@context': 'https://schema.org', '@graph': graphe };
   // Précédent / suivant entre leçons gratuites, sous une leçon offerte seulement.
   const cle = cleOffre(params.slug, requestedIdx + 1);
@@ -173,7 +200,7 @@ export default async function AcademyCoursePage(
     </div>
   ) : null;
 
-  if (!gate.allowed && !freeTrial) {
+  if (!allowed && !freeTrial) {
     const required = gate.acces.abonnement.required;
     const [formations, modules] = await Promise.all([produitsActifs('formation'), produitsActifs('module')]);
     const offreAchat = formations.length + modules.length > 0;
@@ -228,6 +255,22 @@ export default async function AcademyCoursePage(
         porteEmail={freeTrial && !connecte}
       />
       {navGratuite}
+      {coursLibre && !connecte && (
+        <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-6 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-5 py-4">
+            <p className="text-sm text-muted">
+              <span className="font-semibold text-ivory">Ce cours est gratuit, en entier.</span> Créez un compte gratuit
+              pour enregistrer votre progression et vos réponses aux quiz.
+            </p>
+            <Link
+              href={`/signup?next=${encodeURIComponent(chemin)}`}
+              className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-bg hover:bg-gold-2"
+            >
+              Créer un compte gratuit
+            </Link>
+          </div>
+        </div>
+      )}
     </>
   );
 }

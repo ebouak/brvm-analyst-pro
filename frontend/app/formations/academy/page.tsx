@@ -7,6 +7,7 @@ import OffresNiveaux from '@/components/billing/OffresNiveaux';
 import AcademyCatalogCoursera, { type CertificatEtat } from '@/components/academy/AcademyCatalogCoursera';
 import { jsonLdScript } from '@/lib/jsonLd';
 import { NIVEAUX, type CourseContent, type Niveau } from '@/lib/academy/types';
+import { coursOuvert } from '@/lib/academy/coursGratuits';
 import { EMPTY_ACTIVITY_SNAPSHOT, evaluerMissions } from '@/lib/academy/missions';
 import { chargerActiviteMissions } from '@/lib/academy/missionsServer';
 import { courseProgress, resumeTarget, type ProgressRowFull } from '@/lib/academy/progressCalc';
@@ -104,7 +105,10 @@ export default async function AcademyHubPage() {
   const accessibleSlugs: string[] = [];
 
   const courses: HubCourseEnriched[] = rawCourses.map((r) => {
-    const hasAccess = complet || (r.niveau !== null && acces.niveaux.has(r.niveau as Niveau));
+    const hasAccess =
+      complet ||
+      (r.niveau !== null && acces.niveaux.has(r.niveau as Niveau)) ||
+      coursOuvert(r.slug, Boolean(acces.userId));
     if (hasAccess) accessibleSlugs.push(r.slug);
 
     const lessons = (r.content?.lessons ?? []) as LessonLike[];

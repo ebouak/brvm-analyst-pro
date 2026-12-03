@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { createPublicClient } from '@/lib/supabase/public';
+import { coursGratuitsPublics } from '@/lib/academy/coursGratuits';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.westbourse.com';
 
@@ -35,6 +36,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Autres leçons gratuites et publiques (Leçon 1 du Niveau 1 = page du cours sans ?lecon=).
     { url: `${SITE_URL}/formations/academy/academy-niveau-1-initiation`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/formations/academy/simulateur-sgi`, changeFrequency: 'monthly', priority: 0.8 },
+    // Cours offerts en entier, sans compte (lib/academy/coursGratuits.ts).
+    ...coursGratuitsPublics().map((c) => ({
+      url: `${SITE_URL}/formations/academy/${c.slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     { url: `${SITE_URL}/simulateur-budget`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/debutant`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/pricing`, changeFrequency: 'monthly', priority: 0.6 },

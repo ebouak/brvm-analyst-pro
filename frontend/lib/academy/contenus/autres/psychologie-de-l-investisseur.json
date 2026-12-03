@@ -83,6 +83,20 @@
           ]
         },
         {
+          "type": "cas",
+          "titre": "Cas documentés : Newton en 1720, le Nasdaq en 2000",
+          "contenu": "L’intelligence ne protège pas de la cupidité. En 1720, Isaac Newton détient des actions de la Compagnie des mers du Sud. Il en cède une grande partie tôt dans l’année, avec un gain de l’ordre de 20 000 livres, puis, voyant le cours continuer de grimper, il rachète quelques semaines plus tard à environ deux fois le prix. La bulle éclate à l’automne. D’après l’historien des marchés Andrew Odlyzko, qui a retrouvé ses opérations, sa perte dépasse presque certainement 10 000 livres et se situe plausiblement autour de 20 000 livres, une fortune pour l’époque. La phrase qu’on lui prête, « je peux calculer le mouvement des corps célestes, mais pas la folie des hommes », n’est en revanche attestée par aucun document de son vivant.\nDeux cent quatre-vingts ans plus tard, la même mécanique emporte les valeurs Internet. Le Nasdaq Composite clôture à 5 048,62 points le 10 mars 2000, puis tombe à 1 114,11 points le 9 octobre 2002 : −77,9 %. Il ne repasse son sommet de 2000 que le 23 avril 2015, plus de quinze ans plus tard.\nDans les deux cas, ce n’est pas le manque d’information qui a coûté cher, mais la peur de manquer la hausse.",
+          "stats": [
+            { "label": "Newton, 1720", "valeur": "Plus de 10 000 £", "detail": "Perte quasi certaine, plausiblement autour de 20 000 £ (Odlyzko)" },
+            { "label": "Nasdaq, sommet", "valeur": "5 048,62", "detail": "Clôture du 10 mars 2000" },
+            { "label": "Nasdaq, creux", "valeur": "1 114,11", "detail": "Clôture du 9 octobre 2002, soit −77,9 %" },
+            { "label": "Sommet repassé", "valeur": "23/04/2015", "detail": "Plus de quinze ans après" }
+          ],
+          "encadres": [
+            { "ton": "info", "titre": "Sources", "texte": "Andrew Odlyzko, « Newton’s financial misadventures in the South Sea Bubble », Notes and Records of the Royal Society, 2019 ; clôtures du Nasdaq Composite rapportées par l’Associated Press (avril 2015)." }
+          ]
+        },
+        {
           "type": "importance",
           "titre": "Ce que coûtent les émotions : l’écart de comportement",
           "contenu": "Les fonds publient leur performance ; les épargnants, eux, obtiennent une performance différente, parce qu’ils entrent et sortent au mauvais moment. Morningstar mesure cet écart chaque année aux États-Unis. Dans son étude Mind the Gap 2025, sur les dix ans terminés fin 2024, l’argent investi dans les fonds a rapporté 7,0 % par an, quand les fonds eux-mêmes rapportaient 8,2 % : 1,2 point perdu chaque année, uniquement par le calendrier des achats et des ventes.\nSur 1 000 000 FCFA et dix ans, cela fait 1 967 151 FCFA au lieu de 2 199 240 FCFA : 232 089 FCFA laissés au marché par des réactions émotionnelles. Aucune étude équivalente n’existe à ce jour pour la BRVM ; le mécanisme, lui, est universel.",
@@ -165,6 +179,13 @@
           "correct": 2,
           "explication": "Une baisse de cours n’est pas une information sur l’entreprise : seule une dégradation de ses perspectives justifie de revoir la décision.",
           "notion": "Panique"
+        },
+        {
+          "question": "Combien de temps le Nasdaq Composite a-t-il mis pour repasser son sommet du 10 mars 2000 ?",
+          "options": ["Six mois", "Plus de quinze ans, jusqu’au 23 avril 2015", "Deux ans et demi, dès la fin de la chute en octobre 2002 et la reprise qui a suivi", "Il ne l’a jamais repassé"],
+          "correct": 1,
+          "explication": "Après −77,9 % entre mars 2000 et octobre 2002, l’indice n’a retrouvé son sommet qu’en avril 2015.",
+          "notion": "Bulles et cupidité"
         }
       ],
       "qcm": {
@@ -280,6 +301,19 @@
           ]
         },
         {
+          "type": "cas",
+          "titre": "Cas documenté : LTCM 1998, l’excès de confiance des meilleurs",
+          "contenu": "Long-Term Capital Management, fonds créé en 1994 aux États-Unis, réunissait des vedettes de la finance, dont Robert Merton et Myron Scholes, lauréats du prix Nobel d’économie en 1997. Ses premières années avaient été très rentables. Le fonds empruntait massivement pour amplifier des écarts de prix minimes, en tenant pour acquis que ces écarts finiraient toujours par se refermer.\nEn 1998, après le défaut de la Russie, les marchés font l’inverse de ce que prévoyaient les modèles. Selon le rapport de l’organisme de contrôle du Congrès américain (GAO), LTCM perd près de 90 % de ses capitaux entre janvier et septembre 1998, dont 1,8 milliard de dollars au seul mois d’août. Le 23 septembre 1998, quatorze banques et maisons de courtage, réunies à l’initiative de la Réserve fédérale de New York, apportent environ 3,6 milliards de dollars contre 90 % du fonds, pour éviter une faillite désordonnée. La Réserve fédérale a organisé la réunion ; elle n’a pas apporté d’argent.\nLe biais en cause est l’excès de confiance : quelques très bonnes années et des diplômes prestigieux ont fait passer un risque rare pour un risque impossible. L’endettement a transformé l’erreur en catastrophe.",
+          "stats": [
+            { "label": "Capitaux perdus", "valeur": "Près de 90 %", "detail": "Entre janvier et septembre 1998 (GAO)" },
+            { "label": "Août 1998 seul", "valeur": "1,8 Md $", "detail": "De pertes en un mois" },
+            { "label": "Sauvetage privé", "valeur": "≈ 3,6 Md $", "detail": "Par 14 banques, le 23 septembre 1998" }
+          ],
+          "encadres": [
+            { "ton": "info", "titre": "Sources", "texte": "GAO, « Long-Term Capital Management: Regulators Need to Focus Greater Attention on Systemic Risk », rapport GGD-00-3, 1999 ; Federal Reserve History, « Near Failure of Long-Term Capital Management »." }
+          ]
+        },
+        {
           "type": "piege",
           "titre": "Comment déjouer ses propres biais",
           "contenu": "On ne se débarrasse pas d’un biais ; on l’empêche de décider à sa place.",
@@ -353,6 +387,13 @@
           "correct": 1,
           "explication": "Noter la meilleure raison de ne pas agir oblige à considérer l’information qui dérange.",
           "notion": "Biais de confirmation"
+        },
+        {
+          "question": "Quel biais l’histoire du fonds LTCM en 1998 illustre-t-elle d’abord ?",
+          "options": ["L’aversion aux pertes", "Le biais de récence des petits porteurs qui ont fui le marché après la crise russe", "L’ancrage sur un prix d’achat", "L’excès de confiance, amplifié par l’endettement"],
+          "correct": 3,
+          "explication": "Des modèles qui avaient fonctionné quelques années ont fait passer un risque rare pour impossible ; l’emprunt a multiplié la perte.",
+          "notion": "Excès de confiance"
         }
       ],
       "qcm": {
@@ -416,6 +457,41 @@
             "annees": 20,
             "objectif": 15000000
           }
+        },
+        {
+          "type": "cas",
+          "reel": true,
+          "titre": "Investir chaque mois depuis le sommet de 2016 : le BRVM Composite jusqu’en 2025",
+          "contenu": "Prenons le pire moment pour commencer : avril 2016, au sommet du cycle. Un épargnant place 10 000 FCFA à la première séance de chaque mois, au niveau du BRVM Composite, d’avril 2016 à août 2025 : 113 versements, 1 130 000 FCFA au total. Un autre place les mêmes 1 130 000 FCFA en une fois, à la première séance d’avril 2016.\nLe 26 août 2025, jour où l’indice repasse en clôture son sommet de 2016, le second a 1 151 091 FCFA : +1,9 % en plus de neuf ans. Le premier a 1 823 326 FCFA : +61,4 %. Ses versements ont acheté beaucoup de parts pendant la baisse, et son prix moyen ressort à 198,88 points, contre 315,03 points pour l’achat unique.\nLe chiffre décisif est ailleurs : en août 2020, l’épargnant régulier avait versé 530 000 FCFA et n’en avait plus que 338 286, soit −36,2 % après plus de quatre ans d’efforts. C’est le moment où la plupart abandonnent. Le gain final n’est allé qu’à celui qui a continué, sans savoir quand la baisse finirait.",
+          "stats": [
+            { "label": "Versements", "valeur": "113 × 10 000 FCFA", "detail": "D’avril 2016 à août 2025, 1 130 000 FCFA au total" },
+            { "label": "Épargnant régulier", "valeur": "1 823 326 FCFA", "detail": "Le 26 août 2025, soit +61,4 %" },
+            { "label": "Tout placé en avril 2016", "valeur": "1 151 091 FCFA", "detail": "Le 26 août 2025, soit +1,9 %" },
+            { "label": "Au plus dur", "valeur": "−36,2 %", "detail": "Août 2020 : 338 286 FCFA pour 530 000 versés" }
+          ],
+          "graphiques": [
+            {
+              "type": "line",
+              "titre": "Épargne régulière depuis avril 2016 : somme versée et valeur au niveau du BRVM Composite",
+              "labels": ["déc. 2016", "déc. 2017", "déc. 2018", "déc. 2019", "déc. 2020", "déc. 2021", "déc. 2022", "déc. 2023", "déc. 2024", "août 2025"],
+              "series": [
+                {
+                  "nom": "Somme versée",
+                  "valeurs": [90000, 210000, 330000, 450000, 570000, 690000, 810000, 930000, 1050000, 1130000]
+                },
+                {
+                  "nom": "Valeur de l’épargne",
+                  "valeurs": [84774, 172386, 221077, 296972, 391667, 735399, 828651, 1027374, 1478424, 1778952]
+                }
+              ],
+              "unite": " FCFA",
+              "note": "Source : base WESTBOURSE, BRVM Composite à la première séance de chaque mois. Valeur relevée à la première séance de décembre de chaque année, puis le 1er août 2025, après le versement du mois. Calcul hors frais et hors dividendes.",
+              "reel": true
+            }
+          ],
+          "encadres": [
+            { "ton": "attention", "titre": "Ce que ce cas ne prouve pas", "texte": "Le départ a été choisi après coup, au pire moment, pour montrer le mécanisme. Partir d’un point bas aurait en général donné l’avantage à l’achat unique. L’indice ne s’achète pas tel quel, et l’investissement régulier ne garantit aucun gain : il retire la question du bon moment et répartit les achats." }
+          ]
         },
         {
           "type": "importance",
@@ -520,6 +596,13 @@
           "correct": 1,
           "explication": "On vend quand la raison ne tient plus, pas parce que le cours a baissé ; la baisse peut même être une occasion de rééquilibrer.",
           "notion": "Revue des raisons d’investir"
+        },
+        {
+          "question": "Dans le cas BRVM 2016-2025, où en était l’épargnant régulier en août 2020 ?",
+          "options": ["Déjà en gain de 20 %", "À −36,2 % : 338 286 FCFA pour 530 000 FCFA versés", "À l’équilibre exact, sans gain ni perte", "En perte de plus de 70 %, presque toute son épargne ayant disparu avec la chute de l’indice"],
+          "correct": 1,
+          "explication": "Plus de quatre ans de versements pour une perte de 36,2 % : c’est là que la discipline compte, car le gain final n’est allé qu’à celui qui a continué.",
+          "notion": "Investissement régulier"
         }
       ],
       "qcm": {
