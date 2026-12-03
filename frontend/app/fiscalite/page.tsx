@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: 'Fiscalité des dividendes et obligations BRVM (IRVM/IRC)',
   description:
     "Calculez votre dividende net d'IRVM et vos coupons obligataires nets par pays UEMOA (Côte d'Ivoire, Sénégal, Bénin…). Barème sourcé, comparatif des pays de l'Union.",
+  alternates: { canonical: '/fiscalite' },
 };
 
 const COLS: { key: TypeRevenu; label: string }[] = [

@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   title: 'Rendement réel & vrai BRVM : cours + dividendes − inflation',
   description:
     "Ce que votre action BRVM vous a réellement rapporté : cours, puis cours + dividendes réinvestis, corrigés de l'inflation de votre pays UEMOA. Deux vues, un seul écran interactif.",
+  // Les variantes ?code=…&annees=… (outil interactif) se rapportent à une seule page.
+  alternates: { canonical: '/rendement-vrai' },
 };
 
 const DEFAUT_CODE = 'SNTS';

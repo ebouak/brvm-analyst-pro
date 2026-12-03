@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPublicClient } from '@/lib/supabase/public';
 import { LIBELLE_TYPE } from '@/lib/articles/types';
@@ -12,7 +13,12 @@ import { INTEL_TABS } from '@/lib/viewTabsPresets';
 // Données publiques (RLS lecture publique) rafraîchies par le scraper :
 // ISR 5 min suffit, pas besoin de rendu dynamique par visiteur.
 export const revalidate = 300;
-export const metadata = { title: 'Actualités BRVM' };
+export const metadata: Metadata = {
+  title: 'Actualités BRVM : séances, dividendes et publications des sociétés cotées',
+  description:
+    'Les actualités de la BRVM au jour le jour : séances hors norme, dividendes, assemblées et publications des sociétés cotées, chaque chiffre tiré des données officielles.',
+  alternates: { canonical: '/actualites' },
+};
 
 export default async function ActualitesPage() {
   const supabase = createPublicClient();

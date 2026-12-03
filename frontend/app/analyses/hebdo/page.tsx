@@ -12,7 +12,9 @@ import { LigneSource } from '@/components/marche/LigneSource';
 export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'Analyses hebdomadaires BRVM — valeurs en vue',
-  description: 'Chaque semaine, l’analyse technique des valeurs BRVM les plus actives : cours, RSI, niveaux à surveiller.',
+  description:
+    'Chaque semaine, les valeurs BRVM qui ont le plus bougé : cours face au marché et au secteur, volume, RSI et niveaux à surveiller, calculés sur les clôtures officielles.',
+  alternates: { canonical: '/analyses/hebdo' },
 };
 
 export default async function HebdoIndexPage() {
