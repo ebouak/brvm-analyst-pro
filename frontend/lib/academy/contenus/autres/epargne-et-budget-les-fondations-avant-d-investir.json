@@ -1,0 +1,717 @@
+{
+  "titre": "Épargne et budget — les fondations avant d’investir",
+  "niveau": "debutant",
+  "intro": "Avant d’acheter une seule action à la BRVM, trois choses doivent être en place : un budget qui dégage chaque mois un reste positif, une épargne de précaution qui protège des imprévus, et des dettes sous contrôle. Sans ces fondations, le premier coup dur oblige à vendre ses titres au mauvais moment, souvent à perte.\n\nCe cours reprend les méthodes qui font référence dans les programmes d’éducation financière (le cadre de compétences de l’OCDE pour les adultes, la règle 50/30/20, le principe « se payer en premier ») et les applique aux réalités de la zone UEMOA : revenus irréguliers, solidarité familiale, mobile money, tontines, crédit encadré par le taux d’usure. Quatre leçons, trois simulateurs, aucun produit à vendre : à la fin, vous saurez dire si vous êtes prêt à investir, et avec quel montant.",
+  "relatedLinks": [
+    { "label": "Psychologie de l’investisseur", "slug": "psychologie-de-l-investisseur" },
+    { "label": "Sécurité financière et arnaques", "slug": "securite-financiere-et-arnaques" }
+  ],
+  "lessons": [
+    {
+      "titre": "Faire le point : où va votre argent ?",
+      "categorie": "general",
+      "nouveaute": { "type": "nouveau", "depuis": "2026-12-03" },
+      "duree_min": 18,
+      "sous_titre": "Relever ses dépenses, les classer, choisir une méthode de budget et l’adapter aux réalités de l’UEMOA.",
+      "resume": "Un budget n’est pas une privation : c’est la décision, prise à l’avance, de ce que devient chaque franc gagné.\nCette leçon montre comment relever ses dépenses réelles en un mois, les classer en besoins, envies et dettes, comparer trois méthodes éprouvées (50/30/20, enveloppes, « se payer en premier ») et les adapter à des revenus irréguliers et à la solidarité familiale. Un simulateur calcule votre reste à épargner.",
+      "avertissement": "Ceci n’est pas un conseil en investissement. Les exemples chiffrés sont pédagogiques : adaptez-les à votre situation.",
+      "sections": [
+        {
+          "type": "definition",
+          "titre": "Le budget : un plan, pas une privation",
+          "contenu": "Le cadre de compétences financières que l’OCDE a défini pour les adultes place la tenue d’un budget en tête des savoir-faire de base, avant l’épargne et l’investissement. La raison est simple : on ne peut pas épargner régulièrement ce que l’on ne voit pas.\nUn budget répond à une seule question : quand le revenu arrive, où va-t-il ? Il ne s’agit pas de tout se refuser, mais de décider à l’avance de la part qui va aux dépenses nécessaires, au plaisir, aux dettes et à l’avenir. L’argent qui n’a pas reçu de destination finit presque toujours dépensé.",
+          "flux": [
+            { "titre": "Revenu", "detail": "Salaire, recettes, transferts reçus", "icone": "piece" },
+            { "titre": "Dépenses décidées", "detail": "Besoins, envies, dettes", "icone": "paiement" },
+            { "titre": "Reste à épargner", "detail": "Ce qui n’est pas dépensé", "icone": "benefices" },
+            { "titre": "Épargne, puis placement", "detail": "Précaution d’abord, bourse ensuite", "icone": "graphique" }
+          ],
+          "encadres": [
+            {
+              "ton": "cle",
+              "titre": "L’ordre des fondations",
+              "texte": "Budget positif, puis épargne de précaution, puis dettes chères remboursées, puis investissement. Sauter une marche oblige souvent à redescendre au pire moment."
+            }
+          ]
+        },
+        {
+          "type": "importance",
+          "titre": "Un mois pour voir clair : relever ses dépenses réelles",
+          "contenu": "La plupart des gens sous-estiment leurs dépenses, surtout les petites sommes payées en espèces ou par mobile money. Avant de bâtir un budget, il faut donc mesurer ce qui sort vraiment, pendant un mois complet.\nCe relevé n’est pas un jugement : il sert à repérer les fuites et à fixer des montants réalistes. Un budget construit sur des chiffres imaginaires ne tient jamais plus de quelques semaines.",
+          "etapes": [
+            { "titre": "Rassembler les traces", "detail": "Relevés bancaires, historique des portefeuilles mobile money, reçus. Ils couvrent une bonne partie des sorties." },
+            { "titre": "Noter les espèces pendant trente jours", "detail": "Un carnet ou une note sur le téléphone : montant, objet, le jour même. C’est là que se cachent les fuites." },
+            { "titre": "Classer chaque dépense", "detail": "Besoin (logement, nourriture, transport, école, santé, factures), envie (confort, sorties, cadeaux) ou dette (remboursements).", "cle": true },
+            { "titre": "Lisser les dépenses annuelles", "detail": "Rentrée scolaire, fêtes, assurance, réparations : divisez le total de l’année par 12 et ajoutez-le chaque mois." },
+            { "titre": "Comparer au revenu", "detail": "Revenu − besoins − envies − dettes = reste à épargner. Négatif, le budget est en déficit ; positif, il finance l’avenir." }
+          ],
+          "formules": [
+            {
+              "nom": "Reste à épargner du mois",
+              "expression": "Revenu net − Besoins − Envies − Remboursements",
+              "exemple": "350 000 − 215 000 − 60 000 − 25 000 = 50 000 FCFA"
+            }
+          ]
+        },
+        {
+          "type": "definition",
+          "titre": "Trois méthodes qui ont fait leurs preuves",
+          "contenu": "Il n’existe pas de méthode unique. Celles ci-dessous sont les plus répandues dans les programmes d’éducation financière ; l’essentiel est d’en choisir une et de la tenir. Beaucoup combinent la première et la troisième : un repère de répartition, et un virement d’épargne automatique le jour de la paie.",
+          "tableau": {
+            "colonnes": ["Méthode", "Principe", "Pour qui", "Limite"],
+            "lignes": [
+              ["Règle 50/30/20", "50 % du revenu net pour les besoins, 30 % pour les envies, au moins 20 % pour l’épargne et le remboursement accéléré des dettes (Elizabeth Warren et Amelia Warren Tyagi, All Your Worth, 2005).", "Revenu régulier, premier budget", "Un loyer élevé ou des personnes à charge font souvent dépasser les 50 % de besoins : c’est un repère, pas une norme."],
+              ["Enveloppes", "Chaque poste reçoit un montant au début du mois (enveloppe physique, sous-compte ou portefeuille mobile money séparé) ; quand l’enveloppe est vide, le poste est fermé jusqu’au mois suivant.", "Dépenses surtout en espèces, tendance à déborder", "Demande de la rigueur ; les imprévus doivent avoir leur propre enveloppe."],
+              ["Se payer en premier", "L’épargne est prélevée dès l’arrivée du revenu, avant toute dépense ; on vit avec le reste (principe popularisé par George S. Clason, The Richest Man in Babylon, 1926).", "Ceux qui « n’arrivent jamais à mettre de côté »", "Suppose de connaître ses besoins incompressibles, sinon on puise dans l’épargne en fin de mois."],
+              ["Budget à base zéro", "Chaque franc du revenu reçoit une destination jusqu’à ce que le reste vaille zéro, épargne comprise.", "Ceux qui veulent tout maîtriser", "Le plus exigeant à tenir dans la durée."]
+            ],
+            "note": "Les pourcentages de la règle 50/30/20 portent sur le revenu NET (après impôts et cotisations)."
+          }
+        },
+        {
+          "type": "cas",
+          "titre": "Exemple pédagogique : le budget d’Awa, 350 000 FCFA par mois",
+          "contenu": "Awa, salariée à Abidjan, a relevé ses dépenses pendant un mois. Ses besoins (loyer, nourriture, transport, école de son fils, santé) atteignent 215 000 FCFA, ses envies 60 000 FCFA et un remboursement de crédit 25 000 FCFA.\nIl lui reste 50 000 FCFA par mois, soit 14,3 % de son revenu : moins que les 20 % du repère, parce que ses besoins pèsent 61,4 % du revenu. Ce constat n’est pas une faute ; il montre où chercher une marge (renégocier un poste, réduire une envie) et combien de temps il lui faudra pour constituer sa réserve.",
+          "illustration": {
+            "gabarit": "cascade",
+            "titre": "Du revenu au reste à épargner (exemple fictif)",
+            "unite": "FCFA",
+            "depart": { "label": "Revenu net", "valeur": 350000 },
+            "etapes": [
+              { "label": "Loyer", "valeur": -90000 },
+              { "label": "Nourriture", "valeur": -70000 },
+              { "label": "Transport", "valeur": -30000 },
+              { "label": "École et santé", "valeur": -25000 },
+              { "label": "Envies", "valeur": -60000 },
+              { "label": "Remboursement", "valeur": -25000 }
+            ],
+            "arrivee": "Reste à épargner",
+            "note": "Il reste 50 000 FCFA, soit 14,3 % du revenu. Les besoins (215 000 FCFA) dépassent la moitié du revenu : c’est là que se trouve la marge principale."
+          },
+          "simulation": {
+            "type": "budget",
+            "consigne": "Remplacez les montants d’Awa par les vôtres. Le simulateur calcule votre reste à épargner, vos parts 50/30/20 et le délai pour constituer votre épargne de précaution.",
+            "revenu": 350000,
+            "besoins": 215000,
+            "envies": 60000,
+            "remboursements": 25000,
+            "deja_epargne": 0,
+            "mois_precaution": 6
+          }
+        },
+        {
+          "type": "cas",
+          "titre": "Adapter son budget aux réalités de l’UEMOA",
+          "contenu": "Les méthodes de budget ont été conçues pour des salaires fixes versés sur un compte bancaire. Dans la zone UEMOA, beaucoup de revenus sont irréguliers, une partie circule en espèces ou par mobile money, et la solidarité familiale est une dépense à part entière. Quatre ajustements rendent la méthode applicable.",
+          "points": [
+            {
+              "titre": "Revenu irrégulier : budgéter sur un mois faible",
+              "detail": "Commerçant, artisan, indépendant : fixez vos dépenses sur le revenu d’un mois faible de l’année écoulée. Les mois forts, mettez le surplus de côté pour lisser les mois creux.",
+              "verifier": "le revenu le plus bas des douze derniers mois."
+            },
+            {
+              "titre": "Solidarité familiale : une ligne de budget, pas un imprévu",
+              "detail": "Aides aux parents, frais de santé d’un proche, contributions aux cérémonies : prévoyez un montant mensuel fixe. Ce qui est prévu ne déstabilise plus le reste du budget, et le montant devient plus facile à expliquer."
+            },
+            {
+              "titre": "Mobile money : un compte comme un autre",
+              "detail": "Les petites sommes envoyées et retirées dans la journée échappent facilement au suivi. Consultez l’historique de chaque portefeuille au moment du relevé mensuel et comptez les frais de transfert et de retrait."
+            },
+            {
+              "titre": "Tontine : une épargne forcée, à placer dans le budget",
+              "detail": "La cotisation est une sortie mensuelle fixe ; le jour où vous recevez la cagnotte, décidez à l’avance de sa destination (réserve, projet, remboursement) au lieu de la laisser se dissoudre en dépenses."
+            }
+          ]
+        },
+        {
+          "type": "piege",
+          "titre": "Cinq fuites qui vident un budget",
+          "contenu": "Ces fuites ne se voient pas une à une : c’est leur somme sur l’année qui compte.",
+          "points": [
+            { "titre": "Les petites dépenses quotidiennes", "detail": "500 FCFA par jour, c’est environ 15 000 FCFA par mois et 182 500 FCFA par an." },
+            { "titre": "Les frais de transfert et de retrait", "detail": "Chaque envoi ou retrait mobile money coûte quelques centaines de francs : multipliés par les opérations du mois, ils deviennent un vrai poste.", "verifier": "le total des frais dans l’historique de chaque portefeuille." },
+            { "titre": "Les dépenses annuelles oubliées", "detail": "Rentrée scolaire, fêtes de fin d’année, assurance : non lissées sur 12 mois, elles provoquent chaque année le même trou." },
+            { "titre": "Les abonnements et forfaits non utilisés", "detail": "Bouquets télévision, forfaits de données surdimensionnés, services en ligne : à revoir tous les six mois." },
+            { "titre": "Le crédit à la consommation « pour souffler »", "detail": "Il ne crée pas d’argent : il avance une dépense et y ajoute des intérêts (voir la leçon sur les dettes)." }
+          ]
+        },
+        {
+          "type": "retenir",
+          "titre": "L’essentiel à retenir",
+          "contenu": "Cinq principes pour un budget qui tient.",
+          "points": [
+            { "titre": "Mesurer avant de décider", "detail": "Un mois de relevé réel, espèces et mobile money compris." },
+            { "titre": "Classer en besoins, envies, dettes", "detail": "Et lisser les dépenses annuelles sur 12 mois." },
+            { "titre": "Choisir une méthode et la tenir", "detail": "50/30/20 comme repère, enveloppes pour les espèces, épargne prélevée le jour de la paie." },
+            { "titre": "Adapter à sa réalité", "detail": "Revenu irrégulier budgété sur un mois faible ; solidarité familiale prévue comme une ligne." },
+            { "titre": "Un reste positif chaque mois", "detail": "C’est la condition de tout le reste : réserve, désendettement, investissement." }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Revenu net 300 000 FCFA, besoins 180 000, envies 70 000, remboursements 20 000. Combien reste-t-il à épargner ?",
+          "options": ["30 000 FCFA", "50 000 FCFA", "120 000 FCFA", "10 000 FCFA"],
+          "correct": 0,
+          "explication": "300 000 − 180 000 − 70 000 − 20 000 = 30 000 FCFA, soit 10 % du revenu.",
+          "notion": "Reste à épargner"
+        },
+        {
+          "question": "Selon la règle 50/30/20, quelle part du revenu net vise-t-on pour l’épargne et le remboursement accéléré des dettes ?",
+          "options": ["5 %", "Au moins 20 %", "50 %", "30 %"],
+          "correct": 1,
+          "explication": "50 % pour les besoins, 30 % pour les envies, au moins 20 % pour l’épargne et les remboursements anticipés.",
+          "notion": "Règle 50/30/20"
+        },
+        {
+          "question": "Que signifie « se payer en premier » ?",
+          "options": ["Régler ses dettes avant le loyer", "S’offrir un achat le jour de la paie", "Épargner dès l’arrivée du revenu", "Toucher sa tontine en premier"],
+          "correct": 2,
+          "explication": "L’épargne est prélevée avant toute dépense, souvent par virement automatique ; on vit avec le reste.",
+          "notion": "Se payer en premier"
+        },
+        {
+          "question": "Votre revenu varie de 150 000 à 400 000 FCFA selon les mois. Sur quel montant fixer vos dépenses ?",
+          "options": ["Le mois le plus fort", "La moyenne des bons mois", "Le revenu du mois en cours", "Un mois faible de l’année"],
+          "correct": 3,
+          "explication": "Budgéter sur un mois faible évite le déficit les mauvais mois ; le surplus des mois forts lisse les mois creux.",
+          "notion": "Revenu irrégulier"
+        },
+        {
+          "question": "La rentrée scolaire coûte 240 000 FCFA par an. Comment l’intégrer au budget ?",
+          "options": ["20 000 FCFA chaque mois", "Par un crédit en septembre", "En sautant l’épargne en août", "Aucune ligne : c’est annuel"],
+          "correct": 0,
+          "explication": "Une dépense annuelle se lisse : 240 000 ÷ 12 = 20 000 FCFA mis de côté chaque mois.",
+          "notion": "Dépenses annuelles"
+        },
+        {
+          "question": "500 FCFA de petites dépenses par jour représentent environ combien par an ?",
+          "options": ["18 250 FCFA", "60 000 FCFA", "182 500 FCFA", "500 000 FCFA"],
+          "correct": 2,
+          "explication": "500 × 365 = 182 500 FCFA : une fuite invisible au jour le jour, mais lourde sur l’année.",
+          "notion": "Petites dépenses"
+        }
+      ],
+      "qcm": {
+        "question": "Revenu net 300 000 FCFA, besoins 180 000, envies 70 000, remboursements 20 000. Combien reste-t-il à épargner ?",
+        "options": ["30 000 FCFA", "50 000 FCFA", "120 000 FCFA", "10 000 FCFA"],
+        "correct": 0,
+        "explication": "300 000 − 180 000 − 70 000 − 20 000 = 30 000 FCFA, soit 10 % du revenu."
+      },
+      "liens": [
+        { "label": "Simuler un budget d’épargne", "href": "/simulateur-budget" },
+        { "label": "Investir à la BRVM quand on débute", "href": "/debutant" }
+      ]
+    },
+    {
+      "titre": "L’épargne de précaution : votre premier placement",
+      "categorie": "general",
+      "nouveaute": { "type": "nouveau", "depuis": "2026-12-03" },
+      "duree_min": 17,
+      "sous_titre": "Combien mettre de côté, où le placer, et pourquoi l’inflation n’est pas une raison de l’investir en bourse.",
+      "resume": "L’épargne de précaution est la réserve qui paie les imprévus (panne, maladie, perte de revenu) sans crédit et sans vendre ses placements.\nCette leçon fixe son montant selon votre situation, compare les endroits où la garder (compte, livret, dépôt à terme, mobile money, tontine, espèces), mesure l’effet réel de l’inflation dans l’UEMOA de 2022 à 2025 et donne une méthode pour la constituer pas à pas.",
+      "avertissement": "Ceci n’est pas un conseil en investissement. Les exemples chiffrés sont pédagogiques : adaptez-les à votre situation.",
+      "sections": [
+        {
+          "type": "definition",
+          "titre": "Une réserve pour les imprévus, pas pour les projets",
+          "contenu": "L’épargne de précaution couvre plusieurs mois de dépenses essentielles. Elle sert à une seule chose : faire face à un imprévu sans emprunter et sans vendre ce que l’on a investi.\nC’est elle qui rend l’investissement possible. Sans elle, une panne de voiture ou une hospitalisation oblige à vendre ses actions, peut-être au moment où leur cours a baissé, et transforme une baisse passagère en perte définitive.",
+          "formules": [
+            {
+              "nom": "Montant de l’épargne de précaution",
+              "expression": "Dépenses essentielles d’un mois × Nombre de mois visé",
+              "exemple": "(215 000 de besoins + 25 000 de remboursements) × 6 mois = 1 440 000 FCFA"
+            }
+          ],
+          "stats": [
+            { "label": "Repère usuel", "valeur": "3 à 6 mois", "detail": "De dépenses essentielles, pas de revenu" },
+            { "label": "Revenus irréguliers", "valeur": "6 à 12 mois", "detail": "Commerçants, indépendants, saisonniers" }
+          ]
+        },
+        {
+          "type": "importance",
+          "titre": "Combien de mois ? Cela dépend de votre situation",
+          "contenu": "Plus votre revenu est stable et plus vous avez de filets (conjoint qui travaille, assurance santé), plus la réserve peut être courte. Plus il est incertain, plus elle doit être longue. Le tableau donne des repères pédagogiques à ajuster.",
+          "tableau": {
+            "colonnes": ["Situation", "Repère", "Pourquoi"],
+            "lignes": [
+              ["Salarié du secteur public, revenu stable", "3 mois", "Risque de perte d’emploi faible ; la réserve couvre surtout les imprévus de dépense."],
+              ["Salarié du secteur privé", "3 à 6 mois", "Une recherche d’emploi peut prendre plusieurs mois."],
+              ["Indépendant, commerçant, revenu saisonnier", "6 à 12 mois", "Les mois creux sont prévisibles mais leur durée ne l’est pas."],
+              ["Seul revenu du foyer, personnes à charge", "6 mois et plus", "Un imprévu touche plusieurs personnes à la fois."],
+              ["Couverture santé absente", "Ajouter une marge", "Une hospitalisation peut coûter plusieurs mois de dépenses."]
+            ],
+            "note": "Repères pédagogiques couramment utilisés en éducation financière ; ils portent sur les dépenses ESSENTIELLES (besoins et remboursements), pas sur le revenu total."
+          }
+        },
+        {
+          "type": "definition",
+          "titre": "Où la garder : disponible, sans risque de perte, séparée",
+          "contenu": "Trois critères comptent pour une réserve, dans cet ordre : pouvoir la récupérer vite, ne pas risquer d’en perdre une partie, et la tenir à l’écart des dépenses courantes. La rémunération vient en dernier.\nC’est pourquoi les actions ne conviennent pas : le BRVM Composite a perdu 61,85 % entre son plus-haut du 22 avril 2016 et son plus-bas du 26 octobre 2020. Une réserve investie ainsi aurait fondu au moment même où l’on pouvait en avoir besoin.",
+          "tableau": {
+            "colonnes": ["Support", "Disponibilité", "Risque de perte", "Rémunération", "Pour la réserve ?"],
+            "lignes": [
+              ["Compte ou livret d’épargne bancaire", "Rapide", "Faible (établissement agréé)", "Intérêts selon les conditions de la banque", "Oui, c’est le support type"],
+              ["Dépôt à terme (DAT)", "À l’échéance ; retrait anticipé pénalisé", "Faible", "Taux fixé à l’ouverture", "Pour la part qui ne servira pas avant l’échéance"],
+              ["Portefeuille mobile money", "Immédiate", "Faible, mais plafonds et risque de fraude", "En général aucune", "Pour un petit montant d’urgence, pas pour toute la réserve"],
+              ["Compte courant", "Immédiate", "Faible", "Aucune", "Non : la réserve se mélange aux dépenses"],
+              ["Espèces à la maison", "Immédiate", "Vol, incendie, tentation", "Aucune", "Non, sauf une petite somme"],
+              ["Tontine", "À votre tour seulement", "Dépend de la fiabilité du groupe", "Aucune", "Non : l’argent n’est pas disponible à la demande"],
+              ["Actions BRVM", "Vente en bourse, règlement à J+3", "Élevé : −61,85 % pour le Composite de 2016 à 2020", "Variable, non garantie", "Non"]
+            ],
+            "note": "Avant d’ouvrir un livret ou un DAT, demandez par écrit le taux, les frais de tenue et les conditions de retrait. Baisse du Composite : base WESTBOURSE, plus-haut 320,30 (22/04/2016), plus-bas 122,19 (26/10/2020)."
+          }
+        },
+        {
+          "type": "importance",
+          "titre": "L’inflation : le coût caché de l’argent qui dort",
+          "contenu": "L’inflation mesure la hausse moyenne des prix. Quand elle dépasse la rémunération de votre épargne, celle-ci perd du pouvoir d’achat même si son montant ne bouge pas. Dans l’UEMOA, elle a atteint 7,4 % en 2022 avant de refluer à 0,0 % en 2025, selon la BCEAO, dont l’objectif est une inflation comprise entre 1 % et 3 %.\nCumulées, les hausses de 2022 à 2024 font que 100 000 FCFA gardés depuis fin 2021 n’achetaient plus, fin 2024, qu’environ ce que 86 750 FCFA achetaient trois ans plus tôt. Pour la réserve, cette érosion est le prix de la sécurité et de la disponibilité ; pour l’argent dont vous n’aurez pas besoin avant plusieurs années, c’est la raison de chercher un placement qui la dépasse.",
+          "graphiques": [
+            {
+              "type": "bar",
+              "titre": "Inflation annuelle moyenne dans l’UEMOA (2022-2025)",
+              "labels": ["2022", "2023", "2024", "2025"],
+              "valeurs": [7.4, 3.7, 3.5, 0.0],
+              "unite": " %",
+              "note": "Source : BCEAO, rapport annuel sur l’inflation 2024 (années 2022 à 2024) et rapport annuel 2025. Objectif de la BCEAO : une inflation comprise entre 1 % et 3 %. Une moyenne régionale cache des écarts entre pays.",
+              "reel": true
+            }
+          ],
+          "formules": [
+            {
+              "nom": "Pouvoir d’achat après inflation",
+              "expression": "Montant ÷ ((1 + inflation année 1) × (1 + inflation année 2) × …)",
+              "exemple": "100 000 ÷ (1,074 × 1,037 × 1,035) ≈ 86 750 FCFA de pouvoir d’achat de fin 2021"
+            }
+          ]
+        },
+        {
+          "type": "cas",
+          "titre": "Constituer sa réserve pas à pas",
+          "contenu": "Une réserve de 1 440 000 FCFA paraît hors de portée ; elle se construit par versements réguliers. Avec 50 000 FCFA par mois, il faut 29 mois. Le simulateur ci-dessous montre la progression ; le taux est une hypothèse que vous fixez (zéro par défaut, par prudence).",
+          "etapes": [
+            { "titre": "Ouvrir un compte séparé", "detail": "Un livret ou un compte d’épargne distinct du compte courant : ce que l’on ne voit pas, on ne le dépense pas." },
+            { "titre": "Programmer un virement le jour de la paie", "detail": "Le montant part avant les dépenses : c’est le principe « se payer en premier ».", "cle": true },
+            { "titre": "Viser un premier palier d’un mois", "detail": "Un mois de dépenses essentielles couvre déjà la plupart des petits imprévus ; c’est un premier succès motivant." },
+            { "titre": "Définir ce qu’est une urgence", "detail": "Santé, perte de revenu, réparation indispensable. Une promotion, une fête ou un achat plaisir n’en sont pas." },
+            { "titre": "Reconstituer après chaque utilisation", "detail": "Une réserve entamée redevient la priorité d’épargne jusqu’à revenir à son niveau." }
+          ],
+          "simulation": {
+            "type": "valeur_future",
+            "consigne": "Fixez votre versement mensuel et votre objectif. Le taux est une hypothèse de rémunération : laissez-le à zéro si vous ne connaissez pas celui de votre livret.",
+            "capital_initial": 0,
+            "versement_mensuel": 50000,
+            "taux_pct": 0,
+            "annees": 3,
+            "objectif": 1440000
+          }
+        },
+        {
+          "type": "piege",
+          "titre": "Quatre erreurs qui font disparaître une réserve",
+          "contenu": "Une réserve ne sert que si elle est là le jour où l’on en a besoin.",
+          "points": [
+            { "titre": "La placer en bourse « pour qu’elle rapporte »", "detail": "Le jour de l’imprévu peut tomber en pleine baisse : vendre alors transforme une baisse passagère en perte réelle." },
+            { "titre": "La prêter", "detail": "Une somme prêtée à un proche n’est plus disponible, et son retour ne dépend plus de vous." },
+            { "titre": "La laisser sur le compte courant", "detail": "Mélangée aux dépenses, elle s’effrite sans que l’on s’en rende compte." },
+            { "titre": "La confondre avec l’épargne de projet", "detail": "Les vacances, la voiture ou un mariage ont leur propre épargne : les financer avec la réserve vous laisse sans protection.", "verifier": "que chaque projet a son propre compte ou sa propre ligne d’épargne." }
+          ]
+        },
+        {
+          "type": "retenir",
+          "titre": "L’essentiel à retenir",
+          "contenu": "La réserve d’abord, la bourse ensuite.",
+          "points": [
+            { "titre": "3 à 6 mois de dépenses essentielles", "detail": "6 à 12 mois si le revenu est irrégulier." },
+            { "titre": "Disponible, sans risque de perte, séparée", "detail": "Un livret ou un compte d’épargne distinct, pas des actions." },
+            { "titre": "L’inflation ronge l’argent qui dort", "detail": "7,4 % en 2022 dans l’UEMOA, 0,0 % en 2025 : acceptable pour la réserve, pas pour l’épargne de long terme." },
+            { "titre": "Par versements automatiques", "detail": "Le jour de la paie, avant les dépenses." },
+            { "titre": "Reconstituer après usage", "detail": "Elle redevient la priorité tant qu’elle n’est pas pleine." }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Vos dépenses essentielles sont de 200 000 FCFA par mois. Quelle réserve viser pour quatre mois ?",
+          "options": ["200 000 FCFA", "800 000 FCFA", "400 000 FCFA", "2 400 000 FCFA"],
+          "correct": 1,
+          "explication": "200 000 × 4 = 800 000 FCFA. La réserve se calcule sur les dépenses essentielles, pas sur le revenu.",
+          "notion": "Montant de la réserve"
+        },
+        {
+          "question": "Pourquoi les actions ne conviennent-elles pas à l’épargne de précaution ?",
+          "options": ["Elles ne versent jamais de dividende", "Leur cours peut être bas le jour du besoin", "La loi interdit de les vendre", "Elles sont réservées aux entreprises"],
+          "correct": 1,
+          "explication": "Le Composite a perdu 61,85 % entre 2016 et 2020 : une réserve investie aurait pu fondre au moment même où l’on en avait besoin.",
+          "notion": "Support de la réserve"
+        },
+        {
+          "question": "Un commerçant aux revenus très variables vise combien de mois de dépenses essentielles ?",
+          "options": ["Aucun mois", "Un mois", "6 à 12 mois", "Deux semaines"],
+          "correct": 2,
+          "explication": "Plus le revenu est incertain, plus la réserve doit être longue : 6 à 12 mois est le repère pour les revenus irréguliers.",
+          "notion": "Durée de la réserve"
+        },
+        {
+          "question": "Selon la BCEAO, quelle a été l’inflation moyenne dans l’UEMOA en 2022 ?",
+          "options": ["0,0 %", "3,5 %", "1 %", "7,4 %"],
+          "correct": 3,
+          "explication": "7,4 % en 2022, puis 3,7 % en 2023, 3,5 % en 2024 et 0,0 % en 2025, pour un objectif de 1 % à 3 %.",
+          "notion": "Inflation"
+        },
+        {
+          "question": "Une tontine est-elle une bonne épargne de précaution ?",
+          "options": ["Non : l’argent n’arrive qu’à votre tour", "Oui : elle rapporte des intérêts", "Oui : elle est garantie par la BCEAO", "Non : elle est interdite"],
+          "correct": 0,
+          "explication": "La tontine force à épargner, mais on ne touche la cagnotte qu’à son tour : un imprévu n’attend pas.",
+          "notion": "Tontine"
+        },
+        {
+          "question": "Vous avez utilisé la moitié de votre réserve pour une réparation. Que faire ensuite ?",
+          "options": ["Rien, elle a servi", "Emprunter le montant", "La reconstituer en priorité", "Investir le reste en bourse"],
+          "correct": 2,
+          "explication": "Une réserve entamée redevient la priorité d’épargne jusqu’à retrouver son niveau.",
+          "notion": "Reconstitution"
+        }
+      ],
+      "qcm": {
+        "question": "Vos dépenses essentielles sont de 200 000 FCFA par mois. Quelle réserve viser pour quatre mois ?",
+        "options": ["200 000 FCFA", "800 000 FCFA", "400 000 FCFA", "2 400 000 FCFA"],
+        "correct": 1,
+        "explication": "200 000 × 4 = 800 000 FCFA. La réserve se calcule sur les dépenses essentielles, pas sur le revenu."
+      },
+      "liens": [
+        { "label": "Rendement réel : cours, dividendes et inflation", "href": "/rendement-vrai" },
+        { "label": "Simuler un budget d’épargne", "href": "/simulateur-budget" }
+      ]
+    },
+    {
+      "titre": "Les dettes : les maîtriser avant d’investir",
+      "categorie": "general",
+      "nouveaute": { "type": "nouveau", "depuis": "2026-12-03" },
+      "duree_min": 17,
+      "sous_titre": "Bonne et mauvaise dette, taux d’usure de l’UMOA, coût réel d’un crédit et ordre de remboursement.",
+      "resume": "Une dette coûte un taux connu et certain ; un placement rapporte un rendement incertain. C’est pourquoi rembourser une dette chère passe avant d’investir.\nCette leçon distingue la dette qui finance un revenu de celle qui finance une consommation, présente les taux d’usure en vigueur dans l’UMOA depuis le 1er juin 2026 (14 % pour les banques, 24 % pour la microfinance), calcule le coût réel d’un crédit et propose un ordre de remboursement.",
+      "avertissement": "Ceci n’est pas un conseil en investissement. Les exemples chiffrés sont pédagogiques : adaptez-les à votre situation.",
+      "sections": [
+        {
+          "type": "definition",
+          "titre": "Bonne dette, mauvaise dette",
+          "contenu": "Une dette n’est pas mauvaise en soi. Elle est utile quand elle finance quelque chose qui rapporte plus qu’elle ne coûte ou qui dure plus longtemps qu’elle : un logement, une formation, un outil de travail. Elle est coûteuse quand elle finance une consommation qui aura disparu bien avant la dernière mensualité.\nLa question à se poser avant d’emprunter : dans un an, qu’est-ce que ce crédit m’aura apporté, et combien m’aura-t-il coûté ?",
+          "tableau": {
+            "colonnes": ["Finance plutôt…", "Exemples", "Pourquoi"],
+            "lignes": [
+              ["Un revenu ou un actif durable", "Logement, formation qualifiante, équipement professionnel, stock d’un commerce rentable", "Ce qui est acquis rapporte ou dure au-delà du remboursement."],
+              ["Une consommation", "Téléphone dernier cri, cérémonie, voyage, fin de mois difficile", "La dépense est passée, la dette reste ; on paie l’objet plus cher que son prix."]
+            ],
+            "note": "Même une « bonne » dette devient dangereuse si la mensualité déséquilibre le budget : le reste à épargner doit rester positif."
+          }
+        },
+        {
+          "type": "importance",
+          "titre": "Le taux d’usure : la limite légale dans l’UMOA",
+          "contenu": "Le taux d’usure est le taux maximal qu’un prêteur agréé peut facturer. Une décision des ministres de l’UMOA du 29 décembre 2025 l’a fixé, à compter du 1er juin 2026, à 14 % par an pour les banques et à 24 % pour les systèmes financiers décentralisés (microfinance).\nIl s’apprécie sur le taux effectif global (TEG), qui inclut les frais de dossier et d’assurance : un taux nominal de 13 % accompagné de frais élevés peut dépasser la limite. Les prêteurs informels, eux, ne sont soumis à aucun contrôle : c’est précisément là que se trouvent les crédits les plus chers.",
+          "stats": [
+            { "label": "Taux d’usure, banques", "valeur": "14 %", "detail": "Par an, depuis le 1er juin 2026" },
+            { "label": "Taux d’usure, microfinance", "valeur": "24 %", "detail": "Par an, systèmes financiers décentralisés" },
+            { "label": "Base de comparaison", "valeur": "TEG", "detail": "Taux effectif global, frais compris" }
+          ],
+          "encadres": [
+            {
+              "ton": "attention",
+              "titre": "Demandez toujours le TEG par écrit",
+              "texte": "Le taux mis en avant est souvent le taux nominal. Le TEG, frais compris, est le seul qui permet de comparer deux offres et de vérifier le respect du taux d’usure."
+            }
+          ]
+        },
+        {
+          "type": "cas",
+          "titre": "Exemple pédagogique : 500 000 FCFA empruntés à 14 %",
+          "contenu": "Plus la durée s’allonge, plus la mensualité baisse, et plus le coût total grimpe. Sur 12 mois, le crédit coûte 38 723 FCFA ; sur 36 mois, 115 197 FCFA, trois fois plus. Avec 10 000 FCFA de frais de dossier sur 24 mois, le coût atteint 86 155 FCFA, soit 17,2 % de la somme empruntée.\nLa même somme à 24 % (plafond de la microfinance) sur 24 mois coûte 134 453 FCFA d’intérêts : le choix du prêteur compte autant que la durée.",
+          "tableau": {
+            "colonnes": ["Durée", "Mensualité", "Total remboursé", "Intérêts payés", "Intérêts / emprunt"],
+            "lignes": [
+              ["12 mois", "44 894 FCFA", "538 723 FCFA", "38 723 FCFA", "7,7 %"],
+              ["24 mois", "24 006 FCFA", "576 155 FCFA", "76 155 FCFA", "15,2 %"],
+              ["36 mois", "17 089 FCFA", "615 197 FCFA", "115 197 FCFA", "23,0 %"]
+            ],
+            "note": "Calcul : crédit amortissable à mensualités constantes, taux nominal 14 % par an, sans frais. Testez d’autres hypothèses dans le simulateur."
+          },
+          "simulation": {
+            "type": "cout_credit",
+            "consigne": "Saisissez le montant, le taux, la durée et les frais d’une offre réelle : le simulateur calcule la mensualité et le coût total, et vous signale un taux au-dessus de l’usure.",
+            "capital": 500000,
+            "taux_annuel_pct": 14,
+            "duree_mois": 24,
+            "frais": 10000
+          }
+        },
+        {
+          "type": "importance",
+          "titre": "Rembourser une dette chère : un rendement garanti",
+          "contenu": "Rembourser par anticipation un crédit à 14 % économise 14 % par an d’intérêts, sans aucun risque. Aucun placement en actions n’offre une telle garantie : de fin 2007 à fin 2025, le BRVM Composite a progressé de 3,1 % par an en moyenne (hors dividendes), avec des années à −29,1 % (2018) et d’autres à +39,3 % (2013).\nTant qu’une dette chère court, investir en bourse revient à emprunter à 14 % pour placer à un rendement incertain. L’ordre ci-dessous est celui que retiennent la plupart des programmes d’éducation financière.",
+          "etapes": [
+            { "titre": "Payer au moins le minimum de chaque dette", "detail": "Un retard ajoute des pénalités et abîme votre dossier auprès des banques." },
+            { "titre": "Constituer une mini-réserve d’un mois", "detail": "Sans elle, le prochain imprévu se finance par une nouvelle dette." },
+            { "titre": "Rembourser en priorité les dettes les plus chères", "detail": "Tout l’effort supplémentaire va à la dette au taux le plus élevé, puis à la suivante.", "cle": true },
+            { "titre": "Compléter la réserve à 3-6 mois", "detail": "Une fois les dettes chères soldées." },
+            { "titre": "Investir régulièrement", "detail": "Avec ce qui reste chaque mois, sur un horizon de plusieurs années." }
+          ],
+          "tableaux": [
+            {
+              "colonnes": ["Méthode", "Ordre de remboursement", "Avantage", "Inconvénient"],
+              "lignes": [
+                ["Avalanche", "Du taux le plus élevé au plus faible", "Coûte le moins d’intérêts au total", "La première dette soldée peut tarder"],
+                ["Boule de neige", "Du plus petit solde au plus grand", "Premières victoires rapides, motivantes", "Coûte un peu plus d’intérêts"]
+              ],
+              "note": "Les deux méthodes supposent le même effort mensuel ; elles ne diffèrent que par l’ordre."
+            }
+          ]
+        },
+        {
+          "type": "piege",
+          "titre": "Cinq pièges du crédit",
+          "contenu": "Chacun de ces pièges a déjà ruiné un budget pourtant raisonnable.",
+          "points": [
+            { "titre": "Emprunter pour investir en bourse", "detail": "La dette est certaine, le rendement ne l’est pas : en cas de baisse, il faut rembourser quand même, parfois en vendant à perte." },
+            { "titre": "Cumuler plusieurs microcrédits", "detail": "Chacun paraît petit ; ensemble, à des taux pouvant aller jusqu’à 24 %, ils absorbent tout le reste à épargner.", "verifier": "le total des mensualités rapporté au revenu." },
+            { "titre": "Les avances sur salaire répétées", "detail": "Une avance chaque mois déplace le problème au mois suivant et l’alourdit." },
+            { "titre": "Se porter caution sans mesurer le risque", "detail": "Si l’emprunteur ne paie plus, c’est à vous de rembourser, en totalité." },
+            { "titre": "Regarder la mensualité au lieu du coût total", "detail": "Allonger la durée rend la mensualité confortable et le crédit beaucoup plus cher : 38 723 FCFA d’intérêts sur 12 mois contre 115 197 FCFA sur 36 mois." }
+          ]
+        },
+        {
+          "type": "retenir",
+          "titre": "L’essentiel à retenir",
+          "contenu": "La dette se pilote avant le portefeuille.",
+          "points": [
+            { "titre": "Bonne dette : finance un revenu ou un actif durable", "detail": "Mauvaise dette : finance une consommation passée." },
+            { "titre": "Taux d’usure UMOA depuis le 1er juin 2026", "detail": "14 % pour les banques, 24 % pour la microfinance, appréciés sur le TEG." },
+            { "titre": "La durée allonge le coût", "detail": "Comparez le coût total, pas la mensualité." },
+            { "titre": "Rembourser une dette chère, c’est un rendement garanti", "detail": "Aucune action ne garantit 14 % par an." },
+            { "titre": "Avalanche ou boule de neige", "detail": "Peu importe la méthode, pourvu que l’effort soit régulier." }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Depuis le 1er juin 2026, quel est le taux d’usure applicable aux banques de l’UMOA ?",
+          "options": ["24 %", "14 %", "7,5 %", "35 %"],
+          "correct": 1,
+          "explication": "Décision du 29 décembre 2025 : 14 % par an pour les banques, 24 % pour la microfinance, appréciés sur le TEG.",
+          "notion": "Taux d’usure"
+        },
+        {
+          "question": "500 000 FCFA à 14 % : pourquoi le crédit sur 36 mois coûte-t-il trois fois plus d’intérêts que sur 12 mois ?",
+          "options": ["Le taux augmente avec la durée", "Les frais sont triplés", "On paie des intérêts plus longtemps", "La banque prend une pénalité"],
+          "correct": 2,
+          "explication": "Le capital restant dû produit des intérêts plus longtemps : 38 723 FCFA sur 12 mois contre 115 197 FCFA sur 36 mois.",
+          "notion": "Coût d’un crédit"
+        },
+        {
+          "question": "Vous avez un crédit à 14 % et 200 000 FCFA disponibles. Quelle utilisation offre un gain garanti ?",
+          "options": ["Rembourser par anticipation", "Acheter des actions", "Rejoindre une tontine", "Les garder en espèces"],
+          "correct": 0,
+          "explication": "Rembourser économise 14 % d’intérêts par an, sans risque ; aucune action ne garantit un tel rendement.",
+          "notion": "Rembourser ou investir"
+        },
+        {
+          "question": "Qu’est-ce que la méthode « avalanche » ?",
+          "options": ["Emprunter pour rembourser", "Rembourser la plus petite dette d’abord", "Rembourser toutes les dettes à parts égales", "Rembourser la dette au taux le plus élevé d’abord"],
+          "correct": 3,
+          "explication": "L’avalanche concentre l’effort sur le taux le plus élevé : c’est la méthode qui coûte le moins d’intérêts au total.",
+          "notion": "Ordre de remboursement"
+        },
+        {
+          "question": "Sur quel taux s’apprécie le respect du taux d’usure ?",
+          "options": ["Le taux directeur de la BCEAO", "Le TEG, frais compris", "Le taux nominal seul", "Le taux d’inflation"],
+          "correct": 1,
+          "explication": "Le taux effectif global inclut les frais de dossier et d’assurance : c’est lui qui se compare au plafond.",
+          "notion": "TEG"
+        },
+        {
+          "question": "Lequel de ces crédits finance plutôt une consommation ?",
+          "options": ["Un prêt pour une formation qualifiante", "Un prêt pour une machine professionnelle", "Un prêt pour une cérémonie", "Un prêt immobilier"],
+          "correct": 2,
+          "explication": "La cérémonie est passée bien avant la dernière mensualité : la dette reste, sans rien produire.",
+          "notion": "Bonne et mauvaise dette"
+        }
+      ],
+      "qcm": {
+        "question": "Depuis le 1er juin 2026, quel est le taux d’usure applicable aux banques de l’UMOA ?",
+        "options": ["24 %", "14 %", "7,5 %", "35 %"],
+        "correct": 1,
+        "explication": "Décision du 29 décembre 2025 : 14 % par an pour les banques, 24 % pour la microfinance, appréciés sur le TEG."
+      },
+      "liens": [
+        { "label": "Simuler un budget d’épargne", "href": "/simulateur-budget" }
+      ]
+    },
+    {
+      "titre": "Objectifs, horizon et passage à l’investissement",
+      "categorie": "evaluation",
+      "nouveaute": { "type": "nouveau", "depuis": "2026-12-03" },
+      "duree_min": 18,
+      "sous_titre": "Fixer des objectifs chiffrés, choisir le support selon l’horizon, et vérifier que vous êtes prêt à investir.",
+      "resume": "Une épargne sans but se dépense au premier prétexte. Un objectif chiffré et daté dit combien épargner chaque mois et où placer l’argent.\nCette leçon montre comment fixer un objectif, pourquoi l’horizon décide du support (les variations annuelles réelles du BRVM Composite depuis 2008 le montrent), comment la régularité fait le travail, et propose une liste de contrôle pour savoir si vous êtes prêt à passer à la bourse.",
+      "avertissement": "Ceci n’est pas un conseil en investissement. Les performances passées ne préjugent pas des performances futures. Investir en actions comporte un risque de perte en capital.",
+      "sections": [
+        {
+          "type": "definition",
+          "titre": "Un objectif = un montant, une date, une raison",
+          "contenu": "« Épargner plus » n’est pas un objectif ; « réunir 1 200 000 FCFA dans 24 mois pour l’apport d’un terrain » en est un. Un objectif chiffré transforme une intention en versement mensuel précis, et permet de vérifier chaque mois si l’on est sur la bonne trajectoire.\nIl en faut généralement plusieurs, rangés par horizon : la réserve de précaution (déjà vue), les projets à quelques années, et l’épargne de long terme (retraite, études des enfants).",
+          "formules": [
+            {
+              "nom": "Épargne mensuelle nécessaire (sans rendement)",
+              "expression": "Montant visé ÷ Nombre de mois restants",
+              "exemple": "1 200 000 ÷ 24 = 50 000 FCFA par mois"
+            }
+          ]
+        },
+        {
+          "type": "importance",
+          "titre": "L’horizon décide du support",
+          "contenu": "L’argent dont on aura besoin bientôt ne doit pas dépendre du cours de la bourse. Le graphique montre pourquoi : d’une fin d’année à l’autre, le BRVM Composite a varié de −29,1 % (2018) à +39,3 % (2013). Sur un an, tout est possible ; sur dix ans, les bonnes et les mauvaises années ont le temps de se compenser, sans que rien ne le garantisse.\nLa règle qui en découle est simple : plus l’échéance est proche, plus le support doit être sûr et disponible.",
+          "graphiques": [
+            {
+              "type": "bar",
+              "titre": "BRVM Composite : variation de chaque année civile (2008-2025)",
+              "labels": ["2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"],
+              "valeurs": [-10.7, -25.9, 20.5, -12.7, 19.9, 39.3, 11.2, 17.8, -3.9, -16.8, -29.1, -7.5, -8.7, 39.1, 0.5, 5.4, 28.9, 25.3],
+              "unite": " %",
+              "note": "Source : base WESTBOURSE, clôtures de fin d’année du BRVM Composite. Variation de l’indice de prix, hors dividendes. Huit années sur dix-huit sont en baisse : un horizon court expose à l’une d’elles.",
+              "reel": true
+            }
+          ],
+          "tableau": {
+            "colonnes": ["Horizon", "Exemples d’objectifs", "Supports adaptés", "Risque de perte accepté"],
+            "lignes": [
+              ["Moins de 2 ans", "Réserve, rentrée, petit équipement", "Compte ou livret d’épargne, dépôt à terme", "Aucun"],
+              ["2 à 5 ans", "Apport immobilier, véhicule, fonds de commerce", "Dépôt à terme, emprunts obligataires d’État, OPCVM monétaires ou obligataires", "Faible"],
+              ["Plus de 5 ans", "Retraite, études des enfants, patrimoine", "Actions BRVM et OPCVM actions, en complément des supports ci-dessus", "Réel : des baisses de 30 % ou plus sont possibles"]
+            ],
+            "note": "Les obligations et les OPCVM sont traités dans le niveau 2 de l’Academy. Un emprunteur obligataire peut aussi faire défaut : sûr ne veut pas dire garanti."
+          }
+        },
+        {
+          "type": "importance",
+          "titre": "La pyramide de l’épargnant",
+          "contenu": "Chaque étage s’appuie sur celui du dessous. Commencer par le sommet (la bourse) sans les étages inférieurs, c’est construire sur du sable : le premier imprévu oblige à démolir.",
+          "etapes_style": "frise",
+          "etapes": [
+            { "titre": "Budget positif", "detail": "Un reste à épargner chaque mois." },
+            { "titre": "Réserve de précaution", "detail": "3 à 6 mois de dépenses essentielles." },
+            { "titre": "Dettes chères soldées", "detail": "Plus aucun crédit au-dessus de ce qu’un placement peut espérer." },
+            { "titre": "Projets financés", "detail": "Épargne dédiée pour chaque projet à moins de 5 ans." },
+            { "titre": "Investissement de long terme", "detail": "Versements réguliers, sur plusieurs années.", "cle": true }
+          ]
+        },
+        {
+          "type": "cas",
+          "titre": "La régularité fait le travail",
+          "contenu": "Ce n’est pas le montant de départ qui compte le plus, mais la régularité et la durée. Le simulateur part de zéro avec 30 000 FCFA par mois ; le taux annuel est une hypothèse de calcul, jamais une promesse. Observez ce que coûtent trois années de retard au démarrage.",
+          "simulation": {
+            "type": "valeur_future",
+            "consigne": "Faites varier le versement, la durée et le taux supposé. Comparez avec la valeur obtenue en démarrant trois ans plus tard.",
+            "capital_initial": 0,
+            "versement_mensuel": 30000,
+            "taux_pct": 5,
+            "annees": 15,
+            "objectif": 8000000
+          }
+        },
+        {
+          "type": "piege",
+          "titre": "Êtes-vous prêt à investir ? La liste de contrôle",
+          "contenu": "Si l’une de ces cases n’est pas cochée, la priorité n’est pas encore la bourse. Ce n’est pas un échec : c’est l’ordre qui protège votre futur portefeuille.",
+          "points": [
+            { "titre": "Mon budget dégage un reste positif depuis trois mois", "verifier": "les trois derniers relevés mensuels." },
+            { "titre": "Ma réserve de précaution est constituée", "verifier": "qu’elle couvre au moins 3 mois de dépenses essentielles, sur un support séparé." },
+            { "titre": "Je n’ai plus de dette chère", "verifier": "le TEG de chaque crédit en cours." },
+            { "titre": "Je n’aurai pas besoin de cet argent avant cinq ans", "verifier": "les projets prévus d’ici là et leur financement." },
+            { "titre": "J’accepte de voir mon placement baisser fortement sans vendre", "detail": "Le BRVM Composite a perdu 61,85 % entre avril 2016 et octobre 2020 avant de repasser son plus-haut en août 2025." },
+            { "titre": "Je sais passer par une SGI agréée", "detail": "Le cours « Sécurité financière et arnaques » explique comment vérifier un intermédiaire." }
+          ]
+        },
+        {
+          "type": "retenir",
+          "titre": "L’essentiel à retenir",
+          "contenu": "De l’épargne à l’investissement, sans brûler les étapes.",
+          "points": [
+            { "titre": "Un objectif = montant, date, raison", "detail": "Il donne le versement mensuel à prévoir." },
+            { "titre": "L’horizon choisit le support", "detail": "Moins de 2 ans : sans risque ; plus de 5 ans : actions possibles." },
+            { "titre": "Une année de bourse peut être très mauvaise", "detail": "−29,1 % pour le Composite en 2018." },
+            { "titre": "Régularité et durée", "detail": "Démarrer tôt compte plus que démarrer fort." },
+            { "titre": "La liste de contrôle avant le premier ordre", "detail": "Budget, réserve, dettes, horizon, tolérance à la baisse, SGI agréée." }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Vous visez 900 000 FCFA dans 18 mois. Combien épargner par mois, sans rendement ?",
+          "options": ["50 000 FCFA", "18 000 FCFA", "90 000 FCFA", "75 000 FCFA"],
+          "correct": 0,
+          "explication": "900 000 ÷ 18 = 50 000 FCFA par mois.",
+          "notion": "Objectif chiffré"
+        },
+        {
+          "question": "Pour un apport dont vous aurez besoin dans 12 mois, quel support est le plus adapté ?",
+          "options": ["Des actions BRVM", "Un dépôt à terme ou un livret", "Une tontine à 24 tours", "Un prêt à un proche"],
+          "correct": 1,
+          "explication": "À moins de 2 ans, l’argent ne doit pas dépendre de la bourse : une année peut finir à −29,1 %, comme le Composite en 2018.",
+          "notion": "Horizon et support"
+        },
+        {
+          "question": "D’après le graphique, quelle a été la pire année civile du BRVM Composite entre 2008 et 2025 ?",
+          "options": ["2009", "2017", "2018", "2020"],
+          "correct": 2,
+          "explication": "2018 : −29,1 %. 2009 suit avec −25,9 %.",
+          "notion": "Variations annuelles"
+        },
+        {
+          "question": "Dans la pyramide de l’épargnant, quel étage vient juste avant l’investissement de long terme ?",
+          "options": ["Un crédit pour démarrer", "Le choix d’une action", "Les projets financés", "Une ligne de solidarité"],
+          "correct": 2,
+          "explication": "Budget positif, réserve, dettes chères soldées, projets financés, puis investissement de long terme.",
+          "notion": "Pyramide de l’épargnant"
+        },
+        {
+          "question": "Le Composite a perdu 61,85 % entre 2016 et 2020. Que doit en tirer un futur investisseur ?",
+          "options": ["La BRVM ne remonte jamais", "N’y placer que l’argent qui peut attendre", "Il faut vendre à chaque baisse", "Il faut emprunter pour racheter"],
+          "correct": 1,
+          "explication": "L’indice n’a retrouvé son plus-haut qu’en août 2025 : seul un argent qui peut attendre traverse une telle baisse sans être vendu à perte.",
+          "notion": "Tolérance à la baisse"
+        },
+        {
+          "question": "Quel critère n’appartient PAS à la liste de contrôle avant le premier ordre ?",
+          "options": ["Réserve de précaution constituée", "Plus de dette chère", "Un cours d’action sous 1 000 FCFA", "Horizon d’au moins cinq ans"],
+          "correct": 2,
+          "explication": "Le prix unitaire d’une action ne dit rien de sa qualité ni de votre préparation.",
+          "notion": "Prêt à investir"
+        }
+      ],
+      "qcm": {
+        "question": "Vous visez 900 000 FCFA dans 18 mois. Combien épargner par mois, sans rendement ?",
+        "options": ["50 000 FCFA", "18 000 FCFA", "90 000 FCFA", "75 000 FCFA"],
+        "correct": 0,
+        "explication": "900 000 ÷ 18 = 50 000 FCFA par mois."
+      },
+      "liens": [
+        { "label": "Simulateur « Et si vous aviez investi ? »", "href": "/simulateur" },
+        { "label": "Comparer les frais des SGI", "href": "/comparateur-sgi" },
+        { "label": "Investir à la BRVM quand on débute", "href": "/debutant" }
+      ]
+    }
+  ],
+  "glossaire": [
+    { "terme": "Budget", "definition": "Plan qui fixe à l’avance la destination de chaque franc du revenu : besoins, envies, dettes, épargne." },
+    { "terme": "Règle 50/30/20", "definition": "Repère de répartition du revenu net : 50 % besoins, 30 % envies, au moins 20 % épargne et remboursements anticipés." },
+    { "terme": "Épargne de précaution", "definition": "Réserve de 3 à 6 mois de dépenses essentielles (6 à 12 si le revenu est irrégulier), disponible et sans risque de perte." },
+    { "terme": "Inflation", "definition": "Hausse moyenne des prix ; elle réduit le pouvoir d’achat de l’argent non rémunéré. Objectif de la BCEAO : entre 1 % et 3 %." },
+    { "terme": "Dépôt à terme (DAT)", "definition": "Somme bloquée jusqu’à une échéance contre un taux fixé à l’ouverture ; un retrait anticipé est pénalisé." },
+    { "terme": "Taux d’usure", "definition": "Taux maximal autorisé pour un crédit dans l’UMOA : 14 % pour les banques et 24 % pour la microfinance depuis le 1er juin 2026." },
+    { "terme": "TEG", "definition": "Taux effectif global : coût total d’un crédit, frais de dossier et d’assurance compris, exprimé en taux annuel." },
+    { "terme": "Méthode avalanche", "definition": "Rembourser en priorité la dette au taux le plus élevé ; c’est la méthode qui coûte le moins d’intérêts." },
+    { "terme": "Horizon de placement", "definition": "Durée pendant laquelle l’argent peut rester placé sans être nécessaire ; il détermine le risque acceptable." }
+  ]
+}
