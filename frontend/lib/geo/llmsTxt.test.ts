@@ -43,13 +43,22 @@ describe('construireLlmsTxt', () => {
     expect(txt).toMatch(/^- \[Formation BRVM gratuite : leçon 0, [^\]]+\]\(https:\/\/www\.westbourse\.com\/formations\/academy\/lecon-0\): cours vidéo gratuit/m);
   });
 
-  it('liste les trois leçons gratuites PUBLIQUES, pas celle qui exige un compte', () => {
+  it('liste les leçons et les cours gratuits PUBLICS, pas la leçon qui exige un compte', () => {
     const section = txt.slice(txt.indexOf('## Formation gratuite'), txt.indexOf('## Données et méthode'));
     expect(section).toContain('https://www.westbourse.com/formations/academy/lecon-0)');
     expect(section).toContain('https://www.westbourse.com/formations/academy/academy-niveau-1-initiation)');
     expect(section).toContain('https://www.westbourse.com/formations/academy/simulateur-sgi)');
     expect(section).not.toContain('academy-niveau-2-fondamental');
-    expect(section.match(/^- \[/gm)).toHaveLength(3);
+    // Les trois cours « fondations », offerts en entier sans compte (coursGratuits.ts).
+    for (const slug of [
+      'epargne-et-budget-les-fondations-avant-d-investir',
+      'psychologie-de-l-investisseur',
+      'securite-financiere-et-arnaques',
+    ]) {
+      expect(section).toContain(`https://www.westbourse.com/formations/academy/${slug})`);
+    }
+    expect(section.match(/^- \[Cours gratuit — /gm)).toHaveLength(3);
+    expect(section.match(/^- \[/gm)).toHaveLength(6);
   });
 
   it('date la génération', () => {

@@ -10,6 +10,7 @@
  * donnée reçue ; les phrases ne décrivent que ce que le site fait réellement.
  */
 import { parcoursGratuit } from '@/lib/academy/parcoursGratuit';
+import { coursGratuitsPublics } from '@/lib/academy/coursGratuits';
 
 /** Libellé et note de chaque leçon gratuite PUBLIQUE dans /llms.txt (angle propre à chacune). */
 const NOTES_GRATUITES: Record<string, { titre: (t: string) => string; note: string }> = {
@@ -76,6 +77,10 @@ export function construireLlmsTxt(d: DonneesLlms): string {
     const n = NOTES_GRATUITES[e.cle];
     if (!e.canonique || !n) continue;
     out.push(lien(n.titre(e.titre), `${s}${e.canonique}`, n.note));
+  }
+  // Cours offerts en entier, sans compte (lib/academy/coursGratuits.ts).
+  for (const c of coursGratuitsPublics()) {
+    out.push(lien(`Cours gratuit — ${c.titre}`, `${s}/formations/academy/${c.slug}`, c.resume));
   }
   out.push('');
 

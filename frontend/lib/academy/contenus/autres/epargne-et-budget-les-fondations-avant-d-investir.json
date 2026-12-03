@@ -136,6 +136,20 @@
           ]
         },
         {
+          "type": "cas",
+          "titre": "Cas documenté : gagner au loto ne remplace pas un budget",
+          "contenu": "Trois économistes, Scott Hankins, Mark Hoekstra et Paige Marta Skiba, ont croisé les gagnants d’un jeu de loterie de Floride, le Fantasy 5, avec les registres de faillite personnelle. Leur étude, publiée en 2011, couvre les gains d’avril 1993 à novembre 2002.\nLes gros gagnants, qui ont touché de 50 000 à 150 000 dollars, font moins souvent faillite que les petits gagnants pendant les deux années qui suivent le gain. L’écart s’inverse ensuite : de la troisième à la cinquième année, ils font davantage faillite. Selon les auteurs, le gain repousse la faillite, il ne l’empêche pas.\nLa leçon pour votre budget : ce qui protège n’est pas le montant qui entre, mais la façon dont il est réparti. Une prime, un héritage ou un gain imprévu suit la même règle qu’un salaire : d’abord la réserve et les dettes chères, ensuite seulement les envies.",
+          "stats": [
+            { "label": "Population étudiée", "valeur": "Floride, 1993-2002", "detail": "Gagnants du Fantasy 5 croisés avec les registres de faillite" },
+            { "label": "Gros gains", "valeur": "50 000 à 150 000 $", "detail": "Comparés aux petits gains du même jeu" },
+            { "label": "Années 1 et 2", "valeur": "Moins de faillites", "detail": "Le gain amortit les difficultés" },
+            { "label": "Années 3 à 5", "valeur": "Plus de faillites", "detail": "Le gain repousse la faillite, il ne l’empêche pas" }
+          ],
+          "encadres": [
+            { "ton": "info", "titre": "Sources", "texte": "Hankins, Hoekstra et Skiba, « The Ticket to Easy Street? The Financial Consequences of Winning the Lottery », Review of Economics and Statistics, vol. 93, n° 3, 2011, p. 961-969." }
+          ]
+        },
+        {
           "type": "retenir",
           "titre": "L’essentiel à retenir",
           "contenu": "Cinq principes pour un budget qui tient.",
@@ -190,6 +204,13 @@
           "correct": 2,
           "explication": "500 × 365 = 182 500 FCFA : une fuite invisible au jour le jour, mais lourde sur l’année.",
           "notion": "Petites dépenses"
+        },
+        {
+          "question": "Dans l’étude des gagnants du loto de Floride (2011), que deviennent les gros gagnants de 50 000 à 150 000 dollars ?",
+          "options": ["Ils ne font presque jamais faillite : leur gain les met à l’abri pendant de longues années", "Ils font moins souvent faillite au début, puis davantage de la 3e à la 5e année", "Ils font faillite dès la première année", "L’étude ne trouve aucune différence avec les petits gagnants"],
+          "correct": 1,
+          "explication": "Le gain repousse la faillite, il ne l’empêche pas : sans budget, un revenu supplémentaire finit par être absorbé.",
+          "notion": "Revenu et budget"
         }
       ],
       "qcm": {
@@ -261,6 +282,19 @@
             ],
             "note": "Avant d’ouvrir un livret ou un DAT, demandez par écrit le taux, les frais de tenue et les conditions de retrait. Baisse du Composite : base WESTBOURSE, plus-haut 320,30 (22/04/2016), plus-bas 122,19 (26/10/2020)."
           }
+        },
+        {
+          "type": "cas",
+          "titre": "Cas documenté : Côte d’Ivoire 2011, dix semaines sans banque",
+          "contenu": "Pendant la crise postélectorale de 2011, les agences ivoiriennes de la BCEAO ferment fin janvier. Le 14 février, Citibank et la BICICI suspendent leurs opérations ; dans la même semaine, la SGBCI, Standard Chartered, la BIAO-CI et d’autres banques ferment des agences. Le FMI décrit un quasi-arrêt de l’activité économique : les banques fermées représentaient environ 80 % des actifs du système bancaire.\nLes banques rouvrent à partir du 26 avril. Le 28 avril, des milliers de personnes font la queue pour retirer leur argent, et des salaires publics accusent deux mois de retard.\nPendant ces dix semaines, une épargne rangée sur un compte n’était plus disponible au sens de ce cours. La leçon n’est pas de fuir les banques, qui ont rouvert, mais de ne pas faire dépendre toute sa réserve d’un seul établissement : la répartir entre deux établissements ou canaux, et conserver à part les justificatifs de ses comptes.",
+          "stats": [
+            { "label": "Agences de la BCEAO", "valeur": "Fermées fin janvier", "detail": "Fermeture officielle du 26 janvier au 27 avril 2011" },
+            { "label": "Banques fermées", "valeur": "≈ 80 % des actifs", "detail": "Du système bancaire ivoirien, selon le FMI" },
+            { "label": "Réouverture", "valeur": "À partir du 26 avril", "detail": "Après environ dix semaines" }
+          ],
+          "encadres": [
+            { "ton": "info", "titre": "Sources", "texte": "FMI, rapport pays n° 11/194 (2011) ; Bank of Africa Côte d’Ivoire, rapport annuel 2011 (publié sur brvm.org) ; Nations unies, reportage vidéo du 28 avril 2011." }
+          ]
         },
         {
           "type": "importance",
@@ -372,6 +406,13 @@
           "correct": 2,
           "explication": "Une réserve entamée redevient la priorité d’épargne jusqu’à retrouver son niveau.",
           "notion": "Reconstitution"
+        },
+        {
+          "question": "En 2011, pendant la crise postélectorale en Côte d’Ivoire, combien de temps la plupart des banques sont-elles restées fermées ?",
+          "options": ["Deux jours", "Un an entier, jusqu’en février 2012", "Environ dix semaines, de mi-février à fin avril", "Elles n’ont jamais fermé : seule la BCEAO a suspendu ses guichets ivoiriens pendant la crise"],
+          "correct": 2,
+          "explication": "De la mi-février au 26 avril 2011 : une réserve « disponible » peut devenir inaccessible si elle dépend d’un seul établissement.",
+          "notion": "Disponibilité de la réserve"
         }
       ],
       "qcm": {
@@ -481,6 +522,19 @@
           ]
         },
         {
+          "type": "cas",
+          "titre": "Cas documenté : Andhra Pradesh 2010, la spirale des crédits multiples",
+          "contenu": "Dans l’État indien de l’Andhra Pradesh, le microcrédit s’était développé très vite à la fin des années 2000. Beaucoup de ménages empruntaient à plusieurs organismes à la fois, souvent pour rembourser un prêt avec un autre. Selon une enquête citée par la Banque mondiale, 83 % des ménages interrogés avaient des prêts auprès de plus d’une source, et certains en remboursaient jusqu’à quatre en même temps.\nEn octobre 2010, sur fond de surendettement, de méthodes de recouvrement agressives et de suicides d’emprunteurs, l’État a pris une ordonnance encadrant strictement l’activité. Les remboursements se sont effondrés, et le secteur a mis des années à s’en remettre.\nLa leçon vaut partout : un crédit pris pour en rembourser un autre ne règle rien, il déplace la dette et y ajoute des intérêts. Avant tout nouvel emprunt, faites la liste complète de ce que vous devez déjà ; si une mensualité sert à en payer une autre, il est temps de s’arrêter.",
+          "stats": [
+            { "label": "Ménages à crédits multiples", "valeur": "83 %", "detail": "Des ménages enquêtés empruntaient à plus d’une source" },
+            { "label": "Jusqu’à", "valeur": "4 prêts", "detail": "Remboursés en même temps par certains ménages" },
+            { "label": "Ordonnance de l’État", "valeur": "Octobre 2010", "detail": "Après une vague de surendettement" }
+          ],
+          "encadres": [
+            { "ton": "info", "titre": "Sources", "texte": "Banque mondiale, note d’analyse sur la crise de la microfinance en Andhra Pradesh (2011)." }
+          ]
+        },
+        {
           "type": "retenir",
           "titre": "L’essentiel à retenir",
           "contenu": "La dette se pilote avant le portefeuille.",
@@ -535,6 +589,13 @@
           "correct": 2,
           "explication": "La cérémonie est passée bien avant la dernière mensualité : la dette reste, sans rien produire.",
           "notion": "Bonne et mauvaise dette"
+        },
+        {
+          "question": "Dans la crise du microcrédit d’Andhra Pradesh (2010), quelle pratique a nourri le surendettement ?",
+          "options": ["Épargner avant d’emprunter", "Des taux inférieurs à l’inflation, qui rendaient chaque crédit gratuit et sans aucun risque", "Rembourser ses dettes par anticipation", "Emprunter à plusieurs organismes, souvent pour rembourser un prêt avec un autre"],
+          "correct": 3,
+          "explication": "83 % des ménages enquêtés empruntaient à plus d’une source : un crédit qui en rembourse un autre déplace la dette sans la réduire.",
+          "notion": "Surendettement"
         }
       ],
       "qcm": {
@@ -591,6 +652,22 @@
               ["Plus de 5 ans", "Retraite, études des enfants, patrimoine", "Actions BRVM et OPCVM actions, en complément des supports ci-dessus", "Réel : des baisses de 30 % ou plus sont possibles"]
             ],
             "note": "Les obligations et les OPCVM sont traités dans le niveau 2 de l’Academy. Un emprunteur obligataire peut aussi faire défaut : sûr ne veut pas dire garanti."
+          }
+        },
+        {
+          "type": "cas",
+          "reel": true,
+          "titre": "L’horizon change la donne sans rien garantir : le BRVM Composite de 2007 à 2025",
+          "contenu": "Prenons les clôtures de fin d’année du BRVM Composite, de 2007 à 2025, et toutes les périodes possibles d’une durée donnée. Sur un an, l’indice a monté 10 fois sur 18 : près d’une chance sur deux de perdre, avec des résultats allant de −29,1 % à +39,3 %. Sur cinq ans, la pire période (fin 2015 à fin 2020) a perdu 52,2 % et la meilleure (fin 2020 à fin 2025) a gagné 137,8 %. Sur dix ans, l’éventail se resserre nettement : de −8,6 % (fin 2010 à fin 2020) à +45,7 % (fin 2011 à fin 2021), et 6 périodes sur 9 finissent en hausse.\nDeux lectures en découlent. Plus l’horizon est long, plus l’éventail des résultats se resserre : l’argent des projets proches n’a rien à faire en bourse. Mais même dix ans n’ont pas toujours suffi : un horizon long réduit le risque, il ne le supprime pas. Ces chiffres ne comptent pas les dividendes, qui s’ajoutent chaque année au rendement de l’actionnaire.",
+          "tableau": {
+            "colonnes": ["Durée de détention", "Périodes étudiées", "Périodes en hausse", "Pire période", "Meilleure période"],
+            "lignes": [
+              ["1 an", "18", "10", "−29,1 % (2017-2018)", "+39,3 % (2012-2013)"],
+              ["3 ans", "16", "10", "−45,5 % (2016-2019)", "+85,8 % (2011-2014)"],
+              ["5 ans", "14", "8", "−52,2 % (2015-2020)", "+137,8 % (2020-2025)"],
+              ["10 ans", "9", "6", "−8,6 % (2010-2020)", "+45,7 % (2011-2021)"]
+            ],
+            "note": "Source : base WESTBOURSE, clôtures de fin d’année du BRVM Composite (2007-2025), indice de prix hors dividendes. Une période va d’une fin d’année à une autre. Dix-neuf clôtures annuelles ne donnent que neuf périodes de dix ans : l’échantillon reste court."
           }
         },
         {
@@ -688,6 +765,13 @@
           "correct": 2,
           "explication": "Le prix unitaire d’une action ne dit rien de sa qualité ni de votre préparation.",
           "notion": "Prêt à investir"
+        },
+        {
+          "question": "Sur le BRVM Composite de 2007 à 2025, combien de périodes de dix ans (de fin d’année à fin d’année) ont fini en hausse ?",
+          "options": ["Toutes : sur dix ans, l’indice a toujours fini en hausse, sans aucune exception", "3 sur 9", "6 sur 9", "Aucune"],
+          "correct": 2,
+          "explication": "6 périodes sur 9, la pire à −8,6 % (fin 2010 à fin 2020), hors dividendes : un horizon long réduit le risque sans le supprimer.",
+          "notion": "Horizon de placement"
         }
       ],
       "qcm": {

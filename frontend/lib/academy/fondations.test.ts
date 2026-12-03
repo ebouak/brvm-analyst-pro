@@ -11,8 +11,8 @@ import {
 } from './simulateurs';
 
 /**
- * Trois cours « fondations » pour débutants (2026-12-03), source de la
- * migration 0282. Chaque chiffre écrit dans un texte est recalculé ici : si
+ * Trois cours « fondations » pour débutants (2026-12-03), source des
+ * migrations 0292 (création) puis 0293 (cas documentés). Chaque chiffre écrit dans un texte est recalculé ici : si
  * une donnée change, le test échoue avant le lecteur.
  */
 const SLUGS = [
@@ -32,7 +32,7 @@ const brut = (slug: string): unknown => JSON.parse(readFileSync(join(dossier, `$
 const lire = (slug: Slug): CourseContent => courseContentSchema.parse(brut(slug));
 const texte = (slug: Slug) => JSON.stringify(lire(slug));
 const colonnes = JSON.parse(readFileSync(join(dossier, 'colonnes.json'), 'utf8')) as Record<string, { resume: string }>;
-const sql = readFileSync(join(__dirname, '../../../supabase/migrations/0292_academy_cours_fondations.sql'), 'utf8');
+const sql = readFileSync(join(__dirname, '../../../supabase/migrations/0293_academy_fondations_cas_documentes.sql'), 'utf8');
 const cagr = (a: number, b: number, ans: number) => (Math.pow(b / a, 1 / ans) - 1) * 100;
 
 describe('schéma et structure', () => {
@@ -258,7 +258,7 @@ describe('simulateurs ajoutés', () => {
   });
 });
 
-describe('migration 0282 synchronisée avec les JSON', () => {
+describe('migration 0293 (la plus récente) synchronisée avec les JSON', () => {
   it('contient chaque cours tel quel, avec son résumé et son nombre de leçons', () => {
     const blocs = [...sql.matchAll(/\$wb\$(\{"titre".*?\})\$wb\$/g)].map((m) => JSON.parse(m[1]!) as unknown);
     expect(blocs).toHaveLength(SLUGS.length);
@@ -271,5 +271,121 @@ describe('migration 0282 synchronisée avec les JSON', () => {
   });
   it('ne touche jamais à la progression', () => {
     expect(sql).not.toMatch(/(update|from|into|truncate|delete)\s+(public\.)?academy_progress/i);
+  });
+});
+
+/**
+ * BRVM Composite à la première séance de chaque mois, d'avril 2016 à août 2025
+ * (base WESTBOURSE, table stress_indices_history, code BRVMC), relevé le
+ * 2026-12-03 : la source du cas « Investir chaque mois depuis le sommet de 2016 ».
+ */
+const BRVMC_MENSUEL = [
+  315.03, 318.68, 307.74, 304.68, 290.11, 290.76, 280.95, 272.78, 277.4, 285.18, 277.21, 290.44,
+  284.82, 274.01, 266.38, 255.78, 251.93, 239.98, 234.77, 231.04, 223.47, 238.19, 229.36, 233.84,
+  242.54, 236.57, 217.72, 219.51, 212.03, 204.52, 193.01, 177.5, 165.04, 171.73, 165.42, 178.72,
+  172.57, 176.85, 161.1, 157.98, 157.15, 150.52, 141.91, 141.87, 141.71, 159.24, 151.5, 148.61,
+  134.27, 136.84, 135.03, 135.81, 126.9, 130.05, 125.24, 129.82, 131.63, 141.57, 134.94, 140.42,
+  141.24, 150.78, 155.87, 159.28, 168.1, 176.12, 184.88, 194.93, 197.27, 202.08, 204.51, 218.79,
+  218.81, 220.25, 209.45, 206.09, 209.3, 204.76, 203.11, 201.89, 192.41, 206.34, 200.75, 206.09,
+  200.04, 198.02, 195.04, 199.99, 207.91, 210.89, 209.92, 208.02, 209.92, 214.15, 207.4, 212.54,
+  215.6, 220.67, 225.2, 229.08, 238, 255.79, 263.73, 271.09, 273.36, 276.02, 277.24, 292.75,
+  288.02, 287.07, 302.8, 308.45, 313.1,
+];
+const fr = (n: number, d = 0) =>
+  n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u202f|\u00a0/g, ' ');
+const section = (slug: Slug, titre: RegExp) => {
+  for (const l of lire(slug).lessons) for (const s of l.sections) if (titre.test(s.titre)) return s;
+  throw new Error(`section introuvable : ${titre}`);
+};
+
+describe('cas documentés', () => {
+  it('chaque leçon porte un cas sourcé', () => {
+    for (const slug of SLUGS) {
+      for (const l of lire(slug).lessons) {
+        const cas = l.sections.filter(
+          (s) =>
+            s.type === 'cas' &&
+            (s.encadres.some((e) => e.titre === 'Sources') ||
+              (s.reel && [s.tableau?.note ?? '', ...s.graphiques.map((g) => g.note)].some((n) => /base WESTBOURSE/.test(n)))),
+        );
+        expect(cas.length, `${slug} · ${l.titre}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('MMM : 30 % par mois font 2 229,8 % par an', () => {
+    const s = section('securite-financiere-et-arnaques', /ICC Services au Bénin/);
+    const an = (Math.pow(1.3, 12) - 1) * 100;
+    expect(fr(an, 1)).toBe('2 229,8');
+    expect(JSON.stringify(s)).toContain('2 229,8 % par an');
+  });
+
+  it('ICC Services : 8,3 Md rendus, « à peine plus d’un vingtième » des 155,6 à 161 Md collectés', () => {
+    for (const collecte of [155.6, 161]) {
+      expect(8.3 / collecte).toBeGreaterThan(1 / 20);
+      expect(8.3 / collecte).toBeLessThan(0.06);
+    }
+  });
+
+  it('Nasdaq : de 5 048,62 à 1 114,11, soit −77,9 %', () => {
+    expect(fr((1114.11 / 5048.62 - 1) * 100, 1)).toBe('-77,9');
+    expect(JSON.stringify(section('psychologie-de-l-investisseur', /Newton en 1720/))).toContain('−77,9 %');
+  });
+
+  it('horizons : le tableau se recalcule depuis les clôtures de fin d’année publiées', () => {
+    const graphe = lire('psychologie-de-l-investisseur')
+      .lessons.flatMap((l) => l.sections)
+      .flatMap((s) => s.graphiques)
+      .find((g) => /clôture de fin d’année \(2007-2025\)/.test(g.titre))!;
+    const fa = graphe.valeurs as number[];
+    expect(fa).toHaveLength(19);
+    const pct = (x: number) => `${x > 0 ? '+' : '−'}${fr(Math.abs(x), 1)} %`;
+    const lignes = [1, 3, 5, 10].map((h) => {
+      const fen = fa.slice(0, fa.length - h).map((v, i) => ({ debut: 2007 + i, fin: 2007 + i + h, p: (fa[i + h]! / v - 1) * 100 }));
+      const min = fen.reduce((a, b) => (b.p < a.p ? b : a));
+      const max = fen.reduce((a, b) => (b.p > a.p ? b : a));
+      return [
+        h === 1 ? '1 an' : `${h} ans`,
+        String(fen.length),
+        String(fen.filter((f) => f.p > 0).length),
+        `${pct(min.p)} (${min.debut}-${min.fin})`,
+        `${pct(max.p)} (${max.debut}-${max.fin})`,
+      ];
+    });
+    const s = section('epargne-et-budget-les-fondations-avant-d-investir', /L’horizon change la donne/);
+    expect(s.tableau!.lignes).toEqual(lignes);
+  });
+
+  it('investissement régulier depuis avril 2016 : chaque chiffre se recalcule', () => {
+    expect(BRVMC_MENSUEL).toHaveLength(113);
+    const fin = 320.91; // clôture du 26/08/2025
+    let parts = 0;
+    let pire = { ratio: Infinity, verse: 0, valeur: 0 };
+    const points: { verse: number; valeur: number }[] = [];
+    BRVMC_MENSUEL.forEach((v, i) => {
+      parts += 10_000 / v;
+      const verse = 10_000 * (i + 1);
+      const valeur = parts * v;
+      if (valeur / verse < pire.ratio) pire = { ratio: valeur / verse, verse, valeur: Math.round(valeur) };
+      // Première séance de décembre (indices 8, 20, …) puis août 2025.
+      if ((i - 8) % 12 === 0 || i === 112) points.push({ verse, valeur: Math.round(valeur) });
+    });
+    const verse = 1_130_000;
+    const dca = Math.round(parts * fin);
+    const unique = Math.round((verse / BRVMC_MENSUEL[0]!) * fin);
+    const s = section('psychologie-de-l-investisseur', /depuis le sommet de 2016/);
+    const t = JSON.stringify(s);
+    expect(t).toContain(`${fr(dca)} FCFA`);
+    expect(t).toContain(`+${fr((dca / verse - 1) * 100, 1)} %`);
+    expect(t).toContain(`${fr(unique)} FCFA`);
+    expect(t).toContain(`+${fr((unique / verse - 1) * 100, 1)} %`);
+    expect(t).toContain(`${fr(verse / parts, 2)} points`);
+    expect(dca).toBe(1_823_326);
+    expect(unique).toBe(1_151_091);
+    expect(pire).toMatchObject({ verse: 530_000, valeur: 338_286 });
+    expect(fr((pire.ratio - 1) * 100, 1)).toBe('-36,2');
+    const g = s.graphiques[0]!;
+    expect(g.series[0]!.valeurs).toEqual(points.map((p) => p.verse));
+    expect(g.series[1]!.valeurs).toEqual(points.map((p) => p.valeur));
   });
 });

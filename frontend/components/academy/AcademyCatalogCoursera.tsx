@@ -31,6 +31,7 @@ import {
 import { NIVEAUX, NIVEAU_LABEL } from '@/lib/academy/types';
 import { EMPTY_ACTIVITY_SNAPSHOT, evaluerMissions, type ResumeMissions } from '@/lib/academy/missions';
 import { LECONS_OFFERTES, lienOffre, offreDuCours } from '@/lib/academy/leconsOffertes';
+import { accesCoursGratuit, coursGratuitsPublics } from '@/lib/academy/coursGratuits';
 import { Lecon0Carte, SimulateurSgiCarte } from './Lecon0Carte';
 import MissionsPratiques from './MissionsPratiques';
 import QuizPlacement from './QuizPlacement';
@@ -667,6 +668,15 @@ export default function AcademyCatalogCoursera({
                       {o.niveau}, {o.acces === 'public' ? 'Leçon 1 offerte' : 'cas Sonatel (compte gratuit)'} →
                     </Link>
                   ))}
+                  {coursGratuitsPublics().map((c) => (
+                    <Link
+                      key={c.slug}
+                      href={`/formations/academy/${c.slug}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:underline"
+                    >
+                      Cours gratuit : {c.titre} →
+                    </Link>
+                  ))}
                 </div>
               </div>
             </aside>
@@ -925,6 +935,7 @@ function CourseraCourseCard({
 
   const capsules: { id: string; label: string; ton: 'up' | 'accent' | 'purple' | 'neutre' }[] = [
     ...(offre ? [{ id: 'offre', label: offre.badge, ton: 'up' as const }] : []),
+    ...(accesCoursGratuit(course.slug) ? [{ id: 'gratuit', label: 'Cours gratuit', ton: 'up' as const }] : []),
     ...(recommended ? [{ id: 'rec', label: 'Recommandé pour vous', ton: 'purple' as const }] : []),
     ...course.capsules,
   ].slice(0, 3);

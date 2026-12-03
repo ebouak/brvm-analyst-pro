@@ -72,6 +72,20 @@
           ]
         },
         {
+          "type": "cas",
+          "titre": "Cas documentés : ICC Services au Bénin, MMM au Nigeria",
+          "contenu": "Le schéma de Ponzi n’est pas une affaire lointaine. Au Bénin, ICC Services et d’autres structures non agréées collectaient l’épargne en promettant, selon la Banque mondiale, 160 % d’intérêts par an. Elles deviennent insolvables vers la fin juin 2010. Le FMI estime qu’elles avaient attiré environ 150 000 déposants, pour des sommes proches de 5 % du PIB béninois de 2010 ; les évaluations vont de 155,6 milliards FCFA (septembre 2010) à 161 milliards FCFA (Banque mondiale). Le 7 février 2019, la Cour de répression des infractions économiques et du terrorisme (CRIET) condamne les principaux dirigeants à dix ans de prison ferme, notamment pour escroquerie avec appel au public et exercice illégal d’activités bancaires.\nAu Nigeria, MMM promettait 30 % par mois. Le 30 août 2016, la SEC nigériane publie une alerte le qualifiant de schéma de Ponzi non enregistré, sans activité réelle. Le 13 décembre 2016, MMM gèle les comptes de ses participants, environ 3 millions selon la presse locale.\nDans les deux cas, l’argent n’a jamais financé une activité capable de verser de tels rendements : les premiers « gains » venaient des derniers arrivés.",
+          "stats": [
+            { "label": "ICC Services, promesse", "valeur": "160 % par an", "detail": "Selon la Banque mondiale" },
+            { "label": "Déposants au Bénin", "valeur": "≈ 150 000", "detail": "Pour près de 5 % du PIB de 2010 (FMI)" },
+            { "label": "MMM Nigeria, promesse", "valeur": "30 % par mois", "detail": "Soit 2 229,8 % par an, gains réinvestis" },
+            { "label": "MMM, gel des comptes", "valeur": "13/12/2016", "detail": "Trois mois et demi après l’alerte de la SEC" }
+          ],
+          "encadres": [
+            { "ton": "info", "titre": "Sources", "texte": "FMI, rapport pays n° 11/60 (mars 2011) ; Banque mondiale, « Benin Financial Sector Review: Stability for a Better Inclusion » (2019) ; Jeune Afrique, 7 février 2019 ; Securities and Exchange Commission du Nigeria, alerte publique du 30 août 2016 ; CNN, 14 décembre 2016." }
+          ]
+        },
+        {
           "type": "definition",
           "titre": "Faux courtiers, robots de trading et groupes « VIP »",
           "contenu": "Sur internet et les réseaux sociaux, les variantes modernes du Ponzi prennent l’apparence de la technologie et de l’expertise. Elles ont en commun de ne figurer sur aucune liste d’intermédiaires agréés par l’AMF-UMOA.\nUn courtier légitime ne vous démarche pas par WhatsApp ou Telegram pour vous proposer un placement, et ne vous demande jamais de verser de l’argent sur le portefeuille mobile money d’une personne.",
@@ -160,6 +174,13 @@
           "correct": 1,
           "explication": "Un placement qui a besoin de recruter pour payer ses participants ne repose pas sur une activité réelle.",
           "notion": "Recrutement"
+        },
+        {
+          "question": "Que promettait MMM à ses participants au Nigeria en 2016 ?",
+          "options": ["3 % par an", "Le remboursement intégral de la mise, garanti par la Banque centrale du Nigeria", "30 % par mois", "10 % par mois"],
+          "correct": 2,
+          "explication": "30 % par mois, soit 2 229,8 % par an gains réinvestis : la SEC nigériane l’a qualifié de schéma de Ponzi dès août 2016, avant le gel des comptes en décembre.",
+          "notion": "Schéma de Ponzi"
         }
       ],
       "qcm": {
@@ -227,6 +248,21 @@
             "taux_mensuel_pct": 4,
             "mois": 12
           }
+        },
+        {
+          "type": "cas",
+          "titre": "Cas documentés : ce que l’AMF-UMOA a dû démentir",
+          "contenu": "Le 23 août 2023, l’AMF-UMOA informe le public qu’une « décision d’agrément » circule sur les réseaux sociaux au nom d’une société dénommée African Business Center, présentée comme « société de placement financier collectif de valeur ». Le régulateur précise qu’il n’est pas l’auteur de ce document et que cette catégorie d’acteurs n’existe pas sur le marché financier régional. Un faux document officiel, avec un numéro et un en-tête, suffit à rassurer qui ne vérifie pas à la source.\nEn 2025, l’AMF-UMOA publie un appel à la vigilance contre la multiplication de messages, publicités et plateformes promettant des gains rapides, parfois présentés comme triplés ou davantage, grâce à l’intelligence artificielle ou à des robots de trading. Ces offres ne sont ni reconnues ni autorisées par le régulateur, et exposent à une perte totale.\nDans les deux cas, la vérification tient en une minute : chercher le nom exact sur la liste des intervenants agréés publiée par l’AMF-UMOA, rubrique « Intervenants » de amf-umoa.org. Un document reçu par message ne prouve rien ; seule la liste du régulateur fait foi.",
+          "points": [
+            { "titre": "Vérifier l’agrément", "detail": "De tout promoteur, produit financier ou plateforme, auprès de l’AMF-UMOA ou des autorités compétentes." },
+            { "titre": "Se méfier des gains rapides, garantis et élevés", "detail": "Surtout lorsqu’il est question de bénéfices multipliés." },
+            { "titre": "Lire les conditions", "detail": "Modalités d’adhésion, de paiement, et risques associés." },
+            { "titre": "Ne jamais donner ses informations bancaires ou personnelles", "detail": "À un interlocuteur ou un site non vérifié." },
+            { "titre": "Contacter l’AMF-UMOA en cas de doute", "detail": "Avant toute souscription." }
+          ],
+          "encadres": [
+            { "ton": "info", "titre": "Sources", "texte": "AMF-UMOA, « Communiqué sur la circulation de décision d’agrément irrégulière sur le marché financier », Abidjan, 23 août 2023 ; AMF-UMOA, communiqué « Appel à la vigilance », 2025, dont sont tirées les cinq précautions ci-dessus ; liste des intervenants agréés, amf-umoa.org." }
+          ]
         },
         {
           "type": "importance",
@@ -311,6 +347,13 @@
           "correct": 1,
           "explication": "4 % par mois font 60,1 % par an : un escroc peut usurper le nom d’une SGI réelle. Contactez-la par ses coordonnées officielles.",
           "notion": "Usurpation"
+        },
+        {
+          "question": "Le 23 août 2023, que dément l’AMF-UMOA au sujet d’African Business Center ?",
+          "options": ["Une fausse décision d’agrément, pour une catégorie d’acteurs qui n’existe pas", "Une hausse de ses propres frais", "Une fusion avec une SGI agréée d’Abidjan, annoncée par erreur dans la presse de la sous-région", "Le rachat d’une société cotée"],
+          "correct": 0,
+          "explication": "Le document était faux et la catégorie inventée : seule la liste des intervenants agréés publiée par l’AMF-UMOA fait foi.",
+          "notion": "Vérifier un agrément"
         }
       ],
       "qcm": {
@@ -367,6 +410,19 @@
             { "titre": "Relancer par écrit la direction de la SGI", "detail": "Sans réponse claire dans un délai raisonnable, adressez une réclamation formelle à sa direction." },
             { "titre": "Saisir l’AMF-UMOA", "detail": "Si la SGI ne répond pas ou si sa réponse ne vous satisfait pas, joignez le dossier complet et l’historique de vos démarches." },
             { "titre": "Consulter un avocat", "detail": "Quand le montant en jeu est important ou que le litige porte sur une faute grave, la voie judiciaire reste ouverte." }
+          ]
+        },
+        {
+          "type": "cas",
+          "titre": "Cas documentés : ce que récupèrent les victimes, et en combien de temps",
+          "contenu": "Récupérer l’argent d’une escroquerie est long et presque toujours partiel. Au Bénin, après l’effondrement d’ICC Services en 2010, la Banque mondiale relève que 68 000 déposants avaient reçu au total 8,3 milliards FCFA, à peine plus d’un vingtième des sommes collectées. En février 2019, près de neuf ans après les faits, la CRIET ordonne que les remboursements se poursuivent à partir des biens saisis et des fonds consignés.\nL’affaire Madoff montre le meilleur cas possible, et il n’est toujours pas clos. Bernard Madoff, arrêté le 11 décembre 2008, dirigeait une société de courtage enregistrée : un liquidateur désigné par la justice américaine, Irving Picard, a pu poursuivre ceux qui avaient retiré plus qu’ils n’avaient versé. Au 24 novembre 2026, près de dix-huit ans plus tard, il avait récupéré ou obtenu par accord environ 15,5 milliards de dollars, et chaque victime reconnue avait reçu au moins 72,8 % de sa créance. Ce taux exceptionnel n’existe que parce qu’un cadre légal et des actifs saisissables existaient.\nLa protection la plus efficace reste donc en amont : passer par un intermédiaire agréé, sous le contrôle de l’AMF-UMOA, plutôt que d’espérer une restitution après coup.",
+          "stats": [
+            { "label": "ICC Services (Bénin)", "valeur": "8,3 Md FCFA", "detail": "Rendus à 68 000 déposants, pour plus de 150 Md collectés" },
+            { "label": "Madoff : récupéré", "valeur": "≈ 15,5 Md $", "detail": "Au 24 novembre 2026, près de dix-huit ans après l’arrestation" },
+            { "label": "Madoff : par victime", "valeur": "Au moins 72,8 %", "detail": "De chaque créance reconnue, au 24 novembre 2026" }
+          ],
+          "encadres": [
+            { "ton": "info", "titre": "Sources", "texte": "Banque mondiale, « Benin Financial Sector Review » (2019) ; décision de la CRIET du 7 février 2019, rapportée par la presse béninoise ; SIPA Trustee Irving H. Picard, état des recouvrements au 24 novembre 2026, madofftrustee.com." }
           ]
         },
         {
@@ -451,6 +507,13 @@
           "correct": 1,
           "explication": "Une note de SGI apporte de l’information, mais la SGI peut être partie prenante d’une opération : croisez avec les publications de la société.",
           "notion": "Notes des SGI"
+        },
+        {
+          "question": "Après l’effondrement d’ICC Services, combien les 68 000 déposants remboursés avaient-ils reçu au total, selon la Banque mondiale ?",
+          "options": ["Rien du tout", "8,3 milliards FCFA, à peine plus d’un vingtième des sommes collectées", "La totalité de leurs dépôts et des intérêts promis, versée par l’État béninois dès la fin de l’année 2011", "50 milliards FCFA"],
+          "correct": 1,
+          "explication": "Environ 5 % des plus de 150 milliards collectés : hors du circuit agréé, la restitution dépend de ce que la justice parvient à saisir.",
+          "notion": "Recours des victimes"
         }
       ],
       "qcm": {
