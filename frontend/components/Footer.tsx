@@ -36,6 +36,7 @@ const RESSOURCES = [
   { href: '/analyses', label: 'Analyses hebdo' },
   { href: '/methodologie', label: 'Méthodologie' },
   { href: '/formations/academy', label: 'Academy' },
+  { href: '/formations/academy/lecon-0', label: 'Formation BRVM gratuite' },
   { href: '/fiscalite', label: 'Fiscalité UEMOA' },
   { href: '/classement', label: 'Classement papier' },
   { href: '/developers', label: 'API développeurs' },

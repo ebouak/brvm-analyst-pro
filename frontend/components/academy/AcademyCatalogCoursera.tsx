@@ -434,7 +434,7 @@ export default function AcademyCatalogCoursera({
                 href="/formations/academy/lecon-0"
                 className="rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ivory transition hover:border-accent/40"
               >
-                Vidéo Leçon 0
+                Leçon 0 gratuite (vidéo)
               </Link>
               <Link
                 href="/formations/academy/simulateur-sgi"
@@ -650,7 +650,7 @@ export default function AcademyCatalogCoursera({
                     href="/formations/academy/lecon-0"
                     className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:underline"
                   >
-                    Regarder la Leçon 0 →
+                    Formation BRVM gratuite : leçon 0 →
                   </Link>
                   <Link
                     href="/formations/academy/simulateur-sgi"
