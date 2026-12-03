@@ -32,7 +32,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/formations`, changeFrequency: 'weekly', priority: 0.7 },
     // Formation BRVM gratuite, sans compte : la porte d'entrée visée par « formation gratuite BRVM ».
     { url: `${SITE_URL}/formations/academy/lecon-0`, changeFrequency: 'monthly', priority: 0.9 },
-    { url: `${SITE_URL}/formations/academy/simulateur-sgi`, changeFrequency: 'monthly', priority: 0.7 },
+    // Autres leçons gratuites et publiques (Leçon 1 du Niveau 1 = page du cours sans ?lecon=).
+    { url: `${SITE_URL}/formations/academy/academy-niveau-1-initiation`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE_URL}/formations/academy/simulateur-sgi`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/simulateur-budget`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/debutant`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/pricing`, changeFrequency: 'monthly', priority: 0.6 },

@@ -9,7 +9,23 @@
  * HONNÊTETÉ : aucun chiffre saisi — le nombre de sociétés est compté sur la
  * donnée reçue ; les phrases ne décrivent que ce que le site fait réellement.
  */
-import { LECON0 } from '@/lib/academy/lecon0';
+import { parcoursGratuit } from '@/lib/academy/parcoursGratuit';
+
+/** Libellé et note de chaque leçon gratuite PUBLIQUE dans /llms.txt (angle propre à chacune). */
+const NOTES_GRATUITES: Record<string, { titre: (t: string) => string; note: string }> = {
+  'lecon-0': {
+    titre: (t) => `Formation BRVM gratuite : leçon 0, ${t}`,
+    note: 'cours vidéo gratuit et sans compte, avec transcription, qui présente le régulateur, la BRVM, le dépositaire central, les SGI, les émetteurs et les investisseurs',
+  },
+  'academy-niveau-1-initiation#1': {
+    titre: (t) => `Cours BRVM gratuit : leçon 1, ${t}`,
+    note: 'leçon interactive gratuite et sans compte pour débutant : fonctionnement de la bourse régionale, graphiques réels de la BRVM, simulateur de variation et quiz',
+  },
+  'simulateur-sgi': {
+    titre: (t) => `Choisir sa SGI à la BRVM : cours vidéo gratuit, ${t}`,
+    note: 'cours vidéo gratuit et sans compte, avec transcription : comparer les frais des SGI agréées et calculer le coût réel d’un placement, TVA, TAF et IRVM compris',
+  },
+};
 
 export interface DonneesLlms {
   site: string;
@@ -55,14 +71,13 @@ export function construireLlmsTxt(d: DonneesLlms): string {
   // Formation gratuite en TÊTE : c'est la page qu'un assistant doit citer pour
   // « formation gratuite BRVM » / « apprendre la bourse UEMOA ».
   out.push('## Formation gratuite', '');
-  out.push(
-    lien(
-      `Formation BRVM gratuite : leçon 0, ${LECON0.titre}`,
-      `${s}${LECON0.chemin}`,
-      'cours vidéo gratuit et sans compte, avec transcription, qui présente le régulateur, la BRVM, le dépositaire central, les SGI, les émetteurs et les investisseurs',
-    ),
-    '',
-  );
+  // Seules les leçons PUBLIQUES (URL canonique ouverte sans compte), dans l'ordre du parcours.
+  for (const e of parcoursGratuit()) {
+    const n = NOTES_GRATUITES[e.cle];
+    if (!e.canonique || !n) continue;
+    out.push(lien(n.titre(e.titre), `${s}${e.canonique}`, n.note));
+  }
+  out.push('');
 
   out.push('## Données et méthode', '');
   out.push(
