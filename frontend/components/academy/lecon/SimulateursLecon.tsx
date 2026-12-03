@@ -9,6 +9,9 @@ import {
   PARITE_EUR_FCFA,
   SaisieInvalide,
   calculerBanque,
+  calculerBudget,
+  calculerCoutCredit,
+  calculerRendementPromis,
   calculerChange,
   calculerCroissance,
   calculerDistribution,
@@ -1004,6 +1007,120 @@ function Chandelier({ sim }: { sim: Extract<Simulation, { type: 'chandelier' }> 
   );
 }
 
+// ── Cours « fondations » : budget, coût d'un crédit, promesse de rendement ──
+
+function Budget({ sim }: { sim: Extract<Simulation, { type: 'budget' }> }) {
+  const id = useId();
+  const c = useChamps({
+    rev: sim.revenu, bes: sim.besoins, env: sim.envies, remb: sim.remboursements,
+    deja: sim.deja_epargne, mois: sim.mois_precaution,
+  });
+  const calc = essayer(() => calculerBudget({
+    revenu: c.n.rev, besoins: c.n.bes, envies: c.n.env, remboursements: c.n.remb,
+    deja_epargne: c.n.deja, mois_precaution: c.n.mois,
+  }));
+  return (
+    <Cadre
+      titre="Votre budget du mois et votre épargne de précaution"
+      consigne={sim.consigne}
+      reinit={c.reinit}
+      hypotheses={[
+        'Les montants sont mensuels et nets : ce qui arrive réellement sur le compte, ce qui en sort réellement.',
+        'Les dépenses annuelles (rentrée scolaire, fêtes, assurance) se divisent par 12 et s’ajoutent aux besoins.',
+        'La règle 50/30/20 est un repère de départ, pas une norme : un loyer élevé ou des personnes à charge la déplacent.',
+        'Rien n’est enregistré : les chiffres saisis restent dans votre navigateur.',
+      ]}
+    >
+      <Grille>
+        <Champ id={`${id}-r`} label="Revenu net du mois" unite="FCFA" value={c.v.rev} onChange={c.set('rev')} />
+        <Champ id={`${id}-b`} label="Besoins essentiels" unite="FCFA" value={c.v.bes} onChange={c.set('bes')} aide="Logement, nourriture, transport, école, santé, factures." />
+        <Champ id={`${id}-e`} label="Envies" unite="FCFA" value={c.v.env} onChange={c.set('env')} aide="Sorties, achats de confort, abonnements, cadeaux." />
+        <Champ id={`${id}-d`} label="Remboursements de dettes" unite="FCFA" value={c.v.remb} onChange={c.set('remb')} />
+        <Champ id={`${id}-p`} label="Épargne de précaution déjà disponible" unite="FCFA" value={c.v.deja} onChange={c.set('deja')} />
+        <Champ id={`${id}-m`} label="Mois de dépenses visés" unite="mois" value={c.v.mois} onChange={c.set('mois')} entier />
+      </Grille>
+      <Resultat calc={calc}>
+        {calc.ok && (
+          <Synthese items={[
+            ['Reste pour épargner', fcfa(calc.r.epargneMensuelle)],
+            ['Besoins · envies · épargne', `${pct(calc.r.besoinsPct, 0)} · ${pct(calc.r.enviesPct, 0)} · ${pct(calc.r.epargnePct, 0)}`],
+            ['Épargne de précaution visée', fcfa(calc.r.objectifPrecaution)],
+            ['Délai pour la constituer', calc.r.moisPourAtteindre === null ? 'impossible sans épargne mensuelle' : calc.r.moisPourAtteindre === 0 ? 'déjà constituée' : `${nombre(calc.r.moisPourAtteindre)} mois`],
+          ]} />
+        )}
+      </Resultat>
+    </Cadre>
+  );
+}
+
+function CoutCredit({ sim }: { sim: Extract<Simulation, { type: 'cout_credit' }> }) {
+  const id = useId();
+  const c = useChamps({ cap: sim.capital, taux: sim.taux_annuel_pct, duree: sim.duree_mois, frais: sim.frais });
+  const calc = essayer(() => calculerCoutCredit({ capital: c.n.cap, taux_annuel_pct: c.n.taux, duree_mois: c.n.duree, frais: c.n.frais }));
+  return (
+    <Cadre
+      titre="Ce que coûte vraiment un crédit"
+      consigne={sim.consigne}
+      reinit={c.reinit}
+      hypotheses={[
+        'Crédit amortissable à mensualités constantes, taux fixe, sans remboursement anticipé.',
+        'Taux d’usure UMOA en vigueur depuis le 1er juin 2026 : 14 % par an pour les banques, 24 % pour la microfinance (décision du 29 décembre 2025).',
+        'Le taux d’usure se compare au taux effectif global (frais compris), que le prêteur doit indiquer.',
+      ]}
+    >
+      <Grille>
+        <Champ id={`${id}-c`} label="Montant emprunté" unite="FCFA" value={c.v.cap} onChange={c.set('cap')} />
+        <Champ id={`${id}-t`} label="Taux annuel" unite="%" value={c.v.taux} onChange={c.set('taux')} />
+        <Champ id={`${id}-d`} label="Durée" unite="mois" value={c.v.duree} onChange={c.set('duree')} entier />
+        <Champ id={`${id}-f`} label="Frais de dossier et d’assurance" unite="FCFA" value={c.v.frais} onChange={c.set('frais')} />
+      </Grille>
+      <Resultat calc={calc}>
+        {calc.ok && (
+          <Synthese items={[
+            ['Mensualité', fcfa(calc.r.mensualite)],
+            ['Total remboursé', fcfa(calc.r.totalRembourse)],
+            ['Coût du crédit', fcfa(calc.r.coutTotal)],
+            ['Coût rapporté à l’emprunt', pct(calc.r.coutPct)],
+          ]} />
+        )}
+      </Resultat>
+    </Cadre>
+  );
+}
+
+function RendementPromis({ sim }: { sim: Extract<Simulation, { type: 'rendement_promis' }> }) {
+  const id = useId();
+  const c = useChamps({ mont: sim.montant, taux: sim.taux_mensuel_pct, mois: sim.mois });
+  const calc = essayer(() => calculerRendementPromis({ montant: c.n.mont, taux_mensuel_pct: c.n.taux, mois: c.n.mois }));
+  return (
+    <Cadre
+      titre="Décoder une promesse de rendement mensuel"
+      consigne={sim.consigne}
+      reinit={c.reinit}
+      hypotheses={[
+        'Le calcul prend la promesse au mot : gains versés chaque mois et réinvestis.',
+        'Il ne dit rien de la réalité du placement : il montre seulement ce que la promesse obligerait à payer.',
+      ]}
+    >
+      <Grille>
+        <Champ id={`${id}-m`} label="Somme confiée" unite="FCFA" value={c.v.mont} onChange={c.set('mont')} />
+        <Champ id={`${id}-t`} label="Rendement promis" unite="% par mois" value={c.v.taux} onChange={c.set('taux')} />
+        <Champ id={`${id}-d`} label="Durée" unite="mois" value={c.v.mois} onChange={c.set('mois')} entier />
+      </Grille>
+      <Resultat calc={calc}>
+        {calc.ok && (
+          <Synthese items={[
+            ['Taux annuel réel de la promesse', pct(calc.r.tauxAnnuelPct)],
+            ['Taux annuel affiché « × 12 »', pct(calc.r.tauxAnnuelSimplePct, 0)],
+            ['Somme promise au terme', fcfa(calc.r.valeurPromise)],
+            ['Mise doublée tous les', calc.r.moisPourDoubler === null ? 'jamais' : `${nombre(calc.r.moisPourDoubler, 1)} mois`],
+          ]} />
+        )}
+      </Resultat>
+    </Cadre>
+  );
+}
+
 export default function SimulateurLecon({ sim }: { sim: SimulationSimple }) {
   switch (sim.type) {
     case 'frais_ordre': return <FraisOrdre sim={sim} />;
@@ -1024,5 +1141,8 @@ export default function SimulateurLecon({ sim }: { sim: SimulationSimple }) {
     case 'croissance': return <Croissance sim={sim} />;
     case 'endettement': return <Endettement sim={sim} />;
     case 'roe_moyen': return <RoeMoyen sim={sim} />;
+    case 'budget': return <Budget sim={sim} />;
+    case 'cout_credit': return <CoutCredit sim={sim} />;
+    case 'rendement_promis': return <RendementPromis sim={sim} />;
   }
 }

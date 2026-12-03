@@ -1,0 +1,550 @@
+{
+  "titre": "Psychologie de l’investisseur",
+  "niveau": "debutant",
+  "intro": "Le plus grand risque d’un investisseur se trouve rarement dans le marché ; il se trouve dans sa propre tête. Les mêmes émotions, la peur et la cupidité, et les mêmes raccourcis de pensée reviennent à chaque cycle et coûtent aux particuliers une part mesurable de leur rendement : 1,2 point par an sur dix ans dans l’étude annuelle de Morningstar publiée en 2025.\n\nCe cours s’appuie sur les travaux qui font référence (Kahneman et Tversky, Barber et Odean, Benjamin Graham) et les confronte à l’histoire réelle de la BRVM : la chute de 61,85 % du BRVM Composite entre 2016 et 2020, son retour au plus-haut en 2025, la secousse de novembre 2026. Trois leçons : les émotions, les biais cognitifs, puis la discipline qui permet de leur résister.",
+  "relatedLinks": [
+    { "label": "Épargne et budget — les fondations avant d’investir", "slug": "epargne-et-budget-les-fondations-avant-d-investir" },
+    { "label": "Sécurité financière et arnaques", "slug": "securite-financiere-et-arnaques" }
+  ],
+  "lessons": [
+    {
+      "titre": "Les émotions en bourse — peur et cupidité",
+      "categorie": "general",
+      "nouveaute": { "type": "nouveau", "depuis": "2026-12-03" },
+      "duree_min": 18,
+      "sous_titre": "Les deux émotions qui gouvernent la bourse",
+      "resume": "La peur fait vendre au plus bas, la cupidité fait acheter au plus haut : c’est exactement l’inverse de ce qui enrichit.\nCette leçon décrit le cycle des émotions, le retrace sur l’histoire réelle du BRVM Composite (−61,85 % de 2016 à 2020, plus de neuf ans pour retrouver le sommet), le met à l’échelle d’une semaine de novembre 2026 et chiffre ce que coûtent ces réactions au particulier.",
+      "avertissement": "Ceci n’est pas un conseil en investissement. Les performances passées ne préjugent pas des performances futures. Investir en actions comporte un risque de perte en capital.",
+      "sections": [
+        {
+          "type": "definition",
+          "titre": "Deux émotions, un même ressort",
+          "contenu": "La peur est la crainte de perdre ; la cupidité est la crainte de manquer un gain. Toutes deux poussent à agir vite, et dans le mauvais sens : vendre parce que tout baisse, acheter parce que tout monte.\nDaniel Kahneman (Système 1 / Système 2, 2011) distingue deux façons de penser : une rapide, intuitive, émotionnelle, et une lente, réfléchie, qui calcule. Face à un écran rouge ou à un voisin qui se vante de ses gains, c’est la première qui décide. Tout l’enjeu de ce cours est de redonner la parole à la seconde.\nBenjamin Graham (L’Investisseur intelligent, 1949) l’a résumé par une image : le marché est un associé d’humeur changeante, « Monsieur Marché », qui vous propose chaque jour un prix, tantôt euphorique, tantôt déprimé. Rien ne vous oblige à accepter son prix ; tout dépend de votre capacité à ne pas épouser son humeur.",
+          "tableau": {
+            "colonnes": ["Aspect", "La peur", "La cupidité"],
+            "lignes": [
+              ["Ce qu’elle dit", "« Sors avant de tout perdre »", "« Entre avant qu’il ne soit trop tard »"],
+              ["Quand elle domine", "Après une forte baisse, quand les nouvelles sont mauvaises", "Après une forte hausse, quand tout le monde gagne"],
+              ["Ce qu’elle fait faire", "Vendre au plus bas, rester hors du marché pendant la reprise", "Acheter au plus haut, concentrer, emprunter, négliger les frais"],
+              ["Ce qu’elle coûte", "Une baisse passagère devient une perte définitive", "Le prix payé dépasse ce que l’entreprise vaut"]
+            ],
+            "note": "Warren Buffett, dans sa lettre aux actionnaires de Berkshire Hathaway de 1986 : « soyez craintif quand les autres sont avides, et avide quand les autres sont craintifs »."
+          }
+        },
+        {
+          "type": "importance",
+          "titre": "Le cycle des émotions",
+          "contenu": "Les marchés alternent des phases de hausse et de baisse, et l’humeur des investisseurs les suit avec un temps de retard. Le schéma ci-dessous est un modèle pédagogique classique : chacun peut y reconnaître ses propres réactions. Le point le plus risqué pour acheter est l’euphorie ; le point le plus risqué pour vendre est la panique.",
+          "etapes_style": "frise",
+          "etapes": [
+            { "titre": "Optimisme", "detail": "Les cours montent, les premiers gains rassurent." },
+            { "titre": "Euphorie", "detail": "« Cette fois, c’est différent. » Le risque est au plus haut.", "cle": true },
+            { "titre": "Inquiétude", "detail": "Premières baisses, on se dit que c’est passager." },
+            { "titre": "Panique", "detail": "On vend pour « arrêter l’hémorragie ».", "cle": true },
+            { "titre": "Découragement", "detail": "« La bourse, plus jamais. »" },
+            { "titre": "Espoir", "detail": "La reprise commence, souvent sans ceux qui ont vendu." }
+          ]
+        },
+        {
+          "type": "cas",
+          "reel": true,
+          "titre": "Sur la BRVM : un cycle complet, de 2013 à 2025",
+          "contenu": "De fin 2012 à avril 2016, le BRVM Composite a presque doublé : l’euphorie gagnait. Il a atteint 320,30 points le 22 avril 2016, puis a reculé pendant quatre ans et demi jusqu’à 122,19 points le 26 octobre 2020 : −61,85 %.\nCelui qui avait acheté au sommet a dû attendre le 26 août 2025, plus de neuf ans, pour que l’indice repasse ce niveau. Celui qui a vendu en 2020, sous l’effet de la peur, a figé sa perte au point bas : le 3 décembre 2026, l’indice valait 485,62 points, près de quatre fois son plus-bas. Ni l’un ni l’autre n’était prévisible sur le moment ; ce que l’histoire montre, c’est le prix de la précipitation dans les deux sens.",
+          "stats": [
+            { "label": "Plus-haut du cycle", "valeur": "320,30", "detail": "22 avril 2016" },
+            { "label": "Plus-bas du cycle", "valeur": "122,19", "detail": "26 octobre 2020, soit −61,85 %" },
+            { "label": "Sommet repassé", "valeur": "26/08/2025", "detail": "Plus de neuf ans après" },
+            { "label": "Le 3 décembre 2026", "valeur": "485,62", "detail": "3,97 fois le plus-bas" }
+          ],
+          "graphiques": [
+            {
+              "type": "line",
+              "titre": "BRVM Composite : clôture de fin d’année (2007-2025)",
+              "labels": ["2007", "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"],
+              "valeurs": [199.45, 178.17, 132.05, 159.10, 138.88, 166.58, 232.02, 258.08, 303.93, 292.17, 243.06, 172.24, 159.24, 145.37, 202.28, 203.22, 214.15, 276.02, 345.75],
+              "unite": " pts",
+              "note": "Source : base WESTBOURSE, clôtures de fin d’année du BRVM Composite. Indice de prix, hors dividendes : le rendement total d’un actionnaire, dividendes compris, est plus élevé. Plus-haut et plus-bas du cycle relevés en séance (22/04/2016 et 26/10/2020).",
+              "reel": true
+            }
+          ]
+        },
+        {
+          "type": "cas",
+          "reel": true,
+          "titre": "La même émotion à l’échelle d’une semaine : novembre 2026",
+          "contenu": "Le 14 septembre 2026, le Composite touchait son plus-haut de l’année à 555,48 points. Le 27 novembre, il était revenu à 453,34 points, soit −18,4 % ; la seule semaine du 20 au 27 novembre avait coûté −8,0 %, avec une séance à −3,32 % le 23 novembre. Quatre séances plus tard, le 3 décembre, il était remonté de 7,1 %, à 485,62 points.\nQui a vendu le 27 novembre par peur a vendu au plus bas de l’épisode. Rien ne garantissait ce rebond ; ce qui est certain, c’est qu’une décision prise sous le coup d’une semaine rouge n’a pas été prise avec la tête. L’encadré ci-dessous affiche la situation du jour, lue en base.",
+          "donnees_reelles": { "vue": "indices", "codes": ["BRVMC", "BRVM30"] },
+          "encadres": [
+            {
+              "ton": "info",
+              "titre": "Mesurer l’humeur du marché plutôt que la subir",
+              "texte": "L’indice de nervosité WESTBOURSE résume chaque séance l’état du marché. Le consulter avant d’agir aide à reconnaître une journée de panique pour ce qu’elle est."
+            }
+          ]
+        },
+        {
+          "type": "importance",
+          "titre": "Ce que coûtent les émotions : l’écart de comportement",
+          "contenu": "Les fonds publient leur performance ; les épargnants, eux, obtiennent une performance différente, parce qu’ils entrent et sortent au mauvais moment. Morningstar mesure cet écart chaque année aux États-Unis. Dans son étude Mind the Gap 2025, sur les dix ans terminés fin 2024, l’argent investi dans les fonds a rapporté 7,0 % par an, quand les fonds eux-mêmes rapportaient 8,2 % : 1,2 point perdu chaque année, uniquement par le calendrier des achats et des ventes.\nSur 1 000 000 FCFA et dix ans, cela fait 1 967 151 FCFA au lieu de 2 199 240 FCFA : 232 089 FCFA laissés au marché par des réactions émotionnelles. Aucune étude équivalente n’existe à ce jour pour la BRVM ; le mécanisme, lui, est universel.",
+          "graphiques": [
+            {
+              "type": "bar",
+              "titre": "1 000 000 FCFA placés dix ans : rendement des fonds contre rendement des épargnants",
+              "labels": ["Fonds (8,2 % par an)", "Épargnants (7,0 % par an)"],
+              "valeurs": [2199240, 1967151],
+              "unite": " FCFA",
+              "note": "Application pédagogique des taux mesurés par Morningstar (Mind the Gap 2025, fonds américains, dix ans au 31/12/2024) à une somme en FCFA. Ce n’est pas une mesure faite sur la BRVM.",
+              "reel": false
+            }
+          ]
+        },
+        {
+          "type": "piege",
+          "titre": "Cinq réactions émotionnelles à reconnaître",
+          "contenu": "Les reconnaître au moment où elles surviennent, c’est déjà s’en protéger.",
+          "points": [
+            { "titre": "Vendre en pleine panique", "detail": "Une baisse ne devient une perte que lorsqu’on vend. Avant d’agir, demandez-vous : qu’est-ce qui a changé dans l’entreprise, et pas seulement dans son cours ?" },
+            { "titre": "Acheter parce que « tout le monde gagne »", "detail": "Quand un titre a déjà fortement monté et qu’il fait la une des groupes de discussion, le prix intègre souvent tout l’optimisme possible." },
+            { "titre": "Regarder les cours plusieurs fois par jour", "detail": "Plus on regarde, plus on voit de baisses, et plus la tentation d’agir grandit. Pour un investisseur de long terme, une revue mensuelle suffit.", "verifier": "combien de fois par semaine vous ouvrez l’application de votre SGI." },
+            { "titre": "Vouloir « se refaire » après une perte", "detail": "Augmenter les mises pour récupérer vite, c’est la logique du joueur, pas celle de l’investisseur." },
+            { "titre": "Agir sur une rumeur", "detail": "Un message « confidentiel » transféré sur WhatsApp n’est pas une information : les sociétés cotées publient leurs informations importantes officiellement, au même moment pour tous." }
+          ]
+        },
+        {
+          "type": "retenir",
+          "titre": "L’essentiel à retenir",
+          "contenu": "Reconnaître l’émotion, puis décider avec la tête.",
+          "points": [
+            { "titre": "Peur et cupidité poussent à l’inverse du bon sens", "detail": "Vendre au plus bas, acheter au plus haut." },
+            { "titre": "Le cycle 2016-2025 du Composite", "detail": "−61,85 % en quatre ans et demi, plus de neuf ans pour retrouver le sommet, puis près de quatre fois le plus-bas." },
+            { "titre": "Les secousses courtes aussi", "detail": "−18,4 % de septembre à fin novembre 2026, +7,1 % en quatre séances ensuite." },
+            { "titre": "Un coût mesurable", "detail": "1,2 point par an perdu par les épargnants dans l’étude Morningstar 2025." },
+            { "titre": "Monsieur Marché propose, vous disposez", "detail": "Son humeur du jour ne vous oblige à rien." }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Entre son plus-haut d’avril 2016 et son plus-bas d’octobre 2020, de combien le BRVM Composite a-t-il baissé ?",
+          "options": ["−18,4 %", "−29,1 %", "−61,85 %", "−8,0 %"],
+          "correct": 2,
+          "explication": "De 320,30 points (22/04/2016) à 122,19 points (26/10/2020) : 122,19 ÷ 320,30 − 1 = −61,85 %.",
+          "notion": "Cycle de marché"
+        },
+        {
+          "question": "Combien de temps a-t-il fallu au Composite pour repasser son plus-haut de 2016 ?",
+          "options": ["Six mois", "Deux ans", "Plus de neuf ans", "Il ne l’a jamais repassé"],
+          "correct": 2,
+          "explication": "Le plus-haut du 22 avril 2016 n’a été dépassé que le 26 août 2025.",
+          "notion": "Durée de reprise"
+        },
+        {
+          "question": "À quelle phase du cycle des émotions le risque d’acheter trop cher est-il le plus élevé ?",
+          "options": ["L’euphorie", "Le découragement", "La panique", "L’espoir"],
+          "correct": 0,
+          "explication": "Dans l’euphorie, les prix intègrent tout l’optimisme possible : c’est le moment où l’on paie le plus cher.",
+          "notion": "Cycle des émotions"
+        },
+        {
+          "question": "D’après Morningstar (Mind the Gap 2025), combien les épargnants ont-ils perdu par an, sur dix ans, par rapport aux fonds qu’ils détenaient ?",
+          "options": ["0,1 point", "1,2 point", "8,2 points", "5 points"],
+          "correct": 1,
+          "explication": "7,0 % par an pour l’argent investi contre 8,2 % pour les fonds : 1,2 point, dû au calendrier des achats et des ventes.",
+          "notion": "Écart de comportement"
+        },
+        {
+          "question": "Dans l’image de Benjamin Graham, que faire du prix proposé chaque jour par « Monsieur Marché » ?",
+          "options": ["L’accepter toujours", "Le refuser toujours", "Le saisir s’il sert vos objectifs", "Le copier sur le portefeuille de son voisin"],
+          "correct": 2,
+          "explication": "Monsieur Marché est d’humeur changeante : son prix est une proposition, à saisir seulement quand elle sert vos objectifs.",
+          "notion": "Monsieur Marché"
+        },
+        {
+          "question": "Le Composite perd 8 % en une semaine. Quelle question poser avant de vendre ?",
+          "options": ["Combien ai-je perdu depuis lundi ?", "Que disent les groupes WhatsApp ?", "Qu’est-ce qui a changé dans l’entreprise ?", "Quel est le cours à la minute ?"],
+          "correct": 2,
+          "explication": "Une baisse de cours n’est pas une information sur l’entreprise : seule une dégradation de ses perspectives justifie de revoir la décision.",
+          "notion": "Panique"
+        }
+      ],
+      "qcm": {
+        "question": "Entre son plus-haut d’avril 2016 et son plus-bas d’octobre 2020, de combien le BRVM Composite a-t-il baissé ?",
+        "options": ["−18,4 %", "−29,1 %", "−61,85 %", "−8,0 %"],
+        "correct": 2,
+        "explication": "De 320,30 points (22/04/2016) à 122,19 points (26/10/2020) : 122,19 ÷ 320,30 − 1 = −61,85 %."
+      },
+      "liens": [
+        { "label": "Indice de nervosité WESTBOURSE", "href": "/nervosite" },
+        { "label": "Simulateur « Et si vous aviez investi ? »", "href": "/simulateur" }
+      ]
+    },
+    {
+      "titre": "Les biais cognitifs de l’investisseur",
+      "categorie": "general",
+      "nouveaute": { "type": "nouveau", "depuis": "2026-12-03" },
+      "duree_min": 20,
+      "sous_titre": "Votre cerveau vous joue des tours",
+      "resume": "Un biais cognitif est un raccourci de pensée qui nous fait mal juger, toujours dans le même sens. Les connaître ne les supprime pas, mais permet de les repérer à temps.\nCette leçon présente onze biais documentés par la finance comportementale, chiffre les plus coûteux (aversion aux pertes, effet de disposition, excès de confiance) d’après les études de référence, et montre sur l’histoire réelle du BRVM Composite comment le biais de récence fausse le jugement : le même indice a rapporté 3,1 %, 1,3 % ou 18,9 % par an selon la période choisie.",
+      "avertissement": "Ceci n’est pas un conseil en investissement. Les performances passées ne préjugent pas des performances futures. Investir en actions comporte un risque de perte en capital.",
+      "sections": [
+        {
+          "type": "definition",
+          "titre": "Qu’est-ce qu’un biais cognitif ?",
+          "contenu": "Notre cerveau traite l’information avec des raccourcis qui nous font gagner du temps dans la vie courante. En bourse, ces raccourcis nous trompent de façon prévisible : c’est ce qu’on appelle des biais.\nDaniel Kahneman et Amos Tversky ont fondé ce champ d’étude avec la théorie des perspectives (1979), qui montre que nous ne raisonnons pas en gains et pertes absolus mais par rapport à un point de référence, et que les pertes nous pèsent beaucoup plus que les gains. Ces travaux ont valu à Kahneman le prix Nobel d’économie en 2002.\nUn biais ne se corrige pas par la volonté. Il se contourne par des règles décidées à froid, avant que l’émotion ne s’en mêle : c’est l’objet de la troisième leçon."
+        },
+        {
+          "type": "lexique",
+          "titre": "Onze biais à connaître",
+          "contenu": "Chacun de ces biais a sa parade. L’exemple est pédagogique ; la parade est une règle à appliquer avant d’agir.",
+          "tableau": {
+            "colonnes": ["Biais", "Ce qui se passe", "Exemple", "Parade"],
+            "lignes": [
+              ["Aversion aux pertes", "Une perte pèse environ deux fois plus qu’un gain de même montant.", "Refuser de vendre une action en perte « tant qu’elle n’est pas remontée ».", "Juger la position sur ce que vaut l’entreprise aujourd’hui, pas sur son prix d’achat."],
+              ["Effet de disposition", "On vend trop tôt ce qui gagne et on garde trop longtemps ce qui perd.", "Encaisser +15 % sur une banque solide, garder −40 % sur une société qui se dégrade.", "Écrire à l’achat ce qui ferait vendre, et s’y tenir."],
+              ["Excès de confiance", "On surestime ses connaissances et sa capacité à prévoir.", "Multiplier les allers-retours après quelques gains.", "Tenir un journal et compter les frais payés dans l’année."],
+              ["Ancrage", "Un premier chiffre sert de référence, même s’il n’a plus de sens.", "« Elle valait 30 000 FCFA l’an dernier, à 20 000 elle est bon marché. »", "Comparer le prix aux bénéfices et aux dividendes, pas à un ancien cours."],
+              ["Biais de confirmation", "On cherche les informations qui confirment ce qu’on pense déjà.", "Ne lire que les messages favorables à une valeur que l’on détient.", "Chercher activement l’argument contraire avant chaque décision."],
+              ["Mimétisme", "On fait comme le groupe, par peur d’avoir tort seul.", "Acheter une valeur parce qu’un groupe de discussion en parle.", "Ne passer un ordre qu’avec une raison écrite, qui ne soit pas « tout le monde achète »."],
+              ["Biais de récence", "On croit que ce qui vient de se passer va continuer.", "Après deux belles années, s’attendre à 25 % par an pour toujours.", "Regarder l’historique long, bonnes et mauvaises années comprises."],
+              ["Comptabilité mentale", "On traite l’argent différemment selon son origine.", "Prendre plus de risques avec un dividende ou une prime « tombés du ciel ».", "Un franc vaut un franc : il suit le même plan que le reste."],
+              ["Biais de familiarité", "On préfère ce que l’on connaît, même si c’est risqué.", "Tout placer dans l’entreprise de son employeur ou de son pays.", "Respecter les plafonds de diversification par société et par secteur."],
+              ["Illusion de contrôle", "On croit maîtriser ce qui relève du hasard.", "Penser pouvoir « sentir » le bon jour pour acheter.", "Investir à date fixe, chaque mois."],
+              ["Biais du survivant", "On ne voit que ceux qui ont réussi.", "Retenir l’ami qui a doublé sa mise, pas les dix qui ont perdu.", "Se demander : combien ont tenté la même chose, et combien ont échoué ?"]
+            ],
+            "note": "Liste établie d’après les travaux de référence de la finance comportementale (Kahneman et Tversky, 1979 et 1992 ; Odean, 1998 ; Barber et Odean, 2000)."
+          }
+        },
+        {
+          "type": "importance",
+          "titre": "Aversion aux pertes : une perte pèse deux fois plus",
+          "contenu": "Tversky et Kahneman ont estimé en 1992 qu’une perte pèse environ 2,25 fois plus qu’un gain de même montant : perdre 10 000 FCFA fait autant souffrir que gagner 22 500 FCFA fait plaisir. D’où deux comportements coûteux : refuser de constater une perte, et fuir le marché après en avoir subi une.\nCe biais est renforcé par une asymétrie mathématique bien réelle : après une baisse, il faut une hausse plus forte pour revenir au point de départ. Après −50 %, il faut +100 %. Après la chute de 61,85 % du Composite entre 2016 et 2020, il fallait +162,1 % pour retrouver le sommet ; c’est ce qui explique les plus de neuf ans d’attente.",
+          "formules": [
+            {
+              "nom": "Hausse nécessaire pour effacer une baisse",
+              "expression": "1 ÷ (1 − baisse) − 1",
+              "exemple": "Baisse de 30 % : 1 ÷ 0,70 − 1 = +42,9 %"
+            }
+          ],
+          "tableau": {
+            "colonnes": ["Baisse subie", "Hausse nécessaire pour revenir au départ"],
+            "lignes": [
+              ["−10 %", "+11,1 %"],
+              ["−20 %", "+25,0 %"],
+              ["−30 %", "+42,9 %"],
+              ["−50 %", "+100,0 %"],
+              ["−61,85 % (Composite 2016-2020)", "+162,1 %"]
+            ],
+            "note": "Calcul arithmétique. La dernière ligne utilise la baisse réelle du BRVM Composite (base WESTBOURSE, du 22/04/2016 au 26/10/2020)."
+          }
+        },
+        {
+          "type": "importance",
+          "titre": "Effet de disposition et excès de confiance : ce que disent les données",
+          "contenu": "Terrance Odean a étudié en 1998 les comptes de milliers de particuliers d’un courtier américain : ils réalisaient leurs gains environ une fois et demie plus souvent que leurs pertes. Or les titres gagnants qu’ils vendaient ont ensuite fait mieux que les titres perdants qu’ils gardaient. C’est l’effet de disposition : on cueille les fleurs et on arrose les mauvaises herbes.\nBrad Barber et Terrance Odean ont publié en 2000 une étude au titre explicite, « Trading Is Hazardous to Your Wealth » (« Le trading nuit à votre patrimoine »). De 1991 à 1996, les ménages qui échangeaient le plus ont obtenu 11,4 % par an après frais, contre 17,9 % pour le marché. L’excès de confiance pousse à multiplier les ordres ; chaque ordre coûte des frais, à l’achat comme à la vente. Le simulateur montre ce que coûte un aller-retour.",
+          "stats": [
+            { "label": "Ménages les plus actifs", "valeur": "11,4 % / an", "detail": "Après frais, 1991-1996 (Barber et Odean, 2000)" },
+            { "label": "Marché sur la même période", "valeur": "17,9 % / an", "detail": "Même étude" },
+            { "label": "Écart annuel", "valeur": "6,5 points", "detail": "Le prix de l’excès d’activité" }
+          ],
+          "simulation": {
+            "type": "frais_ordre",
+            "consigne": "Avec 1,5 % de frais par sens, chaque aller-retour coûte environ 3 % : comptez combien de hausses il faut pour seulement payer vos ordres.",
+            "cours": 2500,
+            "quantite": 40,
+            "taux_frais_pct": 1.5,
+            "minimum_fcfa": 0
+          }
+        },
+        {
+          "type": "cas",
+          "reel": true,
+          "titre": "Biais de récence : le même indice, trois histoires",
+          "contenu": "Selon la période que l’on regarde, le BRVM Composite raconte des histoires opposées. Sur 2020-2025, il a progressé de 18,9 % par an : de quoi croire que la bourse rapporte toujours beaucoup. Sur 2015-2025, 1,3 % par an : de quoi croire qu’elle ne rapporte rien. Sur 2007-2025, 3,1 % par an.\nAucune de ces trois périodes ne dit l’avenir. Le biais de récence consiste à prolonger la plus récente. La parade : regarder la période la plus longue disponible, et se souvenir que ces chiffres excluent les dividendes, qui forment une part importante du rendement à la BRVM.",
+          "graphiques": [
+            {
+              "type": "bar",
+              "titre": "BRVM Composite : progression annuelle moyenne selon la période (hors dividendes)",
+              "labels": ["2007-2025 (18 ans)", "2015-2025 (10 ans)", "2020-2025 (5 ans)"],
+              "valeurs": [3.1, 1.3, 18.9],
+              "unite": " % / an",
+              "note": "Source : base WESTBOURSE, clôtures de fin d’année du BRVM Composite (199,45 fin 2007 ; 303,93 fin 2015 ; 145,37 fin 2020 ; 345,75 fin 2025). Taux de croissance annuel moyen de l’indice de prix, dividendes non compris.",
+              "reel": true
+            }
+          ],
+          "formules": [
+            {
+              "nom": "Progression annuelle moyenne",
+              "expression": "(Valeur finale ÷ Valeur initiale) puissance (1 ÷ nombre d’années) − 1",
+              "exemple": "(345,75 ÷ 145,37) puissance (1/5) − 1 ≈ 18,9 % par an de 2020 à 2025"
+            }
+          ]
+        },
+        {
+          "type": "piege",
+          "titre": "Comment déjouer ses propres biais",
+          "contenu": "On ne se débarrasse pas d’un biais ; on l’empêche de décider à sa place.",
+          "points": [
+            { "titre": "Décider à froid, exécuter plus tard", "detail": "Les règles d’achat et de vente s’écrivent quand le marché est calme, pas au milieu d’une séance agitée." },
+            { "titre": "Écrire la raison de chaque ordre", "detail": "Une raison qui tient en une phrase chiffrée (« rendement de 7 %, dette faible, cours sous ma limite ») résiste mieux aux émotions qu’une impression.", "verifier": "que la raison écrite ne commence pas par « tout le monde »." },
+            { "titre": "Chercher l’argument contraire", "detail": "Avant chaque décision, notez la meilleure raison de ne pas la prendre." },
+            { "titre": "Oublier son prix d’achat", "detail": "Le marché ne le connaît pas ; seule compte la valeur de l’entreprise aujourd’hui." },
+            { "titre": "Compter ses frais", "detail": "Additionnez une fois par an les frais de courtage payés : c’est le prix exact de votre activité." }
+          ]
+        },
+        {
+          "type": "retenir",
+          "titre": "L’essentiel à retenir",
+          "contenu": "Connaître ses biais, c’est se donner une chance de les contourner.",
+          "points": [
+            { "titre": "Une perte pèse environ 2,25 fois un gain", "detail": "Tversky et Kahneman, 1992." },
+            { "titre": "Après −50 %, il faut +100 %", "detail": "Après −61,85 % (Composite 2016-2020), il fallait +162,1 %." },
+            { "titre": "Vendre les gagnants, garder les perdants", "detail": "L’effet de disposition, mesuré par Odean en 1998." },
+            { "titre": "Trop d’ordres coûtent cher", "detail": "11,4 % contre 17,9 % par an pour les ménages les plus actifs (Barber et Odean, 2000)." },
+            { "titre": "La période choisie change l’histoire", "detail": "3,1 %, 1,3 % ou 18,9 % par an pour le même indice." }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Une action perd 50 %. Quelle hausse faut-il ensuite pour revenir au prix de départ ?",
+          "options": ["+50 %", "+75 %", "+100 %", "+150 %"],
+          "correct": 2,
+          "explication": "1 ÷ (1 − 0,50) − 1 = +100 % : il faut que le cours double.",
+          "notion": "Asymétrie des pertes"
+        },
+        {
+          "question": "D’après Tversky et Kahneman (1992), une perte pèse environ combien de fois un gain de même montant ?",
+          "options": ["1 fois", "2,25 fois", "10 fois", "0,5 fois"],
+          "correct": 1,
+          "explication": "Perdre 10 000 FCFA fait autant souffrir que gagner environ 22 500 FCFA fait plaisir.",
+          "notion": "Aversion aux pertes"
+        },
+        {
+          "question": "Vous cédez vos titres gagnants et gardez ceux qui perdent « en attendant qu’ils remontent ». Quel biais est en jeu ?",
+          "options": ["Biais du survivant", "Effet de disposition", "Biais de familiarité", "Comptabilité mentale"],
+          "correct": 1,
+          "explication": "L’effet de disposition (Odean, 1998) : on cueille les fleurs et on arrose les mauvaises herbes.",
+          "notion": "Effet de disposition"
+        },
+        {
+          "question": "Dans l’étude de Barber et Odean (2000), combien ont rapporté par an les ménages qui échangeaient le plus ?",
+          "options": ["17,9 %", "11,4 %", "25 %", "6,5 %"],
+          "correct": 1,
+          "explication": "11,4 % par an après frais contre 17,9 % pour le marché, de 1991 à 1996.",
+          "notion": "Excès de confiance"
+        },
+        {
+          "question": "« Elle valait 30 000 FCFA l’an dernier, à 20 000 elle est forcément bon marché. » Quel biais ?",
+          "options": ["L’ancrage", "Le mimétisme", "L’illusion de contrôle", "Le biais de récence"],
+          "correct": 0,
+          "explication": "Un ancien cours sert de référence alors qu’il ne dit rien de la valeur actuelle de l’entreprise.",
+          "notion": "Ancrage"
+        },
+        {
+          "question": "Le Composite a progressé de 18,9 % par an de 2020 à 2025. Qu’en conclure ?",
+          "options": ["Il rapportera 18,9 % par an", "Rien : de 2015 à 2025, c’était 1,3 %", "La bourse est sans risque", "Il faut tout investir maintenant"],
+          "correct": 1,
+          "explication": "Prolonger la période récente est le biais de récence : selon le point de départ, le même indice a rapporté 1,3 %, 3,1 % ou 18,9 % par an.",
+          "notion": "Biais de récence"
+        },
+        {
+          "question": "Quelle parade contre le biais de confirmation ?",
+          "options": ["Lire uniquement les avis favorables", "Chercher l’argument contraire", "Suivre le groupe de discussion", "Regarder les cours plus souvent"],
+          "correct": 1,
+          "explication": "Noter la meilleure raison de ne pas agir oblige à considérer l’information qui dérange.",
+          "notion": "Biais de confirmation"
+        }
+      ],
+      "qcm": {
+        "question": "Une action perd 50 %. Quelle hausse faut-il ensuite pour revenir au prix de départ ?",
+        "options": ["+50 %", "+75 %", "+100 %", "+150 %"],
+        "correct": 2,
+        "explication": "1 ÷ (1 − 0,50) − 1 = +100 % : il faut que le cours double."
+      },
+      "liens": [
+        { "label": "Journal de décision", "href": "/journal" },
+        { "label": "Comparer les frais des SGI", "href": "/comparateur-sgi" }
+      ]
+    },
+    {
+      "titre": "Discipline et stratégie — investir avec méthode",
+      "categorie": "evaluation",
+      "nouveaute": { "type": "nouveau", "depuis": "2026-12-03" },
+      "duree_min": 19,
+      "sous_titre": "Un plan écrit, des règles décidées à froid, des versements réguliers et un journal de décision.",
+      "resume": "Puisque les émotions et les biais ne disparaissent pas, la seule protection est une méthode décidée à l’avance, qui décide à votre place quand le marché s’agite.\nCette leçon construit un plan d’investissement écrit, pose des règles de diversification et de rééquilibrage, montre par un calcul simple pourquoi des achats réguliers abaissent le prix de revient moyen, et explique comment tenir un journal de décision et vérifier, à date fixe, si chaque raison d’investir tient toujours.",
+      "avertissement": "Ceci n’est pas un conseil en investissement. Les performances passées ne préjugent pas des performances futures. Investir en actions comporte un risque de perte en capital.",
+      "sections": [
+        {
+          "type": "definition",
+          "titre": "Un plan écrit décide à votre place",
+          "contenu": "Un plan d’investissement est un document court, écrit à froid, qui répond à six questions. Une fois écrit, il sert de juge de paix : face à une séance rouge ou à une rumeur, la question n’est plus « que ressens-je ? » mais « que dit mon plan ? ».\nUne page suffit. L’essentiel est qu’il existe avant la prochaine secousse du marché, et qu’il soit relu, pas réécrit, quand elle survient.",
+          "tableau": {
+            "colonnes": ["Question", "Exemple de réponse"],
+            "lignes": [
+              ["Pourquoi j’investis ?", "Constituer un capital pour la retraite, dans 20 ans."],
+              ["Combien chaque mois ?", "40 000 FCFA, prélevés le jour de la paie, après la réserve de précaution."],
+              ["Dans quoi ?", "Actions de 5 à 8 sociétés de secteurs différents, plus une part d’obligations."],
+              ["Quelles limites ?", "Au plus 20 % du portefeuille par société et 35 % par secteur."],
+              ["Quand je vends ?", "Si la raison écrite à l’achat ne tient plus, ou pour rééquilibrer ; jamais à cause d’une seule séance."],
+              ["Quand je fais le point ?", "Une revue par trimestre, un rééquilibrage par an."]
+            ],
+            "note": "Exemple pédagogique. Les plafonds de 20 % par société et 35 % par secteur sont les repères de diversification utilisés dans toute l’Academy."
+          }
+        },
+        {
+          "type": "cas",
+          "titre": "Investir chaque mois : le prix moyen joue pour vous",
+          "contenu": "Exemple pédagogique : vous investissez 40 000 FCFA par mois pendant quatre mois dans une action dont le cours passe par 1 000, 800, 500 puis 1 000 FCFA. Vous obtenez 40, 50, 80 puis 40 actions, soit 210 actions pour 160 000 FCFA.\nVotre prix de revient moyen est de 761,9 FCFA, alors que le cours moyen de la période est de 825 FCFA : en versant la même somme chaque mois, vous obtenez mécaniquement plus de titres quand le prix est bas. Au quatrième mois, avec un cours revenu à 1 000 FCFA, vos 210 actions valent 210 000 FCFA, soit +31,25 % hors frais, alors que le cours n’a fait que revenir à son point de départ. Cette méthode ne protège pas d’une baisse durable ; elle supprime la tentation de deviner le bon moment.",
+          "tableau": {
+            "colonnes": ["Mois", "Cours", "Somme investie", "Actions achetées"],
+            "lignes": [
+              ["1", "1 000 FCFA", "40 000 FCFA", "40"],
+              ["2", "800 FCFA", "40 000 FCFA", "50"],
+              ["3", "500 FCFA", "40 000 FCFA", "80"],
+              ["4", "1 000 FCFA", "40 000 FCFA", "40"],
+              ["Total", "Moyenne : 825 FCFA", "160 000 FCFA", "210 (prix moyen 761,9 FCFA)"]
+            ],
+            "note": "Exemple fictif, hors frais. Sur un petit montant, le minimum de frais de certaines SGI peut justifier de regrouper deux ou trois mois avant de passer l’ordre (voir la leçon 3 du niveau 1)."
+          },
+          "simulation": {
+            "type": "valeur_future",
+            "consigne": "Le plan tient par la régularité : testez un versement mensuel fixe sur la durée de votre objectif. Le taux est une hypothèse de calcul, jamais une promesse.",
+            "capital_initial": 0,
+            "versement_mensuel": 40000,
+            "taux_pct": 5,
+            "annees": 20,
+            "objectif": 15000000
+          }
+        },
+        {
+          "type": "importance",
+          "titre": "Diversifier, puis rééquilibrer",
+          "contenu": "Diversifier limite l’effet d’une mauvaise surprise sur une seule société ou un seul secteur. Rééquilibrer garde cette protection dans le temps : quand une ligne a beaucoup monté, elle pèse plus que prévu, et le portefeuille devient, sans qu’on l’ait décidé, plus concentré.\nUne fois par an, ramener chaque secteur vers sa part cible revient à vendre un peu de ce qui a monté et à renforcer ce qui a baissé : une discipline à rebours de la cupidité et de la peur. Le simulateur vérifie qu’une répartition respecte le plafond de 35 % par secteur.",
+          "simulation": {
+            "type": "allocation",
+            "capital": 1000000,
+            "secteurs": [
+              { "nom": "Services financiers", "pct": 30 },
+              { "nom": "Télécommunications", "pct": 25 },
+              { "nom": "Consommation", "pct": 20 },
+              { "nom": "Industrie et énergie", "pct": 15 },
+              { "nom": "Services publics", "pct": 10 }
+            ],
+            "seuil_secteur_pct": 35
+          }
+        },
+        {
+          "type": "importance",
+          "titre": "Le journal de décision et la revue de chaque raison d’investir",
+          "contenu": "Notre mémoire réécrit le passé : après coup, on croit toujours avoir « su ». Le journal de décision empêche cette réécriture. Pour chaque ordre, il garde ce que vous pensiez au moment d’agir, et permet de juger la décision sur sa qualité, pas seulement sur son résultat.\nÀ chaque revue trimestrielle, relisez la raison d’investir de chaque ligne et confrontez-la aux nouvelles publications (résultats annuels et semestriels, dividende annoncé, assemblée générale) : la raison tient-elle toujours ? Si oui, une baisse de cours n’est pas un motif de vente ; si non, la vente se justifie, même en perte. Le journal de décision de WESTBOURSE est fait pour cela.",
+          "etapes": [
+            { "titre": "Date, valeur, montant", "detail": "Les faits de l’ordre." },
+            { "titre": "La raison, en une phrase chiffrée", "detail": "Par exemple : « rendement du dividende de 7 %, dette faible, résultat en hausse trois années de suite ».", "cle": true },
+            { "titre": "Ce qui invaliderait cette raison", "detail": "Par exemple : « dividende supprimé, perte annuelle, endettement doublé ». C’est votre règle de sortie, écrite à froid." },
+            { "titre": "Votre état d’esprit du moment", "detail": "Calme, pressé, inquiet, euphorique : cette ligne révèle, à la relecture, les décisions prises sous le coup de l’émotion." },
+            { "titre": "La revue à date fixe", "detail": "Chaque trimestre : la raison tient-elle face aux dernières publications ? Notez la réponse, même quand rien ne change." }
+          ]
+        },
+        {
+          "type": "piege",
+          "titre": "Avant chaque ordre : la liste de contrôle",
+          "contenu": "Cinq questions, une minute. Si l’une reçoit la mauvaise réponse, l’ordre attend.",
+          "points": [
+            { "titre": "Cet ordre est-il prévu par mon plan ?", "verifier": "le montant, la société et le secteur au regard des plafonds de 20 % et 35 %." },
+            { "titre": "Ai-je écrit ma raison et ce qui l’invaliderait ?", "verifier": "la ligne correspondante dans votre journal." },
+            { "titre": "Est-ce que j’agis sous le coup d’une émotion ?", "detail": "Après une séance très rouge ou très verte, attendez 48 heures : un bon ordre le sera encore." },
+            { "titre": "Ai-je cherché l’argument contraire ?", "detail": "Notez la meilleure raison de ne pas passer l’ordre." },
+            { "titre": "Les frais sont-ils raisonnables pour ce montant ?", "verifier": "le minimum de frais de votre SGI face à la taille de l’ordre." }
+          ]
+        },
+        {
+          "type": "retenir",
+          "titre": "L’essentiel à retenir",
+          "contenu": "La méthode protège de soi-même.",
+          "points": [
+            { "titre": "Un plan écrit à froid", "detail": "Objectif, montant mensuel, univers, limites, règles de vente, calendrier de revue." },
+            { "titre": "La régularité plutôt que le bon moment", "detail": "La même somme chaque mois achète plus de titres quand le prix est bas." },
+            { "titre": "Diversifier et rééquilibrer", "detail": "20 % au plus par société, 35 % par secteur, remis à niveau une fois par an." },
+            { "titre": "Un journal de décision", "detail": "La raison, ce qui l’invaliderait, l’état d’esprit, puis la revue à date fixe." },
+            { "titre": "48 heures avant un ordre émotionnel", "detail": "Un bon ordre le sera encore deux jours plus tard." }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Vous investissez 40 000 FCFA par mois à 1 000, 800, 500 puis 1 000 FCFA. Combien d’actions détenez-vous ?",
+          "options": ["160", "210", "180", "240"],
+          "correct": 1,
+          "explication": "40 + 50 + 80 + 40 = 210 actions, pour un prix moyen de 761,9 FCFA, sous le cours moyen de 825 FCFA.",
+          "notion": "Versements réguliers"
+        },
+        {
+          "question": "Pourquoi des versements fixes chaque mois abaissent-ils le prix de revient moyen ?",
+          "options": ["La SGI accorde une remise", "On achète plus de titres à bas prix", "Les frais disparaissent", "Le cours monte forcément"],
+          "correct": 1,
+          "explication": "La même somme achète mécaniquement plus d’actions quand le cours baisse, ce qui tire le prix moyen vers le bas.",
+          "notion": "Prix de revient moyen"
+        },
+        {
+          "question": "Que fait un rééquilibrage annuel ?",
+          "options": ["Il vend tout ce qui a baissé", "Il ramène chaque secteur à sa part", "Il double les lignes gagnantes", "Il change de stratégie chaque année"],
+          "correct": 1,
+          "explication": "Il vend un peu de ce qui a monté et renforce ce qui a baissé, pour garder la diversification voulue.",
+          "notion": "Rééquilibrage"
+        },
+        {
+          "question": "Dans un journal de décision, à quoi sert la ligne « ce qui invaliderait cette raison » ?",
+          "options": ["À fixer à froid une règle de sortie", "À prévoir précisément le cours de l’action dans un an", "À calculer les frais", "À choisir sa SGI"],
+          "correct": 0,
+          "explication": "Écrite avant l’émotion, elle dit quand vendre : quand la raison ne tient plus, pas quand le cours baisse.",
+          "notion": "Journal de décision"
+        },
+        {
+          "question": "Le marché a chuté de 3 % dans la séance et vous voulez tout vendre. Que prévoit la liste de contrôle ?",
+          "options": ["Vendre avant la clôture", "Doubler la mise", "Attendre 48 heures, relire son plan", "Demander l’avis d’un groupe de discussion en ligne"],
+          "correct": 2,
+          "explication": "Une décision prise sous le coup d’une séance rouge est émotionnelle : un bon ordre le sera encore deux jours plus tard.",
+          "notion": "Délai de réflexion"
+        },
+        {
+          "question": "Quels plafonds de diversification l’Academy retient-elle ?",
+          "options": ["50 % par société, 80 % par secteur", "20 % par société, 35 % par secteur", "10 % par société, 10 % par secteur", "Aucun plafond"],
+          "correct": 1,
+          "explication": "Au plus 20 % du portefeuille sur une société et 35 % sur un secteur.",
+          "notion": "Diversification"
+        },
+        {
+          "question": "À la revue trimestrielle, la raison d’investir d’une ligne tient toujours, mais son cours a baissé de 12 %. Que dit la méthode ?",
+          "options": ["Tout céder immédiatement pour limiter la perte", "La baisse seule n’est pas un motif", "Acheter à crédit", "Supprimer la ligne du journal"],
+          "correct": 1,
+          "explication": "On vend quand la raison ne tient plus, pas parce que le cours a baissé ; la baisse peut même être une occasion de rééquilibrer.",
+          "notion": "Revue des raisons d’investir"
+        }
+      ],
+      "qcm": {
+        "question": "Vous investissez 40 000 FCFA par mois à 1 000, 800, 500 puis 1 000 FCFA. Combien d’actions détenez-vous ?",
+        "options": ["160", "210", "180", "240"],
+        "correct": 1,
+        "explication": "40 + 50 + 80 + 40 = 210 actions, pour un prix moyen de 761,9 FCFA, sous le cours moyen de 825 FCFA."
+      },
+      "liens": [
+        { "label": "Journal de décision", "href": "/journal" },
+        { "label": "Mon portefeuille", "href": "/portefeuille" },
+        { "label": "Calendrier des publications et dividendes", "href": "/calendrier" }
+      ]
+    }
+  ],
+  "glossaire": [
+    { "terme": "Finance comportementale", "definition": "Étude de la façon dont les émotions et les raccourcis de pensée influencent les décisions financières." },
+    { "terme": "Monsieur Marché", "definition": "Image de Benjamin Graham (1949) : un associé d’humeur changeante qui propose chaque jour un prix, que l’on n’est jamais obligé d’accepter." },
+    { "terme": "Aversion aux pertes", "definition": "Tendance à ressentir une perte environ 2,25 fois plus fortement qu’un gain de même montant (Tversky et Kahneman, 1992)." },
+    { "terme": "Effet de disposition", "definition": "Tendance à vendre trop tôt les titres gagnants et à garder trop longtemps les perdants (Odean, 1998)." },
+    { "terme": "Excès de confiance", "definition": "Surestimation de ses connaissances, qui pousse à multiplier les ordres et les frais." },
+    { "terme": "Biais de récence", "definition": "Tendance à croire que ce qui vient de se passer va continuer." },
+    { "terme": "Écart de comportement", "definition": "Différence entre le rendement d’un placement et celui qu’obtiennent réellement ses détenteurs, du fait de leurs entrées et sorties." },
+    { "terme": "Prix de revient moyen", "definition": "Somme totale investie divisée par le nombre de titres détenus." },
+    { "terme": "Rééquilibrage", "definition": "Remise à niveau périodique des parts de chaque société ou secteur vers la répartition cible." },
+    { "terme": "Journal de décision", "definition": "Registre où l’on note, pour chaque ordre, la raison, ce qui l’invaliderait et son état d’esprit, avant d’en connaître le résultat." }
+  ]
+}
