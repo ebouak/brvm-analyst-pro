@@ -5,6 +5,7 @@ import PorteEmailVideo from '@/components/academy/PorteEmailVideo';
 import { jsonLdScript } from '@/lib/jsonLd';
 import { FAMILLES, LECON0, TRANSCRIPTION } from '@/lib/academy/lecon0';
 import { lecon0JsonLd } from '@/lib/academy/lecon0Seo';
+import { NavLeconsGratuites } from '@/components/academy/NavLeconsGratuites';
 
 /**
  * Leçon 0 — gratuite, ouverte à tous, sans compte (décision du 2026-09-29).
@@ -124,6 +125,8 @@ export default function Lecon0Page() {
           {TRANSCRIPTION.map((p) => <p key={p}>{p}</p>)}
         </div>
       </section>
+
+      <NavLeconsGratuites cle="lecon-0" className="mt-8" />
 
       <p className="mt-6 text-xs text-muted">
         Contenu pédagogique — pas un conseil en investissement. La suite de la WestBourse Academy (cours par niveau,

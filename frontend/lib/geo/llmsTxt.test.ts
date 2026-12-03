@@ -43,6 +43,15 @@ describe('construireLlmsTxt', () => {
     expect(txt).toMatch(/^- \[Formation BRVM gratuite : leçon 0, [^\]]+\]\(https:\/\/www\.westbourse\.com\/formations\/academy\/lecon-0\): cours vidéo gratuit/m);
   });
 
+  it('liste les trois leçons gratuites PUBLIQUES, pas celle qui exige un compte', () => {
+    const section = txt.slice(txt.indexOf('## Formation gratuite'), txt.indexOf('## Données et méthode'));
+    expect(section).toContain('https://www.westbourse.com/formations/academy/lecon-0)');
+    expect(section).toContain('https://www.westbourse.com/formations/academy/academy-niveau-1-initiation)');
+    expect(section).toContain('https://www.westbourse.com/formations/academy/simulateur-sgi)');
+    expect(section).not.toContain('academy-niveau-2-fondamental');
+    expect(section.match(/^- \[/gm)).toHaveLength(3);
+  });
+
   it('date la génération', () => {
     expect(txt).toContain('2026-12-03');
   });
