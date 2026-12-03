@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { construireLlmsTxt, type DonneesLlms } from './llmsTxt';
+
+const base: DonneesLlms = {
+  site: 'https://www.westbourse.com',
+  genereLe: new Date('2026-12-03T10:00:00Z'),
+  societes: [
+    { code: 'SNTS', nom: 'SONATEL', secteur: 'Télécommunications' },
+    { code: 'ABJC', nom: 'SERVAIR ABIDJAN', secteur: null },
+  ],
+  briefs: ['2026-12-03', '2026-12-02'],
+  hebdos: ['2026-11-27'],
+  articles: [{ slug: 'seance-boan-2026-12-02', titre: 'BRVM : [BOAN] perd 6,56 %\nsur un volume' }],
+  analyses: [{ slug: 'rendement-dividende', titre: 'Rendement du dividende', question: 'Quelles actions BRVM versent le plus ?' }],
+};
+
+describe('construireLlmsTxt', () => {
+  const txt = construireLlmsTxt(base);
+
+  it('suit la structure llms.txt : titre H1 puis résumé en citation', () => {
+    const lignes = txt.split('\n');
+    expect(lignes[0]).toBe('# WESTBOURSE');
+    expect(lignes[2].startsWith('> ')).toBe(true);
+  });
+
+  it('liste chaque société avec son URL absolue', () => {
+    expect(txt).toContain('- [SONATEL (SNTS)](https://www.westbourse.com/societes/SNTS): secteur Télécommunications');
+    expect(txt).toContain('- [SERVAIR ABIDJAN (ABJC)](https://www.westbourse.com/societes/ABJC)');
+  });
+
+  it('dérive le nombre de sociétés de la donnée, jamais saisi', () => {
+    expect(txt).toContain('2 sociétés cotées');
+  });
+
+  it('neutralise crochets et retours à la ligne des titres (lien Markdown intact)', () => {
+    expect(txt).toContain('- [BRVM : (BOAN) perd 6,56 % sur un volume](https://www.westbourse.com/actualites/seance-boan-2026-12-02)');
+  });
+
+  it('date la génération', () => {
+    expect(txt).toContain('2026-12-03');
+  });
+
+  it('reste valide sans aucune donnée de base', () => {
+    const vide = construireLlmsTxt({ ...base, societes: [], briefs: [], hebdos: [], articles: [], analyses: [] });
+    expect(vide).toContain('# WESTBOURSE');
+    expect(vide).not.toContain('## Sociétés cotées');
+    expect(vide).toContain('https://www.westbourse.com/methodologie');
+  });
+});

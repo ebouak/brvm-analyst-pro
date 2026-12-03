@@ -37,6 +37,9 @@ export const PUBLIC_EXACT = new Set<string>([
   // il répondait 307 vers /login et aucun navigateur ne pouvait le lire
   // (constaté le 2026-09-28). /manifest.webmanifest reste pour compatibilité.
   '/robots.txt', '/sitemap.xml', '/news-sitemap.xml', '/rss.xml',
+  // Plan du site pour les assistants IA (llmstxt.org). Sans cette entrée il
+  // répondait 307 vers /login (constaté le 2026-12-03).
+  '/llms.txt',
   '/manifest.webmanifest', '/manifest.json',
   // Contact de signalement de failles (RFC 9116), à renouveler avant son
   // champ Expires. Sans cette entrée, il répondrait 307 vers /login.

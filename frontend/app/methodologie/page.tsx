@@ -1,9 +1,15 @@
+import type { Metadata } from 'next';
 import { AlertTriangle } from 'lucide-react';
 import { DISCLAIMER_METHODOLOGIE } from '@/lib/legal/disclaimer';
 import { SectionHeader, PremiumPanel, StatPill } from '@/components/ui/premium';
 import EtMaintenant from '@/components/navigation/EtMaintenant';
 
-export const metadata = { title: 'Méthodologie' };
+export const metadata: Metadata = {
+  title: 'Méthodologie : sources des données, note A–F et signaux BRVM',
+  description:
+    'D’où viennent les cours, fondamentaux et dividendes BRVM affichés par WESTBOURSE, comment la note A–F et les signaux sont calculés, et leurs limites.',
+  alternates: { canonical: '/methodologie' },
+};
 
 export default function MethodologiePage() {
   return (
