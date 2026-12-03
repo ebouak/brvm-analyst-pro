@@ -8,6 +8,7 @@ import { loadCitablePage, type LoadedCitable } from '@/lib/citable/page';
 import { SectionHeader } from '@/components/ui/premium';
 import SignupCta from '@/components/public/SignupCta';
 import { jsonLdScript } from '@/lib/jsonLd';
+import { fmtPct, reponseRendement } from '@/lib/citable/reponse';
 
 // ISR (2026-11-18, quota CPU Vercel) : page citable rendue à la première visite
 // puis servie depuis le cache, au plus une heure. Un slug inconnu répond 404
@@ -31,18 +32,28 @@ const nf = new Intl.NumberFormat('fr-FR');
 const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
 
+/**
+ * La réponse affichée et reprise par les moteurs : dérivée du tableau quand la
+ * page en a un, pour ne jamais contredire les chiffres juste en dessous. Le
+ * texte saisi en base ne sert plus que de repli.
+ */
+function reponseDe({ page, dividend }: LoadedCitable): string {
+  return (dividend && reponseRendement(dividend)) || page.short_answer;
+}
+
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
   const loaded = await loadCitablePage(params.slug);
   if (!loaded) return { title: 'Analyse introuvable' };
   const { page } = loaded;
+  const reponse = reponseDe(loaded);
   return {
     title: page.title,
-    description: page.short_answer.slice(0, 155),
+    description: reponse.slice(0, 155),
     alternates: { canonical: `${SITE}/analyses/${page.slug}` },
     openGraph: {
       title: page.title,
-      description: page.short_answer.slice(0, 155),
+      description: reponse.slice(0, 155),
       url: `${SITE}/analyses/${page.slug}`,
       type: 'article',
       ...(page.hero_image_url ? { images: [{ url: page.hero_image_url }] } : {}),
@@ -56,7 +67,11 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
   if (!loaded) notFound();
 
   const { page, dividend, perTrap } = loaded;
-  const maj = fmtDate(page.updated_at);
+  const reponse = reponseDe(loaded);
+  // Une page tirée d'une séance est datée par CETTE séance, pas par la
+  // dernière retouche du texte d'accompagnement.
+  const seance = dividend?.asOf ?? null;
+  const maj = fmtDate(seance ?? page.updated_at);
 
   return (
     <div className="min-h-screen bg-bg">
@@ -81,13 +96,19 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
         <p className="text-xs text-faint">
           Par <span className="text-muted">{page.author}</span>
           {page.author_role ? ` · ${page.author_role}` : ''}
-          {maj ? <> · Mis à jour le <time dateTime={page.updated_at}>{maj}</time></> : null}
+          {maj ? (
+            seance ? (
+              <> · Données de la séance du <time dateTime={seance}>{maj}</time></>
+            ) : (
+              <> · Mis à jour le <time dateTime={page.updated_at}>{maj}</time></>
+            )
+          ) : null}
         </p>
 
         {/* LA RÉPONSE COURTE, en tête : c'est elle qui sera reprise dans une réponse générée. */}
         <div className="rounded-xl border border-accent/30 bg-accent/5 p-5">
           <p className="overline text-accent">Réponse</p>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-ivory">{page.short_answer}</p>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-ivory">{reponse}</p>
         </div>
 
         {page.hero_image_url && (
@@ -207,7 +228,7 @@ function DividendTable({ data }: { data: NonNullable<LoadedCitable['dividend']> 
                 <td className="tabular px-4 py-2.5 text-right text-muted">{nf.format(r.dividende)}</td>
                 <td className="tabular px-4 py-2.5 text-right text-muted">{nf.format(r.cours)}</td>
                 <td className="tabular px-4 py-2.5 text-right font-semibold text-up">
-                  {r.rendementPct.toFixed(2)} %
+                  {fmtPct(r.rendementPct)}
                 </td>
               </tr>
             ))}
@@ -296,16 +317,17 @@ function PerTrapTable({ data }: { data: NonNullable<LoadedCitable['perTrap']> })
 function JsonLd({ loaded }: { loaded: LoadedCitable }) {
   const { page, dividend, perTrap } = loaded;
   const url = `${SITE}/analyses/${page.slug}`;
+  const reponse = reponseDe(loaded);
 
   const graph: Record<string, unknown>[] = [
     {
       '@type': 'Article',
       '@id': `${url}#article`,
       headline: page.title,
-      description: page.short_answer,
+      description: reponse,
       author: { '@type': 'Organization', name: page.author },
       publisher: { '@id': `${SITE}/#organization` },
-      dateModified: page.updated_at,
+      dateModified: dividend?.asOf ?? page.updated_at,
       mainEntityOfPage: url,
       ...(page.hero_image_url ? { image: page.hero_image_url } : {}),
     },
@@ -316,11 +338,11 @@ function JsonLd({ loaded }: { loaded: LoadedCitable }) {
       '@type': 'Dataset',
       '@id': `${url}#dataset`,
       name: page.title,
-      description: page.short_answer,
+      description: reponse,
       creator: { '@id': `${SITE}/#organization` },
       dateModified: dividend.asOf ?? page.updated_at,
       temporalCoverage: dividend.asOf ?? undefined,
-      variableMeasured: 'Rendement du dividende (dividende brut / cours de clôture)',
+      variableMeasured: 'Rendement du dividende (dividende net / cours de clôture)',
     });
   }
 
@@ -329,7 +351,7 @@ function JsonLd({ loaded }: { loaded: LoadedCitable }) {
       '@type': 'Dataset',
       '@id': `${url}#dataset`,
       name: page.title,
-      description: page.short_answer,
+      description: reponse,
       creator: { '@id': `${SITE}/#organization` },
       dateModified: perTrap.asOf ?? page.updated_at,
       temporalCoverage: perTrap.asOf ?? undefined,
