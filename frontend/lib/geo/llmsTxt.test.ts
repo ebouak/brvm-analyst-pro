@@ -49,16 +49,11 @@ describe('construireLlmsTxt', () => {
     expect(section).toContain('https://www.westbourse.com/formations/academy/academy-niveau-1-initiation)');
     expect(section).toContain('https://www.westbourse.com/formations/academy/simulateur-sgi)');
     expect(section).not.toContain('academy-niveau-2-fondamental');
-    // Les trois cours « fondations », offerts en entier sans compte (coursGratuits.ts).
-    for (const slug of [
-      'epargne-et-budget-les-fondations-avant-d-investir',
-      'psychologie-de-l-investisseur',
-      'securite-financiere-et-arnaques',
-    ]) {
-      expect(section).toContain(`https://www.westbourse.com/formations/academy/${slug})`);
-    }
-    expect(section.match(/^- \[Cours gratuit — /gm)).toHaveLength(3);
-    expect(section.match(/^- \[/gm)).toHaveLength(6);
+    // Le cours « fondations » (trois modules), offert en entier sans compte (coursGratuits.ts).
+    expect(section).toContain('https://www.westbourse.com/formations/academy/fondations-de-l-investisseur)');
+    expect(section).not.toContain('psychologie-de-l-investisseur');
+    expect(section.match(/^- \[Cours gratuit — /gm)).toHaveLength(1);
+    expect(section.match(/^- \[/gm)).toHaveLength(4);
   });
 
   it('date la génération', () => {
