@@ -62,6 +62,9 @@ const PRIVEE_USUEL: TauxFiscal = {
   note: "Taux usuel ; certaines émissions dérogent selon la maturité — vérifiez la note d'information de l'émission.",
 };
 
+/** Code général des impôts du Niger, publié par le portail eRegulations du gouvernement. */
+const NIGER_CGI_URL = 'https://niger.eregulations.org/media/Code%20g%C3%A9n%C3%A9rale%20des%20Imp%C3%B4ts.pdf';
+
 const DIV = (taux: number, note?: string): TauxFiscal => ({
   taux, source: SIKA, sourceUrl: SIKA_URL, verifieLe: '2026-07-10', ...(note ? { note } : {}),
 });
@@ -92,7 +95,28 @@ export const BAREME: Record<PaysUemoa, Record<TypeRevenu, TauxFiscal>> = {
   },
   GW: { dividende_cote: NON_VERIFIE, obligation_etat: ETAT_EXONERE, obligation_privee: NON_VERIFIE },
   ML: { dividende_cote: DIV(0.07, 'Taux en vigueur depuis 2017.'), obligation_etat: ETAT_EXONERE, obligation_privee: PRIVEE_USUEL },
-  NE: { dividende_cote: NON_VERIFIE, obligation_etat: ETAT_EXONERE, obligation_privee: NON_VERIFIE },
+  // Niger : Code général des impôts, art. 74 (texte lu sur le portail eRegulations
+  // du gouvernement le 2026-12-05) — 10 % sur les dividendes, 7 % pour les sociétés
+  // cotées sur une bourse agréée par le CREPMF (BRVM) ; 6 % sur les revenus
+  // d'obligations « quel que soit l'émetteur ». ⚠️ Le même article taxe les emprunts
+  // des collectivités publiques à 6 / 3 / 0 % selon la durée : l'exonération
+  // générale `ETAT_EXONERE` reste à recouper pour le Niger (non modifiée ici).
+  NE: {
+    dividende_cote: {
+      taux: 0.07,
+      source: 'Code général des impôts du Niger, art. 74 (sociétés cotées à une bourse agréée par le CREPMF)',
+      sourceUrl: NIGER_CGI_URL,
+      verifieLe: '2026-12-05',
+      note: 'Dividendes non cotés : 10 %.',
+    },
+    obligation_etat: ETAT_EXONERE,
+    obligation_privee: {
+      taux: 0.06,
+      source: 'Code général des impôts du Niger, art. 74 (revenus des obligations)',
+      sourceUrl: NIGER_CGI_URL,
+      verifieLe: '2026-12-05',
+    },
+  },
   SN: { dividende_cote: DIV(0.10), obligation_etat: ETAT_EXONERE, obligation_privee: PRIVEE_USUEL },
   TG: { dividende_cote: DIV(0.03, 'Personnes physiques (2018+) ; personnes morales : 7 %.'), obligation_etat: ETAT_EXONERE, obligation_privee: PRIVEE_USUEL },
 };
