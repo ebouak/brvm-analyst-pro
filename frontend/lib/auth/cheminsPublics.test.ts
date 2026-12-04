@@ -11,4 +11,13 @@ describe('isPublicPath', () => {
       expect(isPublicPath(p)).toBe(false);
     },
   );
+
+  it.each([
+    '/formation-bourse-brvm',
+    '/formation-bourse-brvm/sgi-brvm',
+    '/lexique-bourse-brvm',
+    '/investir-bourse/senegal',
+  ])('ouvre sans compte les pages du plan SEO : %s', (p) => {
+    expect(isPublicPath(p)).toBe(true);
+  });
 });

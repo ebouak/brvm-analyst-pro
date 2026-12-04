@@ -47,6 +47,11 @@ export const PUBLIC_EXACT = new Set<string>([
 ]);
 export const PUBLIC_PREFIXES = [
   '/formations', // hub, Academy publique et sessions en direct (SEO)
+  // Plan SEO du 2026-12-04 : pilier, guides, lexique et pages pays.
+  // « /formations » ne les couvre pas (préfixe différent).
+  '/formation-bourse-brvm',
+  '/lexique-bourse-brvm',
+  '/investir-bourse',
   '/societes',   // fiches sociétés (SEO)
   '/analyses',   // pages citables (GEO)
   '/analyse',    // Westbourse Combined Alpha & co (quant vitrine, publique)

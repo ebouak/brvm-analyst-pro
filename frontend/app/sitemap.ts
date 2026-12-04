@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { createPublicClient } from '@/lib/supabase/public';
 import { coursGratuitsPublics } from '@/lib/academy/coursGratuits';
+import { GUIDES, PILIER, cheminGuide } from '@/lib/seo/guides';
+import { PAGES_PAYS } from '@/lib/seo/paysBrvm';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.westbourse.com';
 
@@ -42,6 +44,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
+    // Plan SEO « formation bourse BRVM » (2026-12-04) : pilier, guides, lexique, pages pays.
+    { url: `${SITE_URL}${PILIER.chemin}`, changeFrequency: 'monthly', priority: 0.9 },
+    ...GUIDES.map((g) => ({ url: `${SITE_URL}${cheminGuide(g.slug)}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
+    { url: `${SITE_URL}/lexique-bourse-brvm`, changeFrequency: 'monthly', priority: 0.6 },
+    ...PAGES_PAYS.map((p) => ({ url: `${SITE_URL}/investir-bourse/${p.slug}`, changeFrequency: 'monthly' as const, priority: 0.6 })),
     { url: `${SITE_URL}/simulateur-budget`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/debutant`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/pricing`, changeFrequency: 'monthly', priority: 0.6 },
