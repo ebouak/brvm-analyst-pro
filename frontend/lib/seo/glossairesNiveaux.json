@@ -1,0 +1,546 @@
+[
+  {
+    "slug": "academy-niveau-1-initiation",
+    "titre": "Niveau 1 — Initiation à la BRVM",
+    "glossaire": [
+      {
+        "terme": "BRVM",
+        "definition": "Bourse Régionale des Valeurs Mobilières, marché boursier commun des 8 pays UEMOA."
+      },
+      {
+        "terme": "UEMOA",
+        "definition": "Union Économique et Monétaire Ouest Africaine (Bénin, Burkina, CI, Guinée-Bissau, Mali, Niger, Sénégal, Togo)."
+      },
+      {
+        "terme": "SGI",
+        "definition": "Société de Gestion et d'Intermédiation : courtier agréé par le CREPMF."
+      },
+      {
+        "terme": "CREPMF",
+        "definition": "Conseil Régional de l'Épargne Publique et des Marchés Financiers : le régulateur."
+      },
+      {
+        "terme": "BRVM Composite",
+        "definition": "Indice mesurant la performance de l'ensemble des actions cotées."
+      },
+      {
+        "terme": "DC/BR",
+        "definition": "Dépositaire Central / Banque de Règlement : conserve les titres et règle les transactions."
+      },
+      {
+        "terme": "Agrément",
+        "definition": "Autorisation officielle du CREPMF permettant à une SGI d'exercer sur la BRVM."
+      },
+      {
+        "terme": "Frais de courtage",
+        "definition": "Commission prélevée par la SGI sur chaque transaction (environ 1 à 2%)."
+      },
+      {
+        "terme": "Point mort",
+        "definition": "Prix auquel votre action doit monter pour couvrir les frais de transaction aller-retour."
+      },
+      {
+        "terme": "Portefeuille",
+        "definition": "Ensemble des valeurs mobilières détenues par un investisseur."
+      },
+      {
+        "terme": "Diversification",
+        "definition": "Répartition du capital sur plusieurs actions pour réduire le risque."
+      },
+      {
+        "terme": "DPA",
+        "definition": "Dividende Par Action : montant versé par action chaque année."
+      },
+      {
+        "terme": "Plus-value",
+        "definition": "Gain réalisé en vendant une action plus cher qu'on ne l'a achetée."
+      },
+      {
+        "terme": "DPS",
+        "definition": "Droit Préférentiel de Souscription : droit prioritaire lors d'une augmentation de capital."
+      },
+      {
+        "terme": "Date de détachement",
+        "definition": "Date à partir de laquelle le cours intègre la distribution du dividende."
+      },
+      {
+        "terme": "Date record",
+        "definition": "Date à laquelle vous devez posséder l'action pour recevoir le dividende."
+      },
+      {
+        "terme": "Yield (rendement dividende)",
+        "definition": "DPA / Cours de l'action × 100. Mesure le retour sur investissement annuel via dividendes."
+      },
+      {
+        "terme": "Effet composé",
+        "definition": "Mécanisme par lequel les intérêts génèrent eux-mêmes des intérêts sur les périodes suivantes."
+      },
+      {
+        "terme": "Réinvestissement",
+        "definition": "Action de racheter des titres avec les revenus perçus plutôt que de les consommer."
+      },
+      {
+        "terme": "Dividende exceptionnel",
+        "definition": "Distribution ponctuelle supplémentaire en plus du dividende ordinaire annuel."
+      },
+      {
+        "terme": "Volatilité",
+        "definition": "Amplitude des variations de cours d'une action dans le temps. Plus c'est volatile, plus c'est risqué à court terme."
+      },
+      {
+        "terme": "Risque spécifique",
+        "definition": "Risque propre à une entreprise, réductible par la diversification."
+      },
+      {
+        "terme": "Risque systématique",
+        "definition": "Risque de marché global, non éliminable par la diversification."
+      },
+      {
+        "terme": "Fonds d'urgence",
+        "definition": "Épargne liquide couvrant 3 à 6 mois de dépenses, à constituer avant d'investir en bourse."
+      },
+      {
+        "terme": "Horizon d'investissement",
+        "definition": "Durée pendant laquelle vous prévoyez de conserver vos investissements."
+      },
+      {
+        "terme": "Projection",
+        "definition": "Estimation des revenus futurs basée sur des hypothèses de croissance du dividende."
+      },
+      {
+        "terme": "Value Investing",
+        "definition": "Stratégie d'achat d'actifs sous-évalués par rapport à leur valeur intrinsèque réelle."
+      },
+      {
+        "terme": "Income Investing",
+        "definition": "Stratégie centrée sur la génération de revenus passifs via des dividendes réguliers."
+      },
+      {
+        "terme": "Growth Investing",
+        "definition": "Stratégie ciblant des entreprises à forte croissance du chiffre d'affaires et des bénéfices."
+      },
+      {
+        "terme": "Valeur intrinsèque",
+        "definition": "Valeur réelle estimée d'une entreprise, indépendamment de son cours de bourse."
+      },
+      {
+        "terme": "Ordre à cours limité",
+        "definition": "Ordre conditionné à un prix maximum (achat) ou minimum (vente)."
+      },
+      {
+        "terme": "Ordre au marché",
+        "definition": "Ordre exécuté immédiatement au meilleur prix disponible."
+      },
+      {
+        "terme": "Compte-titres",
+        "definition": "Compte dédié à la détention de valeurs mobilières (actions, obligations)."
+      },
+      {
+        "terme": "Dépôt initial",
+        "definition": "Montant minimum à verser pour activer un compte-titres."
+      },
+      {
+        "terme": "Non-résident",
+        "definition": "Personne domiciliée hors de la zone UEMOA mais autorisée à investir à la BRVM."
+      },
+      {
+        "terme": "Rapatriement",
+        "definition": "Transfert des revenus (dividendes, plus-values) vers un compte bancaire hors UEMOA."
+      },
+      {
+        "terme": "Virement SWIFT",
+        "definition": "Protocole international de virement bancaire utilisé pour les dépôts depuis l'étranger."
+      },
+      {
+        "terme": "Rendement total",
+        "definition": "Plus-value + dividendes perçus sur une période. La mesure la plus juste de la performance."
+      },
+      {
+        "terme": "Liquidité",
+        "definition": "Facilité à convertir un actif en cash rapidement et sans perte de valeur."
+      },
+      {
+        "terme": "Allocation d'actifs",
+        "definition": "Répartition du patrimoine entre différentes classes d'actifs (actions, immobilier, épargne)."
+      }
+    ]
+  },
+  {
+    "slug": "academy-niveau-2-fondamental",
+    "titre": "Niveau 2 — Analyse Fondamentale",
+    "glossaire": [
+      {
+        "terme": "Bilan",
+        "definition": "État financier photographiant à un instant T les actifs, les passifs et les capitaux propres."
+      },
+      {
+        "terme": "Résultat net",
+        "definition": "Bénéfice final après toutes les charges, impôts et intérêts de la dette."
+      },
+      {
+        "terme": "Flux de trésorerie opérationnel",
+        "definition": "Cash généré par l'activité principale de l'entreprise."
+      },
+      {
+        "terme": "Marge nette",
+        "definition": "Résultat net / Chiffre d'affaires × 100. Mesure l'efficacité à convertir les ventes en profit."
+      },
+      {
+        "terme": "Capitaux propres",
+        "definition": "Richesse nette appartenant aux actionnaires (actifs - dettes)."
+      },
+      {
+        "terme": "PER",
+        "definition": "Price Earning Ratio = Cours / BPA. Combien de fois le bénéfice est payé dans le prix."
+      },
+      {
+        "terme": "BPA",
+        "definition": "Bénéfice Par Action = Résultat net / Nombre d'actions. Bénéfice attribuable à chaque action."
+      },
+      {
+        "terme": "PER prospectif",
+        "definition": "PER calculé avec le BPA estimé de l'exercice suivant."
+      },
+      {
+        "terme": "PEG ratio",
+        "definition": "PER divisé par le taux de croissance du BPA. Ajuste le PER pour la croissance."
+      },
+      {
+        "terme": "Décote",
+        "definition": "Situation où une action se négocie sous sa valeur théorique ou sous la moyenne sectorielle."
+      },
+      {
+        "terme": "PBR",
+        "definition": "Price to Book Ratio = Cours / Valeur comptable par action."
+      },
+      {
+        "terme": "Valeur comptable",
+        "definition": "Capitaux propres / Nombre d'actions. Valeur nette des actifs par action selon la comptabilité."
+      },
+      {
+        "terme": "ROE",
+        "definition": "Return on Equity = Résultat net / Capitaux propres × 100. Rentabilité des fonds propres."
+      },
+      {
+        "terme": "Levier financier",
+        "definition": "Utilisation de la dette pour amplifier le ROE. Peut booster les bénéfices mais amplifie aussi les risques."
+      },
+      {
+        "terme": "Corrélation",
+        "definition": "Mesure du degré de relation entre les variations de deux actifs. Une corrélation faible améliore la diversification."
+      },
+      {
+        "terme": "Pondération",
+        "definition": "Part (en %) d'un actif dans le portefeuille total."
+      },
+      {
+        "terme": "Rééquilibrage",
+        "definition": "Ajustement périodique pour ramener chaque ligne à sa pondération cible."
+      },
+      {
+        "terme": "Concentration",
+        "definition": "Risque d'avoir trop de capital sur trop peu d'actifs ou de secteurs."
+      },
+      {
+        "terme": "DPS",
+        "definition": "Droit Préférentiel de Souscription : droit accordé aux actionnaires lors d'une augmentation de capital."
+      },
+      {
+        "terme": "Prix d'émission",
+        "definition": "Prix auquel les nouvelles actions sont proposées lors de l'augmentation de capital."
+      },
+      {
+        "terme": "Dilution",
+        "definition": "Diminution de la part de chaque actionnaire existant lors d'une émission de nouvelles actions."
+      },
+      {
+        "terme": "Ratio de souscription",
+        "definition": "Nombre de nouvelles actions offertes pour chaque ancienne action détenue."
+      },
+      {
+        "terme": "Projection",
+        "definition": "Estimation des revenus futurs basée sur des hypothèses de croissance."
+      },
+      {
+        "terme": "Scénario de stress",
+        "definition": "Test du portefeuille dans des conditions défavorables pour évaluer la résistance."
+      },
+      {
+        "terme": "Yield moyen pondéré",
+        "definition": "Yield global du portefeuille, pondéré par le poids de chaque ligne."
+      },
+      {
+        "terme": "BRVM",
+        "definition": "Bourse Régionale des Valeurs Mobilières — marché financier commun des 8 pays UEMOA, créé en 1998 à Abidjan."
+      },
+      {
+        "terme": "UEMOA",
+        "definition": "Union Économique et Monétaire Ouest Africaine — 8 pays : Bénin, Burkina Faso, Côte d'Ivoire, Guinée-Bissau, Mali, Niger, Sénégal, Togo."
+      },
+      {
+        "terme": "SGI",
+        "definition": "Société de Gestion et d'Intermédiation — courtier agréé par le CREPMF, intermédiaire obligatoire pour investir à la BRVM."
+      },
+      {
+        "terme": "CREPMF",
+        "definition": "Conseil Régional de l'Épargne Publique et des Marchés Financiers — autorité de régulation du marché financier de l'UEMOA."
+      },
+      {
+        "terme": "Action",
+        "definition": "Titre de propriété représentant une fraction du capital d'une entreprise. Donne droit aux dividendes, au vote en AG et à la plus-value."
+      },
+      {
+        "terme": "Dividende",
+        "definition": "Part des bénéfices d'une entreprise redistribuée aux actionnaires. Versé généralement une fois par an."
+      },
+      {
+        "terme": "DPA",
+        "definition": "Dividende Par Action — montant du dividende versé par action lors de la distribution annuelle."
+      },
+      {
+        "terme": "Yield",
+        "definition": "Rendement dividende = DPA / Cours × 100. Mesure le revenu passif annuel pour chaque franc investi."
+      },
+      {
+        "terme": "Plus-value",
+        "definition": "Gain réalisé lors de la revente d'une action à un prix supérieur au prix d'achat."
+      },
+      {
+        "terme": "RSI",
+        "definition": "Relative Strength Index — oscillateur entre 0 et 100 mesurant la force relative des hausses vs baisses. > 70 surachat, < 30 survente."
+      }
+    ]
+  },
+  {
+    "slug": "academy-niveau-3-technique",
+    "titre": "Niveau 3 — Analyse Technique",
+    "glossaire": [
+      {
+        "terme": "Chandelier japonais",
+        "definition": "Représentation graphique d'une période incluant Open, High, Low, Close."
+      },
+      {
+        "terme": "Corps",
+        "definition": "Partie rectangulaire du chandelier (écart ouverture/clôture)."
+      },
+      {
+        "terme": "Mèche (ombre)",
+        "definition": "Extensions au-dessus et en dessous du corps indiquant les extrêmes de la séance."
+      },
+      {
+        "terme": "Support",
+        "definition": "Niveau de prix où la demande est historiquement forte et le cours rebondit."
+      },
+      {
+        "terme": "Résistance",
+        "definition": "Niveau de prix où l'offre est forte et le cours bute régulièrement."
+      },
+      {
+        "terme": "Moyenne mobile (MM)",
+        "definition": "Moyenne calculée sur N périodes glissantes. Lisse les cours pour révéler la tendance."
+      },
+      {
+        "terme": "Golden Cross",
+        "definition": "MM50 passe au-dessus de MM200. Signal haussier fort à long terme."
+      },
+      {
+        "terme": "Death Cross",
+        "definition": "MM50 passe sous MM200. Signal baissier fort à long terme."
+      },
+      {
+        "terme": "Indicateur retardé",
+        "definition": "Indicateur qui confirme une tendance déjà engagée plutôt que de la prédire."
+      },
+      {
+        "terme": "RSI",
+        "definition": "Relative Strength Index. Oscillateur mesurant la force relative des hausses vs baisses sur 14 périodes."
+      },
+      {
+        "terme": "Surachat",
+        "definition": "RSI > 70 : le marché a peut-être monté trop vite, correction possible."
+      },
+      {
+        "terme": "Survente",
+        "definition": "RSI < 30 : le marché a peut-être trop baissé, rebond possible."
+      },
+      {
+        "terme": "Divergence",
+        "definition": "Désaccord entre le cours (qui fait un nouveau extrême) et le RSI (qui ne le confirme pas)."
+      },
+      {
+        "terme": "Tête-Épaules",
+        "definition": "Figure de retournement baissier avec 3 sommets (épaule, tête, épaule)."
+      },
+      {
+        "terme": "Neckline (ligne de cou)",
+        "definition": "Ligne de support horizontale ou légèrement inclinée reliant les creux d'une Tête-Épaules."
+      },
+      {
+        "terme": "Triangle",
+        "definition": "Figure de compression entre support et résistance convergents. La cassure donne la direction."
+      },
+      {
+        "terme": "Drapeau",
+        "definition": "Figure de continuation : pause (consolidation) après une forte impulsion directionnelle."
+      },
+      {
+        "terme": "Objectif de cours",
+        "definition": "Prix cible calculé à partir de l'amplitude de la figure chartiste."
+      },
+      {
+        "terme": "Stop-loss",
+        "definition": "Ordre de vente automatique déclenché si le cours atteint un niveau prédéfini de perte maximale."
+      },
+      {
+        "terme": "Take-profit",
+        "definition": "Ordre de vente automatique déclenché si le cours atteint un niveau cible de gain."
+      },
+      {
+        "terme": "Règle des 2%",
+        "definition": "Ne jamais risquer plus de 2% du capital total sur une seule position."
+      },
+      {
+        "terme": "Ratio R/R",
+        "definition": "Ratio Risque/Rendement. Un ratio 1:2 signifie que le gain visé est le double du risque accepté."
+      },
+      {
+        "terme": "Trailing stop",
+        "definition": "Stop-loss qui se remonte automatiquement quand le cours monte, protégeant les gains latents."
+      },
+      {
+        "terme": "BRVM",
+        "definition": "Bourse Régionale des Valeurs Mobilières — marché financier commun des 8 pays UEMOA, créé en 1998 à Abidjan."
+      },
+      {
+        "terme": "UEMOA",
+        "definition": "Union Économique et Monétaire Ouest Africaine — 8 pays : Bénin, Burkina Faso, Côte d'Ivoire, Guinée-Bissau, Mali, Niger, Sénégal, Togo."
+      },
+      {
+        "terme": "Action",
+        "definition": "Titre de propriété représentant une fraction du capital d'une entreprise. Donne droit aux dividendes, au vote en AG et à la plus-value."
+      },
+      {
+        "terme": "PER",
+        "definition": "Price Earning Ratio = Cours / BPA. Mesure combien de fois le bénéfice annuel est intégré dans le prix de l'action."
+      }
+    ]
+  },
+  {
+    "slug": "academy-niveau-4-expert",
+    "titre": "Niveau 4 — Expert : régulation et marché primaire",
+    "glossaire": [
+      {
+        "terme": "CREPMF",
+        "definition": "Conseil Régional de l'Épargne Publique et des Marchés Financiers. Régulateur de l'UEMOA."
+      },
+      {
+        "terme": "Appel public à l'épargne",
+        "definition": "Offre de titres financiers au public (introduction en bourse, augmentation de capital)."
+      },
+      {
+        "terme": "Habilitation",
+        "definition": "Agrément accordé par le CREPMF autorisant un intervenant à opérer sur le marché."
+      },
+      {
+        "terme": "Abus de marché",
+        "definition": "Pratiques illégales (manipulation de cours, délit d'initié) sanctionnées par le CREPMF."
+      },
+      {
+        "terme": "Délit d'initié",
+        "definition": "Utilisation d'informations privilegiées non publiques pour réaliser des transactions boursières."
+      },
+      {
+        "terme": "Information privilégiée",
+        "definition": "Information précise, non publique, susceptible d'influencer le cours si rendue publique."
+      },
+      {
+        "terme": "Conflit d'intérêt",
+        "definition": "Situation où l'intérêt personnel d'un intervenant entre en contradiction avec l'intérêt de son client."
+      },
+      {
+        "terme": "Manipulation de cours",
+        "definition": "Actions visant à influencer artificiellement le cours d'un titre — sanctionnées par le CREPMF."
+      },
+      {
+        "terme": "IPO",
+        "definition": "Initial Public Offering : introduction en bourse, première émission d'actions au public."
+      },
+      {
+        "terme": "Prospectus",
+        "definition": "Document officiel validé par le CREPMF décrivant l'entreprise, ses finances et les conditions de l'introduction."
+      },
+      {
+        "terme": "Road-show",
+        "definition": "Tournée de présentation de l'entreprise aux investisseurs institutionnels avant l'introduction."
+      },
+      {
+        "terme": "Marché primaire",
+        "definition": "Marché des nouvelles émissions de titres (vs marché secondaire = échanges entre investisseurs)."
+      },
+      {
+        "terme": "Gouvernance",
+        "definition": "Ensemble des mécanismes de contrôle et de transparence d'une entreprise (conseil d'administration, commissaires aux comptes)."
+      },
+      {
+        "terme": "OPF",
+        "definition": "Offre à Prix Ferme : introduction avec un prix unique fixé à l'avance."
+      },
+      {
+        "terme": "OPO",
+        "definition": "Offre à Prix Ouvert : introduction avec une fourchette de prix, prix final déterminé par le marché."
+      },
+      {
+        "terme": "Sursouscription",
+        "definition": "Situation où les demandes dépassent l'offre de titres disponibles."
+      },
+      {
+        "terme": "Allocation",
+        "definition": "Répartition des titres entre souscripteurs en cas de sursouscription."
+      },
+      {
+        "terme": "Prix d'équilibre",
+        "definition": "Prix déterminé par la confrontation offre/demande lors d'une OPO."
+      },
+      {
+        "terme": "BRVM",
+        "definition": "Bourse Régionale des Valeurs Mobilières — marché financier commun des 8 pays UEMOA, créé en 1998 à Abidjan."
+      },
+      {
+        "terme": "UEMOA",
+        "definition": "Union Économique et Monétaire Ouest Africaine — 8 pays : Bénin, Burkina Faso, Côte d'Ivoire, Guinée-Bissau, Mali, Niger, Sénégal, Togo."
+      },
+      {
+        "terme": "SGI",
+        "definition": "Société de Gestion et d'Intermédiation — courtier agréé par le CREPMF, intermédiaire obligatoire pour investir à la BRVM."
+      },
+      {
+        "terme": "Action",
+        "definition": "Titre de propriété représentant une fraction du capital d'une entreprise. Donne droit aux dividendes, au vote en AG et à la plus-value."
+      },
+      {
+        "terme": "Dividende",
+        "definition": "Part des bénéfices d'une entreprise redistribuée aux actionnaires. Versé généralement une fois par an."
+      },
+      {
+        "terme": "Plus-value",
+        "definition": "Gain réalisé lors de la revente d'une action à un prix supérieur au prix d'achat."
+      },
+      {
+        "terme": "DPS",
+        "definition": "Droit Préférentiel de Souscription — droit accordé aux actionnaires lors d'une augmentation de capital."
+      },
+      {
+        "terme": "PER",
+        "definition": "Price Earning Ratio = Cours / BPA. Mesure combien de fois le bénéfice annuel est intégré dans le prix de l'action."
+      },
+      {
+        "terme": "RSI",
+        "definition": "Relative Strength Index — oscillateur entre 0 et 100 mesurant la force relative des hausses vs baisses. > 70 surachat, < 30 survente."
+      },
+      {
+        "terme": "Résistance",
+        "definition": "Niveau de prix où l'offre est forte — le cours bute et ne parvient pas à franchir ce plafond."
+      }
+    ]
+  }
+]

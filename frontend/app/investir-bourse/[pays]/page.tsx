@@ -250,8 +250,8 @@ function PageGuineBissau({ d }: { d: DonneesSeo }) {
           <ListeSgi sgi={sgi} />
         ) : (
           <p className="text-[15px] leading-relaxed text-muted">
-            Nenhuma SGI está registada na Guiné-Bissau no diretório WESTBOURSE. As SGI dos outros países da UEMOA
-            figuram no diretório completo (em francês).
+            O diretório WESTBOURSE não inclui, por enquanto, nenhuma SGI com sede na Guiné-Bissau. As SGI dos outros
+            países da UEMOA figuram no diretório completo (em francês).
           </p>
         )}
         <Link href="/comparateur-sgi/annuaire" className={pilule}>Diretório das SGI</Link>

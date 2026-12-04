@@ -90,7 +90,7 @@ export const PAGES_PAYS: readonly PagePays[] = [
     motCle: 'investir à la BRVM depuis la France',
     title: 'Investir à la BRVM depuis la France ou l’étranger',
     description:
-      'Investir à la BRVM depuis l’Europe ou l’étranger : SGI qui ouvrent des comptes à distance, documents, fiscalité et frais.',
+      'Investir à la BRVM depuis l’Europe ou l’étranger : SGI qui proposent la bourse en ligne, documents, fiscalité et frais.',
     langue: 'fr',
   },
 ];

@@ -1,18 +1,20 @@
 /**
  * Lexique public de la bourse BRVM (plan SEO du 2026-12-04).
  *
- * SOURCE : les glossaires des cours PUBLIÉS dont le contenu est déjà versionné
- * dans le dépôt (lib/academy/contenus/autres). La table `academy_courses` est
- * fermée à la clé publique (42501, vérifié le 2026-12-04) et les glossaires des
- * quatre niveaux payants n'existent qu'en base : ils ne sont PAS repris ici.
- * Ajouter un cours à `SOURCES_LEXIQUE` seulement s'il est publié.
+ * SOURCES : les glossaires des cours publiés. Ceux des cours dont le contenu est
+ * versionné (lib/academy/contenus/autres) sont lus tels quels ; ceux des quatre
+ * niveaux, qui n'existent qu'en base (`academy_courses`, fermée à la clé
+ * publique), sont exportés dans `glossairesNiveaux.json` — publication décidée
+ * par l'exploitant le 2026-12-05. Seules les DÉFINITIONS sont publiées, jamais
+ * les leçons. Réexporter ce fichier quand un glossaire de niveau change.
  *
- * PUR : testé dans lexique.test.ts.
+ * PUR : testé dans seo.test.ts.
  */
 import fondations from '@/lib/academy/contenus/autres/fondations-de-l-investisseur.json';
 import per from '@/lib/academy/contenus/autres/comprendre-le-per-et-la-valorisation-a-la-brvm.json';
 import cas from '@/lib/academy/contenus/autres/etudes-de-cas-reels-brvm.json';
 import ipo from '@/lib/academy/contenus/autres/introduction-en-bourse-ipo-brvm.json';
+import niveaux from './glossairesNiveaux.json';
 
 export interface CoursGlossaire {
   slug: string;
@@ -25,6 +27,9 @@ export const SOURCES_LEXIQUE: readonly CoursGlossaire[] = [
   { slug: 'comprendre-le-per-et-la-valorisation-a-la-brvm', titre: per.titre, glossaire: per.glossaire },
   { slug: 'introduction-en-bourse-ipo-brvm', titre: ipo.titre, glossaire: ipo.glossaire },
   { slug: 'etudes-de-cas-reels-brvm', titre: cas.titre, glossaire: cas.glossaire },
+  // Niveaux certifiants, après les cours ouverts : un terme déjà défini par un
+  // cours gratuit garde la définition de ce cours (lien vers un contenu ouvert).
+  ...(niveaux as CoursGlossaire[]),
 ];
 
 export interface EntreeLexique {

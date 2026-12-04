@@ -147,13 +147,21 @@ describe('lexique', () => {
 
   it('lexique réel : ancres uniques, définitions non vides', () => {
     const lx = construireLexique();
-    expect(lx.length).toBeGreaterThan(40);
+    expect(lx.length).toBeGreaterThan(150);
     expect(new Set(lx.map((e) => e.ancre)).size).toBe(lx.length);
     for (const e of lx) expect(e.definition.length).toBeGreaterThan(0);
   });
 
-  it('ne reprend jamais le glossaire d’un niveau payant', () => {
-    for (const s of SOURCES_LEXIQUE) expect(s.slug).not.toMatch(/^academy-niveau-/);
+  it('cours ouverts d’abord, puis les quatre niveaux dans l’ordre', () => {
+    const slugs = SOURCES_LEXIQUE.map((s) => s.slug);
+    expect(slugs[0]).toBe('fondations-de-l-investisseur');
+    expect(slugs.filter((s) => s.startsWith('academy-niveau-'))).toEqual([
+      'academy-niveau-1-initiation',
+      'academy-niveau-2-fondamental',
+      'academy-niveau-3-technique',
+      'academy-niveau-4-expert',
+    ]);
+    for (const s of SOURCES_LEXIQUE) expect(s.glossaire.length, s.slug).toBeGreaterThan(0);
   });
 
   it('lettres et clés', () => {
