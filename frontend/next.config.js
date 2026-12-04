@@ -54,6 +54,15 @@ const nextConfig = {
       { source: '/rapports/builder', destination: '/rapports/dossiers', permanent: true },
       { source: '/rapports/print', destination: '/rapports/dossiers', permanent: true },
       { source: '/actions/:code/rapport', destination: '/rapports/dossier/:code', permanent: true },
+      // Trois cours « fondations » réunis le 2026-12-04 en un seul cours à trois
+      // modules (lib/academy/coursGratuits.ts, ANCIENS_COURS_FONDATIONS).
+      ...['epargne-et-budget-les-fondations-avant-d-investir', 'psychologie-de-l-investisseur', 'securite-financiere-et-arnaques'].map(
+        (ancien) => ({
+          source: `/formations/academy/${ancien}`,
+          destination: '/formations/academy/fondations-de-l-investisseur',
+          permanent: true,
+        }),
+      ),
     ];
   },
   // En-têtes de sécurité HTTP sur toutes les routes. (Étaient définis dans un

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { accesCoursGratuit, COURS_GRATUITS, coursGratuitsPublics, coursOuvert } from './coursGratuits';
+import { accesCoursGratuit, ANCIENS_COURS_FONDATIONS, COURS_GRATUITS, coursGratuitsPublics, coursOuvert } from './coursGratuits';
 import { LECONS_OFFERTES } from './leconsOffertes';
 
 const titreEnBase = (slug: string) =>
@@ -11,16 +11,18 @@ describe('cours offerts en entier', () => {
   it('chaque cours existe, avec le titre de son contenu', () => {
     for (const c of COURS_GRATUITS) expect(c.titre, c.slug).toBe(titreEnBase(c.slug));
   });
-  it('les trois cours « fondations » sont ouverts sans compte', () => {
-    for (const slug of [
-      'epargne-et-budget-les-fondations-avant-d-investir',
-      'psychologie-de-l-investisseur',
-      'securite-financiere-et-arnaques',
-    ]) {
-      expect(accesCoursGratuit(slug)).toBe('public');
-      expect(coursOuvert(slug, false)).toBe(true);
+  it('le cours « fondations » (trois modules) est ouvert sans compte', () => {
+    expect(accesCoursGratuit('fondations-de-l-investisseur')).toBe('public');
+    expect(coursOuvert('fondations-de-l-investisseur', false)).toBe(true);
+    expect(coursGratuitsPublics().map((c) => c.slug)).toEqual(['fondations-de-l-investisseur']);
+  });
+  it('les trois anciens cours ne sont plus offerts : leurs adresses redirigent', () => {
+    const config = readFileSync(join(__dirname, '../../next.config.js'), 'utf8');
+    for (const slug of ANCIENS_COURS_FONDATIONS) {
+      expect(accesCoursGratuit(slug)).toBeNull();
+      expect(config).toContain(`'${slug}'`);
     }
-    expect(coursGratuitsPublics()).toHaveLength(3);
+    expect(config).toContain("destination: '/formations/academy/fondations-de-l-investisseur'");
   });
   it('un cours payant reste fermé, connecté ou non', () => {
     for (const slug of ['academy-niveau-1-initiation', 'academy-niveau-2-fondamental', 'inconnu']) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { courseContentSchema, type CourseContent } from './types';
 import { calculerSimulation } from './calculerSimulation';
@@ -11,51 +11,61 @@ import {
 } from './simulateurs';
 
 /**
- * Trois cours « fondations » pour débutants (2026-12-03), source des
- * migrations 0292 (création) puis 0293 (cas documentés). Chaque chiffre écrit dans un texte est recalculé ici : si
- * une donnée change, le test échoue avant le lecteur.
+ * Cours « Les fondations de l’investisseur » pour débutants : trois cours créés
+ * le 2026-12-03 (migrations 0292, puis 0293 pour les cas documentés), réunis le
+ * 2026-12-04 en UN cours à trois modules (migration 0294). Chaque chiffre écrit
+ * dans un texte est recalculé ici : si une donnée change, le test échoue avant le
+ * lecteur. Les contrôles restent faits module par module (ex-cours).
  */
-const SLUGS = [
-  'epargne-et-budget-les-fondations-avant-d-investir',
-  'psychologie-de-l-investisseur',
-  'securite-financiere-et-arnaques',
-] as const;
-type Slug = (typeof SLUGS)[number];
-const LECONS: Record<Slug, number> = {
-  'epargne-et-budget-les-fondations-avant-d-investir': 4,
-  'psychologie-de-l-investisseur': 3,
-  'securite-financiere-et-arnaques': 3,
-};
+const COURS = 'fondations-de-l-investisseur';
+const MODULES = {
+  'epargne-et-budget-les-fondations-avant-d-investir': { nom: 'Module 1 — Épargne et budget', lecons: 4 },
+  'psychologie-de-l-investisseur': { nom: 'Module 2 — Psychologie de l’investisseur', lecons: 3 },
+  'securite-financiere-et-arnaques': { nom: 'Module 3 — Sécurité financière et arnaques', lecons: 3 },
+} as const;
+type Slug = keyof typeof MODULES;
+const SLUGS = Object.keys(MODULES) as Slug[];
 
 const dossier = join(__dirname, 'contenus/autres');
-const brut = (slug: string): unknown => JSON.parse(readFileSync(join(dossier, `${slug}.json`), 'utf8'));
-const lire = (slug: Slug): CourseContent => courseContentSchema.parse(brut(slug));
-const texte = (slug: Slug) => JSON.stringify(lire(slug));
+const brut = (): unknown => JSON.parse(readFileSync(join(dossier, `${COURS}.json`), 'utf8'));
+const cours = (): CourseContent => courseContentSchema.parse(brut());
+/** Un module, vu comme l'ancien cours : mêmes champs, ses seules leçons. */
+const lire = (slug: Slug): CourseContent => {
+  const c = cours();
+  return { ...c, lessons: c.lessons.filter((l) => l.module === MODULES[slug].nom) };
+};
+const texte = (slug: Slug) => JSON.stringify(lire(slug).lessons);
 const colonnes = JSON.parse(readFileSync(join(dossier, 'colonnes.json'), 'utf8')) as Record<string, { resume: string }>;
-const sql = readFileSync(join(__dirname, '../../../supabase/migrations/0293_academy_fondations_cas_documentes.sql'), 'utf8');
+const sql = readFileSync(join(__dirname, '../../../supabase/migrations/0294_academy_fondations_un_cours.sql'), 'utf8');
 const cagr = (a: number, b: number, ans: number) => (Math.pow(b / a, 1 / ans) - 1) * 100;
 
 describe('schéma et structure', () => {
-  for (const slug of SLUGS) {
-    it(`${slug} : schéma servi en production`, () => {
-      const r = courseContentSchema.safeParse(brut(slug));
-      expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`)).toEqual([]);
-      const c = lire(slug);
-      expect(c.niveau).toBe('debutant');
-      expect(c.lessons).toHaveLength(LECONS[slug]);
-    });
-  }
-  it('chaque cours a un résumé de colonne court', () => {
-    for (const slug of SLUGS) {
-      expect(colonnes[slug]!.resume.length).toBeGreaterThan(40);
-      expect(colonnes[slug]!.resume.length).toBeLessThanOrEqual(280);
-    }
+  it('un seul cours, schéma servi en production', () => {
+    const r = courseContentSchema.safeParse(brut());
+    expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`)).toEqual([]);
+    expect(cours().niveau).toBe('debutant');
+    expect(cours().lessons).toHaveLength(10);
   });
-  it('les cours renvoient les uns aux autres', () => {
+  it('trois modules, dans l’ordre, chaque leçon rangée dans l’un d’eux', () => {
+    const noms = cours().lessons.map((l) => l.module);
+    expect([...new Set(noms)]).toEqual(SLUGS.map((s) => MODULES[s].nom));
+    for (const slug of SLUGS) expect(lire(slug).lessons, slug).toHaveLength(MODULES[slug].lecons);
+  });
+  it('les anciens cours ont disparu, aucun lien n’y renvoie', () => {
     for (const slug of SLUGS) {
-      const liens = (lire(slug).relatedLinks ?? []).map((l) => l.slug);
-      for (const autre of SLUGS) if (autre !== slug) expect(liens, slug).toContain(autre);
+      expect(existsSync(join(dossier, `${slug}.json`)), slug).toBe(false);
+      expect(colonnes[slug], slug).toBeUndefined();
     }
+    expect(JSON.stringify(cours())).not.toMatch(/epargne-et-budget-les-fondations|psychologie-de-l-investisseur|securite-financiere-et-arnaques/);
+    expect(JSON.stringify(cours())).not.toMatch(/ce cours|Le cours «/);
+  });
+  it('un résumé de colonne court', () => {
+    expect(colonnes[COURS]!.resume.length).toBeGreaterThan(40);
+    expect(colonnes[COURS]!.resume.length).toBeLessThanOrEqual(280);
+  });
+  it('un glossaire sans doublon', () => {
+    const termes = cours().glossaire.map((g) => g.terme.toLowerCase());
+    expect(new Set(termes).size).toBe(termes.length);
   });
 });
 
@@ -258,16 +268,19 @@ describe('simulateurs ajoutés', () => {
   });
 });
 
-describe('migration 0293 (la plus récente) synchronisée avec les JSON', () => {
-  it('contient chaque cours tel quel, avec son résumé et son nombre de leçons', () => {
+describe('migration 0294 (la plus récente) synchronisée avec le JSON', () => {
+  it('contient le cours tel quel, avec son résumé et son nombre de leçons', () => {
     const blocs = [...sql.matchAll(/\$wb\$(\{"titre".*?\})\$wb\$/g)].map((m) => JSON.parse(m[1]!) as unknown);
-    expect(blocs).toHaveLength(SLUGS.length);
-    SLUGS.forEach((slug, i) => {
-      expect(blocs[i]).toEqual(brut(slug));
-      expect(sql).toContain(`$wb$${slug}$wb$`);
-      expect(sql).toContain(colonnes[slug]!.resume);
-      expect(sql).toContain(`jsonb_array_length(academy_courses.content->'lessons') = ${LECONS[slug]}`);
-    });
+    expect(blocs).toHaveLength(1);
+    expect(blocs[0]).toEqual(brut());
+    expect(sql).toContain(`$wb$${COURS}$wb$`);
+    expect(sql).toContain(colonnes[COURS]!.resume);
+    expect(sql).toContain(`jsonb_array_length(academy_courses.content->'lessons') = 10`);
+  });
+  it('dépublie les trois anciens cours sans les supprimer', () => {
+    for (const slug of SLUGS) expect(sql).toContain(`$wb$${slug}$wb$`);
+    expect(sql).toMatch(/set published = false/);
+    expect(sql).not.toMatch(/delete\s+from/i);
   });
   it('ne touche jamais à la progression', () => {
     expect(sql).not.toMatch(/(update|from|into|truncate|delete)\s+(public\.)?academy_progress/i);
