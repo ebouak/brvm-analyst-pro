@@ -58,6 +58,17 @@ export function coursOuvert(slug: string, connecte: boolean): boolean {
   return acces === 'public' || (acces === 'compte' && connecte);
 }
 
+/**
+ * L'utilisateur a-t-il un accès ACQUIS (abonnement ou niveau acheté), hors cours
+ * offerts à tous ? Un cours gratuit figure dans les slugs accessibles de TOUT
+ * visiteur : le compter ferait croire que chacun a déjà un accès (régression de
+ * #457 : bandeau d'essai masqué et onglets « En cours (0) » affichés aux visiteurs).
+ */
+export function aUnAccesPayant(slugsAccessibles: Iterable<string>): boolean {
+  for (const slug of slugsAccessibles) if (!accesCoursGratuit(slug)) return true;
+  return false;
+}
+
 /** Cours gratuits ouverts sans compte, à référencer. */
 export function coursGratuitsPublics(): CoursOffert[] {
   return COURS_GRATUITS.filter((c) => c.acces === 'public');
