@@ -31,7 +31,7 @@ import {
 import { NIVEAUX, NIVEAU_LABEL } from '@/lib/academy/types';
 import { EMPTY_ACTIVITY_SNAPSHOT, evaluerMissions, type ResumeMissions } from '@/lib/academy/missions';
 import { LECONS_OFFERTES, lienOffre, offreDuCours } from '@/lib/academy/leconsOffertes';
-import { accesCoursGratuit, coursGratuitsPublics } from '@/lib/academy/coursGratuits';
+import { aUnAccesPayant, accesCoursGratuit, coursGratuitsPublics } from '@/lib/academy/coursGratuits';
 import { Lecon0Carte, SimulateurSgiCarte } from './Lecon0Carte';
 import MissionsPratiques from './MissionsPratiques';
 import QuizPlacement from './QuizPlacement';
@@ -116,7 +116,8 @@ export default function AcademyCatalogCoursera({
     () => new Set(accessibleSlugs ?? courses.map((c) => c.slug)),
     [accessibleSlugs, courses],
   );
-  const hasAnyAccess = accessSet.size > 0;
+  // Accès ACQUIS seulement : un cours gratuit est accessible à tout visiteur (cf. aUnAccesPayant).
+  const hasAnyAccess = aUnAccesPayant(accessSet);
   // « Commencer ici » : compte connecté avec accès, qui n'a encore ouvert aucune
   // leçon. Calculé sur les données du serveur (pas de localStorage) : aucun
   // changement de mise en page après l'hydratation.

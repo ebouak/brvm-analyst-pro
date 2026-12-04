@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { accesCoursGratuit, ANCIENS_COURS_FONDATIONS, COURS_GRATUITS, coursGratuitsPublics, coursOuvert } from './coursGratuits';
+import { aUnAccesPayant, accesCoursGratuit, ANCIENS_COURS_FONDATIONS, COURS_GRATUITS, coursGratuitsPublics, coursOuvert } from './coursGratuits';
 import { LECONS_OFFERTES } from './leconsOffertes';
 
 const titreEnBase = (slug: string) =>
@@ -23,6 +23,11 @@ describe('cours offerts en entier', () => {
       expect(config).toContain(`'${slug}'`);
     }
     expect(config).toContain("destination: '/formations/academy/fondations-de-l-investisseur'");
+  });
+  it('un cours gratuit ne compte pas comme un accès acquis (bandeau d’essai des visiteurs)', () => {
+    expect(aUnAccesPayant([])).toBe(false);
+    expect(aUnAccesPayant(['fondations-de-l-investisseur'])).toBe(false);
+    expect(aUnAccesPayant(['fondations-de-l-investisseur', 'academy-niveau-1-initiation'])).toBe(true);
   });
   it('un cours payant reste fermé, connecté ou non', () => {
     for (const slug of ['academy-niveau-1-initiation', 'academy-niveau-2-fondamental', 'inconnu']) {
