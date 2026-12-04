@@ -4,6 +4,7 @@ import { getServiceClient } from '@/lib/billing/serviceClient';
 import { createClient } from '@/lib/supabase/server';
 import { accesAcademy } from '@/lib/server/academyAccess';
 import OffresNiveaux from '@/components/billing/OffresNiveaux';
+import AcademyDecouverte from '@/components/academy/AcademyDecouverte';
 import AcademyCatalogCoursera, { type CertificatEtat } from '@/components/academy/AcademyCatalogCoursera';
 import { jsonLdScript } from '@/lib/jsonLd';
 import { NIVEAUX, type CourseContent, type Niveau } from '@/lib/academy/types';
@@ -198,6 +199,7 @@ export default async function AcademyHubPage() {
         {/* Pour les visiteurs / acheteurs à l'unité : offres claires sous le catalogue */}
         {!complet && (
           <div className="space-y-4">
+            <AcademyDecouverte courses={courses} />
             <OffresNiveaux userId={acces.userId} possedes={acces.niveaux} retour="/formations/academy" />
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-5 py-4">
               <div>

@@ -11,6 +11,8 @@
  */
 import { parcoursGratuit } from '@/lib/academy/parcoursGratuit';
 import { coursGratuitsPublics } from '@/lib/academy/coursGratuits';
+import { GUIDES, PILIER, cheminGuide } from '@/lib/seo/guides';
+import { PAGES_PAYS } from '@/lib/seo/paysBrvm';
 
 /** Libellé et note de chaque leçon gratuite PUBLIQUE dans /llms.txt (angle propre à chacune). */
 const NOTES_GRATUITES: Record<string, { titre: (t: string) => string; note: string }> = {
@@ -82,6 +84,15 @@ export function construireLlmsTxt(d: DonneesLlms): string {
   for (const c of coursGratuitsPublics()) {
     out.push(lien(`Cours gratuit — ${c.titre}`, `${s}/formations/academy/${c.slug}`, c.resume));
   }
+  out.push('');
+
+  // Pilier SEO et guides d'appui (lib/seo/guides.ts), lexique, pages pays :
+  // section propre, la précédente ne liste que les cours et leçons gratuits.
+  out.push('## Guides pour investir à la BRVM', '');
+  out.push(lien('Formation bourse BRVM', `${s}${PILIER.chemin}`, 'parcours gratuit pas à pas pour investir à la BRVM'));
+  for (const g of GUIDES) out.push(lien(g.h1, `${s}${cheminGuide(g.slug)}`, g.description));
+  out.push(lien('Lexique de la bourse BRVM', `${s}/lexique-bourse-brvm`, 'termes de la bourse régionale définis simplement'));
+  for (const p of PAGES_PAYS) out.push(lien(p.title, `${s}/investir-bourse/${p.slug}`, p.description));
   out.push('');
 
   out.push('## Données et méthode', '');

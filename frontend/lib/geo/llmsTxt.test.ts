@@ -44,7 +44,7 @@ describe('construireLlmsTxt', () => {
   });
 
   it('liste les leçons et les cours gratuits PUBLICS, pas la leçon qui exige un compte', () => {
-    const section = txt.slice(txt.indexOf('## Formation gratuite'), txt.indexOf('## Données et méthode'));
+    const section = txt.slice(txt.indexOf('## Formation gratuite'), txt.indexOf('## Guides pour investir à la BRVM'));
     expect(section).toContain('https://www.westbourse.com/formations/academy/lecon-0)');
     expect(section).toContain('https://www.westbourse.com/formations/academy/academy-niveau-1-initiation)');
     expect(section).toContain('https://www.westbourse.com/formations/academy/simulateur-sgi)');
@@ -54,6 +54,15 @@ describe('construireLlmsTxt', () => {
     expect(section).not.toContain('psychologie-de-l-investisseur');
     expect(section.match(/^- \[Cours gratuit — /gm)).toHaveLength(1);
     expect(section.match(/^- \[/gm)).toHaveLength(4);
+  });
+
+  it('liste le pilier, ses guides, le lexique et les pages pays dans leur propre section', () => {
+    const section = txt.slice(txt.indexOf('## Guides pour investir à la BRVM'), txt.indexOf('## Données et méthode'));
+    expect(section).toContain('https://www.westbourse.com/formation-bourse-brvm)');
+    expect(section).toContain('https://www.westbourse.com/formation-bourse-brvm/sgi-brvm)');
+    expect(section).toContain('https://www.westbourse.com/lexique-bourse-brvm)');
+    expect(section).toContain('https://www.westbourse.com/investir-bourse/senegal)');
+    expect(section).toContain('https://www.westbourse.com/investir-bourse/guine-bissau)');
   });
 
   it('date la génération', () => {
