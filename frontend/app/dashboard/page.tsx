@@ -20,7 +20,7 @@ import { metriquesDepuisSeance, estSeanceClose, INDICES_SECTORIELS } from '@/lib
 import { preparerPublications } from '@/lib/dashboard/publications';
 import { detaillerAlertes, depuisAlertesRecentes, ALERTES_RECENTES_JOURS, type AlerteDeclenchee } from '@/lib/dashboard/alertes';
 import { lignesPerfDepuis, variationsDuJour } from '@/lib/dashboard/portefeuilleBloc';
-import { chargerPortefeuille, chargerWatchlist, chargerDividendes, chargerFermetures, chargerAssemblees, chargerPublications, chargerLiquidite, chargerTrajectoires, chargerCompteSignaux, chargerActualites, chargerAfrique, chargerCompteMotifs, type WatchlistChargee } from '@/lib/dashboard/chargement';
+import { chargerPortefeuille, chargerWatchlist, chargerRepriseAcademy, chargerBrvmcHistorique, chargerDividendes, chargerFermetures, chargerAssemblees, chargerPublications, chargerLiquidite, chargerTrajectoires, chargerCompteSignaux, chargerActualites, chargerAfrique, chargerCompteMotifs, type WatchlistChargee } from '@/lib/dashboard/chargement';
 import { titreSeance, chapoSeance } from '@/lib/dashboard/recit';
 import Ouverture, { fmtIndice, fmtMd, type Chiffre } from '@/components/dashboard/surface/Ouverture';
 import { GrilleInterne, Cellule, Bloc, TeteBloc } from '@/components/dashboard/surface/Grille';
@@ -347,13 +347,20 @@ export default async function Dashboard() {
   const besoinWatchlist = veut('watchlist') || veut('publications');
   const finAgenda = plusJours(aujourdhui, HORIZON_JOURS);
   const depuisPublications = plusJours(aujourdhui, -7);
-  const [resultatPortefeuille, watchlist, dividendes, fermetures, assembleesBoc, publicationsBrutes, liquidite, trajectoires, compteSignaux, actualites, afrique, compteMotifs, marcheDuJour, nervosite, badgeNervosite] = await Promise.all([
+  const depuisBench = plusJours(aujourdhui, -366);
+  const [resultatPortefeuille, watchlist, repriseAcademy, brvmcBench, dividendes, fermetures, assembleesBoc, publicationsBrutes, liquidite, trajectoires, compteSignaux, actualites, afrique, compteMotifs, marcheDuJour, nervosite, badgeNervosite] = await Promise.all([
     user && besoinPortefeuille
       ? chargerPortefeuille(supa, user.id, aujourdhui)
       : Promise.resolve<{ etat: PortfolioState; depuis: string } | null | undefined>(undefined),
     user && besoinWatchlist
       ? chargerWatchlist(supa, user.id)
       : Promise.resolve<WatchlistChargee | null | undefined>(undefined),
+    user && profil === 'debutant'
+      ? chargerRepriseAcademy(supa, user.id)
+      : Promise.resolve(null),
+    user && veut('portefeuille')
+      ? chargerBrvmcHistorique(supa, depuisBench, aujourdhui)
+      : Promise.resolve<{ date: string; valeur: number }[]>([]),
     veut('agenda') ? chargerDividendes(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerFermetures(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerAssemblees(supa, aujourdhui, finAgenda) : Promise.resolve([]),
@@ -558,7 +565,7 @@ export default async function Dashboard() {
       );
     })(),
     portefeuille: (
-      <BlocPortefeuille etat={etatPortefeuille} debutCourbe={debutCourbe} perf={perf} variations={variationsJour} />
+      <BlocPortefeuille etat={etatPortefeuille} debutCourbe={debutCourbe} perf={perf} variations={variationsJour} brvmc={brvmcBench} />
     ),
     watchlist: user ? (() => {
       const parCode = new Map(actions.map((a) => [a.code, a]));
@@ -667,6 +674,20 @@ export default async function Dashboard() {
         <BandeauOuverture />
 
         <MacroBanner />
+
+        {repriseAcademy && (
+          <Link
+            href={`/formations/academy/${repriseAcademy.slug}`}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent/30 bg-accent/[0.06] px-4 py-2.5 text-sm transition-colors hover:bg-accent/15"
+          >
+            <span className="text-ivory">
+              <span className="font-semibold text-accent-ink">Reprendre votre parcours Academy</span>
+              {' · '}
+              {repriseAcademy.titre} (leçon {repriseAcademy.lessonIdx + 1} · {repriseAcademy.pct} %)
+            </span>
+            <span className="text-xs font-semibold text-accent-ink">Continuer →</span>
+          </Link>
+        )}
 
         {/* Rejeu de la séance : tout widget qui lit les cours en direct
             (mouvements, cote) rejoue les vrais relevés de la journée. */}

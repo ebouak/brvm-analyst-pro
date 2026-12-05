@@ -7,6 +7,7 @@ import { contributions, syntheseValorisee, secteursValorises, echantillonner } f
 import { CadreBloc, EtatVide, Indisponible } from './Cadre';
 import CourbeValeur from './CourbeValeurLazy';
 import AnneauRepartition from './AnneauRepartition';
+import BoutonAlerteRapide from '../BoutonAlerteRapide';
 
 const sens = (v: number | null | undefined) => (v == null ? 'text-ivory' : v > 0 ? 'text-up' : v < 0 ? 'text-down' : 'text-ivory');
 
@@ -21,12 +22,13 @@ const INVITATION = [
  * Aucun bouton « Vendre » : la plateforme ne passe pas d'ordres (spec §9).
  */
 export default function BlocPortefeuille({
-  etat, perf, variations, debutCourbe,
+  etat, perf, variations, debutCourbe, brvmc = [],
 }: {
   etat: PortfolioState | null | undefined;
   debutCourbe: string | null;
   perf: ResultatPerfJour | null;
   variations: ReadonlyMap<string, number | null>;
+  brvmc?: { date: string; valeur: number }[];
 }) {
   const titres = etat?.positions.filter((p) => !p.isLiquidites) ?? [];
   if (etat === null) {
@@ -106,7 +108,7 @@ export default function BlocPortefeuille({
       </div>
 
       <div className="mt-5">
-        <CourbeValeur points={echantillonner(etat.equityCurve)} />
+        <CourbeValeur points={echantillonner(etat.equityCurve)} brvmc={brvmc} />
         <p className="mt-1 text-[11px] text-faint">
           Courbe sur la période depuis le {debutCourbe ? fmtDateFR(debutCourbe) : 'début de l’historique'} (au plus 12 mois). Trait plein : valeur au cours du
           marché · pointillés : capital investi. Suppose une détention continue depuis la date d&apos;entrée de chaque position.
@@ -125,6 +127,7 @@ export default function BlocPortefeuille({
               <th scope="col" className="px-1 py-2 text-right font-medium">Var. jour</th>
               <th scope="col" className="px-1 py-2 text-right font-medium">Perf. latente</th>
               <th scope="col" className="px-1 py-2 text-right font-medium">Montant</th>
+              <th scope="col" className="px-1 py-2 text-right font-medium"><span className="sr-only">Alerte</span></th>
             </tr>
           </thead>
           <tbody>
@@ -151,6 +154,9 @@ export default function BlocPortefeuille({
                     )}
                   </td>
                   <td className="tabular px-1 py-2 text-right text-ivory">{sansCours ? '—' : fmtFcfa(p.valeur)}</td>
+                  <td className="px-1 py-2 text-right">
+                    {!p.isLiquidites && <BoutonAlerteRapide code={p.code} cours={sansCours ? null : p.cours} />}
+                  </td>
                 </tr>
               );
             })}

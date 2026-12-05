@@ -11,6 +11,8 @@ import { derivePortfolio, type PortfolioState, type RawPosition, type PricePoint
 import { toutesLesPages } from './pagination';
 import type { AssembleeSource, DividendeSource, FermetureSource } from './agenda';
 import { agAVenir, COLONNES_AG, versAgenda, type BocAssemblee } from '@/lib/boc/assemblees';
+import { getServiceClient } from '@/lib/billing/serviceClient';
+import { courseProgress, resumeTarget, type ProgressRowFull } from '@/lib/academy/progressCalc';
 import type { PublicationSource } from './publications';
 import type { LiquiditeSource } from './liquiditeBloc';
 
@@ -225,4 +227,56 @@ export async function chargerWatchlist(sb: SupabaseClient, userId: string): Prom
   const principale = wls.find((w) => w.is_default) ?? wls[0]!;
   const codes = [...new Set(((items ?? []) as { code: string }[]).map((r) => r.code.trim().toUpperCase()).filter(Boolean))];
   return { nom: principale.nom, codes };
+}
+
+export interface RepriseAcademy {
+  slug: string;
+  titre: string;
+  lessonIdx: number;
+  pct: number;
+}
+
+/** Cours Academy le plus récemment entamé (non terminé) pour un utilisateur. */
+export async function chargerRepriseAcademy(sb: SupabaseClient, userId: string): Promise<RepriseAcademy | null> {
+  try {
+    const svc = getServiceClient();
+    const [{ data: courses, error: e1 }, { data: prog, error: e2 }] = await Promise.all([
+      svc.from('academy_courses').select('id, slug, titre, content').eq('published', true),
+      sb.from('academy_progress').select('course_id, lesson_idx, completed, updated_at').eq('user_id', userId),
+    ]);
+    if (e1 || e2) return null;
+    const rows = (prog ?? []) as ProgressRowFull[];
+    if (rows.length === 0) return null;
+    const list = (courses ?? []) as { id: string; slug: string; titre: string; content: { lessons?: unknown[] } | null }[];
+    const cards = list.map((c) => ({ id: c.id, slug: c.slug, lessonsCount: c.content?.lessons?.length ?? 0 }));
+    const target = resumeTarget(cards, rows);
+    if (!target) return null;
+    const course = list.find((c) => c.slug === target.slug);
+    if (!course) return null;
+    const p = courseProgress(course.content?.lessons?.length ?? 0, rows.filter((r) => r.course_id === course.id));
+    return { slug: course.slug, titre: course.titre, lessonIdx: target.lessonIdx, pct: p.pct };
+  } catch {
+    return null;
+  }
+}
+
+/** Série historique du BRVM Composite pour le benchmark base 100 du portefeuille. */
+export async function chargerBrvmcHistorique(
+  sb: SupabaseClient,
+  depuis: string,
+  jusquA: string,
+): Promise<{ date: string; valeur: number }[]> {
+  const { data, error } = await sb
+    .from('brvm_indices_daily')
+    .select('date_marche, valeur')
+    .eq('code', 'BRVMC')
+    .gte('date_marche', depuis)
+    .lte('date_marche', jusquA)
+    .not('valeur', 'is', null)
+    .order('date_marche', { ascending: true })
+    .limit(400);
+  if (error) return [];
+  return ((data ?? []) as { date_marche: string; valeur: number }[])
+    .filter((r) => Number.isFinite(Number(r.valeur)) && Number(r.valeur) > 0)
+    .map((r) => ({ date: r.date_marche, valeur: Number(r.valeur) }));
 }
