@@ -21,6 +21,7 @@ const PAR_SECTEUR: Record<string, Activite> = {
   'Télécommunications': 'telecoms',
   'Services financiers': 'banque',
   'Energie': 'energie',
+  'Énergie': 'energie',
   'Services publics': 'electricite',
   'Industriels': 'industrie',
   'Consommation de base': 'agroalimentaire',
