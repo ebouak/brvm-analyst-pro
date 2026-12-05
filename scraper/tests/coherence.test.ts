@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  construireEntree, concatenerPages, resumerAnomalies, verifierLectureInstruments,
+  anomaliesAFermer, construireEntree, concatenerPages, resumerAnomalies, verifierLectureInstruments,
   type InstrumentRow, type SignalRow,
 } from '../src/coherence/runCoherence.js';
 import { collecterAnomalies, type Publication, type RefSociete } from '../src/coherence/pure/regles.js';
@@ -171,5 +171,31 @@ describe('verifierLectureInstruments', () => {
   it('ne lève rien dès qu’au moins un instrument a été lu', () => {
     expect(() => verifierLectureInstruments(1)).not.toThrow();
     expect(() => verifierLectureInstruments(48)).not.toThrow();
+  });
+});
+
+describe('anomaliesAFermer', () => {
+  const today = '2026-12-05';
+  const ouverte = (id: string, message: string, detectee_le = today) => ({ id, code: 'BICC', regle: 'publication_mal_attribuee', message, detectee_le });
+
+  it('ferme une anomalie du jour que le second balayage ne retrouve plus', () => {
+    // Cas réel du 2026-12-05 : inscrite à 06:00, corrigée l'après-midi.
+    expect(anomaliesAFermer([ouverte('a', 'Ce document nomme UNIWAX CI…')], [], today)).toEqual(['a']);
+  });
+
+  it('garde ouverte une anomalie du jour encore vraie', () => {
+    const m = 'Ce document nomme UNIWAX CI…';
+    expect(anomaliesAFermer([ouverte('a', m)], [{ code: 'BICC', regle: 'publication_mal_attribuee', message: m }], today)).toEqual([]);
+  });
+
+  it('ferme une anomalie d’un jour antérieur, réinscrite datée du jour', () => {
+    const m = 'Ce document nomme UNIWAX CI…';
+    expect(anomaliesAFermer([ouverte('a', m, '2026-11-28')], [{ code: 'BICC', regle: 'publication_mal_attribuee', message: m }], today)).toEqual(['a']);
+  });
+
+  it('distingue deux valeurs qui portent le même message', () => {
+    const m = 'Message identique';
+    const ouvertes = [ouverte('a', m), { ...ouverte('b', m), code: 'SGBC' }];
+    expect(anomaliesAFermer(ouvertes, [{ code: 'BICC', regle: 'publication_mal_attribuee', message: m }], today)).toEqual(['b']);
   });
 });
