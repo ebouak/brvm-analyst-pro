@@ -12,8 +12,7 @@
  */
 import { getSupabase } from '../persistence/supabase.js';
 import { logger } from '../logger.js';
-import { resolveApiKeyForScraper } from '../hebdo/apiKey.js';
-import { jsonDepuisPdf } from '../interim/gemini.js';
+import { aUnLecteurPdf, lirePdfJson, resoudreClesPdf } from '../interim/lecturePdf.js';
 import { construireAlias, documentEtranger } from '../publications/emetteur.js';
 import { lignesExercice, promptNouvelExercice, schemaNouvelExercice, verifierNouvelExercice } from './nouvelExercice.js';
 
@@ -33,8 +32,8 @@ function exerciceDuLibelle(libelle: string): number | null {
 
 export async function runNouvelExercice({ mock = false, codes = [] as string[] } = {}): Promise<NouveauResult> {
   const sb = getSupabase();
-  const cle = mock ? null : await resolveApiKeyForScraper('gemini');
-  if (!mock && !cle) throw new Error('Clé Gemini absente (GEMINI_API_KEY ou api_keys provider gemini).');
+  const cles = mock ? null : await resoudreClesPdf();
+  if (!mock && !(cles && aUnLecteurPdf(cles))) throw new Error('Aucune clé de lecture PDF (ANTHROPIC_API_KEY ou GEMINI_API_KEY).');
 
   let q = sb.from('publications').select('id, code, libelle, date_publication, source_url').eq('type_publication', 'etats_financiers').not('source_url', 'is', null);
   if (codes.length) q = q.in('code', codes);
@@ -83,7 +82,7 @@ export async function runNouvelExercice({ mock = false, codes = [] as string[] }
         total_actifs: (balP as { total_actifs: number | null } | null)?.total_actifs ?? null,
       };
 
-      const r = await jsonDepuisPdf(pub.source_url, promptNouvelExercice(pub.exercice), `Société BRVM : ${code}. Document : ${pub.libelle}.`, cle!);
+      const r = await lirePdfJson(pub.source_url, promptNouvelExercice(pub.exercice), `Société BRVM : ${code}. Document : ${pub.libelle}.`, cles!);
       const parse = schemaNouvelExercice.safeParse(r?.brut);
       if (!r || !parse.success) {
         rejetes++;
@@ -121,7 +120,7 @@ export async function runNouvelExercice({ mock = false, codes = [] as string[] }
         await sb.from('provenance_exercice').upsert(
           ecrites.map((table_cible) => ({
             code, periode: String(pub.exercice), table_cible, publication_id: pub.id,
-            extrait_le: new Date().toISOString(), extracteur: `gemini:${r.modele}`, confiance: 'extrait',
+            extrait_le: new Date().toISOString(), extracteur: r.modele, confiance: 'extrait',
           })),
           { onConflict: 'code,periode,table_cible' },
         );
