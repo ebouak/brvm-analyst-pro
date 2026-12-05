@@ -5,7 +5,8 @@
  * Storage) pour dépassement du stockage de fichiers (3,3 Go) et du trafic
  * sortant. L'essentiel était de l'archive que plus personne ne lit :
  *   - dossiers/<CODE>/<date>.pdf : le site, l'offre « dossier offert » et
- *     l'envoi hebdomadaire ne lisent QUE <CODE>/dernier.pdf ;
+ *     l'envoi hebdomadaire ne lisent QUE <CODE>/dernier.pdf (tous les PDF
+ *     datés partent, quelle que soit leur date : SANS_FENETRE) ;
  *   - seance-video/seance/<date>.(mp4|jpg) : la landing ne montre que la vidéo
  *     désignée par derniere.json ;
  *   - brief-audio/<date>.mp3 : l'audio du brief du jour.
@@ -46,10 +47,18 @@ export function dateLimite(maintenant, jours) {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * Buckets dont les archives datées partent SANS fenêtre de conservation.
+ * dossiers : rien ne lit un PDF daté — l'envoi hebdomadaire, l'offre et le
+ * site lisent <CODE>/dernier.pdf et jugent sa fraîcheur sur SON updated_at.
+ * Garder les PDF datés coûtait ~1,2 Go pour une archive sans lecteur.
+ */
+export const SANS_FENETRE = new Set(['dossiers']);
+
 /** Objets à supprimer parmi `objets` ({ nom, taille }) d'un bucket. */
 export function aSupprimer(bucket, objets, limite) {
   return objets.filter((o) => {
     const d = dateSupprimable(bucket, o.nom);
-    return d !== null && d < limite;
+    return d !== null && (SANS_FENETRE.has(bucket) || d < limite);
   });
 }
