@@ -6,7 +6,7 @@
 
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
+import { getServiceClient } from '@/lib/billing/serviceClient';
 import { requirePermission } from '@/lib/server/rbac';
 
 export const dynamic = 'force-dynamic';
@@ -68,8 +68,9 @@ export async function POST(req: Request, props: { params: Promise<RouteParams> }
 
   const { is_pinned } = validationResult.data as PinInput;
 
-  // Get Supabase client for updates
-  const sb = createClient();
+  // Clé serveur, après le contrôle de permission : depuis 0295 la base ignore
+  // is_pinned/pinned_at écrits avec une session utilisateur (audit 2026-12-05).
+  const sb = getServiceClient();
 
   // Verify post exists
   const { data: post } = await sb
