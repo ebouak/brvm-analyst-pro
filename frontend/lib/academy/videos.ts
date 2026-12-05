@@ -1,5 +1,4 @@
 import { getServiceClient } from '@/lib/billing/serviceClient';
-import { listerPriveR2 } from '@/lib/server/r2';
 
 /**
  * Vidéos des leçons de l'Academy, rangées dans le bucket PRIVÉ `academy-videos`
@@ -33,8 +32,12 @@ export async function videosDisponibles(slug: string): Promise<number[]> {
   if (!SLUG_VALIDE.test(slug)) return [];
   // Union du bucket R2 privé et de l'ancien bucket Supabase : pendant le
   // transfert, une vidéo peut n'exister que d'un côté. Chaque échec vaut [].
+  // Import à la demande : r2.ts est `server-only`, et ce module est aussi
+  // chargé par des tests qui n'utilisent que ses fonctions pures.
   const [r2, sb] = await Promise.all([
-    listerPriveR2(`${BUCKET_VIDEOS}/${slug}`),
+    import('@/lib/server/r2')
+      .then(({ listerPriveR2 }) => listerPriveR2(`${BUCKET_VIDEOS}/${slug}`))
+      .catch(() => [] as string[]),
     (async () => {
       try {
         const { data, error } = await getServiceClient().storage.from(BUCKET_VIDEOS).list(slug, { limit: 100 });
