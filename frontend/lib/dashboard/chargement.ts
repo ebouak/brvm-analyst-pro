@@ -200,3 +200,29 @@ export async function chargerCompteMotifs(sb: SupabaseClient, date: string): Pro
   if (error) return journal('motifs (compte)', error.message);
   return count ?? 0;
 }
+
+export interface WatchlistChargee {
+  nom: string | null;
+  codes: string[];
+}
+
+/** Watchlist par défaut (ou toutes les valeurs suivies) de l'utilisateur connecté. */
+export async function chargerWatchlist(sb: SupabaseClient, userId: string): Promise<WatchlistChargee | null> {
+  const { data: lists, error: e1 } = await sb
+    .from('watchlists')
+    .select('id, nom, is_default')
+    .eq('user_id', userId)
+    .order('is_default', { ascending: false });
+  if (e1) return journal('watchlist', e1.message);
+  const wls = (lists ?? []) as { id: string; nom: string | null; is_default: boolean }[];
+  if (wls.length === 0) return { nom: null, codes: [] };
+  const ids = wls.map((w) => w.id);
+  const { data: items, error: e2 } = await sb
+    .from('watchlist_items')
+    .select('code, watchlist_id')
+    .in('watchlist_id', ids);
+  if (e2) return journal('watchlist (valeurs)', e2.message);
+  const principale = wls.find((w) => w.is_default) ?? wls[0]!;
+  const codes = [...new Set(((items ?? []) as { code: string }[]).map((r) => r.code.trim().toUpperCase()).filter(Boolean))];
+  return { nom: principale.nom, codes };
+}

@@ -70,16 +70,16 @@ describe('profil', () => {
 });
 
 describe('ordres de la spec §3', () => {
-  it('actif : portefeuille, agenda, publications, état, séance…', () => {
+  it('actif : portefeuille, watchlist, agenda, publications, état, séance…', () => {
     expect(ORDRE_ACTIF).toEqual([
-      'portefeuille', 'agenda', 'publications', 'etat', 'comprendre', 'lecture', 'seance',
+      'portefeuille', 'watchlist', 'agenda', 'publications', 'etat', 'comprendre', 'lecture', 'seance',
       'liquidite', 'signaux', 'secteurs', 'indices', 'actus',
     ]);
   });
-  it('débutant : état, comprendre, séance, agenda, publications, portefeuille…', () => {
+  it('débutant : état, comprendre, séance, agenda, publications, portefeuille, watchlist…', () => {
     expect(ORDRE_DEBUTANT).toEqual([
       'etat', 'comprendre', 'lecture', 'seance', 'agenda', 'publications', 'portefeuille',
-      'signaux', 'secteurs', 'indices', 'liquidite', 'actus',
+      'watchlist', 'signaux', 'secteurs', 'indices', 'liquidite', 'actus',
     ]);
   });
   it('chaque clé a un libellé et une largeur', () => {

@@ -20,7 +20,7 @@ import { metriquesDepuisSeance, estSeanceClose, INDICES_SECTORIELS } from '@/lib
 import { preparerPublications } from '@/lib/dashboard/publications';
 import { detaillerAlertes, depuisAlertesRecentes, ALERTES_RECENTES_JOURS, type AlerteDeclenchee } from '@/lib/dashboard/alertes';
 import { lignesPerfDepuis, variationsDuJour } from '@/lib/dashboard/portefeuilleBloc';
-import { chargerPortefeuille, chargerDividendes, chargerFermetures, chargerAssemblees, chargerPublications, chargerLiquidite, chargerTrajectoires, chargerCompteSignaux, chargerActualites, chargerAfrique, chargerCompteMotifs } from '@/lib/dashboard/chargement';
+import { chargerPortefeuille, chargerWatchlist, chargerDividendes, chargerFermetures, chargerAssemblees, chargerPublications, chargerLiquidite, chargerTrajectoires, chargerCompteSignaux, chargerActualites, chargerAfrique, chargerCompteMotifs, type WatchlistChargee } from '@/lib/dashboard/chargement';
 import { titreSeance, chapoSeance } from '@/lib/dashboard/recit';
 import Ouverture, { fmtIndice, fmtMd, type Chiffre } from '@/components/dashboard/surface/Ouverture';
 import { GrilleInterne, Cellule, Bloc, TeteBloc } from '@/components/dashboard/surface/Grille';
@@ -44,7 +44,9 @@ import BlocAgenda from '@/components/dashboard/blocs/BlocAgenda';
 import BlocPublications from '@/components/dashboard/blocs/BlocPublications';
 import BlocLiquidite from '@/components/dashboard/blocs/BlocLiquidite';
 import BlocPortefeuille from '@/components/dashboard/blocs/BlocPortefeuille';
+import BlocWatchlist, { type WatchlistItemView } from '@/components/dashboard/blocs/BlocWatchlist';
 import BlocMarcheDuJour from '@/components/dashboard/blocs/BlocMarcheDuJour';
+import BoutonAcquitterAlertes from '@/components/dashboard/BoutonAcquitterAlertes';
 import BlocLectureSeance from '@/components/dashboard/lecture/BlocLectureSeance';
 import { lectureSeance } from '@/lib/dashboard/lectureSeance';
 import { chargerMarcheDuJour } from '@/lib/marche/chargement';
@@ -342,12 +344,16 @@ export default async function Dashboard() {
   const aujourdhui = new Date().toISOString().slice(0, 10); // Abidjan = UTC+0
   const veut = (k: WidgetKey) => layout.includes(k);
   const besoinPortefeuille = veut('portefeuille') || veut('agenda') || veut('publications') || veut('liquidite');
+  const besoinWatchlist = veut('watchlist') || veut('publications');
   const finAgenda = plusJours(aujourdhui, HORIZON_JOURS);
   const depuisPublications = plusJours(aujourdhui, -7);
-  const [resultatPortefeuille, dividendes, fermetures, assembleesBoc, publicationsBrutes, liquidite, trajectoires, compteSignaux, actualites, afrique, compteMotifs, marcheDuJour, nervosite, badgeNervosite] = await Promise.all([
+  const [resultatPortefeuille, watchlist, dividendes, fermetures, assembleesBoc, publicationsBrutes, liquidite, trajectoires, compteSignaux, actualites, afrique, compteMotifs, marcheDuJour, nervosite, badgeNervosite] = await Promise.all([
     user && besoinPortefeuille
       ? chargerPortefeuille(supa, user.id, aujourdhui)
       : Promise.resolve<{ etat: PortfolioState; depuis: string } | null | undefined>(undefined),
+    user && besoinWatchlist
+      ? chargerWatchlist(supa, user.id)
+      : Promise.resolve<WatchlistChargee | null | undefined>(undefined),
     veut('agenda') ? chargerDividendes(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerFermetures(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerAssemblees(supa, aujourdhui, finAgenda) : Promise.resolve([]),
@@ -387,7 +393,8 @@ export default async function Dashboard() {
         fermetures,
         positions: titresDetenus.map((p) => ({ code: p.code, quantite: p.quantite })),
       });
-  const publications = publicationsBrutes === null ? null : preparerPublications(publicationsBrutes, new Set(quantites.keys()));
+  const codesSuivis = new Set<string>([...quantites.keys(), ...(watchlist?.codes ?? [])]);
+  const publications = publicationsBrutes === null ? null : preparerPublications(publicationsBrutes, codesSuivis);
   const coursSeance = actions.map((a) => ({ code: a.code, cours_jour: a.cours_jour, variation_pct: a.variation_pct, date_marche: a.date_marche }));
   const variationsJour = variationsDuJour(coursSeance, lastDate);
   const detailAlertes = detaillerAlertes(alertesBrutes);
@@ -553,6 +560,27 @@ export default async function Dashboard() {
     portefeuille: (
       <BlocPortefeuille etat={etatPortefeuille} debutCourbe={debutCourbe} perf={perf} variations={variationsJour} />
     ),
+    watchlist: user ? (() => {
+      const parCode = new Map(actions.map((a) => [a.code, a]));
+      const sigParCode = new Map(signals.map((s) => [s.code, s.signal]));
+      const items: WatchlistItemView[] | null | undefined =
+        watchlist === null
+          ? null
+          : watchlist === undefined
+            ? undefined
+            : watchlist.codes.map((c) => {
+                const a = parCode.get(c);
+                return {
+                  code: c,
+                  designation: a?.designation ?? null,
+                  cours: a?.cours_jour ?? null,
+                  variation: a?.variation_pct ?? null,
+                  volume: a?.volume ?? null,
+                  signal: isPremium ? (sigParCode.get(c) ?? null) : null,
+                };
+              });
+      return <BlocWatchlist nom={watchlist?.nom ?? null} items={items} dateSeance={lastDate} isPremium={isPremium} />;
+    })() : null,
     comprendre: <BlocComprendre metriques={metriques} close={seanceClose} />,
     lecture: <BlocLectureSeance lecture={lecture} dateMarche={lastDate} miennes={titresDetenus.map((p) => p.code)} />,
     agenda: agenda !== null && agenda.length === 0 && !portefeuilleIndisponible ? null : <BlocAgenda items={agenda} aujourdhui={aujourdhui} quantites={Object.fromEntries(quantites)} portefeuilleIndisponible={portefeuilleIndisponible} />,
@@ -610,10 +638,7 @@ export default async function Dashboard() {
 
         {/* ── Bandeau alertes déclenchées ──────────────────────────────────── */}
         {triggeredAlerts > 0 && (
-          <Link
-            href="/parametres/alertes"
-            className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-down/30 bg-down/5 px-4 py-2 text-sm text-down transition-colors hover:bg-down/20"
-          >
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-down/30 bg-down/5 px-4 py-2 text-sm text-down">
             <span aria-hidden>●</span>
             <span className="font-semibold">
               {triggeredAlerts} alerte{triggeredAlerts > 1 ? 's' : ''} déclenchée{triggeredAlerts > 1 ? 's' : ''} ces {ALERTES_RECENTES_JOURS} derniers jours
@@ -631,8 +656,11 @@ export default async function Dashboard() {
                 · + {triggeredAlerts - detailAlertes.length} autre{triggeredAlerts - detailAlertes.length > 1 ? 's' : ''}
               </span>
             )}
-            <span className="ml-auto whitespace-nowrap">Voir les alertes →</span>
-          </Link>
+            <div className="ml-auto flex items-center gap-2">
+              <BoutonAcquitterAlertes />
+              <Link href="/parametres/alertes" className="whitespace-nowrap hover:underline">Voir les alertes →</Link>
+            </div>
+          </div>
         )}
 
         {/* « La séance est ouverte » : une fois par jour, en séance seulement. */}
