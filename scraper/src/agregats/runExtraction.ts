@@ -14,8 +14,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { getSupabase } from '../persistence/supabase.js';
 import { logger } from '../logger.js';
-import { resolveApiKeyForScraper } from '../hebdo/apiKey.js';
-import { jsonDepuisPdf } from '../interim/gemini.js';
+import { aUnLecteurPdf, lirePdfJson, resoudreClesPdf } from '../interim/lecturePdf.js';
 import { construireAlias, documentEtranger } from '../publications/emetteur.js';
 import { promptAgregats, schemaLecture } from './schema.js';
 import { periodeDuDocument, type PeriodeDoc } from './periode.js';
@@ -116,8 +115,8 @@ async function publicationsDe(banques: string[], depuis: string | null): Promise
  */
 export async function extraireAgregats(opts: { codes?: string[]; reprise: boolean; fixtures?: string | null; depuis?: string | null }): Promise<ResultatExtraction> {
   const sb = getSupabase();
-  const cle = await resolveApiKeyForScraper('gemini');
-  if (!cle) throw new Error('clé Gemini absente (GEMINI_API_KEY ou api_keys) : extraction impossible');
+  const cles = await resoudreClesPdf();
+  if (!aUnLecteurPdf(cles)) throw new Error('aucune clé de lecture PDF (ANTHROPIC_API_KEY ou GEMINI_API_KEY) : extraction impossible');
 
   const { data: instr, error: eI } = await sb.from('brvm_instruments').select('code,designation,famille_comptable').eq('type', 'action');
   if (eI) throw new Error(`brvm_instruments : ${eI.message}`);
@@ -162,7 +161,7 @@ export async function extraireAgregats(opts: { codes?: string[]; reprise: boolea
     }
     try {
       const { systeme, consigne } = promptAgregats(p.code, p.libelle);
-      const r = await jsonDepuisPdf(p.source_url!, systeme, consigne, cle);
+      const r = await lirePdfJson(p.source_url!, systeme, consigne, cles);
       if (!r) {
         documents.push({ ...etiquette, etat: 'illisible', erreur: 'PDF trop lourd ou réponse vide' });
         continue;
@@ -174,7 +173,7 @@ export async function extraireAgregats(opts: { codes?: string[]; reprise: boolea
       const lecture = schemaLecture.safeParse(r.brut);
       if (!lecture.success) throw new Error(`réponse hors schéma : ${lecture.error.issues[0]?.message ?? '?'}`);
       const obs = normaliser(lecture.data, {
-        code: p.code, url: p.source_url!, libelle: p.libelle, date: p.date_publication, publication_id: p.id, periode, modele: `gemini:${r.modele}`,
+        code: p.code, url: p.source_url!, libelle: p.libelle, date: p.date_publication, publication_id: p.id, periode, modele: r.modele,
       });
       observations.push(...controler(obs, await reference(p.code, periode, avert)));
       documents.push({ ...etiquette, etat: 'lu', erreur: null });

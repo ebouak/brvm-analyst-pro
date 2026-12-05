@@ -26,12 +26,9 @@ import { resolveApiKeyForScraper } from '../hebdo/apiKey.js';
 import { FOURNISSEURS_LLM } from '../sante/runSanteLlm.js';
 import { codePeriode, typePeriode, type PeriodeInterim } from './periode.js';
 import { choisirPublications, lignesInterim, type PubInterim } from './selection.js';
-import { lireAvecGemini } from './gemini.js';
+import { aUnLecteurPdf, lirePdfJson, resoudreClesPdf } from './lecturePdf.js';
 import { construireAlias, documentEtranger } from '../publications/emetteur.js';
 
-async function resoudreCleGemini(): Promise<string | null> {
-  return resolveApiKeyForScraper('gemini');
-}
 import {
   promptSysteme,
   promptUtilisateur,
@@ -109,6 +106,8 @@ function jsonTolerant(brut: string): unknown {
 /** Cascade DeepSeek → Mistral → xAI (liste unique : sante/runSanteLlm.ts). */
 async function appelerLlm(systeme: string, utilisateur: string): Promise<{ extraction: Extraction; modele: string } | null> {
   for (const f of FOURNISSEURS_LLM) {
+    // Claude passe par le SDK et lit déjà le PDF en tête (lecturePdf.ts).
+    if (f.url === 'sdk') continue;
     const cle = await resolveApiKeyForScraper(f.fournisseur);
     if (!cle) continue;
     try {
@@ -178,9 +177,9 @@ export async function runInterim({ mock = false, codes = [] as string[] } = {}):
 
   const { data: instr } = await sb.from('brvm_instruments').select('code, famille_comptable').eq('type', 'action');
   const famille = new Map((instr ?? []).map((i) => [i.code as string, ((i.famille_comptable as string) ?? 'general') as Famille]));
-  // Clé Gemini : GEMINI_API_KEY, sinon table api_keys (provider 'gemini').
-  // Absente → la chaîne texte (DeepSeek…) prend tout, comme avant.
-  const cleGemini = mock ? null : await resoudreCleGemini();
+  // Lecteurs PDF : Claude puis Gemini (lecturePdf.ts). Aucun → la chaîne
+  // texte (DeepSeek…) prend tout, comme avant.
+  const clesPdf = mock ? null : await resoudreClesPdf();
 
   let ecrits = 0, rejetes = 0, echecs = 0;
   for (const pub of aTraiter) {
@@ -200,23 +199,24 @@ export async function runInterim({ mock = false, codes = [] as string[] } = {}):
         .maybeSingle();
       const reference = (ref as { revenu_total: number | null; resultat_net: number | null } | null) ?? null;
 
-      // 1) Gemini lit le PDF TEL QUEL (texte + images des pages) : scans et
-      //    tableaux en image compris. 2) Repli : texte pdfjs → DeepSeek…
-      //    3) Dernier recours : OCR Mistral (palier gratuit, souvent 429).
+      // 1) Claude, puis Gemini, lisent le PDF TEL QUEL (texte + images des
+      //    pages) : scans et tableaux en image compris. 2) Repli : texte
+      //    pdfjs → DeepSeek… 3) Dernier recours : OCR Mistral.
       let ocr = false;
       let texte = '';
       let r: Awaited<ReturnType<typeof appelerLlm>> = null;
-      if (cleGemini) {
+      if (clesPdf && aUnLecteurPdf(clesPdf)) {
         try {
-          const g = await lireAvecGemini(
+          const g = await lirePdfJson(
             pub.source_url,
             promptSysteme(fam),
             `Société BRVM : ${pub.code}. Publication : ${pub.libelle}. Le PDF est joint (il peut être scanné). Réponds uniquement par le JSON demandé.`,
-            cleGemini,
+            clesPdf,
           );
-          if (g && g.extraction.periodes.length > 0) r = { extraction: g.extraction, modele: `gemini:${g.modele}` };
+          const parse = g ? schemaExtraction.safeParse(g.brut) : null;
+          if (g && parse?.success && parse.data.periodes.length > 0) r = { extraction: parse.data, modele: g.modele };
         } catch (e) {
-          log.warn({ etiquette, err: (e as Error).message.slice(0, 120) }, 'Gemini indisponible — repli sur la chaîne texte');
+          log.warn({ etiquette, err: (e as Error).message.slice(0, 160) }, 'lecture PDF (Claude, Gemini) indisponible — repli sur la chaîne texte');
         }
       }
       if (!r) texte = await texteDuPdf(pub.source_url);
