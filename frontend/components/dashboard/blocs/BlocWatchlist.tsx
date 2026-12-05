@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { fmtFcfa, fmtNumber, fmtPctSigne } from '@/lib/format';
 import { CadreBloc, EtatVide, Indisponible } from './Cadre';
+import BoutonAlerteRapide from '../BoutonAlerteRapide';
 
 export interface WatchlistItemView {
   code: string;
@@ -70,6 +71,7 @@ export default function BlocWatchlist({
               <th scope="col" className="px-1 py-2 text-right font-medium">Variation</th>
               <th scope="col" className="px-1 py-2 text-right font-medium">Volume</th>
               {isPremium && <th scope="col" className="px-1 py-2 text-right font-medium">Signal</th>}
+              <th scope="col" className="px-1 py-2 text-right font-medium"><span className="sr-only">Alerte</span></th>
             </tr>
           </thead>
           <tbody>
@@ -111,6 +113,9 @@ export default function BlocWatchlist({
                     )}
                   </td>
                 )}
+                <td className="px-1 py-2 text-right">
+                  <BoutonAlerteRapide code={it.code} cours={it.cours} />
+                </td>
               </tr>
             ))}
           </tbody>
