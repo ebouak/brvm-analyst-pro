@@ -173,6 +173,28 @@ export function resumerAnomalies(lignes: { regle: RegleCode; gravite: Anomalie['
 /* ───────────────────────── 4. Garde du succès silencieux (PUR) ───────────────────────── */
 
 /**
+ * Anomalies ouvertes que ce balayage ne retrouve plus : à fermer.
+ *
+ * Correction du 2026-12-05 : seules les lignes d'un JOUR ANTÉRIEUR étaient
+ * fermées (`detectee_le < today`). Un second balayage le même jour — après une
+ * correction, par exemple — ne fermait donc rien : les 60 alertes inscrites à
+ * 06:00 sont restées ouvertes à côté des 13 encore vraies à 18:16.
+ * Désormais : une ligne ouverte est fermée si sa clé (code, règle, message)
+ * n'est pas dans ce balayage, ou si elle date d'un jour antérieur (elle vient
+ * alors d'être réinscrite datée du jour).
+ */
+export function anomaliesAFermer(
+  ouvertes: { id: string; code: string; regle: string; message: string; detectee_le: string }[],
+  lignes: { code: string; regle: string; message: string }[],
+  today: string,
+): string[] {
+  const vues = new Set(lignes.map((l) => `${l.code}\u0000${l.regle}\u0000${l.message}`));
+  return ouvertes
+    .filter((o) => o.detectee_le < today || !vues.has(`${o.code}\u0000${o.regle}\u0000${o.message}`))
+    .map((o) => o.id);
+}
+
+/**
  * Refuse le silence : lire ZÉRO instrument n'est jamais un succès, que la
  * table soit vraiment vide ou (bien plus probable) inaccessible. PURE — ne
  * lit rien elle-même, elle ne fait que trancher sur un compte déjà obtenu.
@@ -476,12 +498,22 @@ export async function runCoherence(opts: { mock?: boolean } = {}): Promise<Coher
   //    soit résolue : on la ferme. Rien n'est supprimé — `resolue_le` se remet
   //    à null pour annuler.
   {
-    const { error } = await sb.from('coherence_anomalies')
-      .update({ resolue_le: today })
+    const { data: ouvertes, error: eLecture } = await sb.from('coherence_anomalies')
+      .select('id, code, regle, message, detectee_le')
       .is('resolue_le', null)
-      .lt('detectee_le', today)
       .in('regle', TOUTES_REGLES);
-    if (error) throw new Error(`Fermeture des anomalies périmées impossible : ${error.message}`, { cause: error });
+    if (eLecture) throw new Error(`Lecture des anomalies ouvertes impossible : ${eLecture.message}`, { cause: eLecture });
+    const ids = anomaliesAFermer(
+      (ouvertes ?? []) as { id: string; code: string; regle: string; message: string; detectee_le: string }[],
+      lignes,
+      today,
+    );
+    for (let k = 0; k < ids.length; k += 200) {
+      const { error } = await sb.from('coherence_anomalies')
+        .update({ resolue_le: today })
+        .in('id', ids.slice(k, k + 200));
+      if (error) throw new Error(`Fermeture des anomalies périmées impossible : ${error.message}`, { cause: error });
+    }
   }
 
   return {
