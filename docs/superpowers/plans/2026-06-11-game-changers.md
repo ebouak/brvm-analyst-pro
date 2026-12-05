@@ -17,7 +17,7 @@
 - `lib/backtest.ts` : `runBacktest(input: BacktestInput): BacktestResult` — prend `closes[]`, `signals[]`, `dates[]`, retourne courbe équité, métriques
 - Backtest page existante : `/backtest/page.tsx` — utilise `simpleSignal()` (momentum naïf) au lieu des vrais signaux
 - Compare page existante : `/actions/compare/page.tsx` avec `CompareChart`, `CompareSelector`, `CompareStats`
-- DB password migration : `Dieusauveur007/` (avec slash final) ; host : `aws-0-eu-west-3.pooler.supabase.com:6543` user `postgres.vozwivhmjfmnnnjbbkpt`
+- DB password migration : `[retiré]` (changé le 2026-12-05) ; host : `aws-0-eu-west-3.pooler.supabase.com:6543` user `postgres.vozwivhmjfmnnnjbbkpt`
 
 ---
 
@@ -429,7 +429,7 @@ const client = new pg.Client({
   port: 6543,
   database: 'postgres',
   user: 'postgres.vozwivhmjfmnnnjbbkpt',
-  password: 'Dieusauveur007/',
+  password: '[retiré]',
   ssl: { rejectUnauthorized: false },
 });
 const fs = require('fs');
@@ -716,7 +716,7 @@ const client = new pg.Client({
   port: 6543,
   database: 'postgres',
   user: 'postgres.vozwivhmjfmnnnjbbkpt',
-  password: 'Dieusauveur007/',
+  password: '[retiré]',
   ssl: { rejectUnauthorized: false },
 });
 const fs = require('fs');
