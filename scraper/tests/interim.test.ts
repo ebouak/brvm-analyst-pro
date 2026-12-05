@@ -12,6 +12,9 @@ describe('periodeDuLibelle — libellés réels de la base', () => {
     ['Etats financiers - 1er semestre 2026 - BOA BF', '2026-S1'],
     ["Rapport d'activités - 3ème trimestre 2025 - SONATEL SN", '2025-T3'],
     ["Rapport d'examen limité sur les informations financières intermediaires - 1er semestre 2026 - ETI TG", '2026-S1'],
+    ["Rapport d'Examen Limité des CAC sur les Etats financiers au 30 juin 2026 - CORIS BANK INTERNATIONAL BF", '2026-S1'],
+    ['Etats financiers au 31 mars 2026 - TEST', '2026-T1'],
+    ['Etats financiers au 30 septembre 2025 - TEST', '2025-T3'],
   ])('%s → %s', (libelle, attendu) => {
     const p = periodeDuLibelle(libelle);
     expect(p ? `${p.annee}-${p.code}` : null).toBe(attendu);
