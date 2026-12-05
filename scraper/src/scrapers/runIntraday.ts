@@ -55,7 +55,14 @@ async function derniereSeancePrecedente(today: string): Promise<{ date: string; 
   return { date, lignes: (rows ?? []) as LigneComparable[] };
 }
 
-export async function runIntraday(opts: { mock?: boolean } = {}): Promise<{ nbActions: number; nbIndices: number }> {
+export interface IntradayResult {
+  nbActions: number;
+  nbIndices: number;
+  /** Garde-fou normal (marché fermé ou page brvm.org pas encore basculée) : pas un échec technique. */
+  ignore?: 'jour_non_ouvre' | 'seance_non_ouverte';
+}
+
+export async function runIntraday(opts: { mock?: boolean } = {}): Promise<IntradayResult> {
   const mock = opts.mock ?? false;
   const today = new Date().toISOString().slice(0, 10);
   // Pas de séance un week-end ou un jour férié : la page montre la précédente.
@@ -63,7 +70,7 @@ export async function runIntraday(opts: { mock?: boolean } = {}): Promise<{ nbAc
     const raison = await jourNonOuvre(today);
     if (raison) {
       logger.warn({ today, raison }, 'intraday : jour non ouvré — aucune écriture');
-      return { nbActions: 0, nbIndices: 0 };
+      return { nbActions: 0, nbIndices: 0, ignore: 'jour_non_ouvre' };
     }
   }
   const html = await getHtml(mock);
@@ -97,7 +104,7 @@ export async function runIntraday(opts: { mock?: boolean } = {}): Promise<{ nbAc
       const verdict = memeSeanceQuePrecedente(snapshot.actions, prec.lignes);
       if (verdict.memeSeance) {
         logger.warn({ today, precedente: prec.date, ...verdict }, 'intraday : la page montre encore la séance précédente — aucune écriture');
-        return { nbActions: 0, nbIndices: 0 };
+        return { nbActions: 0, nbIndices: 0, ignore: 'seance_non_ouverte' };
       }
       logger.info({ today, precedente: prec.date, identiques: verdict.identiques, comparees: verdict.comparees }, 'intraday : séance nouvelle confirmée');
     }
