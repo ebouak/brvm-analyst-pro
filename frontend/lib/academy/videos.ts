@@ -1,4 +1,5 @@
 import { getServiceClient } from '@/lib/billing/serviceClient';
+import { listerPriveR2 } from '@/lib/server/r2';
 
 /**
  * Vidéos des leçons de l'Academy, rangées dans le bucket PRIVÉ `academy-videos`
@@ -30,11 +31,18 @@ export function numerosVideo(noms: string[]): number[] {
  */
 export async function videosDisponibles(slug: string): Promise<number[]> {
   if (!SLUG_VALIDE.test(slug)) return [];
-  try {
-    const { data, error } = await getServiceClient().storage.from(BUCKET_VIDEOS).list(slug, { limit: 100 });
-    if (error || !data) return [];
-    return numerosVideo(data.map((o) => o.name));
-  } catch {
-    return [];
-  }
+  // Union du bucket R2 privé et de l'ancien bucket Supabase : pendant le
+  // transfert, une vidéo peut n'exister que d'un côté. Chaque échec vaut [].
+  const [r2, sb] = await Promise.all([
+    listerPriveR2(`${BUCKET_VIDEOS}/${slug}`),
+    (async () => {
+      try {
+        const { data, error } = await getServiceClient().storage.from(BUCKET_VIDEOS).list(slug, { limit: 100 });
+        return error || !data ? [] : data.map((o) => o.name);
+      } catch {
+        return [];
+      }
+    })(),
+  ]);
+  return numerosVideo([...r2, ...sb]);
 }

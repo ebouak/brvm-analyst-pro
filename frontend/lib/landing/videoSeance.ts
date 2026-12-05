@@ -8,6 +8,8 @@
  * Aucune donnée personnelle, lecture publique : pas de clé de service ici.
  */
 
+import { urlPubliqueR2 } from '@/lib/server/r2';
+
 export type VideoSeance = {
   /** Date de la séance couverte par la vidéo, ISO. Peut être antérieure à la
    *  dernière séance du site si le worker n'a pas encore tourné. */
@@ -39,11 +41,20 @@ const CHEMIN = 'storage/v1/object/public/seance-video/derniere.json';
  * cas partout ailleurs.
  */
 export async function getVideoSeance(): Promise<VideoSeance | null> {
+  // R2 d'abord (depuis le 2026-12-05, video/publie.mjs y publie), Supabase en
+  // repli pour une fiche antérieure à la bascule.
+  const r2 = urlPubliqueR2('seance-video/derniere.json');
+  if (r2) {
+    const d = await lireFiche(r2);
+    if (d) return d;
+  }
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!base) return null;
+  return base ? lireFiche(`${base}/${CHEMIN}`) : null;
+}
 
+async function lireFiche(url: string): Promise<VideoSeance | null> {
   try {
-    const r = await fetch(`${base}/${CHEMIN}`, {
+    const r = await fetch(url, {
       // Le fichier change une fois par séance ; cinq minutes suffisent.
       next: { revalidate: 300 },
       // Délai maximal (règle 12) : cette lecture se fait pendant le rendu de
