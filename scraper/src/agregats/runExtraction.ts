@@ -50,7 +50,7 @@ const codePeriodeLigne = (p: PeriodeDoc) => (p.code === 'exercice' ? String(p.an
 
 type LigneRef = { lignes_specifiques: Record<string, unknown> | null; sources_specifiques?: Record<string, { perimetre?: string; unite?: string }> | null };
 
-async function reference(code: string, p: PeriodeDoc, avert: Set<string>): Promise<Reference> {
+export async function reference(code: string, p: PeriodeDoc, avert: Set<string>): Promise<Reference> {
   const sb = getSupabase();
   const periode = codePeriodeLigne(p);
   const periodeNm1 = p.code === 'exercice' ? String(p.annee - 1) : `${p.annee - 1}-${p.code}`;

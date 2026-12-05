@@ -96,7 +96,7 @@ function depuisValeur(o: ObservationNouvelle, v: ValeurLue, montant: 'fcfa' | 'u
   };
   if (!montant) return nonExploitable(lu, 'definition_incompatible', `devise ${o.devise_source ?? 'inconnue'} non prise en charge`);
   if (BRANCHE.test(`${v.libelle_exact ?? ''} ${v.extrait ?? ''}`)) return nonExploitable(lu, 'definition_incompatible', 'valeur propre à une branche ou une fenêtre');
-  const nombre = v.texte ? lireNombre(v.texte) : null;
+  const nombre = v.texte ? lireNombre(v.texte, v.unite) : null;
   if (!nombre) return nonExploitable(lu, 'illisible', 'nombre illisible');
   const estRatio = def.nature === 'ratio';
   if (v.unite == null || (estRatio !== (v.unite === 'pct'))) return nonExploitable(lu, 'definition_incompatible', `unité ${v.unite ?? 'absente'} incompatible`);
