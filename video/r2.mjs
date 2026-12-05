@@ -30,10 +30,13 @@ export async function envoyerR2(c, cle, corps, type, cacheSecondes, fetchImpl = 
   const hote = `${c.compte}.r2.cloudflarestorage.com`;
   const chemin = `/${c.bucket}/${cle}`;
   const octets = typeof corps === 'string' ? Buffer.from(corps) : corps;
+  // Un nombre = objet public servi par le domaine ; une chaîne = en-tête tel quel
+  // (« private, … » pour le bucket privé de l'Academy).
+  const cache = typeof cacheSecondes === 'string' ? cacheSecondes : `public, max-age=${cacheSecondes}`;
   const entetes = signerEntetes({
     methode: 'PUT',
     chemin,
-    entetes: { host: hote, 'content-type': type, 'cache-control': `public, max-age=${cacheSecondes}` },
+    entetes: { host: hote, 'content-type': type, 'cache-control': cache },
     hashCorps: hashOctets(octets),
     cleAcces: c.cleAcces,
     secret: c.secret,

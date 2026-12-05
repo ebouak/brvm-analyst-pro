@@ -1,19 +1,19 @@
 // Publie la vidéo d'une leçon Academy sur le site : encodage web, image
-// d'affiche, puis envoi dans le bucket PRIVÉ `academy-videos` (migration 0154)
-// sous <slug>/lecon-<n>.mp4 et .jpg. La page de la leçon affiche le lecteur dès
+// d'affiche, puis envoi dans le bucket R2 PRIVÉ (R2_BUCKET_PRIVE) sous
+// academy-videos/<slug>/lecon-<n>.mp4 et .jpg (video/academyR2.mjs). La page de la leçon affiche le lecteur dès
 // que le fichier existe ; la route /api/academy/video vérifie l'accès avant de
 // signer l'URL.
 //
 // Usage : node academy-publie.mjs n1-l1        (après le rendu out/academy-n1-l1.mp4)
 //
-// Clé service_role lue dans video/.env.local puis frontend/.env.local, comme
-// video/publie.mjs ; jamais affichée. Le slug et le numéro viennent de
+// Clés R2 lues dans l'environnement, puis video/.env.local et frontend/.env.local ;
+// jamais affichées. Le slug et le numéro viennent de
 // academy/<lecon>.json (champs `slug`, `numero`).
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { entetesSupabase } from '../video/supabaseEntetes.mjs';
+import { configAcademyR2, envoyerAcademy } from '../video/academyR2.mjs';
 
 const lecon = process.argv[2];
 if (!lecon || !/^[a-z0-9-]+$/.test(lecon)) {
@@ -39,9 +39,8 @@ const lire = (...cles) => {
   }
   return '';
 };
-const URL_SB = lire('SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL');
-const CLE = lire('SUPABASE_SERVICE_ROLE_KEY');
-if (!URL_SB || !CLE) { console.error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY introuvables dans .env.local'); process.exit(1); }
+const { config: R2, erreur } = configAcademyR2(lire);
+if (erreur) { console.error(erreur); process.exit(1); }
 
 const source = fileURLToPath(new URL(`./out/academy-${lecon}.mp4`, import.meta.url));
 const web = fileURLToPath(new URL(`./out/academy-${lecon}-web.mp4`, import.meta.url));
@@ -56,16 +55,11 @@ if (!existsSync(web) || statSync(web).mtimeMs < statSync(source).mtimeMs) {
 // Affiche : l'écran d'ouverture (logo, titre, sommaire) une fois posé.
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '4', '-i', source, '-frames:v', '1', '-q:v', '3', affiche], { stdio: 'inherit' });
 
-const PLAFOND = 50 * 1024 * 1024; // file_size_limit du bucket (0154)
+const PLAFOND = 50 * 1024 * 1024; // vidéo légère, lisible sur mobile
 const envoyer = async (fichier, chemin, type) => {
   const octets = readFileSync(fichier);
-  if (octets.length > PLAFOND) throw new Error(`${chemin} : ${(octets.length / 1e6).toFixed(1)} Mo, au-delà du plafond de 50 Mo du bucket`);
-  const r = await fetch(`${URL_SB}/storage/v1/object/academy-videos/${chemin}`, {
-    method: 'POST',
-    headers: { ...entetesSupabase(CLE), 'Content-Type': type, 'x-upsert': 'true', 'Cache-Control': 'max-age=3600', 'User-Agent': 'westbourse-academy-publie/1' },
-    body: octets,
-  });
-  if (!r.ok) throw new Error(`${chemin} : HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+  if (octets.length > PLAFOND) throw new Error(`${chemin} : ${(octets.length / 1e6).toFixed(1)} Mo, au-delà du plafond de 50 Mo`);
+  await envoyerAcademy(R2, chemin, octets, type);
   console.log(`envoyé  ${chemin}  ${(octets.length / 1e6).toFixed(1)} Mo`);
 };
 

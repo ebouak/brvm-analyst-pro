@@ -1,12 +1,13 @@
-// Publie la vidéo finale d'une capsule Module Academy dans le bucket PRIVÉ
-// `academy-videos` (migration 0154) sous `<slug>/lecon-<n>.mp4` et `.jpg`.
+// Publie la vidéo finale d'une capsule Module Academy dans le bucket R2 PRIVÉ
+// (R2_BUCKET_PRIVE) sous `academy-videos/<slug>/lecon-<n>.mp4` et `.jpg`
+// (video/academyR2.mjs).
 //
 // Usage : node video/capsule-module/publie.mjs n1-m1
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { entetesSupabase } from '../supabaseEntetes.mjs';
+import { configAcademyR2, envoyerAcademy } from '../academyR2.mjs';
 
 const id = process.argv[2];
 if (!id || !/^[a-z0-9-]+$/.test(id)) {
@@ -40,10 +41,9 @@ const lire = (...cles) => {
   return '';
 };
 
-const URL_SB = lire('SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL').replace(/\/$/, '');
-const CLE = lire('SUPABASE_SERVICE_ROLE_KEY');
-if (!URL_SB || !CLE) {
-  console.error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY introuvables dans .env.local');
+const { config: R2, erreur } = configAcademyR2(lire);
+if (erreur) {
+  console.error(erreur);
   process.exit(1);
 }
 
@@ -70,20 +70,7 @@ const envoyer = async (fichier, chemin, type) => {
   if (octets.length > PLAFOND) {
     throw new Error(`${chemin} : ${(octets.length / 1e6).toFixed(1)} Mo dépasse le plafond de 50 Mo`);
   }
-  const r = await fetch(`${URL_SB}/storage/v1/object/academy-videos/${chemin}`, {
-    method: 'POST',
-    headers: {
-      ...entetesSupabase(CLE),
-      'Content-Type': type,
-      'x-upsert': 'true',
-      'Cache-Control': 'max-age=3600',
-      'User-Agent': 'westbourse-academy-publie/1',
-    },
-    body: octets,
-  });
-  if (!r.ok) {
-    throw new Error(`${chemin} : HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
-  }
+  await envoyerAcademy(R2, chemin, octets, type);
   console.log(`envoyé  ${chemin}  ${(octets.length / 1e6).toFixed(2)} Mo`);
 };
 
