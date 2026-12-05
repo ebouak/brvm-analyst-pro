@@ -47,6 +47,7 @@ export type CommandParsed =
   | { type: 'matin' }
   | { type: 'boc' }
   | { type: 'coherence' }
+  | { type: 'controles' }
   | { type: 'relancer'; cible: string | null }
   | { type: 'paiements' }
   | { type: 'agregats' }
@@ -88,6 +89,9 @@ export function parserCommandeOps(texte: string): CommandParsed {
       return { type: 'boc' };
     case '/coherence':
       return { type: 'coherence' };
+    case '/controles':
+    case '/agents':
+      return { type: 'controles' };
     case '/relancer':
       return { type: 'relancer', cible: reste || null };
     case '/paiements':
@@ -126,6 +130,7 @@ export type CallbackParsed =
   | { kind: 'cfm'; runId: string }
   | { kind: 'cnl'; runId: string }
   | { kind: 'wf'; alias: string }
+  | { kind: 'pack'; nom: string }
   | { kind: 'inc_ack'; id: string }
   | { kind: 'inc_sil'; id: string }
   | { kind: 'inc_res'; id: string }
@@ -155,6 +160,8 @@ export function parserCallbackOps(data: string): CallbackParsed {
       return { kind: 'cnl', runId: val };
     case 'wf':
       return { kind: 'wf', alias: val };
+    case 'pack':
+      return { kind: 'pack', nom: val };
     case 'inc_ack':
       return { kind: 'inc_ack', id: val };
     case 'inc_sil':
