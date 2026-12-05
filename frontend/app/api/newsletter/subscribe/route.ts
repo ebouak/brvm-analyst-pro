@@ -15,6 +15,9 @@ function getAdminClient() {
   return createSupabaseClient(url, key, { auth: { persistSession: false } });
 }
 
+/** Délai minimal entre deux emails de confirmation à une même adresse. */
+const RENVOI_MIN_MS = 60 * 60 * 1000;
+
 export async function POST(req: NextRequest) {
   try {
     const { allowed } = await checkRateLimit({
@@ -52,7 +55,7 @@ export async function POST(req: NextRequest) {
     // de second email — il n'a rien à confirmer.
     const { data: ligne } = await supabase
       .from('newsletter_subscribers')
-      .select('confirm_token, confirmed')
+      .select('confirm_token, confirmed, confirmation_sent_at')
       .eq('email', email.toLowerCase().trim())
       .maybeSingle();
     if (!ligne) {
@@ -60,6 +63,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
     if (ligne.confirmed) return NextResponse.json({ ok: true });
+    // Au plus un email de confirmation par adresse et par heure, quelle que soit
+    // l'IP : sans ce plafond, le formulaire permettait d'inonder la boîte d'un
+    // tiers (audit 2026-12-05). La réponse reste identique pour ne rien révéler.
+    const dernier = ligne.confirmation_sent_at ? Date.parse(ligne.confirmation_sent_at as string) : NaN;
+    if (Number.isFinite(dernier) && Date.now() - dernier < RENVOI_MIN_MS) return NextResponse.json({ ok: true });
     const base = siteUrl();
 
     // Email de confirmation via le canal commun (lib/server/email) : même
