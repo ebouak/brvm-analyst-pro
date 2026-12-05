@@ -65,15 +65,23 @@ export interface DashboardLayout { order?: string[]; hidden?: string[] }
  * enregistré avant son apparition ne doit pas le faire surgir).
  * Retourne la liste ORDONNÉE des widgets VISIBLES.
  */
-export function resolveLayout(saved: DashboardLayout | null | undefined, profil: Profil = 'debutant'): WidgetKey[] {
+export function ordreComplet(
+  saved: DashboardLayout | null | undefined,
+  profil: Profil = 'debutant',
+): { order: WidgetKey[]; hidden: Set<WidgetKey> } {
   const defaut = ordreParDefaut(profil);
   const masquesProfil = new Set<WidgetKey>(MASQUES_PAR_DEFAUT[profil]);
   const savedOrder = [...new Set((saved?.order ?? []).filter((k) => VALID.has(k)))] as WidgetKey[];
   const seen = new Set<string>(savedOrder);
-  const hidden = new Set<string>((saved?.hidden ?? []).filter((k) => VALID.has(k)));
+  const hidden = new Set<WidgetKey>((saved?.hidden ?? []).filter((k): k is WidgetKey => VALID.has(k)));
   for (const k of defaut) if (!seen.has(k) && masquesProfil.has(k)) hidden.add(k);
-  const merged = [...savedOrder, ...defaut.filter((k) => !seen.has(k))];
-  return merged.filter((k) => !hidden.has(k));
+  const order = [...savedOrder, ...defaut.filter((k) => !seen.has(k))];
+  return { order, hidden };
+}
+
+export function resolveLayout(saved: DashboardLayout | null | undefined, profil: Profil = 'debutant'): WidgetKey[] {
+  const { order, hidden } = ordreComplet(saved, profil);
+  return order.filter((k) => !hidden.has(k));
 }
 
 /** Trois niveaux de lecture (spec §4.0). `seance`, `indices` : contenu déjà en grille → pleine largeur. */

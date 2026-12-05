@@ -20,6 +20,7 @@ async function getUsdXof(): Promise<{ value: number; date: string } | null> {
   try {
     const resp = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR', {
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(2500),
     });
     if (!resp.ok) return null;
     const json = (await resp.json()) as { date?: string; rates?: { EUR?: number } };

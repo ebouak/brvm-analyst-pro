@@ -10,6 +10,7 @@ import { computeFreshness, estEnSeance } from '@/lib/freshness';
 import PoulsSeance from '@/components/dashboard/surface/PoulsSeance';
 import { loadFreshnessInputs } from '@/lib/freshness/queries';
 import FavoriteSectors from '@/components/dashboard/FavoriteSectors';
+import BoutonActualiser from '@/components/dashboard/BoutonActualiser';
 import { chargerProfil } from '@/lib/dashboard/profil';
 import { resolveLayout, grouperEnRangees, classeRangee, classeCellule, type WidgetKey, type DashboardLayout, type Profil } from '@/lib/dashboard/widgets';
 import type { PortfolioState } from '@/lib/portfolio/derive';
@@ -121,11 +122,11 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
       .limit(1),
   ]);
   const lastDate = lastRow?.[0]?.date_marche ?? null;
-  if (!lastDate) return { lastDate: null, actions: [], indices: [], signals: [], notesHold: [] as NoteSeance[], sparklines: {} as Record<string, number[]>, summary: null as MarketSummaryRow | null, summaryPrev: null as MarketSummaryRow | null };
+  if (!lastDate) return { lastDate: null, actions: [], indices: [], signals: [], notesHold: [] as NoteSeance[], sparklines: {} as Record<string, number[]>, secteursParCode: {} as Record<string, string | null>, summary: null as MarketSummaryRow | null, summaryPrev: null as MarketSummaryRow | null };
   const lastIdxDate = lastIdxRow?.[0]?.date_marche ?? lastDate;
 
   // 2) Tout ce qui ne dépend que des dates.
-  const [{ data: prevDateRow }, { data: actions }, { data: indices }, { data: signals }, { data: notesHold }] =
+  const [{ data: prevDateRow }, { data: actions }, { data: indices }, { data: signals }, { data: notesHold }, { data: instrumentsRows }] =
     await Promise.all([
       // Date précédente pour le delta volume
       supabase
@@ -146,6 +147,7 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
       // Notes « conserver » de la séance (48 lignes au plus) : le bloc signaux
       // montre les plus proches du seuil quand le moteur s'abstient.
       supabase.from('signals_daily').select('code, score_total').eq('date_marche', lastDate).eq('signal', 'HOLD'),
+      supabase.from('brvm_instruments').select('code, secteur'),
     ]);
   const prevDate = prevDateRow?.[0]?.date_marche ?? null;
 
@@ -234,6 +236,11 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
   for (const k of Object.keys(sparklines)) sparklines[k]!.reverse();
 
 
+  const secteursParCode: Record<string, string | null> = {};
+  for (const row of (instrumentsRows ?? []) as { code: string; secteur: string | null }[]) {
+    secteursParCode[row.code] = row.secteur;
+  }
+
   return {
     vedette,
     lastDate,
@@ -242,6 +249,7 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
     signals: typedSignals,
     notesHold: (notesHold ?? []) as NoteSeance[],
     sparklines,
+    secteursParCode,
     summary,
     summaryPrev,
   };
@@ -297,7 +305,7 @@ export default async function Dashboard() {
     canAccess('lecture_seance'),
     chargerUtilisateur(supa),
   ]);
-  const { lastDate, actions, indices, signals, notesHold, sparklines, summary, summaryPrev, vedette } = donnees;
+  const { lastDate, actions, indices, signals, notesHold, sparklines, secteursParCode, summary, summaryPrev, vedette } = donnees;
   const { user, favoriteSectors, dashboardLayout, isPremium, triggeredAlerts, alertesBrutes, profil } = utilisateur;
 
   // Fraîcheur des cours, affichée dans l’en-tête du tableau de bord.
@@ -317,7 +325,7 @@ export default async function Dashboard() {
             icon="◈"
             title="Aucune donnée de séance"
             hint="Lancez le scraper pour alimenter la base de données de marché."
-            action={{ href: '/actions', label: 'Actualiser' }}
+            action={{ href: '/dashboard', label: 'Actualiser' }}
           />
         </div>
       </div>
@@ -459,7 +467,7 @@ export default async function Dashboard() {
     secteurs: user ? (
       <Bloc id="t-favoris">
         <TeteBloc id="t-favoris" titre="Vos secteurs" droite={<Link href="/profil" className="text-xs text-accent-ink hover:underline">Choisir</Link>} />
-        <FavoriteSectors favorites={favoriteSectors} />
+        <FavoriteSectors favorites={favoriteSectors} actions={actions} secteursParCode={secteursParCode} />
       </Bloc>
     ) : null,
     etat: (
@@ -682,12 +690,7 @@ export default async function Dashboard() {
             <span className="tabular text-muted">{dateLabel}</span>
           </p>
           <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="text-xs text-faint hover:text-gold transition-colors duration-200"
-            >
-              Actualiser
-            </Link>
+            <BoutonActualiser className="text-xs text-faint hover:text-gold transition-colors duration-200 disabled:opacity-50" />
             <Link
               href="/parametres/compte"
               className="text-xs text-faint hover:text-gold transition-colors duration-200"

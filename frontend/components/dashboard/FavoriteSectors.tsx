@@ -1,32 +1,30 @@
 import Link from 'next/link';
 import { fmtPctSigne } from '@/lib/format';
-import { createPublicClient } from '@/lib/supabase/public';
 
 /**
  * Section « Vos secteurs » du dashboard : perf du JOUR des secteurs favoris de
  * l'utilisateur (légère — dernière séance seulement, pas d'agrégation 1 an).
- * Si aucun favori → invite à en choisir.
+ * Utilise les cours et secteurs déjà chargés par la page (zéro requête en plus).
  */
-export default async function FavoriteSectors({ favorites }: { favorites: string[] }) {
+export default function FavoriteSectors({
+  favorites,
+  actions,
+  secteursParCode,
+}: {
+  favorites: string[];
+  actions: { code: string; variation_pct: number | null }[];
+  secteursParCode: Record<string, string | null>;
+}) {
   if (!favorites || favorites.length === 0) {
     return (
       <p className="text-sm text-muted">Aucun secteur suivi pour l&apos;instant. Leur variation du jour s&apos;affichera ici.</p>
     );
   }
 
-  const sb = createPublicClient();
-  const { data: lastRow } = await sb.from('brvm_actions_daily').select('date_marche').order('date_marche', { ascending: false }).limit(1);
-  const lastDate = lastRow?.[0]?.date_marche;
-  const [{ data: rows }, { data: instruments }] = await Promise.all([
-    lastDate ? sb.from('brvm_actions_daily').select('code, variation_pct').eq('date_marche', lastDate) : Promise.resolve({ data: [] }),
-    sb.from('brvm_instruments').select('code, secteur'),
-  ]);
-  const sectorByCode = new Map((instruments ?? []).map((i: { code: string; secteur: string | null }) => [i.code, i.secteur]));
-
   // Agrège la variation du jour par secteur.
   const bySector = new Map<string, { sum: number; n: number; best: { code: string; v: number } | null; worst: { code: string; v: number } | null }>();
-  for (const r of (rows ?? []) as { code: string; variation_pct: number | null }[]) {
-    const sec = sectorByCode.get(r.code);
+  for (const r of actions) {
+    const sec = secteursParCode[r.code];
     if (!sec || r.variation_pct == null) continue;
     if (!bySector.has(sec)) bySector.set(sec, { sum: 0, n: 0, best: null, worst: null });
     const s = bySector.get(sec)!;

@@ -1,17 +1,22 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { WIDGETS, MASQUES_PAR_DEFAUT, ordreParDefaut, resolveLayout, type WidgetKey, type DashboardLayout, type Profil } from '@/lib/dashboard/widgets';
+import { WIDGETS, MASQUES_PAR_DEFAUT, LARGEUR, ordreParDefaut, ordreComplet, type WidgetKey, type DashboardLayout, type Largeur, type Profil } from '@/lib/dashboard/widgets';
 
 const META = new Map(WIDGETS.map((w) => [w.key, w]));
+const LIBELLE_LARGEUR: Record<Largeur, string> = {
+  pleine: 'Pleine largeur',
+  demi: 'Demi-largeur',
+  tiers: 'Tiers',
+};
 
 export default function DashboardCustomizer({ initial, profil }: { initial: DashboardLayout | null; profil: Profil }) {
-  // État de travail : ordre complet (visibles + masqués) + ensemble masqué.
-  const initialVisible = resolveLayout(initial, profil);
-  const initialHidden = ordreParDefaut(profil).filter((k) => !initialVisible.includes(k));
-  const [order, setOrder] = useState<WidgetKey[]>([...initialVisible, ...initialHidden]);
-  const [hidden, setHidden] = useState<Set<WidgetKey>>(new Set(initialHidden));
+  // État de travail : ordre complet préservant la position des widgets masqués.
+  const init = ordreComplet(initial, profil);
+  const [order, setOrder] = useState<WidgetKey[]>(init.order);
+  const [hidden, setHidden] = useState<Set<WidgetKey>>(init.hidden);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   // Une disposition enregistrée FIGE l'ordre : le profil ne s'applique plus tant
@@ -34,7 +39,10 @@ export default function DashboardCustomizer({ initial, profil }: { initial: Dash
       body: JSON.stringify({ preferences: { dashboard } }),
     });
     setSaving(false);
-    if (r.ok) setPersonnalise(true);
+    if (r.ok) {
+      setPersonnalise(true);
+      router.refresh();
+    }
     setMsg(r.ok ? '✓ Disposition enregistrée : elle remplace l’ordre automatique.' : 'Échec de l’enregistrement');
   }
   // Efface la disposition enregistrée : le tableau de bord suit de nouveau le profil.
@@ -69,7 +77,10 @@ export default function DashboardCustomizer({ initial, profil }: { initial: Dash
               <button type="button" onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label="Descendre" className="text-faint hover:text-accent disabled:opacity-30 text-[11px] leading-none">▼</button>
             </div>
             <div className="flex-1">
-              <div className="text-sm font-medium text-white">{meta.label}</div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium text-white">{meta.label}</span>
+                <span className="rounded border border-border px-1.5 py-0.5 text-[10px] text-faint">{LIBELLE_LARGEUR[LARGEUR[k]]}</span>
+              </div>
               <div className="text-[11px] text-faint">{meta.desc}</div>
             </div>
             <button
@@ -86,7 +97,17 @@ export default function DashboardCustomizer({ initial, profil }: { initial: Dash
           {saving ? 'Enregistrement…' : 'Enregistrer la disposition'}
         </button>
         <button type="button" onClick={revenirAuto} disabled={saving || !personnalise} className="text-xs text-faint hover:text-muted disabled:opacity-40" title="Efface la disposition enregistrée : l’ordre suit de nouveau votre profil">Revenir à l’ordre automatique</button>
-        {msg && <span className={`text-xs ${msg.startsWith('✓') ? 'text-up' : 'text-down'}`}>{msg}</span>}
+        {msg && (
+          <span className={`text-xs ${msg.startsWith('✓') ? 'text-up' : 'text-down'}`}>
+            {msg}
+            {msg.startsWith('✓') && (
+              <>
+                {' '}
+                <Link href="/dashboard" className="underline underline-offset-2 hover:text-ivory">Voir le tableau de bord →</Link>
+              </>
+            )}
+          </span>
+        )}
       </div>
     </div>
   );

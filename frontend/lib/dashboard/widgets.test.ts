@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  resolveLayout, DEFAULT_ORDER, ORDRE_ACTIF, ORDRE_DEBUTANT, deduireProfil, ordreParDefaut,
+  resolveLayout, ordreComplet, DEFAULT_ORDER, ORDRE_ACTIF, ORDRE_DEBUTANT, deduireProfil, ordreParDefaut,
   MASQUES_PAR_DEFAUT, LARGEUR, grouperEnRangees, classeRangee, classeCellule, WIDGETS,
 } from './widgets';
 
@@ -135,5 +135,14 @@ describe('resolveLayout — doublons', () => {
     const r = resolveLayout({ order: ['actus', 'actus', 'etat'] }, 'debutant');
     expect(r.filter((k) => k === 'actus')).toHaveLength(1);
     expect(r.slice(0, 2)).toEqual(['actus', 'etat']);
+  });
+});
+
+describe('ordreComplet', () => {
+  it('préserve la position des widgets masqués pour le customizer', () => {
+    const res = ordreComplet({ order: ['portefeuille', 'agenda', 'etat'], hidden: ['agenda'] }, 'actif');
+    expect(res.order.slice(0, 3)).toEqual(['portefeuille', 'agenda', 'etat']);
+    expect(res.hidden.has('agenda')).toBe(true);
+    expect(res.hidden.has('comprendre')).toBe(true);
   });
 });
