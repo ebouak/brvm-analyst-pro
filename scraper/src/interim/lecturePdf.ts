@@ -98,7 +98,9 @@ export async function lirePdfJson(
     { nom: 'claude', cle: cles.anthropic },
     { nom: 'gemini', cle: cles.gemini },
   ];
-  let derniereErreur: Error | null = null;
+  // TOUTES les erreurs, pas la dernière : au premier passage en CI, le 402 de
+  // Gemini masquait la cause de l'échec de Claude.
+  const erreurs: string[] = [];
   let unARepondu = false;
   for (const { nom, cle } of ordre) {
     if (!cle) continue;
@@ -107,9 +109,9 @@ export async function lirePdfJson(
       if (r) return { brut: r.brut, modele: `${nom}:${r.modele}` };
       unARepondu = true;
     } catch (e) {
-      derniereErreur = new Error(`${nom} : ${(e as Error).message}`);
+      erreurs.push(`${nom} : ${(e as Error).message}`);
     }
   }
   if (unARepondu) return null;
-  throw derniereErreur ?? new Error('aucune clé de lecture PDF (ANTHROPIC_API_KEY ou GEMINI_API_KEY)');
+  throw new Error(erreurs.join(' | ') || 'aucune clé de lecture PDF (ANTHROPIC_API_KEY ou GEMINI_API_KEY)');
 }
