@@ -57,9 +57,10 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
             Lis et applique les consignes du fichier .claude/prompts/audit-quotidien.md.
+            Limite tes lectures de fichiers à l'essentiel (maximum 10 appels Read/Glob/Grep) afin de toujours produire ta réponse JSON structurée finale avant la limite de tours.
           claude_args: |
             --model claude-opus-5-5
-            --max-turns 8
+            --max-turns 20
             --allowedTools Read,Glob,Grep
             --disallowedTools Bash,Write,Edit,WebFetch,WebSearch
             --json-schema '{"type":"object","properties":{"total":{"type":"integer"},"nouvelles":{"type":"integer"},"resolues":{"type":"integer"},"urgentes":{"type":"integer"},"rapport":{"type":"string"}},"required":["total","nouvelles","resolues","urgentes","rapport"]}'

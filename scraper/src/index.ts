@@ -1124,18 +1124,23 @@ async function main(): Promise<number> {
         { code: 'intraday', label: 'Cours intraday (brvm.org)' },
         async () => {
           const r = await runIntraday({ mock });
+          const ok = r.nbActions > 0 || Boolean(r.ignore);
           return {
             value: r,
             outcome: {
-              status: r.nbActions > 0 ? 'success' : 'failed',
+              status: ok ? 'success' : 'failed',
               rows_extracted: r.nbActions + r.nbIndices,
               rows_upserted: r.nbActions + r.nbIndices,
-              metadata: { nbActions: r.nbActions, nbIndices: r.nbIndices },
+              metadata: {
+                nbActions: r.nbActions,
+                nbIndices: r.nbIndices,
+                ...(r.ignore ? { ignore: r.ignore } : {}),
+              },
             },
           };
         },
       );
-      return res.nbActions > 0 ? 0 : 1;
+      return res.nbActions > 0 || Boolean(res.ignore) ? 0 : 1;
     }
     case 'african': {
       const res = await monitored(
