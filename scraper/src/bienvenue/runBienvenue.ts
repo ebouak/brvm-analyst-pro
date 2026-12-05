@@ -69,10 +69,10 @@ export async function runBienvenue({ mock = false } = {}): Promise<BienvenueResu
   }
 
   const envois = aEnvoyer({ comptes: [...comptes.values()], abonnements, journal });
-  const url = process.env.SUPABASE_URL?.replace(/\/$/, '') ?? '';
   const liens = {
     lecon: `${SITE}/formations/academy/lecon-0`,
-    affiche: `${url}/storage/v1/object/public/academy-lecon0/ecosysteme-umoa.jpg`,
+    // Hébergée sur Cloudflare R2 depuis le 2026-12-05 (media.westbourse.com).
+    affiche: 'https://media.westbourse.com/academy-lecon0/ecosysteme-umoa.jpg',
     sgi: `${SITE}/comparateur-sgi`,
     debutant: `${SITE}/debutant`,
   };
