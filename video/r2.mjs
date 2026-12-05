@@ -56,3 +56,18 @@ export async function supprimerR2(c, cle, fetchImpl = fetch) {
   const r = await fetchImpl(`https://${hote}${chemin}`, { method: 'DELETE', headers: entetes });
   if (!r.ok && r.status !== 404) throw new Error(`R2 suppression ${cle} → ${r.status}`);
 }
+
+/** Taille d'un objet (HEAD), ou null s'il est absent. Lève sur un autre refus (droits, réseau). */
+export async function tailleR2(c, cle, fetchImpl = fetch) {
+  const hote = `${c.compte}.r2.cloudflarestorage.com`;
+  const chemin = `/${c.bucket}/${cle}`;
+  const entetes = signerEntetes({
+    methode: 'HEAD', chemin, entetes: { host: hote }, hashCorps: hashOctets(''),
+    cleAcces: c.cleAcces, secret: c.secret, date: new Date(),
+  });
+  delete entetes.host;
+  const r = await fetchImpl(`https://${hote}${chemin}`, { method: 'HEAD', headers: entetes });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`R2 HEAD ${cle} → ${r.status}`);
+  return Number(r.headers.get('content-length') ?? -1);
+}

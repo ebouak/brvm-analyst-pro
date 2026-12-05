@@ -1,0 +1,43 @@
+name: R2 — transfert depuis Supabase
+
+# Copie academy-videos (→ bucket R2 PRIVÉ) et academy-lecon0 (→ bucket R2
+# public) de Supabase Storage vers R2. Idempotent. Case « supprimer » : retire
+# de Supabase chaque objet dont la copie R2 a la même taille (à ne cocher
+# qu'une fois le site basculé sur R2). Rouge au moindre échec.
+on:
+  workflow_dispatch:
+    inputs:
+      supprimer:
+        description: 'Retirer de Supabase les objets copiés et vérifiés'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  transfert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: video
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Transférer
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_BUCKET_PRIVE: ${{ vars.R2_BUCKET_PRIVE }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          SUPPRIMER: ${{ inputs.supprimer }}
+        run: |
+          if [ "$SUPPRIMER" = "true" ]; then node transfertR2.mjs --supprimer-source
+          else node transfertR2.mjs; fi
