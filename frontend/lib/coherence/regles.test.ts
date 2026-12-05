@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  collecterAnomalies, verifierAttribution, verifierEtiquetteTechnique, verifierFraicheurComptes, verifierNotation,
+  collecterAnomalies, lirePeriodeStockee, verifierAttribution, verifierEtiquetteTechnique, verifierFraicheurComptes, verifierNotation,
   type EntreeAnomalies, type RefSociete,
 } from './regles';
 
@@ -372,6 +372,51 @@ describe('verifierFraicheurComptes', () => {
     })).toBeNull();
   });
 
+  // Correction du 2026-12-05 : 39 des 40 alertes comparaient un semestre ou un
+  // trimestre 2026 à l'exercice ANNUEL 2025, alors que ce semestre était en base.
+  it('ne signale pas un semestre publié déjà présent en comptes intermédiaires', () => {
+    expect(verifierFraicheurComptes({
+      dernierExercice: 2025,
+      dernierePeriode: '2026-S1',
+      publicationsEtatsFinanciers: [{ date_publication: '2026-08-01', libelle: "Rapport d'activités - 1er semestre 2026 - BOA SN" }],
+    })).toBeNull();
+  });
+
+  it('signale un trimestre plus récent que la dernière période intermédiaire, en la nommant', () => {
+    const a = verifierFraicheurComptes({
+      dernierExercice: 2025,
+      dernierePeriode: '2026-T1',
+      publicationsEtatsFinanciers: [{ date_publication: '2026-08-01', libelle: "Rapport d'activités - 2eme trimestre 2026 - SITAB CI" }],
+    });
+    expect(a!.message).toBe("Les comptes en base s'arrêtent au 1er trimestre 2026, alors qu'une publication porte sur le 2eme trimestre 2026.");
+    expect(a!.preuve.derniere_periode_intermediaire).toBe('2026-T1');
+  });
+
+  it('compare un exercice publié aux comptes ANNUELS, même si un semestre plus récent est en base', () => {
+    const a = verifierFraicheurComptes({
+      dernierExercice: 2024,
+      dernierePeriode: '2026-S1',
+      publicationsEtatsFinanciers: [{ date_publication: '2026-06-12', libelle: 'Etats Financiers - Exercice 2025 - SICOR CI' }],
+    });
+    expect(a!.message).toBe("Les comptes en base s'arrêtent à l'exercice 2024, alors qu'une publication porte sur l'exercice 2025.");
+  });
+
+  it('ignore un bilan de contrat de liquidité, qui n’est pas un document comptable', () => {
+    expect(verifierFraicheurComptes({
+      dernierExercice: 2025,
+      dernierePeriode: '2026-T1',
+      publicationsEtatsFinanciers: [{ date_publication: '2026-07-20', libelle: 'Bilan semestriel du contrat de liquidité -1er semestre 2026 - BOA C I' }],
+    })).toBeNull();
+  });
+
+  it('lit les périodes stockées et refuse les formes inconnues', () => {
+    expect(lirePeriodeStockee('2026-S1')).toEqual({ annee: 2026, mois: 6 });
+    expect(lirePeriodeStockee('2026-T3')).toEqual({ annee: 2026, mois: 9 });
+    expect(lirePeriodeStockee('2026-S3')).toBeNull();
+    expect(lirePeriodeStockee('2025')).toBeNull();
+    expect(lirePeriodeStockee(null)).toBeNull();
+  });
+
   it('retient la période la PLUS RÉCENTE quand plusieurs publications qualifient', () => {
     const a = verifierFraicheurComptes({
       dernierExercice: 2024,
@@ -416,6 +461,27 @@ describe('collecterAnomalies', () => {
       'comptes_perimes',
     ]));
     expect(anomalies.map((a) => a.gravite)).toEqual(['trompeuse', 'trompeuse', 'a_surveiller', 'a_surveiller']);
+  });
+
+  it('ne récuse pas un document que son contenu rattache à la fiche, malgré un titre faux', () => {
+    // Cas réel du 2026-12-05 : « Etats financiers Approuvés - exercice 2012:
+    // UNIWAX CI » était un bilan de la BICICI (lu dans le PDF).
+    const entree: EntreeAnomalies = {
+      code: 'BICC',
+      designation: 'BICICI',
+      dateNotation: null,
+      explication: null,
+      sousScores: {},
+      dernierExercice: null,
+      publications: [{ date_publication: '2013-07-12', libelle: 'Etats financiers Approuvés - exercice 2012: UNIWAX CI' }],
+      autresSocietes: [{ code: 'UNXC', designation: 'UNIWAX CI' }],
+    };
+    expect(collecterAnomalies(entree).map((a) => a.regle)).toEqual(['publication_mal_attribuee']);
+    const prouvee = { ...entree, publications: [{ ...entree.publications[0]!, code_prouve: 'BICC' }] };
+    expect(collecterAnomalies(prouvee)).toEqual([]);
+    // Une preuve vers une AUTRE société n'efface rien : le document reste accusé.
+    const ailleurs = { ...entree, publications: [{ ...entree.publications[0]!, code_prouve: 'UNXC' }] };
+    expect(collecterAnomalies(ailleurs).map((a) => a.regle)).toEqual(['publication_mal_attribuee']);
   });
 
   it('déduplique les publications mal attribuées à la MÊME autre société (un seul message)', () => {

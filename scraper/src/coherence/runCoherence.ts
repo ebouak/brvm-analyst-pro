@@ -19,12 +19,14 @@ import { getConfig } from '../config.js';
 import { logger } from '../logger.js';
 import {
   collecterAnomalies,
+  lirePeriodeStockee,
   type Anomalie,
   type EntreeAnomalies,
   type Publication,
   type RefSociete,
   type RegleCode,
 } from './pure/regles.js';
+import { PREUVES_CONTENU } from '../publications/emetteur.js';
 
 /* ───────────────────────── Lignes brutes (telles que lues en base) ───────────────────────── */
 
@@ -219,6 +221,7 @@ function collecterToutesLesAnomalies(
   signauxParCode: Map<string, SignalRow>,
   exerciceParCode: Map<string, number>,
   autresSocietes: RefSociete[],
+  periodeParCode: Map<string, string> = new Map(),
 ): LigneAnomalie[] {
   const lignes: LigneAnomalie[] = [];
   for (const instrument of instruments) {
@@ -229,6 +232,7 @@ function collecterToutesLesAnomalies(
       exerciceParCode.get(instrument.code) ?? null,
       autresSocietes,
     );
+    entree.dernierePeriode = periodeParCode.get(instrument.code) ?? null;
     for (const a of collecterAnomalies(entree)) {
       lignes.push({ code: instrument.code, regle: a.regle, gravite: a.gravite, message: a.message, preuve: a.preuve });
     }
@@ -340,6 +344,7 @@ export async function runCoherence(opts: { mock?: boolean } = {}): Promise<Coher
       date_publication: p.date_publication,
       libelle: p.libelle,
       date_reference: p.source_url ? references.get(p.source_url) ?? null : null,
+      code_prouve: p.source_url ? PREUVES_CONTENU[p.source_url]?.code ?? null : null,
     };
     const liste = publicationsParCode.get(p.code);
     if (liste) liste.push(ligne);
@@ -390,9 +395,30 @@ export async function runCoherence(opts: { mock?: boolean } = {}): Promise<Coher
     if (actuel == null || f.year > actuel) exerciceParCode.set(f.code, f.year);
   }
 
+  // 4 bis) Dernière période INTERMÉDIAIRE par code (« 2026-S1 », « 2026-T3 ») :
+  // un semestre publié se compare à elle, pas à l'exercice annuel.
+  const intermediaires = await fetchPaginated<{ code: string; periode: string | null }>(async (offset, limit) => {
+    const { data, error } = await sb
+      .from('income_statements')
+      .select('code, periode')
+      .in('type_periode', ['semestriel', 'trimestre'])
+      .range(offset, offset + limit - 1);
+    if (error) throw new Error(`lecture income_statements : ${error.message}`);
+    return (data ?? []) as { code: string; periode: string | null }[];
+  });
+  const periodeParCode = new Map<string, string>();
+  for (const l of intermediaires) {
+    const lue = lirePeriodeStockee(l.periode);
+    if (!lue) continue;
+    const actuelle = lirePeriodeStockee(periodeParCode.get(l.code));
+    if (!actuelle || lue.annee > actuelle.annee || (lue.annee === actuelle.annee && lue.mois > actuelle.mois)) {
+      periodeParCode.set(l.code, l.periode!);
+    }
+  }
+
   // 5) Construction des entrées + exécution des 4 règles, pour chaque valeur.
   const lignes = collecterToutesLesAnomalies(
-    instruments, publicationsParCode, signauxParCode, exerciceParCode, toutesLesSocietes,
+    instruments, publicationsParCode, signauxParCode, exerciceParCode, toutesLesSocietes, periodeParCode,
   );
   const resume = resumerAnomalies(lignes);
   logger.info(

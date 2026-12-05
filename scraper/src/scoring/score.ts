@@ -330,6 +330,22 @@ export function computeScore(input: ScoreInput): ScoreResult {
   };
 }
 
+/**
+ * Au-delà, en valeur absolue, le sous-score RSI est trop tranché pour être dit
+ * « neutre » : même valeur que SEUIL_CONTRADICTION_ETIQUETTE
+ * (coherence/pure/regles.ts), qui contrôle cette phrase chaque semaine.
+ */
+const ETIQUETTE_RSI_TRANCHEE = 0.6;
+
+/** Qualificatif du RSI dans l'explication, aligné sur le sous-score qu'il fonde. */
+export function etiquetteRsi(rsiVal: number): string {
+  if (rsiVal < 30) return 'zone de survente';
+  if (rsiVal > 70) return 'zone de surachat';
+  const sousScore = (50 - rsiVal) / SCORING_PARAMS.RSI_BAND;
+  if (Math.abs(sousScore) >= ETIQUETTE_RSI_TRANCHEE) return sousScore > 0 ? 'bas' : 'élevé';
+  return 'neutre';
+}
+
 function buildExplanation(a: {
   signal: SignalLabel;
   /** Score au-delà d'un seuil dont le signal n'est plus émis (description seule). */
@@ -361,9 +377,11 @@ function buildExplanation(a: {
   // ne pas les modifier sans lui.
   const x = (v: number) => v.toFixed(1).replace('.', ',');
   if (a.rsiVal != null) {
-    if (a.rsiVal < 30) parts.push(`RSI ${a.rsiVal.toFixed(0)} (zone de survente)`);
-    else if (a.rsiVal > 70) parts.push(`RSI ${a.rsiVal.toFixed(0)} (zone de surachat)`);
-    else parts.push(`RSI ${a.rsiVal.toFixed(0)} (neutre)`);
+    // « neutre » seulement si le sous-score RSI l'est aussi. Avant le
+    // 2026-12-05, un RSI de 31 à 70 était dit « neutre » alors que son
+    // sous-score, (50 − RSI) / RSI_BAND, valait jusqu'à ±0,99 (8 fiches
+    // signalées par le balayage de cohérence).
+    parts.push(`RSI ${a.rsiVal.toFixed(0)} (${etiquetteRsi(a.rsiVal)})`);
   }
   if (a.volumeRatio != null) {
     if (a.volumeRatio > 1.5) parts.push(`volume ${x(a.volumeRatio)} fois la moyenne (activité inhabituelle)`);
