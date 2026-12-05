@@ -7,6 +7,7 @@ import { getServiceClient } from '@/lib/billing/serviceClient';
 import { sendEmail } from '@/lib/server/email';
 import { individualHtml, siteUrl, textToHtml } from '@/lib/email/templates';
 import { fermerToutesSessions } from '@/lib/securite/serveur';
+import { isAdminEmail } from '@/lib/server/admin-emails';
 import { emailAvertissement, emailSuspension } from '@/lib/securite/emails';
 
 /**
@@ -31,6 +32,10 @@ async function verifierCible(acteur: string, cible: string): Promise<string | nu
   const { data, error } = await getServiceClient().from('admin_user_roles').select('user_id').eq('user_id', cible).limit(1);
   if (error) return 'Rôles illisibles : action annulée.';
   if ((data ?? []).length > 0) return "Compte d'administration : hors du périmètre de cette console.";
+  // Super-admin par la seule liste ADMIN_EMAILS, sans ligne de rôle (audit 2026-12-05).
+  const { data: u, error: eU } = await getServiceClient().auth.admin.getUserById(cible);
+  if (eU) return 'Compte cible illisible : action annulée.';
+  if (isAdminEmail(u?.user?.email)) return "Compte d'administration : hors du périmètre de cette console.";
   return null;
 }
 
