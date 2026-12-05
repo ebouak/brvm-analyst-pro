@@ -17,10 +17,29 @@ export interface PubPeriode extends PubInterim {
   periode: PeriodeInterim;
 }
 
-/** Une publication par (société, période) : le rapport d'activités d'abord, puis le plus récent. */
+/**
+ * Attestation des commissaires aux comptes SEULE (« Attestation … sur le
+ * rapport d'activités ») : la lettre des CAC, sans les chiffres. Les documents
+ * combinés (« Rapport d'activités et Attestation… », « Attestation… et Rapport
+ * d'activités ») contiennent le rapport et restent prioritaires.
+ */
+export function attestationSeule(libelle: string): boolean {
+  return /attestation/i.test(libelle) && !/rapport\s+d.activit\S*\s+et\b|\bet\s+(?:le\s+)?rapport\s+d.activit/i.test(libelle);
+}
+
+/**
+ * Une publication par (société, période) : le rapport d'activités d'abord,
+ * une attestation seule en dernier, puis le plus récent.
+ *
+ * Correction du 2026-12-05 : `/activit/` donnait le même score au rapport et à
+ * « Attestation des CAC sur le rapport d'activités » ; à date égale,
+ * l'attestation l'emportait souvent. Elle était rejetée (« ni chiffre
+ * d'affaires… ») et retentée chaque lundi, pendant que le rapport, qui porte
+ * les chiffres, n'était jamais lu (STAC, ABJC, BNBC, SMBC, TTLC… au S1).
+ */
 export function choisirPublications(rows: PubInterim[], anneeMin: number): PubPeriode[] {
   const parCle = new Map<string, PubPeriode>();
-  const score = (p: PubPeriode) => (/activit/i.test(p.libelle) ? 1 : 0);
+  const score = (p: PubPeriode) => (attestationSeule(p.libelle) ? 0 : /activit/i.test(p.libelle) ? 2 : 1);
   for (const r of rows) {
     const periode = periodeDuLibelle(r.libelle);
     if (!periode || periode.annee < anneeMin || !r.source_url) continue;
