@@ -50,9 +50,9 @@ describe('lecon0JsonLd', () => {
     expect(video.uploadDate).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
   });
 
-  it('ne décrit aucune vidéo quand aucune n’est servie', async () => {
-    const { ld } = await charger('');
-    expect(ld['@graph'].some((n) => n['@type'] === 'VideoObject')).toBe(false);
-    expect(ld['@graph'][0].video).toBeUndefined();
+  it('la vidéo est servie par R2 (media.westbourse.com), même sans URL Supabase', async () => {
+    const { ld, LECON0 } = await charger('');
+    expect(LECON0.video).toBe('https://media.westbourse.com/academy-lecon0/lecon0-acteurs-umoa-16x9-v2.mp4');
+    expect(ld['@graph'].some((n) => n['@type'] === 'VideoObject')).toBe(true);
   });
 });
