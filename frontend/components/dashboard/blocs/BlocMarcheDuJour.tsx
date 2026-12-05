@@ -90,6 +90,23 @@ export default function BlocMarcheDuJour({
           </Porte>
         )}
       </ul>
+      <nav aria-label="Outils et parcours" className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
+        <span className="text-[11px] uppercase tracking-wider text-faint">Outils &amp; parcours</span>
+        {[
+          { href: '/screener', label: 'Screener' },
+          { href: '/comparateur-sgi', label: 'Comparateur SGI' },
+          { href: '/premium/paper-trading', label: 'Paper Trading' },
+          { href: '/formations/academy', label: 'BRVM Academy' },
+        ].map((lien) => (
+          <Link
+            key={lien.href}
+            href={lien.href}
+            className="rounded-full border border-border/70 bg-bg/40 px-3 py-1 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ivory"
+          >
+            {lien.label} →
+          </Link>
+        ))}
+      </nav>
     </CadreBloc>
   );
 }
