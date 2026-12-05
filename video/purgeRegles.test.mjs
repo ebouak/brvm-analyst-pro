@@ -24,8 +24,14 @@ test('reconnaît les archives datées', () => {
 test('ne supprime que hors de la fenêtre', () => {
   const limite = dateLimite(new Date('2026-12-05T12:00:00Z'), 8);
   assert.equal(limite, '2026-11-27');
-  const objets = ['SNTS/2026-11-26.pdf', 'SNTS/2026-11-27.pdf', 'SNTS/2026-12-04.pdf', 'SNTS/dernier.pdf'].map((nom) => ({ nom }));
-  assert.deepEqual(aSupprimer('dossiers', objets, limite).map((o) => o.nom), ['SNTS/2026-11-26.pdf']);
+  const videos = ['seance/2026-11-26.mp4', 'seance/2026-11-27.mp4', 'seance/2026-12-04.jpg', 'derniere.json'].map((nom) => ({ nom }));
+  assert.deepEqual(aSupprimer('seance-video', videos, limite).map((o) => o.nom), ['seance/2026-11-26.mp4']);
+});
+
+test('dossiers : tous les PDF datés partent, dernier.pdf reste', () => {
+  const limite = dateLimite(new Date('2026-12-05T12:00:00Z'), 8);
+  const objets = ['SNTS/2026-11-26.pdf', 'SNTS/2026-12-04.pdf', 'SNTS/dernier.pdf'].map((nom) => ({ nom }));
+  assert.deepEqual(aSupprimer('dossiers', objets, limite).map((o) => o.nom), ['SNTS/2026-11-26.pdf', 'SNTS/2026-12-04.pdf']);
 });
 
 test('refuse une fenêtre trop courte', () => {
