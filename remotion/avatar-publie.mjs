@@ -1,5 +1,5 @@
-// Publie la vidéo finale Academy + Avatar dans le bucket PRIVÉ `academy-videos`
-// sous `<slug>/lecon-<numero>.mp4` et `.jpg`.
+// Publie la vidéo finale Academy + Avatar dans le bucket R2 PRIVÉ (R2_BUCKET_PRIVE)
+// sous `academy-videos/<slug>/lecon-<numero>.mp4` et `.jpg` (video/academyR2.mjs).
 //
 // Usage : node avatar-publie.mjs <id> [--sans-habillage]
 // Assemble automatiquement `out/avatar-<id>-corps.mp4` avec l'habillage officiel
@@ -7,7 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { entetesSupabase } from '../video/supabaseEntetes.mjs';
+import { configAcademyR2, envoyerAcademy } from '../video/academyR2.mjs';
 
 const args = process.argv.slice(2);
 const id = args.find((a) => !a.startsWith('--'));
@@ -38,10 +38,9 @@ const lire = (...cles) => {
   return '';
 };
 
-const URL_SB = lire('SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL').replace(/\/$/, '');
-const CLE = lire('SUPABASE_SERVICE_ROLE_KEY');
-if (!URL_SB || !CLE) {
-  console.error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY introuvables dans .env.local');
+const { config: R2, erreur } = configAcademyR2(lire);
+if (erreur) {
+  console.error(erreur);
   process.exit(1);
 }
 
@@ -90,18 +89,7 @@ const envoyer = async (fichier, chemin, type) => {
   if (octets.length > PLAFOND) {
     throw new Error(`${chemin} : ${(octets.length / 1e6).toFixed(1)} Mo dépasse 50 Mo`);
   }
-  const r = await fetch(`${URL_SB}/storage/v1/object/academy-videos/${chemin}`, {
-    method: 'POST',
-    headers: {
-      ...entetesSupabase(CLE),
-      'Content-Type': type,
-      'x-upsert': 'true',
-      'Cache-Control': 'max-age=3600',
-      'User-Agent': 'westbourse-academy-avatar/1',
-    },
-    body: octets,
-  });
-  if (!r.ok) throw new Error(`${chemin} : HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+  await envoyerAcademy(R2, chemin, octets, type);
   console.log(`envoyé  ${chemin}  ${(octets.length / 1e6).toFixed(2)} Mo`);
 };
 
