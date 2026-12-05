@@ -216,7 +216,7 @@ export async function runInterim({ mock = false, codes = [] as string[] } = {}):
           const parse = g ? schemaExtraction.safeParse(g.brut) : null;
           if (g && parse?.success && parse.data.periodes.length > 0) r = { extraction: parse.data, modele: g.modele };
         } catch (e) {
-          log.warn({ etiquette, err: (e as Error).message.slice(0, 160) }, 'lecture PDF (Claude, Gemini) indisponible — repli sur la chaîne texte');
+          log.warn({ etiquette, err: (e as Error).message.slice(0, 500) }, 'lecture PDF (Claude, Gemini) indisponible — repli sur la chaîne texte');
         }
       }
       if (!r) texte = await texteDuPdf(pub.source_url);
