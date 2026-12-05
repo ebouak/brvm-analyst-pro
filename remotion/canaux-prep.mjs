@@ -37,7 +37,9 @@ const lignes = await get(`brvm_actions_daily?select=code,cours_jour,variation_pc
 const [sonatel] = await get('brvm_instruments?select=designation&code=eq.SNTS');
 // Vidéo de séance réellement publiée (bucket public) et sa fiche : la légende
 // de la Chaîne est recalculée par le même module que la publication du soir.
-const derniere = await (await fetch(`${URL_SB}/storage/v1/object/public/seance-video/derniere.json`)).json();
+// R2 d'abord (media.westbourse.com, depuis le 2026-12-05), Supabase en repli.
+const ficheR2 = await fetch('https://media.westbourse.com/seance-video/derniere.json').catch(() => null);
+const derniere = await (ficheR2?.ok ? ficheR2 : await fetch(`${URL_SB}/storage/v1/object/public/seance-video/derniere.json`)).json();
 const [indice] = await get(`brvm_indices_daily?select=valeur,variation_pct&code=eq.BRVMC&date_marche=eq.${seance}`);
 const snts = lignes.find((l) => l.code === 'SNTS');
 const palmares = [...lignes].sort((a, b) => b.variation_pct - a.variation_pct).slice(0, 3);

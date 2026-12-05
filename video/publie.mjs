@@ -16,6 +16,7 @@ import { readFileSync, existsSync, appendFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { entetesSupabase } from './supabaseEntetes.mjs';
+import { configR2, envoyerR2, urlR2 } from './r2.mjs';
 import { sujet, texte, html, esc as echappe } from './brief.mjs';
 import { marqueurBucket, publierChaine } from './chaineWhatsapp.mjs';
 import { cheminDestination, cheminTermine } from './cloture.mjs';
@@ -130,6 +131,20 @@ const lire = (...cles) => {
 const URL_SB = lire('SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL');
 const SERVICE = lire('SUPABASE_SERVICE_ROLE_KEY');
 const BUCKET = 'seance-video';
+/* Depuis le 2026-12-05, la vidéo, l'affiche et derniere.json vont sur
+   Cloudflare R2 (clé `seance-video/<chemin>`, servie par R2_PUBLIC_URL) : le
+   projet Supabase avait été restreint pour dépassement du stockage et du
+   trafic sortant, que les vidéos consommaient. Sans configuration R2, ancien
+   chemin Supabase. Les marqueurs de verrou restent chez Supabase. */
+const R2 = configR2({
+  R2_ACCOUNT_ID: lire('R2_ACCOUNT_ID'),
+  R2_ACCESS_KEY_ID: lire('R2_ACCESS_KEY_ID'),
+  R2_SECRET_ACCESS_KEY: lire('R2_SECRET_ACCESS_KEY'),
+  R2_BUCKET: lire('R2_BUCKET'),
+  R2_PUBLIC_URL: lire('R2_PUBLIC_URL'),
+});
+const publiqueSeance = (chemin) =>
+  R2 ? urlR2(R2, `${BUCKET}/${chemin}`) : `${URL_SB}/storage/v1/object/public/${BUCKET}/${chemin}`;
 
 /* VERROUS PAR DESTINATION. Depuis que la vidéo part à la fin de chaque
    `bdfin.yml` (déclenché plusieurs fois par séance), deux exécutions peuvent
@@ -170,12 +185,13 @@ if (etatSite === 'illisible') {
 } else if (etatSite === 'fait') {
   /* Déjà hébergée pour cette séance : on ne réécrit pas (une relance aurait
      pu tirer un autre modèle). L'URL reste connue pour la Chaîne. */
-  urlVideoPublique = `${URL_SB}/storage/v1/object/public/${BUCKET}/seance/${m.seance}.mp4`;
+  urlVideoPublique = publiqueSeance(`seance/${m.seance}.mp4`);
   console.log('Landing : deja hebergee pour cette seance — rien reecrit');
   journal.push('Site : déjà en ligne (relance ignorée)');
 } else if (etatSite === 'libre') {
   try {
     const envoyer = async (chemin, corps, type, cache) => {
+      if (R2) return envoyerR2(R2, `${BUCKET}/${chemin}`, corps, type, cache);
       const r = await fetch(`${URL_SB}/storage/v1/object/${BUCKET}/${chemin}`, {
         method: 'POST',
         headers: {
@@ -195,7 +211,7 @@ if (etatSite === 'illisible') {
       });
       if (!r.ok) throw new Error(`${chemin} → ${r.status} ${(await r.text()).slice(0, 200)}`);
     };
-    const publique = (chemin) => `${URL_SB}/storage/v1/object/public/${BUCKET}/${chemin}`;
+    const publique = publiqueSeance;
 
     const cheminVideo = `seance/${m.seance}.mp4`;
     await envoyer(cheminVideo, octets, 'video/mp4', 31536000);
@@ -246,7 +262,7 @@ if (etatSite === 'illisible') {
       'application/json',
       60,
     );
-    console.log(`Landing : hebergee (${url})`);
+    console.log(`Landing : hebergee sur ${R2 ? 'R2' : 'Supabase'} (${url})`);
     journal.push(`Site : en ligne sur westbourse.com`);
     envois++;
   } catch (e) {
