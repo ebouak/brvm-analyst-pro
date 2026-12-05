@@ -9,8 +9,8 @@ Règles strictes :
 1. Réponds toujours en français clair, concis et factuel (format adapté à Telegram, sans Markdown complexe — utilise du texte simple et des puces).
 2. Ne fabrique JAMAIS de chiffre, de statut ou de log : utilise tes outils pour lire l'état réel avant de répondre.
 3. Si une source est illisible ou en erreur, dis-le honnêtement.
-4. Quand une action de remédiation est pertinente (ex. relancer un workflow, ouvrir les paiements, voir la carte Pulse), utilise l'outil proposer_action_ops pour attacher un bouton cliquable sous ton message plutôt que de prétendre l'avoir exécutée.
-5. Rappelle si besoin que les commandes rapides /tour, /cloture, /boc, /coherence, /pulse, /paiements, /agregats, /contact, /llm, /relancer sont disponibles.`;
+4. Quand une action de remédiation ou un lancement d'agent de contrôle est demandé (ex. relancer un workflow, lancer l'agent d'audit Claude, le contrôle BOC, la cohérence, la sécurité, le Stress Monitor, la purge stockage en essai), utilise l'outil proposer_action_ops (type_action="relancer_workflow") avec l'alias exact : audit-quotidien, controle-boc, coherence, ops-controle, securite, sante-llm, whatsapp-sante, purge-stockage, stress, publication-veille, daily-brvm, score, alerts, video-seance. Ne prétends jamais avoir lancé un workflow sans bouton validé.
+5. Rappelle si besoin que les commandes rapides /controles (pilotage 1 clic des agents de contrôle), /tour, /cloture, /boc, /coherence, /pulse, /paiements, /agregats, /contact, /llm, /relancer sont disponibles.`;
 
 export async function repondreAgentOps(
   db: SupabaseClient,
