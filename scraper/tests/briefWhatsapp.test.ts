@@ -9,6 +9,7 @@ import {
 const pref = (over: Partial<WhatsappPref>): WhatsappPref => ({
   user_id: 'u1',
   whatsapp_phone: '+2250701020304',
+  whatsapp_verifie_at: '2026-12-01T10:00:00Z',
   whatsapp_optin: true,
   brief_whatsapp: true,
   ...over,
@@ -24,6 +25,8 @@ describe('selectRecipients', () => {
       pref({ user_id: 'bad-phone', whatsapp_phone: '0701020304' }), // pas de +
       pref({ user_id: 'short', whatsapp_phone: '+225' }),
       pref({ user_id: 'spaces', whatsapp_phone: ' +2250701020304 ' }), // trim OK
+      // Numéro déclaré mais jamais prouvé par appairage : aucun envoi.
+      pref({ user_id: 'non-prouve', whatsapp_verifie_at: null }),
     ];
     const out = selectRecipients(prefs);
     expect(out.map((r) => r.user_id).sort()).toEqual(['ok', 'spaces']);
