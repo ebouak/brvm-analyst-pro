@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { endpointPushValide, clePushValide } from '@/lib/pushEndpoint';
 
 interface SubscribeBody {
   endpoint: string;
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as SubscribeBody;
     const { endpoint, keys } = body;
 
-    if (!endpoint || !keys?.p256dh || !keys?.auth) {
+    if (!endpointPushValide(endpoint) || !clePushValide(keys?.p256dh) || !clePushValide(keys?.auth)) {
       return NextResponse.json({ error: 'Payload invalide' }, { status: 400 });
     }
 
