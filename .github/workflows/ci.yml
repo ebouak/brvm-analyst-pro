@@ -6,11 +6,33 @@ name: CI — build & tests
 # n'atteigne Vercel. Le `next build` reproduit fidèlement le build Vercel (mêmes
 # variables publiques), donc il capte les erreurs que `tsc` seul ne voit pas.
 
+#
+# ÉCONOMIE DE MINUTES (2026-12-06) : chaque job ne tourne que si un fichier
+# qu'il éprouve a changé. Mesure de la semaine du 28/11 : 1 448 minutes
+# facturées pour la CI, dont les tests du scraper relancés sur des PR qui ne le
+# touchaient pas, et le build complet relancé sur des PR de documentation.
+# En cas de doute (API indisponible, liste tronquée, lancement manuel), TOUT
+# est lancé : une économie ne doit jamais faire sauter un test.
+
+# paths-ignore : une modification qui ne touche QUE de la documentation ne lance
+# même pas le job de détection (1 minute facturée de moins). docs/academy/ n'y
+# figure pas : les tests du frontend le lisent.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/superpowers/**'
+      - 'docs/*.md'
+      - '*.md'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'docs/superpowers/**'
+      - 'docs/*.md'
+      - '*.md'
+    # ready_for_review : un brouillon ne lance rien, sa sortie de brouillon si.
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 
 # Un seul run par ref à la fois : un nouveau push annule le précédent.
 concurrency:
@@ -22,8 +44,71 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Dossiers modifiés
+    # Une PR en brouillon ne lance pas la CI (les deux jobs dépendent de celui-ci).
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      frontend: ${{ steps.d.outputs.frontend }}
+      scraper: ${{ steps.d.outputs.scraper }}
+    steps:
+      # Pas d'action tierce : la liste vient de l'API GitHub, lue avec le jeton
+      # du workflow. Les motifs suivent les dépendances RÉELLES des tests :
+      #  - le frontend lit supabase/migrations/ et docs/academy/ dans ses tests ;
+      #  - le scraper importe frontend/lib/ dans les siens (backtest, lecture bancaire).
+      # Toute nouvelle dépendance entre dossiers doit être ajoutée ici.
+      - id: d
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -u
+          tout() {
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "scraper=true" >> "$GITHUB_OUTPUT"
+            echo "Tout est lancé : $1"
+            exit 0
+          }
+          case "$EVENT" in
+            pull_request)
+              # L'API plafonne la liste à 3 000 fichiers.
+              fichiers=$(gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" \
+                --jq '.[] | .filename, (.previous_filename // empty)') || tout "liste des fichiers de la PR illisible"
+              n=$(grep -c . <<< "$fichiers" || true)
+              [ "$n" -ge 3000 ] && tout "PR de plus de 3 000 fichiers"
+              ;;
+            push)
+              case "$BEFORE" in
+                ""|0000000000000000000000000000000000000000) tout "pas de commit précédent connu" ;;
+              esac
+              # L'API de comparaison plafonne la liste à 300 fichiers.
+              n=$(gh api "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files | length') || tout "comparaison illisible"
+              [ "$n" -ge 300 ] && tout "comparaison tronquée à 300 fichiers"
+              fichiers=$(gh api "repos/$REPO/compare/$BEFORE...$SHA" \
+                --jq '.files[] | .filename, (.previous_filename // empty)') || tout "comparaison illisible"
+              ;;
+            *) tout "lancement $EVENT" ;;
+          esac
+          echo "$n fichier(s) modifié(s)."
+          if grep -qE '^(frontend/|supabase/|docs/academy/|\.github/workflows/ci\.yml$)' <<< "$fichiers"; then f=true; else f=false; fi
+          if grep -qE '^(scraper/|frontend/lib/|\.github/workflows/ci\.yml$)' <<< "$fichiers"; then s=true; else s=false; fi
+          echo "frontend=$f" >> "$GITHUB_OUTPUT"
+          echo "scraper=$s" >> "$GITHUB_OUTPUT"
+          echo "Frontend : $f · Scraper : $s"
+
   frontend:
     name: Frontend — typecheck + build
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -38,6 +123,16 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      # Cache de compilation de Next.js (recommandé par Next pour la CI) : le
+      # build prenait 292 s sur un job de 8 min. Clé = dépendances + sources ;
+      # à défaut, on repart du dernier cache des mêmes dépendances.
+      - name: Cache du build Next.js
+        uses: actions/cache@v6
+        with:
+          path: frontend/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}-${{ hashFiles('frontend/app/**', 'frontend/components/**', 'frontend/lib/**') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}-
       - run: npm ci
       - name: Typecheck
         run: npm run typecheck
@@ -57,6 +152,8 @@ jobs:
 
   scraper:
     name: Scraper — tests
+    needs: changes
+    if: needs.changes.outputs.scraper == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
