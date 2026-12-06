@@ -1,74 +1,117 @@
+import { AFRIQUE_FOND, UEMOA_CENTERS, UEMOA_PATHS, UEMOA_VIEWBOX } from './uemoaGeo';
+
 export type CodePaysUemoa = 'CI' | 'SN' | 'BF' | 'BJ' | 'TG' | 'ML' | 'NE' | 'GW';
+
+export { AFRIQUE_FOND, UEMOA_VIEWBOX };
 
 export interface PaysUemoaMeta {
   code: CodePaysUemoa;
   nom: string;
-  /** Coordonnées stylisées dans le viewBox 0 0 560 340 pour carte interactive UEMOA. */
+  nomCourt: string;
   path: string;
   cx: number;
   cy: number;
+  labelX: number;
+  labelY: number;
+  alignement?: 'start' | 'middle' | 'end';
+  repere?: boolean;
 }
 
 /**
- * Carte schématique géographique des 8 pays membres de l'UEMOA
- * (disposition fidèle Ouest → Est / Nord → Sud, optimisée lisibilité).
+ * Carte géographique réelle (projection Web Mercator Natural Earth 50m, viewBox 0 0 640 420)
+ * des 8 pays membres de l'UEMOA sur fond du continent africain.
  */
 export const PAYS_UEMOA: PaysUemoaMeta[] = [
   {
     code: 'SN',
     nom: 'Sénégal',
-    path: 'M32,126 L98,118 L114,158 L92,184 L38,176 L24,150 Z',
-    cx: 72,
-    cy: 150,
+    nomCourt: 'SÉNÉGAL',
+    path: UEMOA_PATHS.SN,
+    cx: UEMOA_CENTERS.SN.cx,
+    cy: UEMOA_CENTERS.SN.cy,
+    labelX: 112,
+    labelY: 201,
+    alignement: 'middle',
   },
   {
     code: 'GW',
     nom: 'Guinée-Bissau',
-    path: 'M34,182 L84,186 L80,214 L32,208 Z',
-    cx: 58,
-    cy: 198,
+    nomCourt: 'GUINÉE-BISSAU',
+    path: UEMOA_PATHS.GW,
+    cx: 96,
+    cy: 250,
+    labelX: 80,
+    labelY: 288,
+    alignement: 'end',
+    repere: true,
   },
   {
     code: 'ML',
     nom: 'Mali',
-    path: 'M104,64 L276,44 L298,124 L250,158 L194,162 L154,184 L118,162 Z',
-    cx: 204,
-    cy: 112,
+    nomCourt: 'MALI',
+    path: UEMOA_PATHS.ML,
+    cx: UEMOA_CENTERS.ML.cx,
+    cy: UEMOA_CENTERS.ML.cy,
+    labelX: 256,
+    labelY: 162,
+    alignement: 'middle',
   },
   {
     code: 'NE',
     nom: 'Niger',
-    path: 'M284,42 L512,32 L532,148 L434,166 L354,156 L302,124 Z',
-    cx: 418,
-    cy: 102,
+    nomCourt: 'NIGER',
+    path: UEMOA_PATHS.NE,
+    cx: UEMOA_CENTERS.NE.cx,
+    cy: UEMOA_CENTERS.NE.cy,
+    labelX: 430,
+    labelY: 168,
+    alignement: 'middle',
   },
   {
     code: 'BF',
     nom: 'Burkina Faso',
-    path: 'M198,166 L298,136 L342,164 L322,208 L234,208 L194,192 Z',
-    cx: 268,
-    cy: 176,
+    nomCourt: 'BURKINA FASO',
+    path: UEMOA_PATHS.BF,
+    cx: UEMOA_CENTERS.BF.cx,
+    cy: UEMOA_CENTERS.BF.cy,
+    labelX: 278,
+    labelY: 242,
+    alignement: 'middle',
   },
   {
     code: 'CI',
     nom: "Côte d'Ivoire",
-    path: 'M142,204 L232,212 L248,298 L168,306 L138,266 Z',
-    cx: 192,
-    cy: 256,
+    nomCourt: "CÔTE D'IVOIRE",
+    path: UEMOA_PATHS.CI,
+    cx: UEMOA_CENTERS.CI.cx,
+    cy: UEMOA_CENTERS.CI.cy,
+    labelX: 225,
+    labelY: 304,
+    alignement: 'middle',
   },
   {
     code: 'TG',
     nom: 'Togo',
-    path: 'M296,212 L322,212 L326,296 L298,296 Z',
+    nomCourt: 'TOGO',
+    path: UEMOA_PATHS.TG,
     cx: 311,
-    cy: 254,
+    cy: 312,
+    labelX: 302,
+    labelY: 354,
+    alignement: 'middle',
+    repere: true,
   },
   {
     code: 'BJ',
     nom: 'Bénin',
-    path: 'M328,186 L368,176 L372,296 L332,296 Z',
-    cx: 351,
-    cy: 242,
+    nomCourt: 'BÉNIN',
+    path: UEMOA_PATHS.BJ,
+    cx: 334,
+    cy: 266,
+    labelX: 356,
+    labelY: 266,
+    alignement: 'start',
+    repere: true,
   },
 ];
 
