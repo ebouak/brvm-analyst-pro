@@ -10,7 +10,12 @@ const CANONICAL_ORIGIN = 'https://www.westbourse.com';
 export async function middleware(request: NextRequest) {
   const host = request.headers.get('host');
   if (host === LEGACY_HOST) {
-    const url = new URL(request.nextUrl.pathname + request.nextUrl.search, CANONICAL_ORIGIN);
+    // Origine FIXÉE, puis seuls chemin et requête affectés : un chemin
+    // « //hote/x » passé comme référence relative remplaçait l'hôte et
+    // faisait de ce 308 une redirection ouverte (audit 2026-12-05).
+    const url = new URL(CANONICAL_ORIGIN);
+    url.pathname = request.nextUrl.pathname;
+    url.search = request.nextUrl.search;
     return NextResponse.redirect(url, 308);
   }
   return await updateSession(request);
