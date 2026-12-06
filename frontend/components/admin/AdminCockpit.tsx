@@ -53,6 +53,7 @@ const STATUT_PAIEMENT: Record<string, { label: string; cls: string }> = {
 
 const ACTIONS_RAPIDES = [
   { href: '/admin/bilan', label: 'Générer le bilan fondateur (PDF)' },
+  { href: '/admin/data-historique', label: 'Historique & Audit Data' },
   { href: '/admin/controle', label: 'Tour de contrôle & Workflows' },
   { href: '/admin/coherence', label: 'Cohérence des fiches' },
   { href: '/admin/agregats', label: 'Agrégats bancaires à relire' },
