@@ -112,7 +112,8 @@ export default function BlocPortefeuille({
         <p className="mt-1 text-[11px] text-faint">
           Courbe sur la période depuis le {debutCourbe ? fmtDateFR(debutCourbe) : 'début de l’historique'} (au plus 12 mois). Trait plein : valeur au cours du
           marché · pointillés : capital investi. Suppose une détention continue depuis la date d&apos;entrée de chaque position.
-          Historique complet sur la page Portefeuille.
+          Historique complet sur la page Portefeuille ·{' '}
+          <Link href="/dashboard/bilan" className="text-accent-ink hover:underline">Bilan PDF</Link>.
         </p>
       </div>
 

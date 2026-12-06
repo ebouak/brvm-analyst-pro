@@ -16,6 +16,7 @@ import { resolveLayout, grouperEnRangees, classeRangee, classeCellule, type Widg
 import type { PortfolioState } from '@/lib/portfolio/derive';
 import { construireAgenda, plusJours, HORIZON_JOURS } from '@/lib/dashboard/agenda';
 import { performanceJour } from '@/lib/dashboard/performanceJour';
+import { calculerSantePortefeuille } from '@/lib/dashboard/santePortefeuille';
 import { metriquesDepuisSeance, estSeanceClose, INDICES_SECTORIELS } from '@/lib/dashboard/metriquesSeance';
 import { preparerPublications } from '@/lib/dashboard/publications';
 import { detaillerAlertes, depuisAlertesRecentes, ALERTES_RECENTES_JOURS, type AlerteDeclenchee } from '@/lib/dashboard/alertes';
@@ -44,6 +45,7 @@ import BlocAgenda from '@/components/dashboard/blocs/BlocAgenda';
 import BlocPublications from '@/components/dashboard/blocs/BlocPublications';
 import BlocLiquidite from '@/components/dashboard/blocs/BlocLiquidite';
 import BlocPortefeuille from '@/components/dashboard/blocs/BlocPortefeuille';
+import BlocSantePortefeuille from '@/components/dashboard/blocs/BlocSantePortefeuille';
 import BlocWatchlist, { type WatchlistItemView } from '@/components/dashboard/blocs/BlocWatchlist';
 import BlocCarteUemoa from '@/components/dashboard/blocs/BlocCarteUemoa';
 import BlocRente12Mois, { type TopRendementItem } from '@/components/dashboard/blocs/BlocRente12Mois';
@@ -348,7 +350,7 @@ export default async function Dashboard() {
   // ── Blocs adaptatifs : on ne lit que ce que le layout affiche ──────────────
   const aujourdhui = new Date().toISOString().slice(0, 10); // Abidjan = UTC+0
   const veut = (k: WidgetKey) => layout.includes(k);
-  const besoinPortefeuille = veut('portefeuille') || veut('rente') || veut('uemoa') || veut('agenda') || veut('publications') || veut('liquidite');
+  const besoinPortefeuille = veut('portefeuille') || veut('sante') || veut('rente') || veut('uemoa') || veut('agenda') || veut('publications') || veut('liquidite');
   const besoinWatchlist = veut('watchlist') || veut('publications');
   const finAgenda = plusJours(aujourdhui, HORIZON_JOURS);
   const depuisPublications = plusJours(aujourdhui, -7);
@@ -366,14 +368,14 @@ export default async function Dashboard() {
     user && veut('portefeuille')
       ? chargerBrvmcHistorique(supa, depuisBench, aujourdhui)
       : Promise.resolve<{ date: string; valeur: number }[]>([]),
-    veut('rente')
+    veut('rente') || veut('sante')
       ? chargerDerniersDividendes(supa)
       : Promise.resolve<Record<string, DividendeConnu>>({}),
     veut('agenda') ? chargerDividendes(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerFermetures(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerAssemblees(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('publications') ? chargerPublications(supa, depuisPublications) : Promise.resolve([]),
-    veut('liquidite') ? chargerLiquidite(supa) : Promise.resolve(null),
+    veut('liquidite') || veut('sante') ? chargerLiquidite(supa) : Promise.resolve(null),
     veut('seance') ? chargerTrajectoires(supa, indices[0]?.date_marche ?? lastDate) : Promise.resolve(null),
     veut('seance') ? chargerCompteSignaux(supa, lastDate) : Promise.resolve(null),
     veut('actus') ? chargerActualites(supa, aujourdhui) : Promise.resolve(null),
@@ -575,6 +577,23 @@ export default async function Dashboard() {
     portefeuille: (
       <BlocPortefeuille etat={etatPortefeuille} debutCourbe={debutCourbe} perf={perf} variations={variationsJour} brvmc={brvmcBench} />
     ),
+    sante: user ? (() => {
+      const sante = etatPortefeuille
+        ? calculerSantePortefeuille({
+            positions: etatPortefeuille.positions.map((p) => ({
+              code: p.code,
+              secteur: p.secteur,
+              valeur: p.valeur,
+              quantite: p.quantite,
+              isLiquidites: p.isLiquidites,
+            })),
+            liquidite: liquidite?.lignes ?? [],
+            dividendes: derniersDividendes,
+            paysParCode,
+          })
+        : null;
+      return <BlocSantePortefeuille sante={sante} dateSeance={lastDate} />;
+    })() : null,
     watchlist: user ? (() => {
       const parCode = new Map(actions.map((a) => [a.code, a]));
       const sigParCode = new Map(signals.map((s) => [s.code, s.signal]));

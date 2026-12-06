@@ -2,7 +2,7 @@
 
 export type WidgetKey =
   | 'etat' | 'comprendre' | 'lecture' | 'seance' | 'agenda' | 'publications' | 'portefeuille'
-  | 'watchlist' | 'rente' | 'uemoa' | 'signaux' | 'secteurs' | 'indices' | 'liquidite' | 'actus';
+  | 'sante' | 'watchlist' | 'rente' | 'uemoa' | 'signaux' | 'secteurs' | 'indices' | 'liquidite' | 'actus';
 
 export interface WidgetMeta { key: WidgetKey; label: string; desc: string }
 
@@ -15,6 +15,7 @@ export const WIDGETS: WidgetMeta[] = [
   { key: 'agenda', label: 'Agenda', desc: 'Dividendes et jours fermés des 30 prochains jours' },
   { key: 'publications', label: 'Publications', desc: 'Documents des émetteurs, 7 derniers jours' },
   { key: 'portefeuille', label: 'Mon portefeuille', desc: 'Valeur, plus-value latente, positions' },
+  { key: 'sante', label: 'Santé & risque du portefeuille', desc: 'Score 0–100 sur 4 axes BRVM et accès au bilan PDF' },
   { key: 'watchlist', label: 'Ma watchlist', desc: 'Valeurs suivies, cours du jour et signaux' },
   { key: 'rente', label: 'Rente & Cash-Flow 12 mois', desc: 'Dividendes estimés mois par mois et simulateur d’apport' },
   { key: 'uemoa', label: 'Carte UEMOA', desc: 'Répartition géographique du marché et de votre portefeuille' },
@@ -38,7 +39,7 @@ export const ORDRE_DEBUTANT: WidgetKey[] = WIDGETS.map((w) => w.key);
 
 /** Actif : ce qui le concerne d'abord (spec §3). `comprendre` y figure mais masqué par défaut. */
 export const ORDRE_ACTIF: WidgetKey[] = [
-  'portefeuille', 'watchlist', 'rente', 'uemoa', 'agenda', 'publications', 'etat', 'comprendre', 'lecture', 'seance',
+  'portefeuille', 'sante', 'watchlist', 'rente', 'uemoa', 'agenda', 'publications', 'etat', 'comprendre', 'lecture', 'seance',
   'liquidite', 'signaux', 'secteurs', 'indices', 'actus',
 ];
 
@@ -91,7 +92,7 @@ export function resolveLayout(saved: DashboardLayout | null | undefined, profil:
 export type Largeur = 'pleine' | 'demi' | 'tiers';
 
 export const LARGEUR: Record<WidgetKey, Largeur> = {
-  portefeuille: 'pleine', watchlist: 'pleine', rente: 'pleine', uemoa: 'pleine', etat: 'pleine', comprendre: 'pleine', lecture: 'pleine', seance: 'pleine', indices: 'pleine',
+  portefeuille: 'pleine', sante: 'pleine', watchlist: 'pleine', rente: 'pleine', uemoa: 'pleine', etat: 'pleine', comprendre: 'pleine', lecture: 'pleine', seance: 'pleine', indices: 'pleine',
   agenda: 'demi', publications: 'demi', liquidite: 'demi',
   signaux: 'pleine', secteurs: 'tiers', actus: 'pleine',
 };
