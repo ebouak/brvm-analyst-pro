@@ -26,6 +26,9 @@ export async function handleIncomingMessage(fromE164: string, text: string): Pro
     .select('user_id, agent_optin')
     .eq('whatsapp_phone', fromE164)
     .eq('whatsapp_optin', true)
+    // Numéro PROUVÉ par appairage seulement (audit 2026-12-05) : une valeur
+    // déclarée avant 0162 n'a pas de whatsapp_verifie_at et n'ouvre rien.
+    .not('whatsapp_verifie_at', 'is', null)
     .maybeSingle();
 
   if (prefsError) {

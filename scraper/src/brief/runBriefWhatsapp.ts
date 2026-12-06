@@ -24,6 +24,7 @@ export interface BriefWhatsappRunResult {
 export interface WhatsappPref {
   user_id: string;
   whatsapp_phone: string | null;
+  whatsapp_verifie_at?: string | null;
   whatsapp_optin: boolean;
   brief_whatsapp: boolean;
 }
@@ -31,7 +32,7 @@ export interface WhatsappPref {
 /** Destinataires valides : opt-in + brief activé + numéro E.164 plausible. */
 export function selectRecipients(prefs: WhatsappPref[]): { user_id: string; phone: string }[] {
   return prefs
-    .filter((p) => p.whatsapp_optin && p.brief_whatsapp && p.whatsapp_phone)
+    .filter((p) => p.whatsapp_optin && p.brief_whatsapp && p.whatsapp_phone && p.whatsapp_verifie_at)
     .map((p) => ({ user_id: p.user_id, phone: p.whatsapp_phone!.trim() }))
     .filter((p) => /^\+\d{8,15}$/.test(p.phone));
 }
@@ -85,7 +86,7 @@ export async function runBriefWhatsapp(
     // 2. Destinataires opt-in.
     const { data: prefsRaw, error: pErr } = await sb
       .from('notification_prefs')
-      .select('user_id, whatsapp_phone, whatsapp_optin, brief_whatsapp')
+      .select('user_id, whatsapp_phone, whatsapp_verifie_at, whatsapp_optin, brief_whatsapp')
       .eq('whatsapp_optin', true)
       .eq('brief_whatsapp', true);
     if (pErr) throw new Error(`Lecture notification_prefs : ${pErr.message}`);
