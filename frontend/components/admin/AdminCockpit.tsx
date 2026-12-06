@@ -8,10 +8,14 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
+  Cpu,
   CreditCard,
   Crown,
   Flame,
+  Loader2,
+  Play,
   Plus,
+  RefreshCw,
   ShieldCheck,
   Users,
   Wallet,
@@ -48,6 +52,7 @@ const STATUT_PAIEMENT: Record<string, { label: string; cls: string }> = {
 };
 
 const ACTIONS_RAPIDES = [
+  { href: '/admin/bilan', label: 'Générer le bilan fondateur (PDF)' },
   { href: '/admin/controle', label: 'Tour de contrôle & Workflows' },
   { href: '/admin/coherence', label: 'Cohérence des fiches' },
   { href: '/admin/agregats', label: 'Agrégats bancaires à relire' },
@@ -122,6 +127,65 @@ export default function AdminCockpit({
   const [ongletCourbe, setOngletCourbe] = useState<OngletCourbe>('revenus');
   const [ongletDonut, setOngletDonut] = useState<OngletDonut>('offres');
   const [menuOuvert, setMenuOuvert] = useState(false);
+
+  const [dispatching, setDispatching] = useState<Record<string, 'idle' | 'loading' | 'ok' | 'conflict' | 'error'>>({});
+  const [dispatchMsg, setDispatchMsg] = useState<Record<string, string>>({});
+
+  type Sonde = { nom: string; ok: boolean; statut: string; detail?: string; latenceMs?: number };
+  const [sondes, setSondes] = useState<Sonde[] | null>(null);
+  const [observeA, setObserveA] = useState<string | null>(null);
+  const [sondesBusy, setSondesBusy] = useState(false);
+  const [sondesErr, setSondesErr] = useState<string | null>(null);
+
+  async function relancerWorkflow(fichier: string) {
+    setDispatching((prev) => ({ ...prev, [fichier]: 'loading' }));
+    setDispatchMsg((prev) => ({ ...prev, [fichier]: '' }));
+    try {
+      const r = await fetch('/api/admin/ops/dispatch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workflow: fichier }),
+      });
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (r.ok && j.ok) {
+        setDispatching((prev) => ({ ...prev, [fichier]: 'ok' }));
+        setDispatchMsg((prev) => ({ ...prev, [fichier]: '✓ Lancé' }));
+      } else if (r.status === 409) {
+        setDispatching((prev) => ({ ...prev, [fichier]: 'conflict' }));
+        setDispatchMsg((prev) => ({ ...prev, [fichier]: 'Déjà en cours' }));
+      } else {
+        setDispatching((prev) => ({ ...prev, [fichier]: 'error' }));
+        setDispatchMsg((prev) => ({ ...prev, [fichier]: j.error ?? 'Échec' }));
+      }
+    } catch {
+      setDispatching((prev) => ({ ...prev, [fichier]: 'error' }));
+      setDispatchMsg((prev) => ({ ...prev, [fichier]: 'Erreur réseau' }));
+    }
+  }
+
+  async function sonderSante() {
+    setSondesBusy(true);
+    setSondesErr(null);
+    try {
+      const r = await fetch('/api/admin/ops/health');
+      const j = (await r.json().catch(() => ({}))) as {
+        ok?: boolean;
+        observeA?: string;
+        sondes?: Sonde[];
+        error?: string;
+      };
+      if (!r.ok || !j.sondes) {
+        setSondesErr(j.error ?? 'Sonde indisponible');
+      } else {
+        setSondes(j.sondes);
+        setObserveA(j.observeA ?? null);
+      }
+    } catch {
+      setSondesErr('Erreur réseau lors du sondage');
+    } finally {
+      setSondesBusy(false);
+    }
+  }
 
   const stats = useMemo(() => {
     const s = data.serie180j;
@@ -681,6 +745,8 @@ export default function AdminCockpit({
             <ul className="divide-y divide-border/50">
               {data.pipelinesCles.map((w) => {
                 const ok = w.echecs === 0 && w.conclusion === 'success';
+                const etatDisp = dispatching[w.fichier] ?? 'idle';
+                const msgDisp = dispatchMsg[w.fichier];
                 return (
                   <li key={w.fichier} className="flex items-center justify-between gap-2 py-2.5 text-xs first:pt-0 last:pb-0">
                     <div className="flex min-w-0 items-center gap-2">
@@ -697,21 +763,106 @@ export default function AdminCockpit({
                         </p>
                       </div>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${
-                        ok
-                          ? 'border-up/40 bg-up/10 text-up'
-                          : 'border-down/40 bg-down/10 text-down'
-                      }`}
-                    >
-                      {ok ? 'Vert' : `${w.echecs > 0 ? `${w.echecs} échec${w.echecs > 1 ? 's' : ''}` : (w.conclusion ?? 'Échec')}`}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {msgDisp ? (
+                        <span
+                          className={`text-[10px] font-medium ${
+                            etatDisp === 'ok' ? 'text-up' : etatDisp === 'conflict' ? 'text-gold' : 'text-down'
+                          }`}
+                        >
+                          {msgDisp}
+                        </span>
+                      ) : (
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+                            ok
+                              ? 'border-up/40 bg-up/10 text-up'
+                              : 'border-down/40 bg-down/10 text-down'
+                          }`}
+                        >
+                          {ok ? 'Vert' : `${w.echecs > 0 ? `${w.echecs} échec${w.echecs > 1 ? 's' : ''}` : (w.conclusion ?? 'Échec')}`}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        disabled={etatDisp === 'loading'}
+                        onClick={() => relancerWorkflow(w.fichier)}
+                        title={`Relancer ${w.fichier}`}
+                        aria-label={`Relancer ${w.fichier}`}
+                        className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-border bg-bg text-muted transition-colors hover:border-accent/40 hover:text-accent disabled:opacity-50"
+                      >
+                        {etatDisp === 'loading' ? (
+                          <Loader2 size={11} className="animate-spin" aria-hidden />
+                        ) : (
+                          <Play size={11} aria-hidden />
+                        )}
+                      </button>
+                    </div>
                   </li>
                 );
               })}
             </ul>
           )}
         </div>
+      </section>
+
+      {/* ── Sonde en direct : Santé LLM & Canaux (anti-402/429) ──────────── */}
+      <section className="rounded-2xl border border-border bg-surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-ivory">
+              <Cpu size={15} className="text-accent" aria-hidden />
+              Santé LLM &amp; Canaux en direct
+            </h2>
+            <p className="text-xs text-muted">
+              Vérifie à la demande les clés DeepSeek, Anthropic, Gemini, xAI, OpenAI, WhatsApp, Bland et Resend (évite les pannes 402/429).
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            {observeA && (
+              <span className="text-[11px] text-faint">
+                Sondé à {new Date(observeA).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={sonderSante}
+              disabled={sondesBusy}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-bg px-3.5 py-2 text-xs font-medium text-ivory transition-colors hover:border-accent/40 hover:text-accent disabled:opacity-50"
+            >
+              <RefreshCw size={13} className={sondesBusy ? 'animate-spin' : ''} aria-hidden />
+              {sondesBusy ? 'Sondage en cours…' : 'Sonder LLM & Canaux'}
+            </button>
+          </div>
+        </div>
+
+        {sondesErr && (
+          <p className="mt-3 text-xs text-down" role="alert">
+            {sondesErr}
+          </p>
+        )}
+
+        {sondes && (
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {sondes.map((s) => (
+              <div
+                key={s.nom}
+                className={`rounded-xl border px-3 py-2.5 text-xs ${
+                  s.ok ? 'border-up/30 bg-up/5' : 'border-down/30 bg-down/5'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-ivory">{s.nom}</span>
+                  <span className={`font-medium ${s.ok ? 'text-up' : 'text-down'}`}>{s.statut}</span>
+                </div>
+                <p className="mt-1 truncate text-[11px] text-muted" title={s.detail}>
+                  {s.detail ?? (s.ok ? 'Opérationnel' : 'Indisponible')}
+                  {s.latenceMs != null ? ` · ${s.latenceMs} ms` : ''}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );
