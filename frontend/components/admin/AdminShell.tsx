@@ -89,6 +89,42 @@ export function AdminShell({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [query, setQuery] = useState('');
 
+  type LiveResults = {
+    users: { id: string; email: string | null; display_name: string | null; is_premium: boolean | null }[];
+    instruments: { code: string; designation: string | null; secteur: string | null }[];
+    workflows: { fichier: string; nom: string | null; echecs_consecutifs: number | null; derniere_conclusion: string | null }[];
+  };
+  const [liveResults, setLiveResults] = useState<LiveResults | null>(null);
+  const [searching, setSearching] = useState(false);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (!paletteOpen || q.length < 2) {
+      setLiveResults(null);
+      setSearching(false);
+      return;
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
+      setSearching(true);
+      try {
+        const r = await fetch(`/api/admin/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
+        if (r.ok) {
+          const data = (await r.json()) as LiveResults;
+          setLiveResults(data);
+        }
+      } catch {
+        /* ignore abort/network error */
+      } finally {
+        if (!ctrl.signal.aborted) setSearching(false);
+      }
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [paletteOpen, query]);
+
   useEffect(() => {
     if (activeGroupId) {
       setOpenGroups((prev) => ({ ...prev, [activeGroupId]: true }));
@@ -339,7 +375,7 @@ export function AdminShell({
                     router.push(filteredItems[0].href);
                   }
                 }}
-                placeholder="Aller vers une page admin (ex. contrôle, paiement, ops, boc)…"
+                placeholder="Rechercher une page, un utilisateur, une valeur BRVM ou un workflow…"
                 className="w-full bg-transparent text-sm text-ivory placeholder:text-faint focus:outline-none"
               />
               <button
@@ -350,38 +386,159 @@ export function AdminShell({
                 Échap
               </button>
             </div>
-            <ul className="max-h-80 overflow-y-auto divide-y divide-border/40 p-1.5">
-              {filteredItems.length === 0 ? (
-                <li className="px-3 py-4 text-center text-xs text-muted">Aucune page correspondante.</li>
-              ) : (
-                filteredItems.slice(0, 12).map((it) => {
-                  const badge = badges[it.href];
-                  return (
-                    <li key={it.href}>
-                      <Link
-                        href={it.href}
-                        onClick={() => setPaletteOpen(false)}
-                        className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-elevated"
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium text-ivory">{it.label}</span>
-                          <span className="block truncate text-[11px] text-faint">
-                            {it.groupLabel} · {it.href}
-                          </span>
-                        </span>
-                        {badge && badge.count > 0 && (
-                          <span
-                            className={`tabular shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${BADGE_CLASS[badge.tone]}`}
-                          >
-                            {badge.count}
-                          </span>
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })
+            <div className="max-h-96 overflow-y-auto p-1.5 space-y-2">
+              {searching && (
+                <p className="px-3 py-1 text-[11px] text-faint">Recherche en direct…</p>
               )}
-            </ul>
+
+              {liveResults && liveResults.users.length > 0 && (
+                <div>
+                  <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
+                    Utilisateurs
+                  </p>
+                  <ul className="divide-y divide-border/40">
+                    {liveResults.users.map((u) => (
+                      <li key={u.id} className="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm hover:bg-elevated">
+                        <Link
+                          href={`/admin/users/${u.id}`}
+                          onClick={() => setPaletteOpen(false)}
+                          className="min-w-0 flex-1"
+                        >
+                          <span className="block truncate font-medium text-ivory">
+                            {u.display_name?.trim() || u.email || u.id}
+                          </span>
+                          {u.email && (
+                            <span className="block truncate text-[11px] text-faint">{u.email}</span>
+                          )}
+                        </Link>
+                        <div className="flex shrink-0 items-center gap-2">
+                          {u.is_premium && (
+                            <span className="rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 text-[10px] font-semibold text-gold">
+                              Premium
+                            </span>
+                          )}
+                          <Link
+                            href={`/admin/users/${u.id}/apercu`}
+                            onClick={() => setPaletteOpen(false)}
+                            className="rounded border border-border px-2 py-0.5 text-[11px] text-muted hover:border-accent/40 hover:text-accent"
+                          >
+                            Aperçu
+                          </Link>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {liveResults && liveResults.instruments.length > 0 && (
+                <div>
+                  <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
+                    Valeurs BRVM
+                  </p>
+                  <ul className="divide-y divide-border/40">
+                    {liveResults.instruments.map((inst) => (
+                      <li key={inst.code} className="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm hover:bg-elevated">
+                        <Link
+                          href={`/admin/data-historique?code=${encodeURIComponent(inst.code)}`}
+                          onClick={() => setPaletteOpen(false)}
+                          className="min-w-0 flex-1"
+                        >
+                          <span className="font-semibold text-ivory">{inst.code}</span>
+                          {inst.designation && (
+                            <span className="ml-2 text-xs text-muted">{inst.designation}</span>
+                          )}
+                          {inst.secteur && (
+                            <span className="block text-[11px] text-faint">{inst.secteur} · Audit data</span>
+                          )}
+                        </Link>
+                        <Link
+                          href={`/actions/${inst.code}`}
+                          onClick={() => setPaletteOpen(false)}
+                          className="shrink-0 rounded border border-border px-2 py-0.5 text-[11px] text-muted hover:border-accent/40 hover:text-accent"
+                        >
+                          Fiche →
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {liveResults && liveResults.workflows.length > 0 && (
+                <div>
+                  <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
+                    Workflows Ops
+                  </p>
+                  <ul className="divide-y divide-border/40">
+                    {liveResults.workflows.map((w) => {
+                      const ok = (w.echecs_consecutifs ?? 0) === 0 && w.derniere_conclusion === 'success';
+                      return (
+                        <li key={w.fichier}>
+                          <Link
+                            href="/admin/controle"
+                            onClick={() => setPaletteOpen(false)}
+                            className="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm hover:bg-elevated"
+                          >
+                            <span className="min-w-0">
+                              <span className="block truncate font-medium text-ivory">{w.nom || w.fichier}</span>
+                              <span className="block truncate text-[11px] text-faint">{w.fichier}</span>
+                            </span>
+                            <span
+                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                                ok ? 'border-up/40 bg-up/10 text-up' : 'border-down/40 bg-down/10 text-down'
+                              }`}
+                            >
+                              {ok ? 'Vert' : `${w.echecs_consecutifs ?? 1} échec`}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+
+              <div>
+                {liveResults && (liveResults.users.length > 0 || liveResults.instruments.length > 0 || liveResults.workflows.length > 0) && (
+                  <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
+                    Pages du menu
+                  </p>
+                )}
+                <ul className="divide-y divide-border/40">
+                  {filteredItems.length === 0 ? (
+                    <li className="px-3 py-4 text-center text-xs text-muted">Aucune page correspondante.</li>
+                  ) : (
+                    filteredItems.slice(0, 12).map((it) => {
+                      const badge = badges[it.href];
+                      return (
+                        <li key={it.href}>
+                          <Link
+                            href={it.href}
+                            onClick={() => setPaletteOpen(false)}
+                            className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-elevated"
+                          >
+                            <span className="min-w-0">
+                              <span className="block truncate font-medium text-ivory">{it.label}</span>
+                              <span className="block truncate text-[11px] text-faint">
+                                {it.groupLabel} · {it.href}
+                              </span>
+                            </span>
+                            {badge && badge.count > 0 && (
+                              <span
+                                className={`tabular shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${BADGE_CLASS[badge.tone]}`}
+                              >
+                                {badge.count}
+                              </span>
+                            )}
+                          </Link>
+                        </li>
+                      );
+                    })
+                  )}
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
       )}
