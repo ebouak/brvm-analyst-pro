@@ -88,6 +88,7 @@ export const REGISTRE: EntreeNav[] = [
   // ── Aujourd'hui ────────────────────────────────────────────────────────────
   { chemin: '/dashboard', libelle: 'Tableau de bord', rubrique: 'aujourdhui', description: 'Votre séance en un coup d’œil', colonne: 1, statut: 'menu' },
   { chemin: '/dashboard/personnaliser', libelle: 'Personnaliser', rubrique: 'aujourdhui', parent: '/dashboard', statut: 'secondaire', raison: 'réglage, lié depuis le tableau de bord' },
+  { chemin: '/dashboard/bilan', libelle: 'Bilan de portefeuille', rubrique: 'aujourdhui', parent: '/dashboard', statut: 'parcours', raison: "sortie d'impression liée depuis le tableau de bord", sansFil: true },
   { chemin: '/brief', libelle: 'Brief de séance', rubrique: 'aujourdhui', description: 'Le résumé de chaque clôture', colonne: 1, statut: 'menu' },
   { chemin: '/brief/[date]', libelle: 'Brief de séance', rubrique: 'aujourdhui', parent: '/brief', statut: 'public', raison: 'brief daté (SEO)', libelleParam: true },
   { chemin: '/actualites', libelle: 'Actualités', rubrique: 'aujourdhui', description: 'Faits et décryptages datés', colonne: 1, statut: 'menu' },
