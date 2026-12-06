@@ -68,3 +68,62 @@ export async function creerAlerteRapide(input: {
   revalidatePath('/parametres/alertes');
   return { ok: true as const };
 }
+
+/** Ajoute ou retire une valeur de la watchlist par défaut depuis le scanner du dashboard. */
+export async function basculerWatchlistRapide(codeRaw: string) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false as const, message: 'Connectez-vous pour suivre une valeur.' };
+
+  const code = codeRaw.trim().toUpperCase();
+  if (!code) return { ok: false as const, message: 'Code valeur invalide.' };
+
+  const { data: lists, error: errLists } = await supabase
+    .from('watchlists')
+    .select('id, is_default')
+    .eq('user_id', user.id)
+    .order('is_default', { ascending: false });
+  if (errLists) return { ok: false as const, message: errLists.message };
+
+  let wls = (lists ?? []) as { id: string; is_default: boolean }[];
+  if (wls.length === 0) {
+    const { data: created, error: errCreate } = await supabase
+      .from('watchlists')
+      .insert({ user_id: user.id, nom: 'Ma watchlist', is_default: true })
+      .select('id, is_default')
+      .single();
+    if (errCreate || !created) {
+      return { ok: false as const, message: errCreate?.message ?? 'Impossible de créer la watchlist.' };
+    }
+    wls = [created as { id: string; is_default: boolean }];
+  }
+
+  const idsWl = wls.map((w) => w.id);
+  const { data: existants, error: errExist } = await supabase
+    .from('watchlist_items')
+    .select('id')
+    .in('watchlist_id', idsWl)
+    .eq('code', code);
+  if (errExist) return { ok: false as const, message: errExist.message };
+
+  if (existants && existants.length > 0) {
+    const { error: errDel } = await supabase
+      .from('watchlist_items')
+      .delete()
+      .in('id', existants.map((e) => (e as { id: string }).id));
+    if (errDel) return { ok: false as const, message: errDel.message };
+    revalidatePath('/dashboard');
+    revalidatePath('/portefeuille');
+    return { ok: true as const, suivie: false };
+  }
+
+  const principale = wls.find((w) => w.is_default) ?? wls[0]!;
+  const { error: errIns } = await supabase
+    .from('watchlist_items')
+    .insert({ watchlist_id: principale.id, code });
+  if (errIns) return { ok: false as const, message: errIns.message };
+
+  revalidatePath('/dashboard');
+  revalidatePath('/portefeuille');
+  return { ok: true as const, suivie: true };
+}

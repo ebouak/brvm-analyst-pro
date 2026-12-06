@@ -17,6 +17,8 @@ import type { PortfolioState } from '@/lib/portfolio/derive';
 import { construireAgenda, plusJours, HORIZON_JOURS } from '@/lib/dashboard/agenda';
 import { performanceJour } from '@/lib/dashboard/performanceJour';
 import { calculerSantePortefeuille } from '@/lib/dashboard/santePortefeuille';
+import { calculerScannerSeance } from '@/lib/dashboard/scannerSeance';
+import type { TitreModeleInput } from '@/lib/dashboard/bacASable';
 import { metriquesDepuisSeance, estSeanceClose, INDICES_SECTORIELS } from '@/lib/dashboard/metriquesSeance';
 import { preparerPublications } from '@/lib/dashboard/publications';
 import { detaillerAlertes, depuisAlertesRecentes, ALERTES_RECENTES_JOURS, type AlerteDeclenchee } from '@/lib/dashboard/alertes';
@@ -49,6 +51,7 @@ import BlocSantePortefeuille from '@/components/dashboard/blocs/BlocSantePortefe
 import BlocWatchlist, { type WatchlistItemView } from '@/components/dashboard/blocs/BlocWatchlist';
 import BlocCarteUemoa from '@/components/dashboard/blocs/BlocCarteUemoa';
 import BlocRente12Mois, { type TopRendementItem } from '@/components/dashboard/blocs/BlocRente12Mois';
+import BlocScannerSeance from '@/components/dashboard/blocs/BlocScannerSeance';
 import BlocMarcheDuJour from '@/components/dashboard/blocs/BlocMarcheDuJour';
 import BoutonAcquitterAlertes from '@/components/dashboard/BoutonAcquitterAlertes';
 import BlocLectureSeance from '@/components/dashboard/lecture/BlocLectureSeance';
@@ -351,7 +354,7 @@ export default async function Dashboard() {
   const aujourdhui = new Date().toISOString().slice(0, 10); // Abidjan = UTC+0
   const veut = (k: WidgetKey) => layout.includes(k);
   const besoinPortefeuille = veut('portefeuille') || veut('sante') || veut('rente') || veut('uemoa') || veut('agenda') || veut('publications') || veut('liquidite');
-  const besoinWatchlist = veut('watchlist') || veut('publications');
+  const besoinWatchlist = veut('watchlist') || veut('publications') || veut('scanner');
   const finAgenda = plusJours(aujourdhui, HORIZON_JOURS);
   const depuisPublications = plusJours(aujourdhui, -7);
   const depuisBench = plusJours(aujourdhui, -366);
@@ -368,15 +371,15 @@ export default async function Dashboard() {
     user && veut('portefeuille')
       ? chargerBrvmcHistorique(supa, depuisBench, aujourdhui)
       : Promise.resolve<{ date: string; valeur: number }[]>([]),
-    veut('rente') || veut('sante')
+    veut('rente') || veut('sante') || veut('scanner') || veut('portefeuille')
       ? chargerDerniersDividendes(supa)
       : Promise.resolve<Record<string, DividendeConnu>>({}),
-    veut('agenda') ? chargerDividendes(supa, aujourdhui, finAgenda) : Promise.resolve([]),
+    veut('agenda') || veut('scanner') ? chargerDividendes(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerFermetures(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerAssemblees(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('publications') ? chargerPublications(supa, depuisPublications) : Promise.resolve([]),
-    veut('liquidite') || veut('sante') ? chargerLiquidite(supa) : Promise.resolve(null),
-    veut('seance') ? chargerTrajectoires(supa, indices[0]?.date_marche ?? lastDate) : Promise.resolve(null),
+    veut('liquidite') || veut('sante') || veut('scanner') ? chargerLiquidite(supa) : Promise.resolve(null),
+    veut('seance') || veut('scanner') ? chargerTrajectoires(supa, indices[0]?.date_marche ?? lastDate) : Promise.resolve(null),
     veut('seance') ? chargerCompteSignaux(supa, lastDate) : Promise.resolve(null),
     veut('actus') ? chargerActualites(supa, aujourdhui) : Promise.resolve(null),
     veut('actus') ? chargerAfrique(supa) : Promise.resolve(null),
@@ -574,9 +577,61 @@ export default async function Dashboard() {
         </GrilleInterne>
       );
     })(),
-    portefeuille: (
-      <BlocPortefeuille etat={etatPortefeuille} debutCourbe={debutCourbe} perf={perf} variations={variationsJour} brvmc={brvmcBench} />
-    ),
+    portefeuille: (() => {
+      const titresModele: TitreModeleInput[] = actions
+        .filter((a) => a.cours_jour != null && Number(a.cours_jour) > 0)
+        .map((a) => ({
+          code: a.code,
+          designation: a.designation,
+          cours: Number(a.cours_jour),
+          variationPct: a.variation_pct != null ? Number(a.variation_pct) : null,
+          secteur: secteursParCode[a.code] ?? null,
+          pays: paysParCode[a.code] ?? null,
+          valeurEchangee: a.valeur_echangee != null ? Number(a.valeur_echangee) : null,
+          dividende: derniersDividendes[a.code]?.montant ?? null,
+        }));
+      return (
+        <BlocPortefeuille
+          etat={etatPortefeuille}
+          debutCourbe={debutCourbe}
+          perf={perf}
+          variations={variationsJour}
+          brvmc={brvmcBench}
+          bacASable={{ titres: titresModele, dateSeance: lastDate }}
+        />
+      );
+    })(),
+    scanner: (() => {
+      const resultat = calculerScannerSeance({
+        aujourdhui,
+        actions: actions.map((a) => ({
+          code: a.code,
+          designation: a.designation,
+          cours_jour: a.cours_jour,
+          variation_pct: a.variation_pct,
+          volume: a.volume,
+          valeur_echangee: a.valeur_echangee,
+        })),
+        secteursParCode,
+        sparklines,
+        liquidite: liquidite?.lignes ?? [],
+        dividendes30j: dividendes ?? [],
+        derniersDividendes,
+        brvmcValeur: brvmcJour?.valeur ?? null,
+        brvmcVariation: brvmcJour?.variation_pct ?? null,
+        brvmcSerie: (trajectoires?.BRVMC ?? []).map((p) => p.valeur),
+        valeurTransactions: summary?.valeur_transactions ?? null,
+        valeurTransactionsVeille: summaryPrev?.valeur_transactions ?? null,
+      });
+      return (
+        <BlocScannerSeance
+          resultat={resultat}
+          dateSeance={lastDate}
+          codesSuivis={watchlist?.codes ?? []}
+          connecte={Boolean(user)}
+        />
+      );
+    })(),
     sante: user ? (() => {
       const sante = etatPortefeuille
         ? calculerSantePortefeuille({

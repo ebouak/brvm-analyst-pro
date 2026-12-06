@@ -1,7 +1,7 @@
 /** Registre des widgets du dashboard + résolution du layout utilisateur (pur). */
 
 export type WidgetKey =
-  | 'etat' | 'comprendre' | 'lecture' | 'seance' | 'agenda' | 'publications' | 'portefeuille'
+  | 'etat' | 'comprendre' | 'lecture' | 'seance' | 'scanner' | 'agenda' | 'publications' | 'portefeuille'
   | 'sante' | 'watchlist' | 'rente' | 'uemoa' | 'signaux' | 'secteurs' | 'indices' | 'liquidite' | 'actus';
 
 export interface WidgetMeta { key: WidgetKey; label: string; desc: string }
@@ -12,6 +12,7 @@ export const WIDGETS: WidgetMeta[] = [
   { key: 'comprendre', label: 'Comprendre la séance', desc: 'La séance en constats simples' },
   { key: 'lecture', label: 'Lecture de la séance', desc: 'Verdict et sa règle, la séance pesée trois fois, toute la cote sur un axe' },
   { key: 'seance', label: 'Séance du jour', desc: 'Trajectoire des indices et moteur de signaux' },
+  { key: 'scanner', label: 'Scanner de séance', desc: 'Volumes inhabituels, prochains dividendes, extrêmes 20 j et actions rapides' },
   { key: 'agenda', label: 'Agenda', desc: 'Dividendes et jours fermés des 30 prochains jours' },
   { key: 'publications', label: 'Publications', desc: 'Documents des émetteurs, 7 derniers jours' },
   { key: 'portefeuille', label: 'Mon portefeuille', desc: 'Valeur, plus-value latente, positions' },
@@ -39,7 +40,7 @@ export const ORDRE_DEBUTANT: WidgetKey[] = WIDGETS.map((w) => w.key);
 
 /** Actif : ce qui le concerne d'abord (spec §3). `comprendre` y figure mais masqué par défaut. */
 export const ORDRE_ACTIF: WidgetKey[] = [
-  'portefeuille', 'sante', 'watchlist', 'rente', 'uemoa', 'agenda', 'publications', 'etat', 'comprendre', 'lecture', 'seance',
+  'portefeuille', 'sante', 'watchlist', 'scanner', 'rente', 'uemoa', 'agenda', 'publications', 'etat', 'comprendre', 'lecture', 'seance',
   'liquidite', 'signaux', 'secteurs', 'indices', 'actus',
 ];
 
@@ -92,7 +93,7 @@ export function resolveLayout(saved: DashboardLayout | null | undefined, profil:
 export type Largeur = 'pleine' | 'demi' | 'tiers';
 
 export const LARGEUR: Record<WidgetKey, Largeur> = {
-  portefeuille: 'pleine', sante: 'pleine', watchlist: 'pleine', rente: 'pleine', uemoa: 'pleine', etat: 'pleine', comprendre: 'pleine', lecture: 'pleine', seance: 'pleine', indices: 'pleine',
+  portefeuille: 'pleine', sante: 'pleine', watchlist: 'pleine', scanner: 'pleine', rente: 'pleine', uemoa: 'pleine', etat: 'pleine', comprendre: 'pleine', lecture: 'pleine', seance: 'pleine', indices: 'pleine',
   agenda: 'demi', publications: 'demi', liquidite: 'demi',
   signaux: 'pleine', secteurs: 'tiers', actus: 'pleine',
 };
