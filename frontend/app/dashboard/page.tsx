@@ -20,7 +20,7 @@ import { metriquesDepuisSeance, estSeanceClose, INDICES_SECTORIELS } from '@/lib
 import { preparerPublications } from '@/lib/dashboard/publications';
 import { detaillerAlertes, depuisAlertesRecentes, ALERTES_RECENTES_JOURS, type AlerteDeclenchee } from '@/lib/dashboard/alertes';
 import { lignesPerfDepuis, variationsDuJour } from '@/lib/dashboard/portefeuilleBloc';
-import { chargerPortefeuille, chargerWatchlist, chargerRepriseAcademy, chargerBrvmcHistorique, chargerDividendes, chargerFermetures, chargerAssemblees, chargerPublications, chargerLiquidite, chargerTrajectoires, chargerCompteSignaux, chargerActualites, chargerAfrique, chargerCompteMotifs, type WatchlistChargee } from '@/lib/dashboard/chargement';
+import { chargerPortefeuille, chargerWatchlist, chargerRepriseAcademy, chargerBrvmcHistorique, chargerDerniersDividendes, chargerDividendes, chargerFermetures, chargerAssemblees, chargerPublications, chargerLiquidite, chargerTrajectoires, chargerCompteSignaux, chargerActualites, chargerAfrique, chargerCompteMotifs, type WatchlistChargee, type DividendeConnu } from '@/lib/dashboard/chargement';
 import { titreSeance, chapoSeance } from '@/lib/dashboard/recit';
 import Ouverture, { fmtIndice, fmtMd, type Chiffre } from '@/components/dashboard/surface/Ouverture';
 import { GrilleInterne, Cellule, Bloc, TeteBloc } from '@/components/dashboard/surface/Grille';
@@ -45,6 +45,8 @@ import BlocPublications from '@/components/dashboard/blocs/BlocPublications';
 import BlocLiquidite from '@/components/dashboard/blocs/BlocLiquidite';
 import BlocPortefeuille from '@/components/dashboard/blocs/BlocPortefeuille';
 import BlocWatchlist, { type WatchlistItemView } from '@/components/dashboard/blocs/BlocWatchlist';
+import BlocCarteUemoa from '@/components/dashboard/blocs/BlocCarteUemoa';
+import BlocRente12Mois, { type TopRendementItem } from '@/components/dashboard/blocs/BlocRente12Mois';
 import BlocMarcheDuJour from '@/components/dashboard/blocs/BlocMarcheDuJour';
 import BoutonAcquitterAlertes from '@/components/dashboard/BoutonAcquitterAlertes';
 import BlocLectureSeance from '@/components/dashboard/lecture/BlocLectureSeance';
@@ -124,7 +126,7 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
       .limit(1),
   ]);
   const lastDate = lastRow?.[0]?.date_marche ?? null;
-  if (!lastDate) return { lastDate: null, actions: [], indices: [], signals: [], notesHold: [] as NoteSeance[], sparklines: {} as Record<string, number[]>, secteursParCode: {} as Record<string, string | null>, summary: null as MarketSummaryRow | null, summaryPrev: null as MarketSummaryRow | null };
+  if (!lastDate) return { lastDate: null, actions: [], indices: [], signals: [], notesHold: [] as NoteSeance[], sparklines: {} as Record<string, number[]>, secteursParCode: {} as Record<string, string | null>, paysParCode: {} as Record<string, string | null>, summary: null as MarketSummaryRow | null, summaryPrev: null as MarketSummaryRow | null };
   const lastIdxDate = lastIdxRow?.[0]?.date_marche ?? lastDate;
 
   // 2) Tout ce qui ne dépend que des dates.
@@ -149,7 +151,7 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
       // Notes « conserver » de la séance (48 lignes au plus) : le bloc signaux
       // montre les plus proches du seuil quand le moteur s'abstient.
       supabase.from('signals_daily').select('code, score_total').eq('date_marche', lastDate).eq('signal', 'HOLD'),
-      supabase.from('brvm_instruments').select('code, secteur'),
+      supabase.from('brvm_instruments').select('code, secteur, pays'),
     ]);
   const prevDate = prevDateRow?.[0]?.date_marche ?? null;
 
@@ -239,8 +241,10 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
 
 
   const secteursParCode: Record<string, string | null> = {};
-  for (const row of (instrumentsRows ?? []) as { code: string; secteur: string | null }[]) {
+  const paysParCode: Record<string, string | null> = {};
+  for (const row of (instrumentsRows ?? []) as { code: string; secteur: string | null; pays: string | null }[]) {
     secteursParCode[row.code] = row.secteur;
+    paysParCode[row.code] = row.pays;
   }
 
   return {
@@ -252,6 +256,7 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
     notesHold: (notesHold ?? []) as NoteSeance[],
     sparklines,
     secteursParCode,
+    paysParCode,
     summary,
     summaryPrev,
   };
@@ -307,7 +312,7 @@ export default async function Dashboard() {
     canAccess('lecture_seance'),
     chargerUtilisateur(supa),
   ]);
-  const { lastDate, actions, indices, signals, notesHold, sparklines, secteursParCode, summary, summaryPrev, vedette } = donnees;
+  const { lastDate, actions, indices, signals, notesHold, sparklines, secteursParCode, paysParCode, summary, summaryPrev, vedette } = donnees;
   const { user, favoriteSectors, dashboardLayout, isPremium, triggeredAlerts, alertesBrutes, profil } = utilisateur;
 
   // Fraîcheur des cours, affichée dans l’en-tête du tableau de bord.
@@ -343,12 +348,12 @@ export default async function Dashboard() {
   // ── Blocs adaptatifs : on ne lit que ce que le layout affiche ──────────────
   const aujourdhui = new Date().toISOString().slice(0, 10); // Abidjan = UTC+0
   const veut = (k: WidgetKey) => layout.includes(k);
-  const besoinPortefeuille = veut('portefeuille') || veut('agenda') || veut('publications') || veut('liquidite');
+  const besoinPortefeuille = veut('portefeuille') || veut('rente') || veut('uemoa') || veut('agenda') || veut('publications') || veut('liquidite');
   const besoinWatchlist = veut('watchlist') || veut('publications');
   const finAgenda = plusJours(aujourdhui, HORIZON_JOURS);
   const depuisPublications = plusJours(aujourdhui, -7);
   const depuisBench = plusJours(aujourdhui, -366);
-  const [resultatPortefeuille, watchlist, repriseAcademy, brvmcBench, dividendes, fermetures, assembleesBoc, publicationsBrutes, liquidite, trajectoires, compteSignaux, actualites, afrique, compteMotifs, marcheDuJour, nervosite, badgeNervosite] = await Promise.all([
+  const [resultatPortefeuille, watchlist, repriseAcademy, brvmcBench, derniersDividendes, dividendes, fermetures, assembleesBoc, publicationsBrutes, liquidite, trajectoires, compteSignaux, actualites, afrique, compteMotifs, marcheDuJour, nervosite, badgeNervosite] = await Promise.all([
     user && besoinPortefeuille
       ? chargerPortefeuille(supa, user.id, aujourdhui)
       : Promise.resolve<{ etat: PortfolioState; depuis: string } | null | undefined>(undefined),
@@ -361,6 +366,9 @@ export default async function Dashboard() {
     user && veut('portefeuille')
       ? chargerBrvmcHistorique(supa, depuisBench, aujourdhui)
       : Promise.resolve<{ date: string; valeur: number }[]>([]),
+    veut('rente')
+      ? chargerDerniersDividendes(supa)
+      : Promise.resolve<Record<string, DividendeConnu>>({}),
     veut('agenda') ? chargerDividendes(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerFermetures(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerAssemblees(supa, aujourdhui, finAgenda) : Promise.resolve([]),
@@ -588,6 +596,44 @@ export default async function Dashboard() {
               });
       return <BlocWatchlist nom={watchlist?.nom ?? null} items={items} dateSeance={lastDate} isPremium={isPremium} />;
     })() : null,
+    rente: (() => {
+      const topRendements: TopRendementItem[] = actions
+        .map((a) => {
+          const d = derniersDividendes[a.code];
+          if (!d || !a.cours_jour || a.cours_jour <= 0) return null;
+          return {
+            code: a.code,
+            cours: a.cours_jour,
+            montant: d.montant,
+            mois: d.mois,
+            rendementPct: (d.montant / a.cours_jour) * 100,
+          };
+        })
+        .filter((x): x is TopRendementItem => x != null && x.rendementPct > 0 && x.rendementPct < 35)
+        .sort((a, b) => b.rendementPct - a.rendementPct)
+        .slice(0, 5);
+      return (
+        <BlocRente12Mois
+          dateSeance={lastDate}
+          positions={titresDetenus.map((p) => ({ code: p.code, quantite: p.quantite, pru: p.pru, valeur: p.valeur }))}
+          dividendes={derniersDividendes}
+          topRendements={topRendements}
+        />
+      );
+    })(),
+    uemoa: (
+      <BlocCarteUemoa
+        dateSeance={lastDate}
+        actions={actions.map((a) => ({
+          code: a.code,
+          designation: a.designation,
+          cours_jour: a.cours_jour,
+          variation_pct: a.variation_pct,
+          pays: paysParCode[a.code] ?? null,
+        }))}
+        positions={titresDetenus.map((p) => ({ code: p.code, valeur: p.valeur }))}
+      />
+    ),
     comprendre: <BlocComprendre metriques={metriques} close={seanceClose} />,
     lecture: <BlocLectureSeance lecture={lecture} dateMarche={lastDate} miennes={titresDetenus.map((p) => p.code)} />,
     agenda: agenda !== null && agenda.length === 0 && !portefeuilleIndisponible ? null : <BlocAgenda items={agenda} aujourdhui={aujourdhui} quantites={Object.fromEntries(quantites)} portefeuilleIndisponible={portefeuilleIndisponible} />,

@@ -280,3 +280,33 @@ export async function chargerBrvmcHistorique(
     .filter((r) => Number.isFinite(Number(r.valeur)) && Number(r.valeur) > 0)
     .map((r) => ({ date: r.date_marche, valeur: Number(r.valeur) }));
 }
+
+export interface DividendeConnu {
+  montant: number;
+  mois: number; // 0..11
+  date: string | null;
+}
+
+/** Dernier dividende annuel connu par valeur (pour la projection de rente 12 mois). */
+export async function chargerDerniersDividendes(sb: SupabaseClient): Promise<Record<string, DividendeConnu>> {
+  const { data, error } = await sb
+    .from('dividends')
+    .select('code, montant, ex_date, payment_date')
+    .gt('montant', 0)
+    .order('ex_date', { ascending: false, nullsFirst: false })
+    .limit(600);
+  if (error) return {};
+  const parCode: Record<string, DividendeConnu> = {};
+  for (const r of (data ?? []) as { code: string; montant: number; ex_date: string | null; payment_date: string | null }[]) {
+    const code = r.code.trim().toUpperCase();
+    if (!code || parCode[code]) continue;
+    const ref = r.payment_date ?? r.ex_date;
+    let mois = 4; // défaut mai si date manquante
+    if (ref && /^\d{4}-\d{2}-\d{2}$/.test(ref)) {
+      const m = Number(ref.slice(5, 7)) - 1;
+      if (m >= 0 && m <= 11) mois = m;
+    }
+    parCode[code] = { montant: Number(r.montant), mois, date: ref ?? null };
+  }
+  return parCode;
+}
