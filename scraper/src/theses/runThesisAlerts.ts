@@ -88,13 +88,14 @@ export async function runThesisAlerts(opts: { mock?: boolean } = {}): Promise<Th
     if (userIds.length > 0) {
       const { data: prefs } = await sb
         .from('notification_prefs')
-        .select('user_id, whatsapp_phone, whatsapp_optin, alerts_whatsapp, alerts_email')
+        .select('user_id, whatsapp_phone, whatsapp_verifie_at, whatsapp_optin, alerts_whatsapp, alerts_email')
         .in('user_id', userIds);
       for (const p of (prefs ?? []) as {
-        user_id: string; whatsapp_phone: string | null; whatsapp_optin: boolean;
+        user_id: string; whatsapp_phone: string | null; whatsapp_verifie_at: string | null; whatsapp_optin: boolean;
         alerts_whatsapp: boolean; alerts_email: boolean;
       }[]) {
-        const phoneCandidate = p.whatsapp_optin && p.alerts_whatsapp ? p.whatsapp_phone?.trim() ?? null : null;
+        // Numéro prouvé par appairage seulement (audit 2026-12-05).
+        const phoneCandidate = p.whatsapp_optin && p.alerts_whatsapp && p.whatsapp_verifie_at ? p.whatsapp_phone?.trim() ?? null : null;
         prefsByUser.set(p.user_id, {
           phone: phoneCandidate && /^\+\d{8,15}$/.test(phoneCandidate) ? phoneCandidate : null,
           email: p.alerts_email,

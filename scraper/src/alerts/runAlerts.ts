@@ -140,7 +140,7 @@ export async function runAlerts(opts: { mock?: boolean } = {}): Promise<AlertsRu
         sb
           .from('notification_prefs')
           .select(
-            'user_id, whatsapp_phone, whatsapp_chat_id, whatsapp_optin, alerts_whatsapp, telegram_chat_id, telegram_optin, alerts_telegram, alerts_email',
+            'user_id, whatsapp_phone, whatsapp_verifie_at, whatsapp_chat_id, whatsapp_optin, alerts_whatsapp, telegram_chat_id, telegram_optin, alerts_telegram, alerts_email',
           )
           .in('user_id', userIds),
         sb.from('profiles').select('id, is_premium').in('id', userIds),
@@ -151,6 +151,7 @@ export async function runAlerts(opts: { mock?: boolean } = {}): Promise<AlertsRu
       type PrefRow = {
         user_id: string;
         whatsapp_phone: string | null;
+        whatsapp_verifie_at: string | null;
         whatsapp_chat_id: string | null;
         whatsapp_optin: boolean | null;
         alerts_whatsapp: boolean | null;
@@ -168,7 +169,8 @@ export async function runAlerts(opts: { mock?: boolean } = {}): Promise<AlertsRu
           } else {
             // Ancien chemin Meta (numéro déclaré), seulement sans passerelle :
             // les deux à la fois enverraient l'alerte en double.
-            const phone = p.whatsapp_phone?.trim();
+            // Numéro prouvé par appairage seulement (audit 2026-12-05).
+            const phone = p.whatsapp_verifie_at ? p.whatsapp_phone?.trim() : undefined;
             if (phone && /^\+\d{8,15}$/.test(phone)) waByUser.set(p.user_id, phone);
           }
         }

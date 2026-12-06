@@ -105,6 +105,8 @@ export async function redeemPairingCode(fromE164: string, rawText: string): Prom
       {
         user_id: userId,
         whatsapp_phone: fromE164,
+        // Preuve de possession : distingue ce numéro d'une valeur déclarée avant 0162.
+        whatsapp_verifie_at: new Date().toISOString(),
         whatsapp_optin: true,
         whatsapp_optin_at: new Date().toISOString(),
       },
