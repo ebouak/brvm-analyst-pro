@@ -1,4 +1,6 @@
-import { chatIdDepuisTelephone, estConversationPrivee } from '@/lib/whatsapp/waha';
+// Module pur : importé par un composant client (PublierTikTok). Ne jamais y
+// importer lib/whatsapp/waha.ts, qui dépend de node:crypto (build cassé).
+import { chatIdDepuisTelephone, estConversationPrivee } from '@/lib/whatsapp/chatId';
 import type { TypeContenu } from './tiktokRegles';
 
 export const HASHTAGS_DEFAUT_BRVM =
