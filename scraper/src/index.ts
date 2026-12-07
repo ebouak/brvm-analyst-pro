@@ -37,6 +37,7 @@
  *   tsx src/index.ts veille [<YYYY-MM-DD>] [--mock] # date spécifique ou démo
  *   tsx src/index.ts communaute            # membres du canal Telegram -> communaute_releves
  *   tsx src/index.ts sante:llm             # sonde DeepSeek/Mistral/xAI, alerte Telegram si panne
+ *   tsx src/index.ts indexnow [--tout] [--a-blanc]  # notifie à IndexNow les pages modifiées (48 h)
  *   tsx src/index.ts agregats:bancaires    # agrégats bancaires des publications nouvelles (cron)
  *   tsx src/index.ts agregats:reprise      # reprise À BLANC de l'historique, rapport sans écriture (--depuis=AAAA-MM-JJ pour borner)
  *   tsx src/index.ts agregats:reprise --ecrire --depuis-rapport=output/agregats/reprise-AAAA-MM-JJ.json [--partielle-acceptee]
@@ -610,6 +611,43 @@ async function main(): Promise<number> {
       const { runCommunaute } = await import('./communaute/runCommunaute.js');
       const r = await runCommunaute({ mock });
       logger.info(r, 'communauté relevée');
+      return 0;
+    }
+    case 'indexnow': {
+      // Notifie à IndexNow (Bing, Yandex…) les pages modifiées depuis 48 h,
+      // d'après les plans du site en production. --tout : toutes les pages
+      // (premier envoi, à la main). --a-blanc : liste sans rien envoyer.
+      // Tout refus du moteur lève : le run est rouge, jamais vert par défaut.
+      const { runIndexNow } = await import('./indexnow/runIndexNow.js');
+      const tout = rest.includes('--tout');
+      const aBlanc = rest.includes('--a-blanc');
+      const res = await monitored(
+        { code: 'indexnow', label: 'Notification IndexNow' },
+        async () => {
+          const r = await runIndexNow({ tout, aBlanc });
+          return {
+            value: r,
+            outcome: {
+              status: r.auDelaDuPlafond > 0 ? ('partial' as const) : ('success' as const),
+              rows_extracted: r.lues,
+              rows_upserted: r.envoyees,
+              metadata: {
+                tout,
+                aBlanc,
+                statut: r.statut,
+                sens: r.sens,
+                horsHote: r.horsHote,
+                auDelaDuPlafond: r.auDelaDuPlafond,
+              },
+            },
+          };
+        },
+      );
+      logger.info(
+        { lues: res.lues, envoyees: res.envoyees, horsHote: res.horsHote, statut: res.statut },
+        `indexnow : ${res.sens}`,
+      );
+      for (const u of res.urls) logger.info(`  ${u}`);
       return 0;
     }
     case 'sante:llm': {

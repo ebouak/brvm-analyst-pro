@@ -1,0 +1,58 @@
+name: IndexNow
+
+env:
+  SCRAPER_TRIGGER: ${{ github.event_name == 'schedule' && 'cron' || 'manual' }}
+
+# Notifie à IndexNow (Bing, Yandex, Naver, Seznam…) les pages de
+# www.westbourse.com dont le <lastmod> des plans du site tombe dans les
+# dernières 48 h. Quotidien : une page est envoyée deux fois au plus, et un
+# passage raté est rattrapé le lendemain.
+# 20:00 UTC : après les articles (17:00), la clôture et le carnet (19:00).
+# Rouge si un plan du site est illisible, si le fichier de clé ne répond pas
+# la clé, ou si IndexNow répond autre chose que 200/202. Aucun nouvel essai :
+# un 429 répété aggraverait le cas.
+on:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+    inputs:
+      tout:
+        description: "Envoyer TOUTES les pages des plans du site (premier envoi seulement)"
+        type: boolean
+        default: false
+      a_blanc:
+        description: "Lister sans rien envoyer"
+        type: boolean
+        default: false
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install scraper deps
+        working-directory: scraper
+        run: npm ci
+
+      - name: Notifier IndexNow
+        working-directory: scraper
+        env:
+          # Monitoring (scraper_runs) seulement : la clé IndexNow est publique,
+          # elle vit dans src/indexnow/cle.ts.
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          INDEXNOW_TOUT: ${{ github.event_name == 'workflow_dispatch' && inputs.tout && '--tout' || '' }}
+          INDEXNOW_A_BLANC: ${{ github.event_name == 'workflow_dispatch' && inputs.a_blanc && '--a-blanc' || '' }}
+          LOG_LEVEL: info
+        run: npx tsx src/index.ts indexnow $INDEXNOW_TOUT $INDEXNOW_A_BLANC
