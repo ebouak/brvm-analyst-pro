@@ -11,9 +11,10 @@ import {
   composerTextePublicationManuel,
 } from '@/lib/social/relaisWhatsapp';
 import {
+  destinationManuelle,
   enregistrerConfigRelaisWhatsapp,
+  RAISON_SESSION_WESTBOURSE_INDISPONIBLE,
   envoyerPackPublicationWhatsapp,
-  listerLiaisonsAdmin,
   pauseCadenceWhatsapp,
 } from '@/lib/server/whatsappExploitant';
 import { wahaConfiguree } from '@/lib/whatsapp/passerelle';
@@ -186,7 +187,7 @@ export async function envoyerTikTokSurWhatsapp(
 ): Promise<{ ok: true; message: string } | { ok: false; raison: string }> {
   const ctx = await requirePermission('content.publish');
   const db = getServiceClient();
-  const [{ data: ligne }, liaisons] = await Promise.all([
+  const [{ data: ligne }, destination] = await Promise.all([
     db
       .from('publications_sociales')
       .select('contenu')
@@ -194,19 +195,15 @@ export async function envoyerTikTokSurWhatsapp(
       .eq('cible_id', cibleId)
       .eq('reseau', 'tiktok')
       .maybeSingle(),
-    listerLiaisonsAdmin(db, ctx.userId),
+    destinationManuelle(db, ctx.userId),
   ]);
 
   const contenu = ligne?.contenu as Contenu | null;
   if (!ligne || !contenu || !contenu.media?.length) {
     return { ok: false, raison: 'Publication introuvable.' };
   }
-  const liaisonPerso = liaisons[0];
-  if (!liaisonPerso) {
-    return {
-      ok: false,
-      raison: 'Aucun WhatsApp lié à votre compte. Liez votre numéro depuis Paramètres → Notifications.',
-    };
+  if (!destination) {
+    return { ok: false, raison: RAISON_SESSION_WESTBOURSE_INDISPONIBLE };
   }
 
   const titre = titreEdite?.trim() ? titreEdite : contenu.titre;
@@ -217,7 +214,7 @@ export async function envoyerTikTokSurWhatsapp(
       : `westbourse-${cibleId}.jpg`;
 
   const res = await envoyerPackPublicationWhatsapp({
-    destinataire: liaisonPerso.chatId,
+    destinataire: destination.chatId,
     type: contenu.type,
     mediaUrl: contenu.media[0]!,
     legendeMedia: composerLegendeMedia({ cible, cibleId, type: contenu.type, titre }),
@@ -239,10 +236,10 @@ export async function envoyerTikTokSurWhatsapp(
     resourceType: 'publications_sociales',
     resourceId: `${cible}:${cibleId}`,
     severity: 'info',
-    metadata: { type: contenu.type },
+    metadata: { type: contenu.type, westbourse: destination.westbourse },
   });
   revalidatePath('/admin/reseaux/tiktok');
-  return { ok: true, message: 'Média + texte & hashtags envoyés sur votre WhatsApp.' };
+  return { ok: true, message: `Média + texte & hashtags envoyés sur ${destination.libelle}.` };
 }
 
 export async function toutEnvoyerTikTokSurWhatsapp(): Promise<{
@@ -253,15 +250,9 @@ export async function toutEnvoyerTikTokSurWhatsapp(): Promise<{
 }> {
   const ctx = await requirePermission('content.publish');
   const db = getServiceClient();
-  const liaisons = await listerLiaisonsAdmin(db, ctx.userId);
-  const liaisonPerso = liaisons[0];
-  if (!liaisonPerso) {
-    return {
-      ok: false,
-      envoyes: 0,
-      echecs: 0,
-      message: 'Aucun WhatsApp lié à votre compte (Paramètres → Notifications).',
-    };
+  const destination = await destinationManuelle(db, ctx.userId);
+  if (!destination) {
+    return { ok: false, envoyes: 0, echecs: 0, message: RAISON_SESSION_WESTBOURSE_INDISPONIBLE };
   }
   if (!wahaConfiguree()) {
     return { ok: false, envoyes: 0, echecs: 0, message: 'Passerelle WAHA non configurée.' };
@@ -306,7 +297,7 @@ export async function toutEnvoyerTikTokSurWhatsapp(): Promise<{
       const l = candidats[i]!;
       const c = l.contenu!;
       const r = await envoyerPackPublicationWhatsapp({
-        destinataire: liaisonPerso.chatId,
+        destinataire: destination.chatId,
         type: c.type,
         mediaUrl: c.media[0]!,
         legendeMedia: composerLegendeMedia({ cible: l.cible, cibleId: l.cible_id, type: c.type, titre: c.titre }),
@@ -341,7 +332,7 @@ export async function toutEnvoyerTikTokSurWhatsapp(): Promise<{
 
   revalidatePath('/admin/reseaux/tiktok');
   if (envoyes > 0 && echecs === 0) {
-    return { ok: true, envoyes, echecs, message: `${envoyes} publication(s) envoyée(s) sur votre WhatsApp.` };
+    return { ok: true, envoyes, echecs, message: `${envoyes} publication(s) envoyée(s) sur ${destination.libelle}.` };
   }
   return {
     ok: envoyes > 0,

@@ -73,6 +73,53 @@ export function resoudreConfigRelaisPure(
   return { destinataire: null, source: 'aucun', auto: false };
 }
 
+export const LIBELLE_WHATSAPP_WESTBOURSE = 'WhatsApp WESTBOURSE (conversation « Vous »)';
+
+export interface DestinationRelais {
+  chatId: string;
+  libelle: string;
+  /** true = le numéro de la session WAHA elle-même (envoi vers soi-même). */
+  westbourse: boolean;
+}
+
+/**
+ * Destinations admises pour le relais, dans l'ordre de préférence :
+ * 1. le numéro WESTBOURSE lui-même (conversation « Vous »), prouvé par la
+ *    session WAHA connectée (`me.id`), pas par une saisie ;
+ * 2. les WhatsApp prouvés par appairage de l'administrateur.
+ * Le premier élément est la destination des envois manuels. Rien d'autre
+ * n'est admis : ni numéro déclaré, ni groupe, ni saisie libre.
+ */
+export function composerDestinationsRelais(
+  compteSession: string | null | undefined,
+  liaisons: readonly { chatId: string; libelle: string }[],
+): DestinationRelais[] {
+  const res: DestinationRelais[] = [];
+  const soi = compteSession?.trim() ?? '';
+  if (soi && estConversationPrivee(soi)) {
+    res.push({ chatId: soi, libelle: LIBELLE_WHATSAPP_WESTBOURSE, westbourse: true });
+  }
+  for (const l of liaisons) {
+    if (!estConversationPrivee(l.chatId) || res.some((d) => d.chatId === l.chatId)) continue;
+    res.push({ chatId: l.chatId, libelle: l.libelle, westbourse: false });
+  }
+  return res;
+}
+
+/**
+ * Signature d'un contenu du relais (légende de média ou texte à copier-coller).
+ * Défense du webhook indépendante de WAHA : le relais écrit dans la
+ * conversation « Vous », où l'exploitant tape aussi ses auto-tests. Si WAHA
+ * étiquetait un jour un envoi de l'API comme venant de l'application, ce
+ * contenu serait quand même écarté au lieu d'être pris pour une question.
+ * Signatures : la consigne « ⬇️ Enregistrez… » des légendes, et le hashtag
+ * #BRVM présent dans tous les textes (frontend, scraper, vidéo de séance).
+ */
+export function estContenuRelais(texte: string | null | undefined): boolean {
+  if (!texte) return false;
+  return texte.includes('⬇️ Enregistrez') || /(^|\s)#BRVM\b/.test(texte);
+}
+
 /** Formate le libellé lisible d'une liaison prouvée. */
 export function afficherDestinataireWhatsapp(
   chatId: string | null | undefined,

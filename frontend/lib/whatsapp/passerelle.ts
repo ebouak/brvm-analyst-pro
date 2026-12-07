@@ -126,23 +126,32 @@ const waha: Passerelle = {
       /* confort seulement */
     }
   },
-  async etatSession() {
-    const cfg = configWaha();
-    if (!cfg) return { joignable: false, statut: null, compte: null };
-    try {
-      const r = await fetch(`${cfg.url}/api/sessions/${encodeURIComponent(cfg.session)}`, {
-        headers: { 'X-Api-Key': cfg.cle },
-        signal: AbortSignal.timeout(DELAI_MS),
-        cache: 'no-store',
-      });
-      if (!r.ok) return { joignable: r.status !== 502 && r.status !== 503, statut: r.status === 404 ? 'ABSENTE' : null, compte: null };
-      const d = (await r.json().catch(() => ({}))) as { status?: string; me?: { id?: string } | null };
-      return { joignable: true, statut: d.status ?? null, compte: d.me?.id ?? null };
-    } catch {
-      return { joignable: false, statut: null, compte: null };
-    }
+  etatSession() {
+    return etatSessionWaha();
   },
 };
+
+/**
+ * État de la session WAHA, quelle que soit la passerelle choisie pour les
+ * réponses (WHATSAPP_PASSERELLE) : le relais TikTok envoie toujours par WAHA,
+ * il doit donc lire SA session. `delaiMs` court pour une page d'administration.
+ */
+export async function etatSessionWaha(delaiMs: number = DELAI_MS): Promise<EtatSession> {
+  const cfg = configWaha();
+  if (!cfg) return { joignable: false, statut: null, compte: null };
+  try {
+    const r = await fetch(`${cfg.url}/api/sessions/${encodeURIComponent(cfg.session)}`, {
+      headers: { 'X-Api-Key': cfg.cle },
+      signal: AbortSignal.timeout(delaiMs),
+      cache: 'no-store',
+    });
+    if (!r.ok) return { joignable: r.status !== 502 && r.status !== 503, statut: r.status === 404 ? 'ABSENTE' : null, compte: null };
+    const d = (await r.json().catch(() => ({}))) as { status?: string; me?: { id?: string } | null };
+    return { joignable: true, statut: d.status ?? null, compte: d.me?.id ?? null };
+  } catch {
+    return { joignable: false, statut: null, compte: null };
+  }
+}
 
 const meta: Passerelle = {
   nom: 'meta',

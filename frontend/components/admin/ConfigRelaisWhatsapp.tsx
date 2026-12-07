@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { Send, Check, AlertTriangle } from 'lucide-react';
 import {
@@ -21,17 +20,21 @@ export interface ConfigGlobalVue {
 export default function ConfigRelaisWhatsapp({
   peutConfigurer,
   liaisonsAdmin,
+  destinationManuelle,
   configGlobal,
   wahaPrete,
   nbARelayer,
 }: {
   peutConfigurer: boolean;
+  /** Destinations admises pour le relais AUTOMATIQUE (WESTBOURSE + liaisons appairées). */
   liaisonsAdmin: LiaisonOption[];
+  /** Destination des envois manuels : le numéro WESTBOURSE seul, null si sa session est indisponible. */
+  destinationManuelle: LiaisonOption | null;
   configGlobal: ConfigGlobalVue | null;
   wahaPrete: boolean;
   nbARelayer: number;
 }) {
-  const liaisonPerso = liaisonsAdmin[0] ?? null;
+  const liaisonPerso = destinationManuelle;
   const [chatIdChoisi, setChatIdChoisi] = useState(configGlobal?.destinataire ?? '');
   const [auto, setAuto] = useState(configGlobal?.auto ?? false);
   const [pendingSave, startSave] = useTransition();
@@ -46,10 +49,10 @@ export default function ConfigRelaisWhatsapp({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-base text-ivory">
-            Relais manuel via mon WhatsApp (contournement TikTok)
+            Relais manuel via WhatsApp (contournement TikTok)
           </h2>
           <p className="mt-1 text-xs text-muted">
-            Recevez sur votre WhatsApp appairé la vidéo (ou le visuel) suivie du texte + hashtags prêt à copier-coller sur TikTok.
+            Recevez sur le WhatsApp WESTBOURSE (conversation « Vous ») la vidéo (ou le visuel) suivie du texte + hashtags prêt à copier-coller sur TikTok.
           </p>
         </div>
         <span
@@ -75,15 +78,12 @@ export default function ConfigRelaisWhatsapp({
         <div className="text-xs">
           {liaisonPerso ? (
             <p className="text-ivory">
-              Votre WhatsApp appairé : <b className="text-up">{liaisonPerso.libelle}</b>
+              Envoi manuel vers : <b className="text-up">{liaisonPerso.libelle}</b>
             </p>
           ) : (
             <p className="text-warn">
-              Aucun WhatsApp appairé à votre compte.{' '}
-              <Link href="/parametres/notifications" className="underline hover:text-ivory">
-                Lier mon WhatsApp
-              </Link>{' '}
-              pour activer l’envoi en 1 clic.
+              Session WhatsApp WESTBOURSE indisponible (serveur WAHA injoignable ou session non connectée) :
+              l’envoi en 1 clic est suspendu, rien ne part vers un autre numéro.
             </p>
           )}
         </div>
@@ -104,7 +104,7 @@ export default function ConfigRelaisWhatsapp({
             <Send size={13} aria-hidden />
             {pendingLot
               ? 'Envoi en cours…'
-              : `Tout envoyer sur mon WhatsApp (${Math.min(4, nbARelayer)}${nbARelayer > 4 ? ' max / lot' : ''})`}
+              : `Tout envoyer sur WhatsApp (${Math.min(4, nbARelayer)}${nbARelayer > 4 ? ' max / lot' : ''})`}
           </button>
         )}
       </div>
@@ -120,7 +120,7 @@ export default function ConfigRelaisWhatsapp({
         <div className="space-y-3 border-t border-border/60 pt-3">
           <div className="flex flex-wrap items-end gap-3">
             <label className="min-w-[260px] flex-1 space-y-1 text-xs text-muted">
-              Relais automatique quotidien (choisir un WhatsApp prouvé par appairage)
+              Relais automatique quotidien (numéro WESTBOURSE ou WhatsApp prouvé par appairage)
               <select
                 value={chatIdChoisi}
                 onChange={(e) => setChatIdChoisi(e.target.value)}

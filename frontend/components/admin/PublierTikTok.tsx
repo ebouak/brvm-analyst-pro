@@ -158,7 +158,7 @@ export default function PublierTikTok({
             className="inline-flex items-center gap-1.5 rounded-lg bg-up px-3.5 py-2 text-xs font-semibold text-bg transition hover:opacity-90 disabled:opacity-40"
           >
             <Send size={13} aria-hidden />
-            {pendingWa ? 'Envoi WhatsApp…' : 'Envoyer sur mon WhatsApp'}
+            {pendingWa ? 'Envoi WhatsApp…' : 'Envoyer sur WhatsApp'}
           </button>
 
           <button
@@ -311,7 +311,7 @@ export default function PublierTikTok({
           ) : (
             <p className="rounded-lg border border-border/70 bg-bg/50 px-3 py-2 text-xs text-muted">
               Envoi API TikTok indisponible tant que l’application TikTok n’est pas autorisée : utilisez{' '}
-              <b className="text-ivory">Envoyer sur mon WhatsApp</b> pour publier manuellement en 10 secondes.
+              <b className="text-ivory">Envoyer sur WhatsApp</b> pour publier manuellement en 10 secondes.
             </p>
           )}
 

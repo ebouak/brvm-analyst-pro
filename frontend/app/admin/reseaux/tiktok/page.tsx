@@ -3,8 +3,8 @@ import { can, requirePermission } from '@/lib/server/rbac';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { creatorInfoTikTok, jetonTikTok } from '@/lib/server/social';
 import {
+  destinationsRelais,
   lireConfigRelaisGlobal,
-  listerLiaisonsAdmin,
 } from '@/lib/server/whatsappExploitant';
 import { wahaConfiguree } from '@/lib/whatsapp/passerelle';
 import ConfigRelaisWhatsapp from '@/components/admin/ConfigRelaisWhatsapp';
@@ -32,15 +32,15 @@ interface Ligne {
 
 /**
  * Publications TikTok préparées par les workers (vidéo de séance, articles),
- * avec relais manuel WhatsApp vers une liaison prouvée de l'administrateur
- * connecté, utilisable même tant que l'API TikTok directe n'est pas autorisée.
+ * avec relais manuel WhatsApp vers le numéro WESTBOURSE lui-même (conversation
+ * « Vous ») ou, à défaut, une liaison prouvée de l'administrateur connecté, utilisable même tant que l'API TikTok directe n'est pas autorisée.
  */
 export default async function PublierTikTokPage() {
   const ctx = await requirePermission('content.publish');
   const db = getServiceClient();
   const peutConfigurer = can(ctx, 'settings.write');
 
-  const [{ data, error }, liaisonsAdmin, configGlobal, jeton] = await Promise.all([
+  const [{ data, error }, destinations, configGlobal, jeton] = await Promise.all([
     db
       .from('publications_sociales')
       .select('cible, cible_id, statut, erreur, lance_le, contenu')
@@ -48,7 +48,7 @@ export default async function PublierTikTokPage() {
       .in('statut', ['a_valider', 'echec'])
       .order('lance_le', { ascending: false })
       .limit(20),
-    listerLiaisonsAdmin(db, ctx.userId),
+    destinationsRelais(db, ctx.userId),
     peutConfigurer ? lireConfigRelaisGlobal(db) : Promise.resolve(null),
     jetonTikTok(),
   ]);
@@ -68,7 +68,8 @@ export default async function PublierTikTokPage() {
   }
 
   const wahaPrete = wahaConfiguree();
-  const whatsappPret = wahaPrete && liaisonsAdmin.length > 0;
+  const manuelle = destinations.find((d) => d.westbourse) ?? null;
+  const whatsappPret = wahaPrete && manuelle !== null;
 
   return (
     <div className="max-w-5xl space-y-5 p-6">
@@ -78,14 +79,15 @@ export default async function PublierTikTokPage() {
         </Link>
         <h1 className="mt-1 font-display text-xl text-white">Publier sur TikTok · Relais WhatsApp</h1>
         <p className="mt-1 text-sm text-muted">
-          Les vidéos de séance et les articles préparés arrivent ici. Envoyez-les sur votre WhatsApp appairé avec texte + hashtags
+          Les vidéos de séance et les articles préparés arrivent ici. Envoyez-les sur le WhatsApp WESTBOURSE (conversation « Vous ») avec texte + hashtags
           en 1 clic pour publier manuellement, ou publiez directement via l’API TikTok lorsqu’elle est autorisée.
         </p>
       </div>
 
       <ConfigRelaisWhatsapp
         peutConfigurer={peutConfigurer}
-        liaisonsAdmin={liaisonsAdmin.map((l) => ({ chatId: l.chatId, libelle: l.libelle }))}
+        liaisonsAdmin={destinations.map((d) => ({ chatId: d.chatId, libelle: d.libelle }))}
+        destinationManuelle={manuelle ? { chatId: manuelle.chatId, libelle: manuelle.libelle } : null}
         configGlobal={configGlobal ? { destinataire: configGlobal.destinataire, auto: configGlobal.auto } : null}
         wahaPrete={wahaPrete}
         nbARelayer={nbARelayer}

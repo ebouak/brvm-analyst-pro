@@ -8,7 +8,11 @@ import { sendBatch } from '@/lib/server/email';
 import { campaignHtml, siteUrl } from '@/lib/email/templates';
 import { articleEmailHtml, libelleCampagne, sujetArticle, type ArticlePourEmail, type CampagneArticle } from '@/lib/email/articleEmail';
 import { composerLegendeMedia, composerTexteArticleWhatsapp } from '@/lib/social/relaisWhatsapp';
-import { envoyerPackPublicationWhatsapp, listerLiaisonsAdmin } from '@/lib/server/whatsappExploitant';
+import {
+  destinationManuelle,
+  envoyerPackPublicationWhatsapp,
+  RAISON_SESSION_WESTBOURSE_INDISPONIBLE,
+} from '@/lib/server/whatsappExploitant';
 
 type R = { ok: boolean; message: string };
 type Db = ReturnType<typeof getServiceClient>;
@@ -103,30 +107,28 @@ export async function envoyerArticleParEmail(id: string): Promise<R> {
   return { ok: false, message: `Échec de l'envoi, aucun email parti. ${res.error ?? ''}`.trim() };
 }
 
-/** Envoie le visuel carré + texte & hashtags d'un article publié sur le WhatsApp appairé de la personne connectée. */
+/**
+ * Envoie le visuel carré + texte & hashtags d'un article publié sur la première
+ * le WhatsApp WESTBOURSE lui-même (conversation « Vous »). Session indisponible :
+ * refusé, sans repli vers un WhatsApp personnel.
+ */
 export async function envoyerArticleSurMonWhatsapp(id: string): Promise<R> {
   const ctx = await requirePermission('content.publish');
   if (!UUID.test(id)) return { ok: false, message: 'Article inconnu.' };
   const db = getServiceClient();
 
-  const [{ data: art }, liaisons] = await Promise.all([
+  const [{ data: art }, destination] = await Promise.all([
     db.from('articles').select('id, slug, titre, chapo, statut').eq('id', id).maybeSingle(),
-    listerLiaisonsAdmin(db, ctx.userId),
+    destinationManuelle(db, ctx.userId),
   ]);
   if (!art) return { ok: false, message: 'Article inconnu.' };
   if (art.statut !== 'publie') return { ok: false, message: "Publiez l'article avant de l'envoyer." };
-  const liaisonPerso = liaisons[0];
-  if (!liaisonPerso) {
-    return {
-      ok: false,
-      message: 'Aucun WhatsApp appairé à votre compte (Paramètres → Notifications).',
-    };
-  }
+  if (!destination) return { ok: false, message: RAISON_SESSION_WESTBOURSE_INDISPONIBLE };
 
   const base = siteUrl();
   const a = art as { id: string; slug: string; titre: string; chapo: string | null };
   const res = await envoyerPackPublicationWhatsapp({
-    destinataire: liaisonPerso.chatId,
+    destinataire: destination.chatId,
     type: 'photo',
     mediaUrl: `${base}/api/articles/${a.slug}/photo.jpg`,
     legendeMedia: composerLegendeMedia({
@@ -151,7 +153,7 @@ export async function envoyerArticleSurMonWhatsapp(id: string): Promise<R> {
     resourceType: 'article',
     resourceId: a.id,
     severity: 'info',
-    metadata: { slug: a.slug },
+    metadata: { slug: a.slug, westbourse: destination.westbourse },
   });
-  return { ok: true, message: 'Visuel + texte & hashtags envoyés sur votre WhatsApp.' };
+  return { ok: true, message: `Visuel + texte & hashtags envoyés sur ${destination.libelle}.` };
 }
