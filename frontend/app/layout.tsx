@@ -130,6 +130,9 @@ const jsonLd = {
         'https://www.facebook.com/profile.php?id=61593099424531',
         // TikTok, compte de publication des vidéos de séance.
         'https://www.tiktok.com/@westbourse7',
+        // Chaîne YouTube de la marque — vérifiée publique le 2026-12-07.
+        // Adresse /channel/ (identifiant stable), pas un @pseudo modifiable.
+        'https://www.youtube.com/channel/UCdcGq6mbhPpq7bgGSnFNIWQ',
         // À AJOUTER dès sa création :
         // 'https://x.com/westbourse',
       ],

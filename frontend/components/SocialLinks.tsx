@@ -24,7 +24,7 @@ const PROFILS: { label: string; href: string | null; Icon: Social['Icon'] }[] = 
   { label: 'X (Twitter)', href: null, Icon: XIcon },
   { label: 'Instagram', href: null, Icon: InstagramIcon },
   { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61593099424531', Icon: FacebookIcon },
-  { label: 'YouTube', href: null, Icon: YouTubeIcon },
+  { label: 'YouTube', href: 'https://www.youtube.com/channel/UCdcGq6mbhPpq7bgGSnFNIWQ', Icon: YouTubeIcon },
   { label: 'WhatsApp', href: whatsappNumber ? `https://wa.me/${whatsappNumber}?text=${WHATSAPP_PREREMPLI}` : null, Icon: WhatsAppIcon },
 ];
 
