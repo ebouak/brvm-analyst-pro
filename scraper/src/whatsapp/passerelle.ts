@@ -61,6 +61,24 @@ export function envoyerImageUrlWaha(
   );
 }
 
+export function envoyerVideoUrlWaha(
+  chatId: string,
+  urlVideo: string,
+  legende: string,
+  nomFichier = 'westbourse-tiktok.mp4',
+): Promise<ResultatWaha> {
+  return appeler(
+    'sendVideo',
+    {
+      chatId,
+      file: { mimetype: 'video/mp4', filename: nomFichier, url: urlVideo },
+      caption: legende.slice(0, 1024),
+      convert: false,
+    },
+    180_000,
+  );
+}
+
 /** Document (PDF) envoyé en base64 : le bucket des dossiers est privé, la passerelle ne peut pas le télécharger. */
 export function envoyerDocumentWaha(
   chatId: string,

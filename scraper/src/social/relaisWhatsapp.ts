@@ -13,6 +13,10 @@
 export const CLE_WHATSAPP_DESTINATAIRE = 'tiktok_whatsapp_destinataire';
 export const CLE_WHATSAPP_AUTO = 'tiktok_whatsapp_auto';
 
+export const HASHTAGS_DEFAUT_BRVM =
+  '#BRVM #Bourse #UEMOA #Abidjan #Finance #Investissement #WESTBOURSE';
+export const MEDIA_RELAIS_AUTORISE = /^https:\/\/(www\.)?westbourse\.com\/api\//;
+
 export interface ReglageRelaisRow {
   cle: string;
   valeur: unknown;
@@ -70,4 +74,59 @@ export function peutRelayerTiktok(input: {
 }): boolean {
   if (input.coupe) return false;
   return Boolean(input.auto && input.destinataire && estConversationPrivee(input.destinataire) && input.wahaPrete);
+}
+
+/** Autorise uniquement les URLs média WESTBOURSE (`/api/...`) ou R2 public configuré. */
+export function urlMediaRelaisAutorisee(url: string, r2PublicUrl?: string | null): boolean {
+  if (!url) return false;
+  if (MEDIA_RELAIS_AUTORISE.test(url)) return true;
+  const r2 = r2PublicUrl?.trim().replace(/\/+$/, '');
+  return Boolean(r2 && url.startsWith(`${r2}/`));
+}
+
+/**
+ * Assemble le texte prêt à copier-coller avec hashtags pour TikTok.
+ * Garantit la présence de `#BRVM` (signature anti-boucle webhook `estContenuRelais`).
+ */
+export function composerTexteRelais(input: {
+  titre: string;
+  description?: string | null;
+}): string {
+  const titre = input.titre.trim();
+  const desc = (input.description ?? '').trim();
+
+  let corps = '';
+  if (titre && desc) {
+    corps = desc.includes(titre) ? desc : `${titre}\n\n${desc}`;
+  } else {
+    corps = titre || desc;
+  }
+
+  if (!corps) {
+    corps = HASHTAGS_DEFAUT_BRVM;
+  } else if (!/#[A-Za-z0-9_À-ÿ]+/.test(corps)) {
+    corps = `${corps}\n\n${HASHTAGS_DEFAUT_BRVM}`;
+  } else if (!/(^|\s)#BRVM\b/i.test(corps)) {
+    corps = `${corps}\n\n#BRVM #WESTBOURSE`;
+  }
+
+  return corps.slice(0, 4000);
+}
+
+/** Courte légende jointe sous la vidéo/photo envoyée sur WhatsApp (`⬇️ Enregistrez` anti-boucle). */
+export function composerLegendeMedia(input: {
+  cible: string;
+  cibleId: string;
+  type: 'video' | 'photo';
+  titre: string;
+}): string {
+  const etiquette =
+    input.cible === 'video'
+      ? `🎬 Vidéo BRVM · séance du ${input.cibleId}`
+      : `📰 Publication BRVM (${input.type === 'video' ? 'vidéo' : 'visuel'})`;
+  const resume = input.titre.trim().replace(/\s+/g, ' ').slice(0, 120);
+  return `${etiquette}${resume ? `\n${resume}` : ''}\n\n⬇️ Enregistrez ce média puis copiez le message suivant (texte + hashtags).`.slice(
+    0,
+    1024,
+  );
 }

@@ -102,6 +102,7 @@
     "conseiller:v1": "tsx --env-file-if-exists=.env.local src/index.ts conseiller:v1",
     "sante:reseaux": "tsx src/index.ts sante:reseaux",
     "social:articles": "tsx src/index.ts social:articles",
+    "social:relais-whatsapp": "tsx src/index.ts social:relais-whatsapp",
     "contact:rappel": "tsx src/index.ts contact:rappel",
     "whatsapp:sante": "tsx src/index.ts whatsapp:sante",
     "ops:workflows": "tsx src/index.ts ops:workflows",
