@@ -1,6 +1,12 @@
 import { getSupabase } from '../persistence/supabase.js';
 import { logger } from '../logger.js';
 import { sendTelegramText } from '../alerts/channels.js';
+import {
+  envoyerImageUrlWaha,
+  envoyerTexteWahaSansApercu,
+  pauseEntreEnvois,
+  wahaConfiguree,
+} from '../whatsapp/passerelle.js';
 import { jetonUtilisable, type ReseauSocial } from './jetons.js';
 import { prendreVerrou, terminer, ignorer, proposer } from './verrou.js';
 import { publierLinkedIn } from './linkedin.js';
@@ -40,6 +46,37 @@ async function alerter(sujet: string, corps: string): Promise<void> {
   }
 }
 
+async function lireRelaisWhatsappExploitant(sb: ReturnType<typeof getSupabase>): Promise<{
+  destinataire: string | null;
+  auto: boolean;
+}> {
+  let dest: string | null =
+    process.env.WHATSAPP_EXPLOITANT_CHAT_ID?.trim() ||
+    process.env.WHATSAPP_ADMIN_PHONE?.trim() ||
+    null;
+  let auto = true;
+  try {
+    const { data } = await sb
+      .from('ops_settings')
+      .select('cle, valeur')
+      .in('cle', ['tiktok_whatsapp_destinataire', 'tiktok_whatsapp_auto']);
+    for (const row of (data ?? []) as { cle: string; valeur: unknown }[]) {
+      if (row.cle === 'tiktok_whatsapp_destinataire' && typeof row.valeur === 'string' && row.valeur.trim()) {
+        dest = row.valeur.trim();
+      }
+      if (row.cle === 'tiktok_whatsapp_auto' && typeof row.valeur === 'boolean') {
+        auto = row.valeur;
+      }
+    }
+  } catch {
+    /* fallback env */
+  }
+  if (!dest) return { destinataire: null, auto };
+  if (/^[0-9]+@(c\.us|s\.whatsapp\.net|lid)$/.test(dest)) return { destinataire: dest, auto };
+  const chiffres = dest.replace(/[^\d]/g, '').replace(/^00/, '');
+  return { destinataire: chiffres.length >= 8 && chiffres.length <= 15 ? `${chiffres}@c.us` : null, auto };
+}
+
 async function imagePaysage(slug: string): Promise<Buffer | null> {
   try {
     const r = await fetch(`${SITE}/api/articles/${slug}/image`, { signal: AbortSignal.timeout(30_000) });
@@ -63,9 +100,12 @@ export async function publierArticlesSociaux(aujourdhui: string): Promise<Result
   const articles = (data ?? []) as ArticleSocial[];
   if (articles.length === 0) return res;
 
+  const relaisWa = await lireRelaisWhatsappExploitant(sb);
+
   for (const reseau of ['linkedin', 'tiktok'] as ReseauSocial[]) {
     const jeton = await jetonUtilisable(reseau);
-    if (!jeton.ok) {
+    const relaisActifPourTiktok = reseau === 'tiktok' && relaisWa.auto && Boolean(relaisWa.destinataire) && wahaConfiguree();
+    if (!jeton.ok && !relaisActifPourTiktok) {
       logger.info({ reseau, raison: jeton.raison }, 'réseaux : abstention');
       if (jeton.alerter) await alerter(`Réseaux : ${reseau} en panne`, `${articles.length} article(s) du jour non publiés sur ${reseau} : ${jeton.raison}.`);
       continue;
@@ -91,14 +131,29 @@ export async function publierArticlesSociaux(aujourdhui: string): Promise<Result
     if (reseau === 'tiktok') {
       for (const a of aPublier) {
         const t = texteTikTok(a);
-        const contenu = { type: 'photo', titre: t.titre, description: t.description, media: [`${SITE}/api/articles/${a.slug}/photo.jpg`], lien: `${SITE}/actualites/${a.slug}` };
-        if (await proposer('article', a.id, 'tiktok', contenu)) res.tiktok++;
+        const mediaUrl = `${SITE}/api/articles/${a.slug}/photo.jpg`;
+        const contenu = { type: 'photo', titre: t.titre, description: t.description, media: [mediaUrl], lien: `${SITE}/actualites/${a.slug}` };
+        if (await proposer('article', a.id, 'tiktok', contenu)) {
+          res.tiktok++;
+          if (relaisActifPourTiktok && relaisWa.destinataire) {
+            const legende = `📰 Publication BRVM prête\n${t.titre}\n\n⬇️ Enregistrez l’image puis copiez le texte + hashtags ci-dessous.`;
+            const rImg = await envoyerImageUrlWaha(relaisWa.destinataire, mediaUrl, legende, `${a.slug}.jpg`);
+            if (rImg.ok) {
+              await envoyerTexteWahaSansApercu(relaisWa.destinataire, `${t.titre}\n\n${t.description}`);
+            } else {
+              logger.warn({ slug: a.slug, err: rImg.erreur }, 'réseaux : relais WhatsApp exploitant en échec');
+            }
+            await pauseEntreEnvois();
+          }
+        }
       }
       if (res.tiktok > 0) {
         await alerter('TikTok : publications à valider', `${res.tiktok} article(s) prêt(s) pour TikTok. À publier ici : ${SITE}/admin/reseaux/tiktok`);
       }
       continue;
     }
+
+    if (!jeton.ok) continue;
 
     for (const a of aPublier) {
       if (!(await prendreVerrou('article', a.id, reseau))) continue;

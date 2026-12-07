@@ -6,6 +6,15 @@ import { recordAudit } from '@/lib/server/audit';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { creatorInfoTikTok, jetonTikTok, publierDirectTikTok, statutTikTok } from '@/lib/server/social';
 import { postInfo, validerChoix, type ChoixPublication, type TypeContenu } from '@/lib/social/tiktokRegles';
+import {
+  composerLegendeMedia,
+  composerTextePublicationManuel,
+} from '@/lib/social/relaisWhatsapp';
+import {
+  enregistrerConfigRelaisWhatsapp,
+  envoyerPackPublicationWhatsapp,
+  lireConfigRelaisWhatsapp,
+} from '@/lib/server/whatsappExploitant';
 
 type Resultat = { ok: true; publishId: string } | { ok: false; raison: string };
 
@@ -120,4 +129,175 @@ export async function ecarterTikTok(cible: string, cibleId: string): Promise<voi
     .in('statut', ['a_valider', 'echec']);
   await recordAudit(ctx, { action: 'reseaux.tiktok.ecarter', resourceType: 'publications_sociales', resourceId: `${cible}:${cibleId}`, severity: 'info' });
   revalidatePath('/admin/reseaux/tiktok');
+}
+
+export async function sauverConfigWhatsappTikTok(
+  destinataire: string,
+  auto: boolean,
+): Promise<{ ok: true; destinataire: string | null } | { ok: false; raison: string }> {
+  const ctx = await requirePermission('content.publish');
+  const db = getServiceClient();
+  try {
+    const res = await enregistrerConfigRelaisWhatsapp(db, { destinataire, auto }, ctx.userId);
+    await recordAudit(ctx, {
+      action: 'reseaux.tiktok.config_whatsapp',
+      resourceType: 'ops_settings',
+      resourceId: 'tiktok_whatsapp',
+      severity: 'info',
+      metadata: { auto: res.auto, configure: Boolean(res.destinataire) },
+    });
+    revalidatePath('/admin/reseaux/tiktok');
+    revalidatePath('/admin/reseaux');
+    return { ok: true, destinataire: res.destinataire };
+  } catch (e) {
+    return { ok: false, raison: (e as Error).message };
+  }
+}
+
+export async function marquerTikTokPublieManuellement(cible: string, cibleId: string): Promise<void> {
+  const ctx = await requirePermission('content.publish');
+  await getServiceClient()
+    .from('publications_sociales')
+    .update({ statut: 'publie', post_id: 'manuel-whatsapp', erreur: null, termine_le: new Date().toISOString() })
+    .eq('cible', cible)
+    .eq('cible_id', cibleId)
+    .eq('reseau', 'tiktok')
+    .in('statut', ['a_valider', 'echec']);
+  await recordAudit(ctx, {
+    action: 'reseaux.tiktok.publie_manuel',
+    resourceType: 'publications_sociales',
+    resourceId: `${cible}:${cibleId}`,
+    severity: 'info',
+  });
+  revalidatePath('/admin/reseaux/tiktok');
+  revalidatePath('/admin/reseaux');
+}
+
+export async function envoyerTikTokSurWhatsapp(
+  cible: string,
+  cibleId: string,
+  titreEdite?: string,
+  descriptionEditee?: string,
+): Promise<{ ok: true; message: string } | { ok: false; raison: string }> {
+  const ctx = await requirePermission('content.publish');
+  const db = getServiceClient();
+  const [{ data: ligne }, cfg] = await Promise.all([
+    db
+      .from('publications_sociales')
+      .select('contenu')
+      .eq('cible', cible)
+      .eq('cible_id', cibleId)
+      .eq('reseau', 'tiktok')
+      .maybeSingle(),
+    lireConfigRelaisWhatsapp(db, ctx.userId),
+  ]);
+
+  const contenu = ligne?.contenu as Contenu | null;
+  if (!ligne || !contenu || !contenu.media?.length) {
+    return { ok: false, raison: 'Publication introuvable.' };
+  }
+  if (!cfg.destinataire) {
+    return { ok: false, raison: 'Renseignez d’abord votre numéro WhatsApp ci-dessus.' };
+  }
+
+  const titre = titreEdite?.trim() ? titreEdite : contenu.titre;
+  const description = descriptionEditee !== undefined ? descriptionEditee : (contenu.description ?? '');
+  const nomFichier =
+    contenu.type === 'video'
+      ? `westbourse-${cibleId}.mp4`
+      : `westbourse-${cibleId}.jpg`;
+
+  const res = await envoyerPackPublicationWhatsapp({
+    destinataire: cfg.destinataire,
+    type: contenu.type,
+    mediaUrl: contenu.media[0]!,
+    legendeMedia: composerLegendeMedia({ cible, cibleId, type: contenu.type, titre }),
+    texteCopierColler: composerTextePublicationManuel({ titre, description, type: contenu.type }),
+    nomFichier,
+  });
+
+  if (!res.ok) return res;
+
+  await recordAudit(ctx, {
+    action: 'reseaux.tiktok.relais_whatsapp',
+    resourceType: 'publications_sociales',
+    resourceId: `${cible}:${cibleId}`,
+    severity: 'info',
+    metadata: { type: contenu.type },
+  });
+  return { ok: true, message: 'Média + texte & hashtags envoyés sur votre WhatsApp.' };
+}
+
+export async function toutEnvoyerTikTokSurWhatsapp(): Promise<{
+  ok: boolean;
+  envoyes: number;
+  echecs: number;
+  message: string;
+}> {
+  const ctx = await requirePermission('content.publish');
+  const db = getServiceClient();
+  const cfg = await lireConfigRelaisWhatsapp(db, ctx.userId);
+  if (!cfg.destinataire) {
+    return { ok: false, envoyes: 0, echecs: 0, message: 'Renseignez d’abord votre numéro WhatsApp.' };
+  }
+  if (!cfg.wahaPrete) {
+    return { ok: false, envoyes: 0, echecs: 0, message: 'Passerelle WAHA non configurée.' };
+  }
+
+  const { data } = await db
+    .from('publications_sociales')
+    .select('cible, cible_id, contenu')
+    .eq('reseau', 'tiktok')
+    .in('statut', ['a_valider', 'echec'])
+    .order('lance_le', { ascending: false })
+    .limit(10);
+
+  const lignes = (data ?? []) as { cible: string; cible_id: string; contenu: Contenu | null }[];
+  const valides = lignes.filter((l) => l.contenu?.media?.length);
+  if (valides.length === 0) {
+    return { ok: false, envoyes: 0, echecs: 0, message: 'Aucune publication en attente.' };
+  }
+
+  let envoyes = 0;
+  let echecs = 0;
+  let derniereErreur = '';
+
+  for (const l of valides) {
+    const c = l.contenu!;
+    const r = await envoyerPackPublicationWhatsapp({
+      destinataire: cfg.destinataire,
+      type: c.type,
+      mediaUrl: c.media[0]!,
+      legendeMedia: composerLegendeMedia({ cible: l.cible, cibleId: l.cible_id, type: c.type, titre: c.titre }),
+      texteCopierColler: composerTextePublicationManuel({ titre: c.titre, description: c.description ?? '', type: c.type }),
+      nomFichier: c.type === 'video' ? `westbourse-${l.cible_id}.mp4` : `westbourse-${l.cible_id}.jpg`,
+    });
+    if (r.ok) {
+      envoyes++;
+    } else {
+      echecs++;
+      derniereErreur = r.raison;
+    }
+    if (envoyes + echecs < valides.length) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+  }
+
+  await recordAudit(ctx, {
+    action: 'reseaux.tiktok.relais_whatsapp_lot',
+    resourceType: 'publications_sociales',
+    resourceId: 'lot',
+    severity: 'info',
+    metadata: { envoyes, echecs },
+  });
+
+  if (envoyes > 0 && echecs === 0) {
+    return { ok: true, envoyes, echecs, message: `${envoyes} publication(s) envoyée(s) sur votre WhatsApp.` };
+  }
+  return {
+    ok: envoyes > 0,
+    envoyes,
+    echecs,
+    message: `${envoyes} envoyée(s), ${echecs} échec(s)${derniereErreur ? ` (${derniereErreur})` : ''}.`,
+  };
 }

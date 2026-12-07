@@ -5,6 +5,7 @@ import ArticleStatutBoutons from '@/components/admin/ArticleStatutBoutons';
 import GenererDecryptage from '@/components/admin/GenererDecryptage';
 import { LIBELLE_TYPE } from '@/lib/articles/types';
 import EnvoyerArticleEmail from '@/components/admin/EnvoyerArticleEmail';
+import EnvoyerArticleWhatsapp from '@/components/admin/EnvoyerArticleWhatsapp';
 import { chargerCampagnes, compterAbonnesConfirmes } from '@/lib/admin/articleCampagnes';
 import { libelleCampagne, peutRelancer } from '@/lib/email/articleEmail';
 
@@ -90,13 +91,16 @@ export default async function AdminArticlesPage() {
                     (() => {
                       const c = campagnes.get(a.id) ?? null;
                       return (
-                        <EnvoyerArticleEmail
-                          id={a.id}
-                          titre={a.titre}
-                          abonnes={abonnes}
-                          trace={c ? libelleCampagne(c) : null}
-                          relancable={peutRelancer(c)}
-                        />
+                        <>
+                          <EnvoyerArticleEmail
+                            id={a.id}
+                            titre={a.titre}
+                            abonnes={abonnes}
+                            trace={c ? libelleCampagne(c) : null}
+                            relancable={peutRelancer(c)}
+                          />
+                          <EnvoyerArticleWhatsapp id={a.id} />
+                        </>
                       );
                     })()}
                 </td>

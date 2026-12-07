@@ -166,3 +166,93 @@ export function passerelleWhatsapp(): Passerelle {
   const choix = process.env.WHATSAPP_PASSERELLE ?? (process.env.WAHA_URL ? 'waha' : 'meta');
   return choix === 'meta' ? meta : waha;
 }
+
+export function wahaConfiguree(): boolean {
+  return configWaha() !== null;
+}
+
+function resoudreChatIdWaha(destinataire: string): string | null {
+  return destinataire.includes('@') ? destinataire : chatIdDepuisTelephone(destinataire);
+}
+
+/** Texte sans aperçu de lien (idéal pour un message prêt à copier-coller sur TikTok). */
+export async function envoyerTexteWahaSansApercu(destinataire: string, texte: string): Promise<ResultatEnvoi> {
+  const cfg = configWaha();
+  if (!cfg) return { ok: false, erreur: 'WAHA_URL ou WAHA_API_KEY absent' };
+  const chatId = resoudreChatIdWaha(destinataire);
+  if (!chatId) return { ok: false, erreur: 'destinataire illisible' };
+  try {
+    const r = await fetch(`${cfg.url}/api/sendText`, {
+      method: 'POST',
+      headers: { 'X-Api-Key': cfg.cle, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session: cfg.session, chatId, text: texte.slice(0, 4096), linkPreview: false }),
+      signal: AbortSignal.timeout(DELAI_ENVOI_MS),
+      cache: 'no-store',
+    });
+    if (!r.ok) return { ok: false, erreur: `WAHA HTTP ${r.status}` };
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, erreur: (e as Error).name === 'TimeoutError' ? 'WAHA injoignable (délai dépassé)' : 'WAHA injoignable' };
+  }
+}
+
+/** Envoie une vidéo MP4 par URL publique via WAHA (pour relais manuel TikTok). */
+export async function envoyerVideoUrlWaha(
+  destinataire: string,
+  urlVideo: string,
+  legende: string,
+  nomFichier = 'westbourse-tiktok.mp4',
+): Promise<ResultatEnvoi> {
+  const cfg = configWaha();
+  if (!cfg) return { ok: false, erreur: 'WAHA_URL ou WAHA_API_KEY absent' };
+  const chatId = resoudreChatIdWaha(destinataire);
+  if (!chatId) return { ok: false, erreur: 'destinataire illisible' };
+  try {
+    const r = await fetch(`${cfg.url}/api/sendVideo`, {
+      method: 'POST',
+      headers: { 'X-Api-Key': cfg.cle, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session: cfg.session,
+        chatId,
+        file: { url: urlVideo, mimetype: 'video/mp4', filename: nomFichier },
+        caption: legende.slice(0, 1024),
+        convert: false,
+      }),
+      signal: AbortSignal.timeout(120_000),
+      cache: 'no-store',
+    });
+    return r.ok ? { ok: true } : { ok: false, erreur: `WAHA sendVideo HTTP ${r.status}` };
+  } catch (e) {
+    return { ok: false, erreur: (e as Error).name === 'TimeoutError' ? 'WAHA sendVideo expiré' : 'WAHA injoignable' };
+  }
+}
+
+/** Envoie une image JPEG/PNG par URL publique via WAHA (visuel d'article pour publication manuelle). */
+export async function envoyerImageUrlWaha(
+  destinataire: string,
+  urlImage: string,
+  legende: string,
+  nomFichier = 'westbourse-post.jpg',
+): Promise<ResultatEnvoi> {
+  const cfg = configWaha();
+  if (!cfg) return { ok: false, erreur: 'WAHA_URL ou WAHA_API_KEY absent' };
+  const chatId = resoudreChatIdWaha(destinataire);
+  if (!chatId) return { ok: false, erreur: 'destinataire illisible' };
+  try {
+    const r = await fetch(`${cfg.url}/api/sendImage`, {
+      method: 'POST',
+      headers: { 'X-Api-Key': cfg.cle, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session: cfg.session,
+        chatId,
+        file: { url: urlImage, mimetype: 'image/jpeg', filename: nomFichier },
+        caption: legende.slice(0, 1024),
+      }),
+      signal: AbortSignal.timeout(60_000),
+      cache: 'no-store',
+    });
+    return r.ok ? { ok: true } : { ok: false, erreur: `WAHA sendImage HTTP ${r.status}` };
+  } catch (e) {
+    return { ok: false, erreur: (e as Error).name === 'TimeoutError' ? 'WAHA sendImage expiré' : 'WAHA injoignable' };
+  }
+}

@@ -667,6 +667,105 @@ if (TT_TOKEN) {
   console.log('TikTok : ignore (ni TIKTOK_REFRESH_TOKEN ni TIKTOK_ACCESS_TOKEN)');
 }
 
+/* ------------------------------------------- 5b. Relais WhatsApp exploitant */
+
+/* Contourne le blocage API TikTok en envoyant la vidéo MP4 + la légende avec
+   hashtags sur le WhatsApp personnel de l'exploitant (réglages `ops_settings`
+   configurés depuis /admin/reseaux/tiktok). Ne fait jamais échouer le cron. */
+const lireRelaisWhatsappExploitant = async () => {
+  let dest = lire('WHATSAPP_EXPLOITANT_CHAT_ID', 'WHATSAPP_ADMIN_PHONE') || null;
+  let auto = true;
+  if (URL_SB && SERVICE) {
+    try {
+      const r = await fetch(
+        `${URL_SB}/rest/v1/ops_settings?cle=in.(tiktok_whatsapp_destinataire,tiktok_whatsapp_auto)&select=cle,valeur`,
+        { headers: entetesSupabase(SERVICE), signal: AbortSignal.timeout(10_000) },
+      );
+      if (r.ok) {
+        const rows = await r.json();
+        for (const row of rows) {
+          if (row.cle === 'tiktok_whatsapp_destinataire' && typeof row.valeur === 'string' && row.valeur.trim()) {
+            dest = row.valeur.trim();
+          }
+          if (row.cle === 'tiktok_whatsapp_auto' && typeof row.valeur === 'boolean') {
+            auto = row.valeur;
+          }
+        }
+      }
+    } catch {
+      /* meilleur effort : fallback env */
+    }
+  }
+  if (!dest) return { dest: null, auto };
+  const chatId = dest.includes('@')
+    ? dest
+    : (() => {
+        const ch = dest.replace(/[^\d]/g, '').replace(/^00/, '');
+        return ch.length >= 8 && ch.length <= 15 ? `${ch}@c.us` : null;
+      })();
+  return { dest: chatId, auto };
+};
+
+const relaisWa = await lireRelaisWhatsappExploitant();
+if (relaisWa.dest && reseaux && !ttParTable && !ttDepose && urlVideoPublique) {
+  const site = (lire('SITE_URL') || 'https://www.westbourse.com').replace(/\/+$/, '');
+  await reseaux
+    .proposer(m.seance, 'tiktok', {
+      type: 'video',
+      titre: LEGENDE.slice(0, 2200),
+      media: [`${site}/api/seance/${m.seance}/video.mp4`],
+      duree_s: m.duree_s ?? null,
+    })
+    .catch(() => {});
+}
+
+if (relaisWa.auto && relaisWa.dest && WAHA_URL && WAHA_CLE && urlVideoPublique) {
+  const verrouWaExpl = verrou('whatsapp-exploitant');
+  const etatWaExpl = await prendre(verrouWaExpl, 'Relais WhatsApp exploitant');
+  if (etatWaExpl === 'fait') {
+    console.log('WhatsApp exploitant (relais TikTok) : déjà envoyé pour cette séance');
+    journal.push('WhatsApp exploitant : déjà envoyé (relance ignorée)');
+  } else if (etatWaExpl === 'libre') {
+    try {
+      const baseWaha = WAHA_URL.replace(/\/+$/, '');
+      const headersWaha = { 'X-Api-Key': WAHA_CLE, 'Content-Type': 'application/json' };
+      const rVid = await fetch(`${baseWaha}/api/sendVideo`, {
+        method: 'POST',
+        headers: headersWaha,
+        body: JSON.stringify({
+          session: process.env.WAHA_SESSION || 'default',
+          chatId: relaisWa.dest,
+          file: { url: urlVideoPublique, mimetype: 'video/mp4', filename: `westbourse-seance-${m.seance}.mp4` },
+          caption: `🎬 Vidéo TikTok prête · séance du ${m.date_fr}\n⬇️ Enregistrez la vidéo puis copiez le message suivant.`,
+          convert: false,
+        }),
+        signal: AbortSignal.timeout(180_000),
+      });
+      if (!rVid.ok) throw new Error(`sendVideo HTTP ${rVid.status}`);
+
+      const rTxt = await fetch(`${baseWaha}/api/sendText`, {
+        method: 'POST',
+        headers: headersWaha,
+        body: JSON.stringify({
+          session: process.env.WAHA_SESSION || 'default',
+          chatId: relaisWa.dest,
+          text: LEGENDE.slice(0, 4096),
+          linkPreview: false,
+        }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!rTxt.ok) throw new Error(`sendText HTTP ${rTxt.status}`);
+
+      console.log('WhatsApp exploitant (relais TikTok) : vidéo + hashtags envoyés');
+      journal.push('WhatsApp exploitant (relais TikTok) : envoyé');
+    } catch (e) {
+      console.error(`WhatsApp exploitant : ECHEC — ${e.message}`);
+      journal.push(`WhatsApp exploitant : non envoyé (${e.message})`);
+      await verrouWaExpl?.retirer().catch(() => {});
+    }
+  }
+}
+
 /* ------------------------------------------------- 6. notification du soir */
 
 /* Pourquoi cette etape existe. TikTok en mode `inbox` depose un BROUILLON : la
