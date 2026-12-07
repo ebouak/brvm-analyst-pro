@@ -25,6 +25,12 @@ export interface EmailMessage {
   text?: string;
   /** En-têtes SMTP supplémentaires (ex. List-Unsubscribe). */
   headers?: Record<string, string>;
+  /**
+   * Clé d'idempotence Resend (en-tête HTTP `Idempotency-Key`, 256 caractères
+   * au plus, retenue 24 h par Resend) : deux appels portant la même clé ne
+   * produisent qu'un e-mail. Absente = comportement inchangé.
+   */
+  idempotencyKey?: string;
 }
 /** `id` : identifiant Resend du message envoyé, preuve d'envoi conservée par l'appelant. */
 /**
@@ -73,7 +79,11 @@ export async function sendEmail(msg: EmailMessage): Promise<EmailResult> {
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        ...(msg.idempotencyKey ? { 'Idempotency-Key': msg.idempotencyKey.slice(0, 256) } : {}),
+      },
       body: JSON.stringify({
         from: msg.from ?? fromAddress(),
         to: msg.to,

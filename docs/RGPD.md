@@ -351,6 +351,33 @@ explicitement (Supabase SQL editor / `supabase db push`). Sans pg_cron, appeler
 - Conservation : durée de vie du compte (suppression en cascade).
 - Accès : lecture par le titulaire (RLS), écriture service_role seul.
 
+### Bilan hebdomadaire Academy (`academy_bilans`, `academy_progress.completed_at`, migration 0299)
+
+- Données : identifiant utilisateur, semaine ISO rapportée, mode (simulation/réel), statut
+  d'envoi, nombre de leçons terminées, identifiant Resend, jeton d'arrêt, erreur technique,
+  horodatage. Nouvelle colonne `academy_progress.completed_at` : date de fin d'une leçon, posée
+  par un déclencheur (le client ne peut pas la choisir) ; les lignes antérieures restent NULL.
+  L'adresse e-mail n'est PAS stockée : elle est lue dans `auth.users` au moment de l'envoi.
+- Personnes concernées : les seuls ACHETEURS de la formation complète (`academy:integrale`,
+  Chariow, droit actif, transaction payée), hors comptes d'administration et de test.
+- Finalité : chaque lundi, pour la semaine écoulée et SEULEMENT si au moins une leçon y a été
+  terminée, un e-mail liste les leçons terminées, l'avancement par cours et la leçon suivante.
+  Aucune offre, aucun prix, aucune donnée de marché. Une semaine sans leçon = aucun e-mail.
+- Base légale : exécution du contrat (suivi d'une formation payée) et intérêt légitime
+  (accompagnement pédagogique).
+- Fréquence : au plus un e-mail par semaine ; pas de bilan dans les 3 jours qui suivent un
+  rappel J+5, pas de rappel J+5 dans les 5 jours qui suivent un bilan.
+- Opposition : `notification_prefs.academy_bilan` (vrai par défaut, DISTINCTE de
+  `academy_relances`), décochable dans /parametres/alertes ou depuis chaque e-mail — lien
+  d'arrêt `/academy/rappels/arret` et désabonnement « un clic » RFC 8058
+  (`POST /api/academy/rappels/arret`, qui reconnaît le jeton du bilan). Une opposition CRM
+  (`crm_oppositions`) l'emporte aussi.
+- Conservation : 6 mois (`purge_rgpd_retention`) ; suppression du compte par cascade.
+- Accès : service_role seul (RLS sans policy). Export : `academy_bilans` dans
+  `/api/account/export` (sans jeton ni identifiant Resend) ; `completed_at` est exporté avec
+  `academy_progress`.
+- Mode piloté par `ACADEMY_BILAN_MODE` (off par défaut, puis simulation, puis actif).
+
 ### Sécurité des comptes : plafond d'appareils et détection du partage (migration 0273)
 
 - Données : pour chaque session, navigateur déclaré (user-agent, déjà conservé par Supabase),
