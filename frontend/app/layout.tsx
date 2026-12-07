@@ -133,8 +133,8 @@ const jsonLd = {
         // Chaîne YouTube de la marque — vérifiée publique le 2026-12-07.
         // Adresse /channel/ (identifiant stable), pas un @pseudo modifiable.
         'https://www.youtube.com/channel/UCdcGq6mbhPpq7bgGSnFNIWQ',
-        // À AJOUTER dès sa création :
-        // 'https://x.com/westbourse',
+        // Compte X de la marque — vérifié public le 2026-12-08.
+        'https://x.com/westbourse',
       ],
       areaServed: [
         { '@type': 'Country', name: "Côte d'Ivoire" },
