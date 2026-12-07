@@ -521,6 +521,24 @@ async function main(): Promise<number> {
       logger.info({ ...r }, 'social:articles');
       return r.echecs > 0 ? 1 : 0;
     }
+    case 'social:relais-whatsapp': {
+      const { runRelaisWhatsapp } = await import('./social/runRelaisWhatsapp.js');
+      const depuis = rest.find((a) => a.startsWith('--depuis='))?.slice('--depuis='.length);
+      const maxStr = rest.find((a) => a.startsWith('--max='))?.slice('--max='.length);
+      const maxLot = maxStr ? Number.parseInt(maxStr, 10) : undefined;
+      const dryRun = rest.includes('--dry-run');
+      const r = await runRelaisWhatsapp({
+        ...(depuis ? { depuis } : {}),
+        ...(Number.isFinite(maxLot) ? { maxLot } : {}),
+        dryRun,
+      });
+      logger.info({ ...r }, 'social:relais-whatsapp');
+      if (r.echecs > 0) {
+        process.exitCode = 1;
+        return 1;
+      }
+      return 0;
+    }
     case 'sante:reseaux': {
       // Expiration des connexions LinkedIn (60 j, sans renouvellement) et
       // TikTok, publications restées en plan : alerte Telegram quotidienne.

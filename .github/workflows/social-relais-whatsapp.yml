@@ -1,0 +1,62 @@
+name: Relais WhatsApp TikTok (rattrapage)
+
+# Relais automatique quotidien vers WhatsApp (conversation « Vous » / exploitant)
+# pour toute publication TikTok restée en attente (`a_valider` ou `echec`) et non
+# encore estampillée `relais_whatsapp_le`.
+on:
+  schedule:
+    - cron: '15 19 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      depuis:
+        description: 'Date AAAA-MM-JJ (défaut : 7 derniers jours)'
+        required: false
+        type: string
+      max:
+        description: 'Nombre maximum de publications à relayer sur ce passage (1 à 4)'
+        required: false
+        type: string
+        default: '4'
+
+concurrency:
+  group: social-relais-whatsapp
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  relais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install scraper deps
+        working-directory: scraper
+        run: npm ci
+
+      - name: Rattraper le relais WhatsApp TikTok
+        working-directory: scraper
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          WAHA_URL: ${{ secrets.WAHA_URL }}
+          WAHA_API_KEY: ${{ secrets.WAHA_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+          SITE_URL: https://www.westbourse.com
+          INPUT_DEPUIS: ${{ inputs.depuis }}
+          INPUT_MAX: ${{ inputs.max }}
+        run: |
+          args=("--max=${INPUT_MAX:-4}")
+          if [ -n "$INPUT_DEPUIS" ]; then
+            args+=("--depuis=$INPUT_DEPUIS")
+          fi
+          npm run social:relais-whatsapp -- "${args[@]}"
