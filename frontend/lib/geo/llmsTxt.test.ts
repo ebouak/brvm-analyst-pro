@@ -75,4 +75,10 @@ describe('construireLlmsTxt', () => {
     expect(vide).not.toContain('## Sociétés cotées');
     expect(vide).toContain('https://www.westbourse.com/methodologie');
   });
+
+  it('expose la section API publique & données structurées (/developers et /openapi.json)', () => {
+    const section = txt.slice(txt.indexOf('## API publique & données structurées'), txt.indexOf('## Contact'));
+    expect(section).toContain('https://www.westbourse.com/developers)');
+    expect(section).toContain('https://www.westbourse.com/openapi.json)');
+  });
 });

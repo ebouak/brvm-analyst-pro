@@ -40,6 +40,8 @@ export const PUBLIC_EXACT = new Set<string>([
   // Plan du site pour les assistants IA (llmstxt.org). Sans cette entrée il
   // répondait 307 vers /login (constaté le 2026-12-03).
   '/llms.txt',
+  // Spécification OpenAPI publique de l'API BRVM (/api/public/v1/*).
+  '/openapi.json',
   '/manifest.webmanifest', '/manifest.json',
   // Contact de signalement de failles (RFC 9116), à renouveler avant son
   // champ Expires. Sans cette entrée, il répondrait 307 vers /login.
