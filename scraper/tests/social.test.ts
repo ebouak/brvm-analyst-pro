@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { echapperLinkedIn, repartir, texteLinkedIn, texteTikTok, PLAFOND_SOCIAL_JOUR } from '../src/social/texte.js';
 import { evaluerReseaux } from '../src/social/sante.js';
+import {
+  CLE_WHATSAPP_AUTO,
+  CLE_WHATSAPP_DESTINATAIRE,
+  estConversationPrivee,
+  peutRelayerTiktok,
+  resoudreConfigRelais,
+} from '../src/social/relaisWhatsapp.js';
 
 const article = {
   id: '58adfff7-49fd-41c9-8e55-a58961b85969',
@@ -62,5 +69,43 @@ describe('santé des connexions', () => {
   it('se tait sur un réseau coupé, signale les publications restées en plan', () => {
     expect(evaluerReseaux([{ reseau: 'linkedin', actif: false, expire_le: jour(-5), refresh_expire_le: null }], 0, maintenant)).toEqual([]);
     expect(evaluerReseaux([], 2, maintenant)[0]).toContain('2 publication');
+  });
+});
+
+describe('relais WhatsApp TikTok', () => {
+  it('accepte uniquement les conversations privées et rejette groupes / chaînes / numéros bruts', () => {
+    expect(estConversationPrivee('2250712345678@c.us')).toBe(true);
+    expect(estConversationPrivee('12345@lid')).toBe(true);
+    expect(estConversationPrivee('12036300000@g.us')).toBe(false);
+    expect(estConversationPrivee('12036300000@newsletter')).toBe(false);
+    expect(estConversationPrivee('+2250712345678')).toBe(false);
+  });
+
+  it('auto=false par défaut, valeur vide désactive explicitement sans repli env', () => {
+    expect(resoudreConfigRelais([], null)).toEqual({ destinataire: null, auto: false });
+    expect(resoudreConfigRelais([], '2250712345678@c.us')).toEqual({
+      destinataire: '2250712345678@c.us',
+      auto: false,
+    });
+    expect(
+      resoudreConfigRelais(
+        [
+          { cle: CLE_WHATSAPP_DESTINATAIRE, valeur: '' },
+          { cle: CLE_WHATSAPP_AUTO, valeur: true },
+        ],
+        '2250712345678@c.us',
+      ),
+    ).toEqual({ destinataire: null, auto: false });
+    expect(
+      resoudreConfigRelais([
+        { cle: CLE_WHATSAPP_DESTINATAIRE, valeur: '2250712345678@c.us' },
+        { cle: CLE_WHATSAPP_AUTO, valeur: true },
+      ]),
+    ).toEqual({ destinataire: '2250712345678@c.us', auto: true });
+  });
+
+  it('respecte « couper, c’est couper » sur TikTok', () => {
+    expect(peutRelayerTiktok({ coupe: true, auto: true, destinataire: '2250712345678@c.us', wahaPrete: true })).toBe(false);
+    expect(peutRelayerTiktok({ coupe: false, auto: true, destinataire: '2250712345678@c.us', wahaPrete: true })).toBe(true);
   });
 });

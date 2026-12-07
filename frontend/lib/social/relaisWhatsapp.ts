@@ -1,6 +1,6 @@
 // Module pur : importé par un composant client (PublierTikTok). Ne jamais y
 // importer lib/whatsapp/waha.ts, qui dépend de node:crypto (build cassé).
-import { chatIdDepuisTelephone, estConversationPrivee } from '@/lib/whatsapp/chatId';
+import { estConversationPrivee } from '@/lib/whatsapp/chatId';
 import type { TypeContenu } from './tiktokRegles';
 
 export const HASHTAGS_DEFAUT_BRVM =
@@ -13,20 +13,72 @@ const AVERTISSEMENT_MARCHE = 'Information de marché, pas un conseil en investis
 
 export const MEDIA_RELAIS_AUTORISE = /^https:\/\/(www\.)?westbourse\.com\/api\//;
 
-/**
- * Normalise un numéro de téléphone saisi (« +225 07 12 34 56 78 », « 0033... »)
- * ou un chatId WAHA (« 33743657271@c.us », « ...@lid »). Renvoie `null` si invalide.
- */
-export function normaliserDestinataireWhatsapp(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  const s = raw.trim();
-  if (!s) return null;
-  if (estConversationPrivee(s)) return s;
-  return chatIdDepuisTelephone(s);
+export const CLE_WHATSAPP_DESTINATAIRE = 'tiktok_whatsapp_destinataire';
+export const CLE_WHATSAPP_AUTO = 'tiktok_whatsapp_auto';
+
+export interface ReglageRelaisRow {
+  cle: string;
+  valeur: unknown;
 }
 
-/** Formate le numéro lisible à partir d'un chatId (`33743657271@c.us` → `+33743657271`). */
-export function afficherDestinataireWhatsapp(chatId: string | null | undefined): string {
+export interface ConfigRelaisResolue {
+  destinataire: string | null;
+  source: 'reglage' | 'env' | 'aucun';
+  auto: boolean;
+}
+
+/**
+ * Résout la configuration globale du relais WhatsApp exploitant :
+ * - `auto` vaut `false` par défaut ;
+ * - seule une conversation privée prouvée (`@c.us`, `@s.whatsapp.net`, `@lid`) est acceptée ;
+ * - la présence de `tiktok_whatsapp_destinataire` à `""` désactive explicitement
+ *   le relais (aucun repli vers `envChatId`).
+ */
+export function resoudreConfigRelaisPure(
+  rows: readonly ReglageRelaisRow[],
+  envChatId?: string | null,
+): ConfigRelaisResolue {
+  let destPresente = false;
+  let destReglage: string | null = null;
+  let auto = false;
+
+  for (const row of rows) {
+    if (row.cle === CLE_WHATSAPP_DESTINATAIRE) {
+      destPresente = true;
+      if (typeof row.valeur === 'string') {
+        const s = row.valeur.trim();
+        destReglage = s && estConversationPrivee(s) ? s : null;
+      } else {
+        destReglage = null;
+      }
+    }
+    if (row.cle === CLE_WHATSAPP_AUTO && typeof row.valeur === 'boolean') {
+      auto = row.valeur;
+    }
+  }
+
+  if (destPresente) {
+    return {
+      destinataire: destReglage,
+      source: destReglage ? 'reglage' : 'aucun',
+      auto: destReglage ? auto : false,
+    };
+  }
+
+  const envTrim = envChatId?.trim() ?? '';
+  if (envTrim && estConversationPrivee(envTrim)) {
+    return { destinataire: envTrim, source: 'env', auto };
+  }
+
+  return { destinataire: null, source: 'aucun', auto: false };
+}
+
+/** Formate le libellé lisible d'une liaison prouvée. */
+export function afficherDestinataireWhatsapp(
+  chatId: string | null | undefined,
+  telephone?: string | null,
+): string {
+  if (telephone?.trim()) return telephone.trim();
   if (!chatId) return '';
   if (chatId.endsWith('@c.us') || chatId.endsWith('@s.whatsapp.net')) {
     return `+${chatId.replace(/@.*$/, '')}`;

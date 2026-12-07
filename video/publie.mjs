@@ -531,6 +531,7 @@ let TT_TOKEN = null;
 let ttParTable = false;
 let ttDecide = false;
 let ttDepose = false;
+let ttCoupe = false;
 try {
   const j = reseaux ? await reseaux.jeton('tiktok') : { ok: false, table: false };
   if (j.ok) {
@@ -540,6 +541,7 @@ try {
     TT_TOKEN = await rafraichirTikTok();
   } else {
     ttDecide = true;
+    ttCoupe = Boolean(j.coupe);
     console.log(`TikTok : ignore (${j.raison})`);
     if (j.alerter) {
       journal.push(`TikTok : ECHEC — ${j.raison}`);
@@ -669,12 +671,25 @@ if (TT_TOKEN) {
 
 /* ------------------------------------------- 5b. Relais WhatsApp exploitant */
 
-/* Contourne le blocage API TikTok en envoyant la vidéo MP4 + la légende avec
-   hashtags sur le WhatsApp personnel de l'exploitant (réglages `ops_settings`
-   configurés depuis /admin/reseaux/tiktok). Ne fait jamais échouer le cron. */
+/**
+ * DUPLICATION ASSUMÉE ENTRE 3 PAQUETS :
+ *   1. `frontend/lib/server/whatsappExploitant.ts`
+ *   2. `scraper/src/social/relaisWhatsapp.ts`
+ *   3. `video/publie.mjs` (ici)
+ * Règles identiques : `auto` vaut `false` par défaut ; clé `""` présente dans
+ * `ops_settings` = désactivation explicite (sans repli env) ; destinataire
+ * limité aux conversations privées (`@c.us`, `@s.whatsapp.net`, `@lid`) ;
+ * « couper, c'est couper » si `ttCoupe` ; cadence 2–4 s entre vidéo et texte ;
+ * si la vidéo part et seul le texte échoue, le verrou reste posé.
+ */
+const estConversationPriveeWa = (chatId) => /^[0-9]+@(c\.us|s\.whatsapp\.net|lid)$/.test(chatId);
+const pauseCadenceWa = () => new Promise((r) => setTimeout(r, 2000 + Math.floor(Math.random() * 2000)));
+
 const lireRelaisWhatsappExploitant = async () => {
-  let dest = lire('WHATSAPP_EXPLOITANT_CHAT_ID', 'WHATSAPP_ADMIN_PHONE') || null;
-  let auto = true;
+  const envChat = lire('WHATSAPP_EXPLOITANT_CHAT_ID') || null;
+  let destPresente = false;
+  let destReglage = null;
+  let auto = false;
   if (URL_SB && SERVICE) {
     try {
       const r = await fetch(
@@ -684,8 +699,12 @@ const lireRelaisWhatsappExploitant = async () => {
       if (r.ok) {
         const rows = await r.json();
         for (const row of rows) {
-          if (row.cle === 'tiktok_whatsapp_destinataire' && typeof row.valeur === 'string' && row.valeur.trim()) {
-            dest = row.valeur.trim();
+          if (row.cle === 'tiktok_whatsapp_destinataire') {
+            destPresente = true;
+            if (typeof row.valeur === 'string') {
+              const s = row.valeur.trim();
+              destReglage = s && estConversationPriveeWa(s) ? s : null;
+            }
           }
           if (row.cle === 'tiktok_whatsapp_auto' && typeof row.valeur === 'boolean') {
             auto = row.valeur;
@@ -693,21 +712,18 @@ const lireRelaisWhatsappExploitant = async () => {
         }
       }
     } catch {
-      /* meilleur effort : fallback env */
+      /* meilleur effort : fallback env si pas de clé lue */
     }
   }
-  if (!dest) return { dest: null, auto };
-  const chatId = dest.includes('@')
-    ? dest
-    : (() => {
-        const ch = dest.replace(/[^\d]/g, '').replace(/^00/, '');
-        return ch.length >= 8 && ch.length <= 15 ? `${ch}@c.us` : null;
-      })();
-  return { dest: chatId, auto };
+  if (destPresente) {
+    return { dest: destReglage, auto: destReglage ? auto : false };
+  }
+  const destEnv = envChat && estConversationPriveeWa(envChat) ? envChat : null;
+  return { dest: destEnv, auto };
 };
 
-const relaisWa = await lireRelaisWhatsappExploitant();
-if (relaisWa.dest && reseaux && !ttParTable && !ttDepose && urlVideoPublique) {
+const relaisWa = ttCoupe ? { dest: null, auto: false } : await lireRelaisWhatsappExploitant();
+if (!ttCoupe && relaisWa.dest && reseaux && !ttParTable && !ttDepose && urlVideoPublique) {
   const site = (lire('SITE_URL') || 'https://www.westbourse.com').replace(/\/+$/, '');
   await reseaux
     .proposer(m.seance, 'tiktok', {
@@ -719,13 +735,14 @@ if (relaisWa.dest && reseaux && !ttParTable && !ttDepose && urlVideoPublique) {
     .catch(() => {});
 }
 
-if (relaisWa.auto && relaisWa.dest && WAHA_URL && WAHA_CLE && urlVideoPublique) {
+if (!ttCoupe && relaisWa.auto && relaisWa.dest && WAHA_URL && WAHA_CLE && urlVideoPublique) {
   const verrouWaExpl = verrou('whatsapp-exploitant');
   const etatWaExpl = await prendre(verrouWaExpl, 'Relais WhatsApp exploitant');
   if (etatWaExpl === 'fait') {
     console.log('WhatsApp exploitant (relais TikTok) : déjà envoyé pour cette séance');
     journal.push('WhatsApp exploitant : déjà envoyé (relance ignorée)');
   } else if (etatWaExpl === 'libre') {
+    let videoEnvoyee = false;
     try {
       const baseWaha = WAHA_URL.replace(/\/+$/, '');
       const headersWaha = { 'X-Api-Key': WAHA_CLE, 'Content-Type': 'application/json' };
@@ -742,6 +759,9 @@ if (relaisWa.auto && relaisWa.dest && WAHA_URL && WAHA_CLE && urlVideoPublique) 
         signal: AbortSignal.timeout(180_000),
       });
       if (!rVid.ok) throw new Error(`sendVideo HTTP ${rVid.status}`);
+      videoEnvoyee = true;
+
+      await pauseCadenceWa();
 
       const rTxt = await fetch(`${baseWaha}/api/sendText`, {
         method: 'POST',
@@ -760,8 +780,9 @@ if (relaisWa.auto && relaisWa.dest && WAHA_URL && WAHA_CLE && urlVideoPublique) 
       journal.push('WhatsApp exploitant (relais TikTok) : envoyé');
     } catch (e) {
       console.error(`WhatsApp exploitant : ECHEC — ${e.message}`);
-      journal.push(`WhatsApp exploitant : non envoyé (${e.message})`);
-      await verrouWaExpl?.retirer().catch(() => {});
+      journal.push(`WhatsApp exploitant : ${videoEnvoyee ? 'vidéo partie, texte en échec' : 'non envoyé'} (${e.message})`);
+      // Ne retirer le verrou que si la vidéo n'est PAS partie : évite tout doublon vidéo sur relance.
+      if (!videoEnvoyee) await verrouWaExpl?.retirer().catch(() => {});
     }
   }
 }

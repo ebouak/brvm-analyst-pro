@@ -13,10 +13,14 @@ import {
 import {
   enregistrerConfigRelaisWhatsapp,
   envoyerPackPublicationWhatsapp,
-  lireConfigRelaisWhatsapp,
+  listerLiaisonsAdmin,
+  pauseCadenceWhatsapp,
 } from '@/lib/server/whatsappExploitant';
+import { wahaConfiguree } from '@/lib/whatsapp/passerelle';
 
 type Resultat = { ok: true; publishId: string } | { ok: false; raison: string };
+
+const MAX_LOT_WHATSAPP = 4;
 
 interface Contenu {
   type: TypeContenu;
@@ -24,6 +28,7 @@ interface Contenu {
   description?: string;
   media: string[];
   duree_s?: number | null;
+  relais_whatsapp_le?: string | null;
 }
 
 /** Seuls des médias servis par notre domaine VÉRIFIÉ partent chez TikTok. */
@@ -132,13 +137,13 @@ export async function ecarterTikTok(cible: string, cibleId: string): Promise<voi
 }
 
 export async function sauverConfigWhatsappTikTok(
-  destinataire: string,
+  chatId: string,
   auto: boolean,
 ): Promise<{ ok: true; destinataire: string | null } | { ok: false; raison: string }> {
-  const ctx = await requirePermission('content.publish');
+  const ctx = await requirePermission('settings.write');
   const db = getServiceClient();
   try {
-    const res = await enregistrerConfigRelaisWhatsapp(db, { destinataire, auto }, ctx.userId);
+    const res = await enregistrerConfigRelaisWhatsapp(db, { chatId, auto }, ctx.userId);
     await recordAudit(ctx, {
       action: 'reseaux.tiktok.config_whatsapp',
       resourceType: 'ops_settings',
@@ -181,7 +186,7 @@ export async function envoyerTikTokSurWhatsapp(
 ): Promise<{ ok: true; message: string } | { ok: false; raison: string }> {
   const ctx = await requirePermission('content.publish');
   const db = getServiceClient();
-  const [{ data: ligne }, cfg] = await Promise.all([
+  const [{ data: ligne }, liaisons] = await Promise.all([
     db
       .from('publications_sociales')
       .select('contenu')
@@ -189,15 +194,19 @@ export async function envoyerTikTokSurWhatsapp(
       .eq('cible_id', cibleId)
       .eq('reseau', 'tiktok')
       .maybeSingle(),
-    lireConfigRelaisWhatsapp(db, ctx.userId),
+    listerLiaisonsAdmin(db, ctx.userId),
   ]);
 
   const contenu = ligne?.contenu as Contenu | null;
   if (!ligne || !contenu || !contenu.media?.length) {
     return { ok: false, raison: 'Publication introuvable.' };
   }
-  if (!cfg.destinataire) {
-    return { ok: false, raison: 'Renseignez d’abord votre numéro WhatsApp ci-dessus.' };
+  const liaisonPerso = liaisons[0];
+  if (!liaisonPerso) {
+    return {
+      ok: false,
+      raison: 'Aucun WhatsApp lié à votre compte. Liez votre numéro depuis Paramètres → Notifications.',
+    };
   }
 
   const titre = titreEdite?.trim() ? titreEdite : contenu.titre;
@@ -208,7 +217,7 @@ export async function envoyerTikTokSurWhatsapp(
       : `westbourse-${cibleId}.jpg`;
 
   const res = await envoyerPackPublicationWhatsapp({
-    destinataire: cfg.destinataire,
+    destinataire: liaisonPerso.chatId,
     type: contenu.type,
     mediaUrl: contenu.media[0]!,
     legendeMedia: composerLegendeMedia({ cible, cibleId, type: contenu.type, titre }),
@@ -218,6 +227,13 @@ export async function envoyerTikTokSurWhatsapp(
 
   if (!res.ok) return res;
 
+  await db
+    .from('publications_sociales')
+    .update({ contenu: { ...contenu, relais_whatsapp_le: new Date().toISOString() } })
+    .eq('cible', cible)
+    .eq('cible_id', cibleId)
+    .eq('reseau', 'tiktok');
+
   await recordAudit(ctx, {
     action: 'reseaux.tiktok.relais_whatsapp',
     resourceType: 'publications_sociales',
@@ -225,6 +241,7 @@ export async function envoyerTikTokSurWhatsapp(
     severity: 'info',
     metadata: { type: contenu.type },
   });
+  revalidatePath('/admin/reseaux/tiktok');
   return { ok: true, message: 'Média + texte & hashtags envoyés sur votre WhatsApp.' };
 }
 
@@ -236,11 +253,17 @@ export async function toutEnvoyerTikTokSurWhatsapp(): Promise<{
 }> {
   const ctx = await requirePermission('content.publish');
   const db = getServiceClient();
-  const cfg = await lireConfigRelaisWhatsapp(db, ctx.userId);
-  if (!cfg.destinataire) {
-    return { ok: false, envoyes: 0, echecs: 0, message: 'Renseignez d’abord votre numéro WhatsApp.' };
+  const liaisons = await listerLiaisonsAdmin(db, ctx.userId);
+  const liaisonPerso = liaisons[0];
+  if (!liaisonPerso) {
+    return {
+      ok: false,
+      envoyes: 0,
+      echecs: 0,
+      message: 'Aucun WhatsApp lié à votre compte (Paramètres → Notifications).',
+    };
   }
-  if (!cfg.wahaPrete) {
+  if (!wahaConfiguree()) {
     return { ok: false, envoyes: 0, echecs: 0, message: 'Passerelle WAHA non configurée.' };
   }
 
@@ -250,47 +273,73 @@ export async function toutEnvoyerTikTokSurWhatsapp(): Promise<{
     .eq('reseau', 'tiktok')
     .in('statut', ['a_valider', 'echec'])
     .order('lance_le', { ascending: false })
-    .limit(10);
+    .limit(20);
 
   const lignes = (data ?? []) as { cible: string; cible_id: string; contenu: Contenu | null }[];
-  const valides = lignes.filter((l) => l.contenu?.media?.length);
-  if (valides.length === 0) {
-    return { ok: false, envoyes: 0, echecs: 0, message: 'Aucune publication en attente.' };
+  const candidats = lignes
+    .filter((l) => l.contenu?.media?.length && !l.contenu.relais_whatsapp_le)
+    .slice(0, MAX_LOT_WHATSAPP);
+
+  if (candidats.length === 0) {
+    return {
+      ok: false,
+      envoyes: 0,
+      echecs: 0,
+      message: 'Aucune publication non déjà relayée à envoyer.',
+    };
   }
+
+  await recordAudit(ctx, {
+    action: 'reseaux.tiktok.relais_whatsapp_lot_debut',
+    resourceType: 'publications_sociales',
+    resourceId: 'lot',
+    severity: 'info',
+    metadata: { demandes: candidats.length },
+  });
 
   let envoyes = 0;
   let echecs = 0;
   let derniereErreur = '';
 
-  for (const l of valides) {
-    const c = l.contenu!;
-    const r = await envoyerPackPublicationWhatsapp({
-      destinataire: cfg.destinataire,
-      type: c.type,
-      mediaUrl: c.media[0]!,
-      legendeMedia: composerLegendeMedia({ cible: l.cible, cibleId: l.cible_id, type: c.type, titre: c.titre }),
-      texteCopierColler: composerTextePublicationManuel({ titre: c.titre, description: c.description ?? '', type: c.type }),
-      nomFichier: c.type === 'video' ? `westbourse-${l.cible_id}.mp4` : `westbourse-${l.cible_id}.jpg`,
+  try {
+    for (let i = 0; i < candidats.length; i++) {
+      const l = candidats[i]!;
+      const c = l.contenu!;
+      const r = await envoyerPackPublicationWhatsapp({
+        destinataire: liaisonPerso.chatId,
+        type: c.type,
+        mediaUrl: c.media[0]!,
+        legendeMedia: composerLegendeMedia({ cible: l.cible, cibleId: l.cible_id, type: c.type, titre: c.titre }),
+        texteCopierColler: composerTextePublicationManuel({ titre: c.titre, description: c.description ?? '', type: c.type }),
+        nomFichier: c.type === 'video' ? `westbourse-${l.cible_id}.mp4` : `westbourse-${l.cible_id}.jpg`,
+      });
+      if (r.ok) {
+        envoyes++;
+        await db
+          .from('publications_sociales')
+          .update({ contenu: { ...c, relais_whatsapp_le: new Date().toISOString() } })
+          .eq('cible', l.cible)
+          .eq('cible_id', l.cible_id)
+          .eq('reseau', 'tiktok');
+      } else {
+        echecs++;
+        derniereErreur = r.raison;
+      }
+      if (i + 1 < candidats.length) {
+        await pauseCadenceWhatsapp();
+      }
+    }
+  } finally {
+    await recordAudit(ctx, {
+      action: 'reseaux.tiktok.relais_whatsapp_lot_fin',
+      resourceType: 'publications_sociales',
+      resourceId: 'lot',
+      severity: 'info',
+      metadata: { envoyes, echecs },
     });
-    if (r.ok) {
-      envoyes++;
-    } else {
-      echecs++;
-      derniereErreur = r.raison;
-    }
-    if (envoyes + echecs < valides.length) {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-    }
   }
 
-  await recordAudit(ctx, {
-    action: 'reseaux.tiktok.relais_whatsapp_lot',
-    resourceType: 'publications_sociales',
-    resourceId: 'lot',
-    severity: 'info',
-    metadata: { envoyes, echecs },
-  });
-
+  revalidatePath('/admin/reseaux/tiktok');
   if (envoyes > 0 && echecs === 0) {
     return { ok: true, envoyes, echecs, message: `${envoyes} publication(s) envoyée(s) sur votre WhatsApp.` };
   }

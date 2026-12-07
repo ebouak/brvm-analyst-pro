@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { Send, Check, AlertTriangle } from 'lucide-react';
 import {
@@ -7,38 +8,48 @@ import {
   toutEnvoyerTikTokSurWhatsapp,
 } from '@/app/admin/reseaux/tiktok/actions';
 
+export interface LiaisonOption {
+  chatId: string;
+  libelle: string;
+}
+
+export interface ConfigGlobalVue {
+  destinataire: string | null;
+  auto: boolean;
+}
+
 export default function ConfigRelaisWhatsapp({
-  destinataireInitial,
-  source,
-  autoInitial,
+  peutConfigurer,
+  liaisonsAdmin,
+  configGlobal,
   wahaPrete,
-  nbEnAttente,
+  nbARelayer,
 }: {
-  destinataireInitial: string;
-  source: 'reglage' | 'env' | 'compte_admin' | 'aucun';
-  autoInitial: boolean;
+  peutConfigurer: boolean;
+  liaisonsAdmin: LiaisonOption[];
+  configGlobal: ConfigGlobalVue | null;
   wahaPrete: boolean;
-  nbEnAttente: number;
+  nbARelayer: number;
 }) {
-  const [numero, setNumero] = useState(destinataireInitial);
-  const [auto, setAuto] = useState(autoInitial);
+  const liaisonPerso = liaisonsAdmin[0] ?? null;
+  const [chatIdChoisi, setChatIdChoisi] = useState(configGlobal?.destinataire ?? '');
+  const [auto, setAuto] = useState(configGlobal?.auto ?? false);
   const [pendingSave, startSave] = useTransition();
   const [pendingLot, startLot] = useTransition();
   const [retourSave, setRetourSave] = useState<{ ok: boolean; texte: string } | null>(null);
   const [retourLot, setRetourLot] = useState<{ ok: boolean; texte: string } | null>(null);
 
-  const pret = wahaPrete && Boolean(numero.trim());
+  const pretPerso = wahaPrete && Boolean(liaisonPerso);
 
   return (
-    <section className="space-y-3 rounded-panel border border-up/35 bg-up/[0.05] p-5">
+    <section className="space-y-4 rounded-panel border border-up/35 bg-up/[0.05] p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-base text-ivory">
             Relais manuel via mon WhatsApp (contournement TikTok)
           </h2>
           <p className="mt-1 text-xs text-muted">
-            Tant que l’API TikTok directe n’est pas autorisée, recevez directement sur votre WhatsApp la vidéo (ou le visuel)
-            suivie du texte + hashtags prêt à copier-coller sur TikTok.
+            Recevez sur votre WhatsApp appairé la vidéo (ou le visuel) suivie du texte + hashtags prêt à copier-coller sur TikTok.
           </p>
         </div>
         <span
@@ -59,46 +70,28 @@ export default function ConfigRelaisWhatsapp({
         </p>
       )}
 
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="min-w-[240px] flex-1 space-y-1 text-xs text-muted">
-          Mon numéro WhatsApp (avec indicatif pays, ex. +225 07… ou +33 7…)
-          <input
-            type="text"
-            value={numero}
-            onChange={(e) => setNumero(e.target.value)}
-            placeholder="+225 07 00 00 00 00"
-            className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-ivory"
-          />
-        </label>
+      {/* Action personnelle de l'administrateur connecté */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/70 bg-bg/40 px-4 py-3">
+        <div className="text-xs">
+          {liaisonPerso ? (
+            <p className="text-ivory">
+              Votre WhatsApp appairé : <b className="text-up">{liaisonPerso.libelle}</b>
+            </p>
+          ) : (
+            <p className="text-warn">
+              Aucun WhatsApp appairé à votre compte.{' '}
+              <Link href="/parametres/notifications" className="underline hover:text-ivory">
+                Lier mon WhatsApp
+              </Link>{' '}
+              pour activer l’envoi en 1 clic.
+            </p>
+          )}
+        </div>
 
-        <button
-          type="button"
-          disabled={pendingSave}
-          onClick={() => {
-            setRetourSave(null);
-            startSave(async () => {
-              const r = await sauverConfigWhatsappTikTok(numero, auto);
-              if (r.ok) {
-                setRetourSave({
-                  ok: true,
-                  texte: r.destinataire
-                    ? 'Numéro WhatsApp enregistré.'
-                    : 'Numéro effacé.',
-                });
-              } else {
-                setRetourSave({ ok: false, texte: r.raison });
-              }
-            });
-          }}
-          className="rounded-lg border border-border bg-surface px-4 py-2 text-xs font-semibold text-ivory hover:border-accent/50 disabled:opacity-50"
-        >
-          {pendingSave ? 'Enregistrement…' : 'Enregistrer'}
-        </button>
-
-        {nbEnAttente > 0 && (
+        {nbARelayer > 0 && (
           <button
             type="button"
-            disabled={pendingLot || !pret}
+            disabled={pendingLot || !pretPerso}
             onClick={() => {
               setRetourLot(null);
               startLot(async () => {
@@ -109,35 +102,87 @@ export default function ConfigRelaisWhatsapp({
             className="inline-flex items-center gap-1.5 rounded-lg bg-up px-4 py-2 text-xs font-semibold text-bg transition hover:opacity-90 disabled:opacity-40"
           >
             <Send size={13} aria-hidden />
-            {pendingLot ? 'Envoi en cours…' : `Tout envoyer sur mon WhatsApp (${nbEnAttente})`}
+            {pendingLot
+              ? 'Envoi en cours…'
+              : `Tout envoyer sur mon WhatsApp (${Math.min(4, nbARelayer)}${nbARelayer > 4 ? ' max / lot' : ''})`}
           </button>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <label className="flex items-center gap-2 text-muted">
-          <input
-            type="checkbox"
-            checked={auto}
-            onChange={(e) => setAuto(e.target.checked)}
-          />
-          Envoyer automatiquement sur mon WhatsApp dès qu’une vidéo de séance ou un article social est prêt
-        </label>
-        {source === 'compte_admin' && (
-          <span className="text-[11px] text-faint">Pré-rempli depuis votre compte WhatsApp lié (cliquez Enregistrer pour activer les crons)</span>
-        )}
-      </div>
-
-      {retourSave && (
-        <p role="status" className={`flex items-center gap-1 text-xs ${retourSave.ok ? 'text-up' : 'text-down'}`}>
-          {retourSave.ok && <Check size={13} aria-hidden />}
-          {retourSave.texte}
-        </p>
-      )}
       {retourLot && (
         <p role="status" className={`text-xs font-medium ${retourLot.ok ? 'text-up' : 'text-down'}`}>
           {retourLot.texte}
         </p>
+      )}
+
+      {/* Réglage global des crons automatiques : strictement réservé à settings.write */}
+      {peutConfigurer && configGlobal && (
+        <div className="space-y-3 border-t border-border/60 pt-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="min-w-[260px] flex-1 space-y-1 text-xs text-muted">
+              Relais automatique quotidien (choisir un WhatsApp prouvé par appairage)
+              <select
+                value={chatIdChoisi}
+                onChange={(e) => setChatIdChoisi(e.target.value)}
+                className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-ivory"
+              >
+                <option value="">Désactivé (aucun envoi automatique)</option>
+                {liaisonsAdmin.map((l) => (
+                  <option key={l.chatId} value={l.chatId}>
+                    {l.libelle}
+                  </option>
+                ))}
+                {configGlobal.destinataire &&
+                  !liaisonsAdmin.some((l) => l.chatId === configGlobal.destinataire) && (
+                    <option value={configGlobal.destinataire}>
+                      Liaison configurée ({configGlobal.destinataire})
+                    </option>
+                  )}
+              </select>
+            </label>
+
+            <button
+              type="button"
+              disabled={pendingSave}
+              onClick={() => {
+                setRetourSave(null);
+                startSave(async () => {
+                  const r = await sauverConfigWhatsappTikTok(chatIdChoisi, auto);
+                  if (r.ok) {
+                    setRetourSave({
+                      ok: true,
+                      texte: r.destinataire
+                        ? 'Relais automatique enregistré.'
+                        : 'Relais automatique désactivé.',
+                    });
+                  } else {
+                    setRetourSave({ ok: false, texte: r.raison });
+                  }
+                });
+              }}
+              className="rounded-lg border border-border bg-surface px-4 py-2 text-xs font-semibold text-ivory hover:border-accent/50 disabled:opacity-50"
+            >
+              {pendingSave ? 'Enregistrement…' : 'Enregistrer'}
+            </button>
+          </div>
+
+          <label className="flex items-center gap-2 text-xs text-muted">
+            <input
+              type="checkbox"
+              checked={auto && Boolean(chatIdChoisi)}
+              disabled={!chatIdChoisi}
+              onChange={(e) => setAuto(e.target.checked)}
+            />
+            Activer l’envoi automatique sur ce WhatsApp dès qu’une vidéo de séance ou un article social est prêt
+          </label>
+
+          {retourSave && (
+            <p role="status" className={`flex items-center gap-1 text-xs ${retourSave.ok ? 'text-up' : 'text-down'}`}>
+              {retourSave.ok && <Check size={13} aria-hidden />}
+              {retourSave.texte}
+            </p>
+          )}
+        </div>
       )}
     </section>
   );

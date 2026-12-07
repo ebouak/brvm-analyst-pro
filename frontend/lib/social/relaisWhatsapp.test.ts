@@ -1,23 +1,66 @@
 import { describe, expect, it } from 'vitest';
 import {
   afficherDestinataireWhatsapp,
+  CLE_WHATSAPP_AUTO,
+  CLE_WHATSAPP_DESTINATAIRE,
   composerLegendeMedia,
   composerTexteArticleWhatsapp,
   composerTextePublicationManuel,
   HASHTAGS_DEFAUT_BRVM,
-  normaliserDestinataireWhatsapp,
+  resoudreConfigRelaisPure,
   urlMediaRelaisAutorisee,
 } from './relaisWhatsapp';
 
 describe('relaisWhatsapp', () => {
-  it('normalise téléphones internationaux et chatId WAHA', () => {
-    expect(normaliserDestinataireWhatsapp('+225 07 12 34 56 78')).toBe('2250712345678@c.us');
-    expect(normaliserDestinataireWhatsapp('0033 7 43 65 72 71')).toBe('33743657271@c.us');
-    expect(normaliserDestinataireWhatsapp('33743657271@c.us')).toBe('33743657271@c.us');
-    expect(normaliserDestinataireWhatsapp('12345@lid')).toBe('12345@lid');
-    expect(normaliserDestinataireWhatsapp('abc')).toBeNull();
-    expect(normaliserDestinataireWhatsapp('123')).toBeNull();
+  it('résout les réglages avec auto=false par défaut et refuse groupes / numéros non prouvés', () => {
+    expect(resoudreConfigRelaisPure([], null)).toEqual({
+      destinataire: null,
+      source: 'aucun',
+      auto: false,
+    });
+
+    // Repli env accepté seulement si conversation privée valide et si aucune clé DB n'existe
+    expect(resoudreConfigRelaisPure([], '33743657271@c.us')).toEqual({
+      destinataire: '33743657271@c.us',
+      source: 'env',
+      auto: false,
+    });
+    expect(resoudreConfigRelaisPure([], '+33743657271').destinataire).toBeNull();
+    expect(resoudreConfigRelaisPure([], '123456@g.us').destinataire).toBeNull();
+    expect(resoudreConfigRelaisPure([], '123456@newsletter').destinataire).toBeNull();
+
+    // Clé présente à "" = désactivation explicite (bloque le repli env)
+    expect(
+      resoudreConfigRelaisPure(
+        [
+          { cle: CLE_WHATSAPP_DESTINATAIRE, valeur: '' },
+          { cle: CLE_WHATSAPP_AUTO, valeur: true },
+        ],
+        '33743657271@c.us',
+      ),
+    ).toEqual({
+      destinataire: null,
+      source: 'aucun',
+      auto: false,
+    });
+
+    // Liaison privée valide + auto=true
+    expect(
+      resoudreConfigRelaisPure(
+        [
+          { cle: CLE_WHATSAPP_DESTINATAIRE, valeur: '2250712345678@c.us' },
+          { cle: CLE_WHATSAPP_AUTO, valeur: true },
+        ],
+        null,
+      ),
+    ).toEqual({
+      destinataire: '2250712345678@c.us',
+      source: 'reglage',
+      auto: true,
+    });
+
     expect(afficherDestinataireWhatsapp('2250712345678@c.us')).toBe('+2250712345678');
+    expect(afficherDestinataireWhatsapp('12345@lid', '+225 07 12 34 56 78')).toBe('+225 07 12 34 56 78');
   });
 
   it('ajoute les hashtags BRVM uniquement s’ils sont absents', () => {

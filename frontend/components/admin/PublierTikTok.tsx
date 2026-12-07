@@ -38,6 +38,7 @@ export default function PublierTikTok({
   dureeS,
   info,
   whatsappPret,
+  relaisWhatsappLe,
 }: {
   cible: string;
   cibleId: string;
@@ -48,6 +49,7 @@ export default function PublierTikTok({
   dureeS: number | null;
   info: CreatorInfo | null;
   whatsappPret: boolean;
+  relaisWhatsappLe?: string | null;
 }) {
   const [c, setC] = useState<ChoixPublication>(() => choixInitial(titre, description));
   const [pending, start] = useTransition();
@@ -129,7 +131,14 @@ export default function PublierTikTok({
                 {info.creator_username ? <span className="text-muted"> (@{info.creator_username})</span> : null}
               </>
             ) : (
-              <>Prêt pour publication manuelle ({type === 'video' ? 'vidéo MP4' : 'visuel'})</>
+              <>
+                Prêt pour publication manuelle ({type === 'video' ? 'vidéo MP4' : 'visuel'})
+                {relaisWhatsappLe ? (
+                  <span className="ml-2 rounded-full border border-up/40 bg-up/10 px-2 py-0.5 text-[11px] text-up">
+                    Relayé WhatsApp
+                  </span>
+                ) : null}
+              </>
             )}
           </p>
         </div>
