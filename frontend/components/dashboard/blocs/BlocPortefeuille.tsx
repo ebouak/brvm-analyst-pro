@@ -4,7 +4,9 @@ import { fmtDateFR, fmtFcfa, fmtFcfaSigne, fmtNumber, fmtPctSigne } from '@/lib/
 import type { PortfolioState } from '@/lib/portfolio/derive';
 import type { ResultatPerfJour } from '@/lib/dashboard/performanceJour';
 import { contributions, syntheseValorisee, secteursValorises, echantillonner } from '@/lib/dashboard/portefeuilleBloc';
+import type { TitreModeleInput } from '@/lib/dashboard/bacASable';
 import { CadreBloc, EtatVide, Indisponible } from './Cadre';
+import BacASablePortefeuille from './BacASablePortefeuille';
 import CourbeValeur from './CourbeValeurLazy';
 import AnneauRepartition from './AnneauRepartition';
 import BoutonAlerteRapide from '../BoutonAlerteRapide';
@@ -22,19 +24,23 @@ const INVITATION = [
  * Aucun bouton « Vendre » : la plateforme ne passe pas d'ordres (spec §9).
  */
 export default function BlocPortefeuille({
-  etat, perf, variations, debutCourbe, brvmc = [],
+  etat, perf, variations, debutCourbe, brvmc = [], bacASable,
 }: {
   etat: PortfolioState | null | undefined;
   debutCourbe: string | null;
   perf: ResultatPerfJour | null;
   variations: ReadonlyMap<string, number | null>;
   brvmc?: { date: string; valeur: number }[];
+  bacASable?: { titres: TitreModeleInput[]; dateSeance: string };
 }) {
   const titres = etat?.positions.filter((p) => !p.isLiquidites) ?? [];
   if (etat === null) {
     return <CadreBloc id="bloc-portefeuille" titre="Mon portefeuille" dateReference={null}><Indisponible /></CadreBloc>;
   }
   if (etat === undefined || titres.length === 0) {
+    if (bacASable && bacASable.titres.length > 0) {
+      return <BacASablePortefeuille titres={bacASable.titres} dateSeance={bacASable.dateSeance} />;
+    }
     return (
       <CadreBloc id="bloc-portefeuille" titre="Mon portefeuille" dateReference={null} sansDate>
         <EtatVide message="Vous ne suivez encore aucune position." actions={INVITATION} />
