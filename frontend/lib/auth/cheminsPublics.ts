@@ -46,6 +46,11 @@ export const PUBLIC_EXACT = new Set<string>([
   // Contact de signalement de failles (RFC 9116), à renouveler avant son
   // champ Expires. Sans cette entrée, il répondrait 307 vers /login.
   '/.well-known/security.txt',
+  // Clé IndexNow (Bing, Yandex…) : PUBLIQUE par nature, le moteur vient la lire
+  // pour prouver qu'un envoi d'URL vient du propriétaire du site. Sans cette
+  // entrée, elle répondrait 307 vers /login et chaque envoi serait refusé (403).
+  // Même valeur que scraper/src/indexnow/cle.ts (un test vérifie l'accord).
+  '/7efd7359fc1a19fb7ca85c6c6ae49ab3.txt',
 ]);
 export const PUBLIC_PREFIXES = [
   '/formations', // hub, Academy publique et sessions en direct (SEO)

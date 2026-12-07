@@ -88,6 +88,7 @@
     "boc:infos": "tsx src/index.ts boc:infos",
     "boc:infos:reprise": "tsx src/index.ts boc:infos --reprise",
     "communaute": "tsx src/index.ts communaute",
+    "indexnow": "tsx src/index.ts indexnow",
     "sante:llm": "tsx src/index.ts sante:llm",
     "eval:signaux": "tsx src/index.ts eval:signaux",
     "eval:signaux:rejeu": "tsx src/index.ts eval:signaux:rejeu",
