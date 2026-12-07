@@ -57,6 +57,13 @@ export default function ConfidentialitePage() {
             arrêter depuis chaque e-mail ou dans Paramètres → Alertes.
           </li>
           <li>
+            Bilan hebdomadaire de la formation Academy par e-mail, réservé aux inscrits de la formation complète :
+            une fois par semaine au plus, et seulement les semaines où vous avez terminé une leçon (leçons
+            terminées, avancement, leçon suivante ; aucune offre commerciale) : suivi d&apos;un service payé
+            (exécution du contrat) et intérêt légitime. Vous pouvez vous y opposer à tout moment, depuis chaque
+            e-mail ou dans Paramètres → Alertes.
+          </li>
+          <li>
             Réponse aux messages du formulaire de contact : mesures précontractuelles et intérêt
             légitime à répondre à une demande que vous nous adressez. Cette réponse peut être rédigée
             automatiquement par une intelligence artificielle, à partir de votre prénom et de votre message
@@ -127,7 +134,7 @@ export default function ConfidentialitePage() {
           <li>Envois de dossiers par e-mail ou messagerie : 90 jours.</li>
           <li>Rappel par l&apos;assistant vocal : transcription de l&apos;appel 30 jours ; durée, issue et coût de l&apos;appel 12 mois ; numéro de téléphone avec le message de contact (12 mois après le dernier échange). Si vous avez dit « stop », nous conservons seulement une empreinte du numéro, pour ne plus l&apos;appeler.</li>
           <li>Relation commerciale : consultations 90 jours, messages de proposition et notes 24 mois ; liste d&apos;opposition : conservée.</li>
-          <li>Journal des rappels de progression de l&apos;Academy : 6 mois.</li>
+          <li>Journal des rappels de progression et des bilans hebdomadaires de l&apos;Academy : 6 mois.</li>
           <li>Sécurité des comptes : appareils observés, sessions fermées et signaux 6 mois ; décisions (avertissement, suspension) 12 mois.</li>
           <li>Sessions d&apos;examen de l&apos;Academy : 7 jours. Certificats : jusqu&apos;à leur révocation ou la suppression du compte.</li>
           <li>Recherche en langage naturel : empreinte 24 heures ; compteurs de quota 30 jours ; décisions d&apos;aiguillage WhatsApp 90 jours.</li>

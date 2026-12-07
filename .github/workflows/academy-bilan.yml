@@ -1,0 +1,73 @@
+name: Academy bilan hebdomadaire
+
+# Bilan hebdomadaire WESTBOURSE Academy — route /api/cron/academy-bilan (0299).
+# Le lundi 06:00 UTC, la route rapporte la semaine ISO PRÉCÉDENTE complète :
+# aux acheteurs de la formation complète qui y ont terminé au moins une leçon.
+#
+# Le mode est piloté par la variable Vercel ACADEMY_BILAN_MODE :
+#   off         : ne fait rien (défaut)
+#   simulation  : journalise dans academy_bilans sans envoyer d'e-mail
+#   actif       : envoie les bilans (lundi 00:00 → mardi 00:00 UTC seulement,
+#                 sauf semaine explicite)
+# La variable GitHub BILAN_MODE_ATTENDU (défaut « off ») doit dire le même mode :
+# un écart (variable Vercel oubliée, mal saisie) fait échouer le run au lieu de
+# passer vert sans rien faire.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      apercu:
+        description: "Aperçu : envoie le gabarit, données fictives, à ALERTS_EMAIL_TO seulement (aucun apprenant)"
+        type: boolean
+        default: false
+      semaine:
+        description: "Semaine ISO à rapporter (AAAA-Www), vide = la semaine précédente"
+        type: string
+        default: ''
+
+concurrency:
+  group: academy-bilan
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  bilan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE: https://www.westbourse.com
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      APERCU: ${{ inputs.apercu && 'oui' || '' }}
+      SEMAINE: ${{ inputs.semaine || '' }}
+      ATTENDU: ${{ vars.BILAN_MODE_ATTENDU || 'off' }}
+    steps:
+      - name: Déclencher le bilan hebdomadaire Academy
+        run: |
+          set -u
+          if [ -z "$CRON_SECRET" ]; then echo "::error::CRON_SECRET absent : bilan NON exécuté."; exit 1; fi
+          if [ -n "$APERCU" ]; then
+            q='?apercu=1'
+          elif [ -n "$SEMAINE" ]; then
+            echo "$SEMAINE" | grep -Eq '^[0-9]{4}-W[0-9]{2}$' || { echo "::error::Semaine invalide : $SEMAINE (attendu AAAA-Www)"; exit 1; }
+            q="?semaine=$SEMAINE"
+          else
+            q=''
+          fi
+          r=$(curl -sS -X POST -H "Authorization: Bearer $CRON_SECRET" -w '\n%{http_code}' "$SITE/api/cron/academy-bilan$q")
+          code=$(echo "$r" | tail -1); corps=$(echo "$r" | head -n -1)
+          echo "HTTP $code"; echo "$corps"
+          # Un 200 seul ne prouve rien : seul `ok: true` vaut succès.
+          ok=$(echo "$corps" | jq -r '.ok' 2>/dev/null || echo "illisible")
+          [ "$code" = "200" ] && [ "$ok" = "true" ] || {
+            echo "::error::Bilan Academy : HTTP $code, ok=$ok, échecs=$(echo "$corps" | jq -r '.echecs // "?"' 2>/dev/null) incertains=$(echo "$corps" | jq -r '.incertains // "?"' 2>/dev/null) adresses illisibles=$(echo "$corps" | jq -r '.erreurs_adresse // "?"' 2>/dev/null)"
+            exit 1
+          }
+          if [ -n "$APERCU" ]; then exit 0; fi
+          mode=$(echo "$corps" | jq -r '.mode')
+          [ "$mode" = "$ATTENDU" ] || { echo "::error::Bilan Academy : mode « $mode » renvoyé, « $ATTENDU » attendu (ACADEMY_BILAN_MODE sur Vercel / BILAN_MODE_ATTENDU sur GitHub)."; exit 1; }
+          reportes=$(echo "$corps" | jq -r '.reportes // 0')
+          [ "$reportes" = "0" ] || echo "::warning::Bilan Academy : $reportes bilan(s) reporté(s) (budget de temps atteint) — relancer le workflow avant mardi 00:00 UTC."

@@ -11,7 +11,10 @@
 //   - pas de double envoi : la trace `envoi` est écrite AVANT l'appel à Resend ; sans elle, rien ne part ;
 //   - toute lecture illisible (opposition, préférences, journal) ARRÊTE le passage : le doute ne vaut
 //     jamais « personne ne s'y oppose » ;
-//   - `ok: false` dès qu'un envoi échoue ou que son issue n'a pas pu être notée : le workflow passe au rouge.
+//   - `ok: false` dès qu'un envoi échoue ou que son issue n'a pas pu être notée : le workflow passe au rouge ;
+//   - exclus (0299) : comptes d'administration (admin_user_roles) et comptes de test (app_metadata.qa_e2e) ;
+//   - délai symétrique avec le bilan hebdomadaire (0299) : pas de J+5 à qui a reçu un bilan réel
+//     (`envoi`/`envoye`) depuis moins de 5 jours.
 //
 // Auth : Authorization: Bearer $CRON_SECRET uniquement (temps constant).
 import { randomBytes } from 'node:crypto';
@@ -33,6 +36,7 @@ import {
   type CandidatRelanceAcademy,
   type RelanceSelectionnee,
 } from '@/lib/academy/relanceProgression';
+import { DELAI_RAPPEL_J5_APRES_BILAN_JOURS, recentDe } from '@/lib/academy/bilanHebdo';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -74,13 +78,20 @@ async function parUtilisateurs<T>(
   return out;
 }
 
-async function adresses(svc: Svc, ids: string[]): Promise<Map<string, string>> {
+/** Table absente (0299 pas encore appliquée) : aucun bilan n'a pu être envoyé. */
+const TABLE_ABSENTE = new Set(['42P01', 'PGRST205']);
+
+/** Adresse de chaque compte, et comptes de test e2e (app_metadata.qa_e2e) à exclure. */
+async function adresses(svc: Svc, ids: string[]): Promise<{ emails: Map<string, string>; tests: Set<string> }> {
   const out = new Map<string, string>();
+  const tests = new Set<string>();
   for (const lot of decouper(ids, PARALLELE_AUTH)) {
     await Promise.all(
       lot.map(async (uid) => {
         try {
           const { data } = await svc.auth.admin.getUserById(uid);
+          const qa = (data.user?.app_metadata as { qa_e2e?: unknown } | undefined)?.qa_e2e;
+          if (qa === true || qa === 'true' || qa === '1') tests.add(uid);
           if (data.user?.email) out.set(uid, data.user.email);
         } catch {
           // Compte introuvable : écarté sans interrompre le lot.
@@ -88,7 +99,7 @@ async function adresses(svc: Svc, ids: string[]): Promise<Map<string, string>> {
       }),
     );
   }
-  return out;
+  return { emails: out, tests };
 }
 
 /**
@@ -147,17 +158,20 @@ export async function POST(req: Request) {
   const svc = getServiceClient();
   const depuisProgression = new Date(maintenant.getTime() - (FENETRE_MAX_JOURS + 5) * 86_400_000).toISOString();
   const depuisCooldown = new Date(maintenant.getTime() - (COOLDOWN_RELANCE_JOURS + 2) * 86_400_000).toISOString();
+  const depuisBilan = new Date(maintenant.getTime() - (DELAI_RAPPEL_J5_APRES_BILAN_JOURS + 1) * 86_400_000).toISOString();
 
   type CoursRow = { id: string; slug: string; titre: string; niveau: string | null; content: CourseContent | null };
   let coursesRows: CoursRow[];
   let recents: { user_id: string; course_id: string; updated_at: string }[];
   let logs: { user_id: string; created_at: string }[];
   let oppositions: { email_norm: string }[];
+  let admins: { user_id: string }[];
+  let bilansRecents: { user_id: string; created_at: string }[];
   try {
     const coursesRes = await svc.from('academy_courses').select('id, slug, titre, niveau, content').eq('published', true);
     if (coursesRes.error) throw new Error(`academy_courses : ${coursesRes.error.message}`);
     coursesRows = (coursesRes.data ?? []) as CoursRow[];
-    [recents, logs, oppositions] = await Promise.all([
+    [recents, logs, oppositions, admins, bilansRecents] = await Promise.all([
       // Activité récente : sert seulement à repérer QUI peut être relancé.
       fetchAllRowsOuErreur<{ user_id: string; course_id: string; updated_at: string }>((a, b) =>
         svc
@@ -184,6 +198,24 @@ export async function POST(req: Request) {
       fetchAllRowsOuErreur<{ email_norm: string }>((a, b) =>
         svc.from('crm_oppositions').select('email_norm').order('email_norm').range(a, b),
       ),
+      fetchAllRowsOuErreur<{ user_id: string }>((a, b) =>
+        svc.from('admin_user_roles').select('user_id').order('user_id').order('role_id').range(a, b),
+      ),
+      // Bilans hebdomadaires RÉELS récents (« peut-être parti » compris). Table
+      // absente = 0299 pas encore appliquée = aucun bilan n'existe : liste vide.
+      // Toute autre erreur reste bloquante.
+      fetchAllRowsOuErreur<{ user_id: string; created_at: string }>(async (a, b) => {
+        const r = await svc
+          .from('academy_bilans')
+          .select('user_id, created_at')
+          .eq('mode', 'actif')
+          .in('statut', ['envoi', 'envoye'])
+          .gte('created_at', depuisBilan)
+          .order('created_at', { ascending: true })
+          .order('id', { ascending: true })
+          .range(a, b);
+        return r.error && TABLE_ABSENTE.has(r.error.code ?? '') ? { data: [], error: null } : r;
+      }),
     ]);
   } catch (e) {
     console.error('[academy-relances] lecture base impossible, rien n’est envoyé :', (e as Error).message);
@@ -214,7 +246,17 @@ export async function POST(req: Request) {
   const enFenetre = [...derniereActivite.values()].filter((x) =>
     dansFenetreDeRelance(x.at, lastLogByUser.get(x.userId) ?? null, maintenant),
   );
-  let userIds = [...new Set(enFenetre.map((x) => x.userId))];
+  // Exclus avant toute autre lecture : comptes d'administration, et personnes
+  // ayant reçu un bilan hebdomadaire depuis moins de 5 jours.
+  const setAdmins = new Set(admins.map((a) => a.user_id));
+  const dernierBilan = new Map<string, string>();
+  for (const b of bilansRecents) {
+    const prev = dernierBilan.get(b.user_id);
+    if (!prev || b.created_at > prev) dernierBilan.set(b.user_id, b.created_at);
+  }
+  let userIds = [...new Set(enFenetre.map((x) => x.userId))].filter(
+    (id) => !setAdmins.has(id) && !recentDe(dernierBilan.get(id), maintenant, DELAI_RAPPEL_J5_APRES_BILAN_JOURS),
+  );
 
   let progression: (ProgressRowFull & { user_id: string })[] = [];
   let examensReussis: { user_id: string; niveau: string }[] = [];
@@ -265,12 +307,12 @@ export async function POST(req: Request) {
     lignesParCle.set(cle, xs);
   }
 
-  const userEmailMap = await adresses(svc, userIds);
+  const { emails: userEmailMap, tests: comptesTest } = await adresses(svc, userIds);
   const opposedEmails = new Set(oppositions.map((o) => normaliserEmail(o.email_norm)));
 
   const candidats: CandidatRelanceAcademy[] = [];
   for (const { userId, courseId, at } of enFenetre) {
-    if (!retenus.has(userId)) continue;
+    if (!retenus.has(userId) || comptesTest.has(userId)) continue;
     const course = coursesMap.get(courseId);
     const email = userEmailMap.get(userId);
     if (!course || !email) continue;
