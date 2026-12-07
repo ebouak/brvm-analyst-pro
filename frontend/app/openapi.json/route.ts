@@ -7,17 +7,17 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.westbourse.co
 const OPENAPI_SPEC = {
   openapi: '3.0.3',
   info: {
-    title: 'WESTBOURSE BRVM Public API',
+    title: 'WESTBOURSE BRVM Public API (en préparation)',
     version: '1.0.0',
     description:
-      "API REST publique en lecture seule des données de marché de la BRVM (Bourse Régionale des Valeurs Mobilières, Abidjan — 8 pays de l'UEMOA). Les cours sont exprimés en francs CFA (FCFA, code XOF). Contenu strictement informatif et pédagogique : ne constitue pas un conseil en investissement.",
+      `Spécification préliminaire de l'API REST en préparation pour les données de marché de la BRVM (Bourse Régionale des Valeurs Mobilières, Abidjan — 8 pays de l'UEMOA). L'accès est actuellement en liste d'attente sur ${SITE_URL}/developers dans l'attente de l'accord des fournisseurs de données. Les cours sont exprimés en francs CFA (FCFA, code XOF). Contenu strictement informatif et pédagogique : ne constitue pas un conseil en investissement.`,
     contact: {
       name: 'WESTBOURSE',
       url: `${SITE_URL}/contact`,
     },
   },
   externalDocs: {
-    description: `Documentation développeurs et plan documentaire IA (${SITE_URL}/llms.txt)`,
+    description: `Liste d'attente API développeurs et plan documentaire IA (${SITE_URL}/llms.txt)`,
     url: `${SITE_URL}/developers`,
   },
   servers: [
@@ -33,7 +33,7 @@ const OPENAPI_SPEC = {
         type: 'apiKey',
         in: 'header',
         name: 'x-api-key',
-        description: `Clé API délivrée sur demande via ${SITE_URL}/developers.`,
+        description: `Accès en liste d'attente sur ${SITE_URL}/developers (en attente de l'accord des fournisseurs de données).`,
       },
     },
     schemas: {

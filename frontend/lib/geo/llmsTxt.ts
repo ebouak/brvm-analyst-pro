@@ -157,10 +157,10 @@ export function construireLlmsTxt(d: DonneesLlms): string {
   }
 
   out.push(
-    '## API publique & données structurées',
+    '## API (en préparation)',
     '',
-    lien('Documentation API publique BRVM', `${s}/developers`, 'endpoints REST, authentification par clé x-api-key et exemples de requêtes'),
-    lien('Spécification OpenAPI (JSON)', `${s}/openapi.json`, 'schéma OpenAPI 3.0.3 des routes /api/public/v1 (actions, historique, indices, obligations)'),
+    lien('API BRVM (liste d’attente)', `${s}/developers`, 'API REST en préparation, accès en attente de l’accord des fournisseurs de données — inscription prioritaire ouverte'),
+    lien('Spécification OpenAPI préliminaire (JSON)', `${s}/openapi.json`, 'schéma OpenAPI 3.0.3 des routes /api/public/v1 en préparation (actions, historique, indices, obligations)'),
     '',
   );
 
