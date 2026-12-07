@@ -24,7 +24,7 @@ export default function EnvoyerArticleWhatsapp({ id }: { id: string }) {
         className="inline-flex items-center gap-1.5 rounded-lg border border-up/40 px-3 py-1.5 text-xs text-up transition hover:bg-up/10 disabled:opacity-40"
       >
         <Send size={12} aria-hidden />
-        {pending ? 'Envoi WhatsApp…' : 'Envoyer sur mon WhatsApp'}
+        {pending ? 'Envoi WhatsApp…' : 'Envoyer sur WhatsApp'}
       </button>
       {msg && (
         <p role="status" className={`text-[11px] ${msg.ok ? 'text-up' : 'text-down'}`}>
