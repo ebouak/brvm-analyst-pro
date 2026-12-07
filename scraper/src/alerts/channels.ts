@@ -37,6 +37,11 @@ export interface Notification {
    * toujours avec : messageries sans images, lecteurs d'écran.
    */
   html?: string;
+  /**
+   * Clé d'idempotence Resend (EMAIL UNIQUEMENT, facultative) : un même appel
+   * rejoué sous 24 h avec la même clé n'envoie pas un second email.
+   */
+  idempotencyKey?: string;
 }
 
 export type ChannelName = 'email' | 'telegram' | 'whatsapp' | 'console';
@@ -68,7 +73,11 @@ export async function sendEmail(n: Notification): Promise<SendResult | null> {
   try {
     const resp = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        ...(n.idempotencyKey ? { 'Idempotency-Key': n.idempotencyKey } : {}),
+      },
       body: JSON.stringify({
         from,
         to,

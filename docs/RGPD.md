@@ -339,6 +339,18 @@ explicitement (Supabase SQL editor / `supabase db push`). Sans pg_cron, appeler
 - Accès : service_role seul (RLS sans policy). Export : `academy_rappels` dans
   `/api/account/export` (sans jeton ni identifiant Resend).
 
+### E-mails d'accueil et remerciement formation (`emails_bienvenue`, migrations 0145/0298)
+
+- Données : identifiant utilisateur, motif (`inscription`, `abonnement`, `formation`), statut
+  (`envoi`, `envoye`, `echec`), nombre de tentatives, erreur technique, horodatages. L'adresse
+  e-mail n'est PAS stockée : elle est lue dans `auth.users` au moment de l'envoi.
+- Finalité : envoyer une seule fois l'e-mail lié à l'ouverture du compte, à un abonnement
+  payant ou à l'achat de la formation complète (ce que comprend l'achat, vidéo de présentation).
+- Base légale : exécution du contrat (e-mail transactionnel, aucune offre commerciale, donc
+  sans lien d'opposition). Comptes d'administration et de test exclus.
+- Conservation : durée de vie du compte (suppression en cascade).
+- Accès : lecture par le titulaire (RLS), écriture service_role seul.
+
 ### Sécurité des comptes : plafond d'appareils et détection du partage (migration 0273)
 
 - Données : pour chaque session, navigateur déclaré (user-agent, déjà conservé par Supabase),

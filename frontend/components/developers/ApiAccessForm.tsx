@@ -108,10 +108,10 @@ export default function ApiAccessForm() {
         disabled={state === 'sending' || !captchaToken}
         className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-[#03222b] transition active:scale-95 disabled:opacity-40"
       >
-        {state === 'sending' ? 'Envoi…' : "Demander un accès"}
+        {state === 'sending' ? 'Envoi…' : "S'inscrire sur la liste d'attente"}
       </button>
       <p className="text-[11px] text-faint">
-        Gratuit pour un usage éditorial ou de recherche. Réponse sous 48 h ouvrées.
+        Aucune clé n&apos;est délivrée pour le moment. Vous serez prévenu par e-mail si l&apos;API ouvre.
         Vos données ne servent qu&apos;à l&apos;examen de la demande.
       </p>
     </form>
