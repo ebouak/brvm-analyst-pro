@@ -157,6 +157,14 @@ export function construireLlmsTxt(d: DonneesLlms): string {
   }
 
   out.push(
+    '## API publique & données structurées',
+    '',
+    lien('Documentation API publique BRVM', `${s}/developers`, 'endpoints REST, authentification par clé x-api-key et exemples de requêtes'),
+    lien('Spécification OpenAPI (JSON)', `${s}/openapi.json`, 'schéma OpenAPI 3.0.3 des routes /api/public/v1 (actions, historique, indices, obligations)'),
+    '',
+  );
+
+  out.push(
     '## Contact',
     '',
     lien('Contact', `${s}/contact`),

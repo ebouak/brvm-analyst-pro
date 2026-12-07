@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { isPublicPath } from './cheminsPublics';
 
 describe('isPublicPath', () => {
-  it.each(['/', '/pricing', '/societes/SNTS', '/formations/academy', '/formations/academy/lecon-0', '/formations/academy/simulateur-sgi', '/formations/academy/academy-niveau-1-initiation', '/api/rss', '/rss.xml', '/news-sitemap.xml', '/llms.txt', '/chaine', '/telegram'])('%s est publique', (p) => {
+  it.each(['/', '/pricing', '/societes/SNTS', '/formations/academy', '/formations/academy/lecon-0', '/formations/academy/simulateur-sgi', '/formations/academy/academy-niveau-1-initiation', '/api/rss', '/rss.xml', '/news-sitemap.xml', '/llms.txt', '/openapi.json', '/chaine', '/telegram'])('%s est publique', (p) => {
     expect(isPublicPath(p)).toBe(true);
   });
-  it.each(['/screener', '/signaux', '/obligations', '/premium/paper-trading', '/liquidite', '/parametres/alertes', '/rss.xml/private', '/news-sitemap.xml/private', '/chaine/x', '/telegram/x'])(
+  it.each(['/screener', '/signaux', '/obligations', '/premium/paper-trading', '/liquidite', '/parametres/alertes', '/rss.xml/private', '/news-sitemap.xml/private', '/openapi.json/private', '/chaine/x', '/telegram/x'])(
     '%s exige un compte',
     (p) => {
       expect(isPublicPath(p)).toBe(false);
