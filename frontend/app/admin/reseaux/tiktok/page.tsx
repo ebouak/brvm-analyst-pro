@@ -1,7 +1,13 @@
 import Link from 'next/link';
-import { requirePermission } from '@/lib/server/rbac';
+import { can, requirePermission } from '@/lib/server/rbac';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { creatorInfoTikTok, jetonTikTok } from '@/lib/server/social';
+import {
+  lireConfigRelaisGlobal,
+  listerLiaisonsAdmin,
+} from '@/lib/server/whatsappExploitant';
+import { wahaConfiguree } from '@/lib/whatsapp/passerelle';
+import ConfigRelaisWhatsapp from '@/components/admin/ConfigRelaisWhatsapp';
 import PublierTikTok from '@/components/admin/PublierTikTok';
 import type { CreatorInfo, TypeContenu } from '@/lib/social/tiktokRegles';
 
@@ -14,38 +20,55 @@ interface Ligne {
   statut: string;
   erreur: string | null;
   lance_le: string;
-  contenu: { type: TypeContenu; titre: string; description?: string; media: string[]; duree_s?: number | null } | null;
+  contenu: {
+    type: TypeContenu;
+    titre: string;
+    description?: string;
+    media: string[];
+    duree_s?: number | null;
+    relais_whatsapp_le?: string | null;
+  } | null;
 }
 
 /**
  * Publications TikTok préparées par les workers (vidéo de séance, articles),
- * à valider une par une : TikTok exige ce geste explicite pour la publication
- * directe (Content Sharing Guidelines).
+ * avec relais manuel WhatsApp vers une liaison prouvée de l'administrateur
+ * connecté, utilisable même tant que l'API TikTok directe n'est pas autorisée.
  */
 export default async function PublierTikTokPage() {
-  await requirePermission('content.publish');
+  const ctx = await requirePermission('content.publish');
   const db = getServiceClient();
-  const { data, error } = await db
-    .from('publications_sociales')
-    .select('cible, cible_id, statut, erreur, lance_le, contenu')
-    .eq('reseau', 'tiktok')
-    .in('statut', ['a_valider', 'echec'])
-    .order('lance_le', { ascending: false })
-    .limit(20);
-  const lignes = ((data ?? []) as Ligne[]).filter((l) => l.contenu?.media?.length);
+  const peutConfigurer = can(ctx, 'settings.write');
 
-  // Règle 1 : informations du compte relues à chaque affichage.
+  const [{ data, error }, liaisonsAdmin, configGlobal, jeton] = await Promise.all([
+    db
+      .from('publications_sociales')
+      .select('cible, cible_id, statut, erreur, lance_le, contenu')
+      .eq('reseau', 'tiktok')
+      .in('statut', ['a_valider', 'echec'])
+      .order('lance_le', { ascending: false })
+      .limit(20),
+    listerLiaisonsAdmin(db, ctx.userId),
+    peutConfigurer ? lireConfigRelaisGlobal(db) : Promise.resolve(null),
+    jetonTikTok(),
+  ]);
+  const lignes = ((data ?? []) as Ligne[]).filter((l) => l.contenu?.media?.length);
+  const nbARelayer = lignes.filter((l) => !l.contenu?.relais_whatsapp_le).length;
+
+  // Règle 1 : informations du compte relues à chaque affichage (non bloquant pour le relais WhatsApp).
   let info: CreatorInfo | null = null;
   let probleme: string | null = null;
-  const jeton = await jetonTikTok();
   if (!jeton.ok) probleme = jeton.raison;
   else {
     try {
       info = await creatorInfoTikTok(jeton.token);
     } catch (e) {
-      probleme = `Le compte TikTok ne peut pas publier pour l’instant (${(e as Error).message}). Réessayez plus tard.`;
+      probleme = `Le compte TikTok ne peut pas publier directement pour l’instant (${(e as Error).message}).`;
     }
   }
+
+  const wahaPrete = wahaConfiguree();
+  const whatsappPret = wahaPrete && liaisonsAdmin.length > 0;
 
   return (
     <div className="max-w-5xl space-y-5 p-6">
@@ -53,18 +76,30 @@ export default async function PublierTikTokPage() {
         <Link href="/admin/reseaux" className="text-xs text-faint hover:text-accent">
           ← Réseaux sociaux
         </Link>
-        <h1 className="mt-1 font-display text-xl text-white">Publier sur TikTok</h1>
+        <h1 className="mt-1 font-display text-xl text-white">Publier sur TikTok · Relais WhatsApp</h1>
         <p className="mt-1 text-sm text-muted">
-          Les vidéos de séance et les articles publiés arrivent ici, prêts. Chaque publication part après votre choix : visibilité,
-          interactions, déclaration commerciale.
+          Les vidéos de séance et les articles préparés arrivent ici. Envoyez-les sur votre WhatsApp appairé avec texte + hashtags
+          en 1 clic pour publier manuellement, ou publiez directement via l’API TikTok lorsqu’elle est autorisée.
         </p>
       </div>
+
+      <ConfigRelaisWhatsapp
+        peutConfigurer={peutConfigurer}
+        liaisonsAdmin={liaisonsAdmin.map((l) => ({ chatId: l.chatId, libelle: l.libelle }))}
+        configGlobal={configGlobal ? { destinataire: configGlobal.destinataire, auto: configGlobal.auto } : null}
+        wahaPrete={wahaPrete}
+        nbARelayer={nbARelayer}
+      />
+
       {error && <p className="rounded-lg border border-down/40 p-3 text-sm text-down">Migration 0171 non appliquée.</p>}
-      {probleme && <p className="rounded-lg border border-down/40 p-3 text-sm text-down">{probleme}</p>}
+      {probleme && (
+        <p className="rounded-lg border border-warn/40 bg-warn/[0.06] p-3 text-xs text-warn">
+          API directe TikTok indisponible ({probleme}) — le relais WhatsApp et le téléchargement ci-dessous restent pleinement opérationnels.
+        </p>
+      )}
       {lignes.length === 0 ? (
         <p className="text-sm text-faint">Aucune publication en attente.</p>
       ) : (
-        info &&
         lignes.map((l) => (
           <div key={`${l.cible}-${l.cible_id}`} className="space-y-1">
             <p className="text-[11px] text-faint">
@@ -80,6 +115,8 @@ export default async function PublierTikTokPage() {
               description={l.contenu!.description ?? ''}
               dureeS={l.contenu!.duree_s ?? null}
               info={info}
+              whatsappPret={whatsappPret}
+              relaisWhatsappLe={l.contenu!.relais_whatsapp_le ?? null}
             />
           </div>
         ))

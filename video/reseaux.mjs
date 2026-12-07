@@ -70,7 +70,7 @@ export function creerReseaux({ urlSupabase, service }) {
     const l = await lire(reseau);
     if (l === 'table_absente') return { ok: false, table: false, raison: 'migration 0170 non appliquée', alerter: false };
     if (!l) return { ok: false, raison: 'compte non connecté', alerter: false };
-    if (!l.actif) return { ok: false, raison: 'publication coupée par l’exploitant', alerter: false };
+    if (!l.actif) return { ok: false, raison: 'publication coupée par l’exploitant', alerter: false, coupe: true };
     if (valide(l.expire_le)) return { ok: true, token: l.access_token, compteId: l.compte_id, scopes: l.scopes };
     if (reseau === 'linkedin') return { ok: false, raison: 'jeton LinkedIn expiré, reconnectez LinkedIn depuis /admin/reseaux', alerter: true };
     return rafraichirTikTok(l);

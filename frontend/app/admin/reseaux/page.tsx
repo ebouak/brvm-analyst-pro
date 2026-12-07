@@ -33,9 +33,14 @@ export default async function ReseauxPage(props: { searchParams: Promise<{ ok?: 
   const searchParams = await props.searchParams;
   await requirePermission('content.publish');
   const db = getServiceClient();
-  const [{ data: jetons, error: eJ }, { data: pubs }] = await Promise.all([
+  const [{ data: jetons, error: eJ }, { data: pubs }, { count: nbTiktokAttente }] = await Promise.all([
     db.from('social_tokens').select('reseau, expire_le, refresh_expire_le, compte_nom, actif, maj_le'),
     db.from('publications_sociales').select('cible, cible_id, reseau, statut, erreur, lance_le').order('lance_le', { ascending: false }).limit(20),
+    db
+      .from('publications_sociales')
+      .select('cible_id', { count: 'exact', head: true })
+      .eq('reseau', 'tiktok')
+      .in('statut', ['a_valider', 'echec']),
   ]);
   const { data: relevesRows } = await db.from('communaute_releves').select('reseau, releve_le, abonnes, source').order('releve_le', { ascending: false }).limit(100);
   const dernierReleve = new Map<string, { releve_le: string; abonnes: number; source: string }>();
@@ -95,9 +100,9 @@ export default async function ReseauxPage(props: { searchParams: Promise<{ ok?: 
               )}
               <p className="break-all text-[11px] text-faint">URL de retour à déclarer : {base}{cheminRetour(r)}</p>
               <div className="flex flex-wrap gap-2">
-                {r === 'tiktok' && j && (
+                {r === 'tiktok' && (
                   <a href="/admin/reseaux/tiktok" className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-bg">
-                    Publications à valider
+                    Relais WhatsApp / TikTok{(nbTiktokAttente ?? 0) > 0 ? ` (${nbTiktokAttente})` : ''}
                   </a>
                 )}
                 <a href={`/api/admin/reseaux/${r}/connexion`} className={`rounded-lg border border-accent/40 px-3 py-1.5 text-xs text-accent hover:bg-accent/10 ${configure ? '' : 'pointer-events-none opacity-40'}`}>
