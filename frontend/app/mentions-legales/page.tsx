@@ -1,24 +1,22 @@
 import type { Metadata } from 'next';
 import { LegalPage } from '@/components/legal/LegalPage';
-import { Placeholder } from '@/components/legal/Placeholder';
 
 export const metadata: Metadata = { title: 'Mentions légales' };
 
 export default function MentionsLegalesPage() {
   return (
-    <LegalPage title="Mentions légales" updatedAt="2026-06-15">
+    <LegalPage title="Mentions légales" updatedAt="2026-12-08">
       <section>
         <h2>Éditeur du service</h2>
         <p>
           Le service <strong>WESTBOURSE</strong> est édité par{' '}
-          <strong>Build Outsourcing SARL</strong>, société à responsabilité limitée de droit
-          ivoirien au capital de{' '}
-          <Placeholder>montant du capital</Placeholder>, immatriculée au RCCM sous le numéro{' '}
-          <Placeholder>numéro RCCM</Placeholder>, dont le siège social est situé{' '}
-          <Placeholder>adresse du siège</Placeholder>.
+          <strong>Build Outsourcing</strong>, société à responsabilité limitée unipersonnelle
+          de droit ivoirien au capital de 1 000 000 FCFA, immatriculée au Registre du commerce
+          et du crédit mobilier d&apos;Abidjan sous le numéro CI-ABJ-2019-B-05111, dont le siège
+          social est situé à Bingerville, quartier Abatta, lot 1165, îlot 111 — 08 BP 202
+          Abidjan 08, Côte d&apos;Ivoire.
         </p>
         <p>
-          Numéro de contribuable / identifiant fiscal : <Placeholder>NCC / IFU</Placeholder>.<br />
           Adresse e-mail : support@westbourse.com — Téléphone :{' '}
           +33 7 43 65 72 71 (WhatsApp).
         </p>
