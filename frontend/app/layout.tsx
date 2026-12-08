@@ -135,6 +135,9 @@ const jsonLd = {
         'https://www.youtube.com/channel/UCdcGq6mbhPpq7bgGSnFNIWQ',
         // Compte X de la marque — vérifié public le 2026-12-08.
         'https://x.com/westbourse',
+        // Fiche Crunchbase (base d'entités reprise par les moteurs et les LLM) —
+        // créée et vérifiée le 2026-12-08.
+        'https://www.crunchbase.com/organization/westbourse',
       ],
       areaServed: [
         { '@type': 'Country', name: "Côte d'Ivoire" },
