@@ -20,6 +20,7 @@ import { appendFileSync } from 'node:fs';
 import { evaluerFraicheurIntraday } from '../src/monitoring/fraicheurIntraday.js';
 import { alerterExploitant } from '../src/alerts/alerteExploitant.js';
 import { doitAlerterSeanceAbsente } from '../src/alerts/seanceAbsente.js';
+import { seanceAttendue } from '../src/monitoring/seanceAttendue.js';
 
 function setOutput(key: string, value: string): void {
   const file = process.env.GITHUB_OUTPUT;
@@ -38,21 +39,32 @@ async function main(): Promise<void> {
   const client = createClient(url, key);
   const today = new Date().toISOString().split('T')[0];
 
+  // Séance que la base doit déjà contenir : pas celle du jour si le cron, en
+  // retard, tourne avant l'ouverture. Calendrier illisible = échec, jamais un vert.
+  const lireSeanceAttendue = async (): Promise<string> => {
+    const depuis = new Date(Date.now() - 31 * 86_400_000).toISOString().slice(0, 10);
+    const { data, error } = await client
+      .from('market_calendar').select('date').gte('date', depuis).eq('is_trading_day', false);
+    if (error) throw new Error(`market_calendar : ${error.message}`);
+    return seanceAttendue(new Date(), new Set(((data ?? []) as { date: string }[]).map((r) => r.date)));
+  };
+
   switch (mode) {
     case 'intraday': {
+      const seance = await lireSeanceAttendue();
       const { count, error } = await client
         .from('brvm_actions_daily')
         .select('*', { count: 'exact', head: true })
-        .eq('date_marche', today);
+        .eq('date_marche', seance);
       if (error) {
         console.error('❌ Échec requête:', error.message);
         process.exit(1);
       }
       if ((count ?? 0) < 10) {
-        console.error(`❌ Seulement ${count ?? 0} cotations pour ${today} (< 10 attendu)`);
+        console.error(`❌ Seulement ${count ?? 0} cotations pour ${seance} (< 10 attendu)`);
         process.exit(1);
       }
-      console.log(`✅ ${count} cotations en base pour la séance du ${today}`);
+      console.log(`✅ ${count} cotations en base pour la séance du ${seance}`);
       break;
     }
 
@@ -88,16 +100,17 @@ async function main(): Promise<void> {
     }
 
     case 'daily': {
+      const seance = await lireSeanceAttendue();
       const { count, error } = await client
         .from('brvm_actions_daily')
         .select('*', { count: 'exact', head: true })
-        .eq('date_marche', today);
+        .eq('date_marche', seance);
       if (error) {
         console.error('❌ Échec requête:', error.message);
         process.exit(1);
       }
       if ((count ?? 0) === 0) {
-        console.error(`❌ Aucune cotation insérée pour ${today}`);
+        console.error(`❌ Aucune cotation insérée pour ${seance}`);
         // Passage de CLÔTURE (cron 16:00 UTC) d'un jour de séance : alerte
         // CRITIQUE (Telegram + appel vocal, une fois par fenêtre de 6 h). Le
         // passage du matin et les jours fériés n'appellent pas.
@@ -107,14 +120,14 @@ async function main(): Promise<void> {
         if (doitAlerterSeanceAbsente(new Date(), feries)) {
           const res = await alerterExploitant({
             sujet: 'WESTBOURSE · séance absente à la clôture',
-            corps: `Aucune cotation en base pour la séance du ${today} au passage de clôture.`,
+            corps: `Aucune cotation en base pour la séance du ${seance} au passage de clôture.`,
             critique: 'seance_absente',
           });
           if (res?.status !== 'sent') console.error('⚠️ Alerte Telegram de séance absente NON envoyée');
         }
         process.exit(1);
       }
-      console.log(`✅ ${count} cotations pour la séance du ${today}`);
+      console.log(`✅ ${count} cotations pour la séance du ${seance}`);
       break;
     }
 

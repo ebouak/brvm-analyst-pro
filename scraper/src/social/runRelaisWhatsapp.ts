@@ -34,7 +34,6 @@ export interface ResultatRelaisWhatsapp {
 }
 
 interface PublicationRelaisRow {
-  id: string;
   cible: string;
   cible_id: string;
   statut: string;
@@ -114,7 +113,8 @@ export async function runRelaisWhatsapp(
 
   const { data: rows, error: ePub } = await sb
     .from('publications_sociales')
-    .select('id, cible, cible_id, statut, contenu, lance_le')
+    // Pas de colonne `id` : la clé est (cible, cible_id, reseau), migration 0170.
+    .select('cible, cible_id, statut, contenu, lance_le')
     .eq('reseau', 'tiktok')
     .in('statut', ['a_valider', 'echec'])
     .gte('lance_le', depuisIso)
@@ -162,7 +162,7 @@ export async function runRelaisWhatsapp(
     logger.info(
       {
         candidats: eligibles.length,
-        lot: lot.map((x) => ({ id: x.row.id, cible: x.row.cible, cible_id: x.row.cible_id, type: x.type })),
+        lot: lot.map((x) => ({ cible: x.row.cible, cible_id: x.row.cible_id, type: x.type })),
         ignores,
       },
       'relais-whatsapp : dry-run',
@@ -210,7 +210,7 @@ export async function runRelaisWhatsapp(
       echecs++;
       const errMsg = rMedia.erreur ?? 'envoi média en échec';
       logger.warn(
-        { id: item.row.id, cible: item.row.cible, cible_id: item.row.cible_id, err: errMsg },
+        { cible: item.row.cible, cible_id: item.row.cible_id, err: errMsg },
         'relais-whatsapp : média non envoyé',
       );
       await alerter(
@@ -228,9 +228,11 @@ export async function runRelaisWhatsapp(
       .update({
         contenu: { ...item.contenu, relais_whatsapp_le: new Date().toISOString() },
       })
-      .eq('id', item.row.id);
+      .eq('cible', item.row.cible)
+      .eq('cible_id', item.row.cible_id)
+      .eq('reseau', 'tiktok');
     if (eMaj) {
-      logger.warn({ id: item.row.id, err: eMaj.message }, 'relais-whatsapp : horodatage non écrit');
+      logger.warn({ err: eMaj.message }, 'relais-whatsapp : horodatage non écrit');
     }
 
     await pauseEntreEnvois();
@@ -239,7 +241,7 @@ export async function runRelaisWhatsapp(
       echecs++;
       const errTxt = rTxt.erreur ?? 'sendText en échec';
       logger.warn(
-        { id: item.row.id, cible: item.row.cible, cible_id: item.row.cible_id, err: errTxt },
+        { cible: item.row.cible, cible_id: item.row.cible_id, err: errTxt },
         'relais-whatsapp : texte non envoyé (média déjà envoyé et verrouillé)',
       );
       await alerter(
