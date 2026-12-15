@@ -1,0 +1,91 @@
+{
+  "_": "Fondations de l'investisseur · Module 1 · Leçon 2 « L’épargne de précaution ». Chiffres strictement issus de frontend/lib/academy/contenus/autres/fondations-de-l-investisseur.json (leçon 2).",
+  "id": "fond-l2",
+  "slug": "fondations-de-l-investisseur",
+  "numero": 2,
+  "bandeau": "MODULE 1 · ÉPARGNE & BUDGET · LEÇON 2",
+  "titre": "L’épargne de précaution : votre premier placement",
+  "scenes": [
+    {
+      "id": "reserve_imprevus",
+      "gabarit": "formule",
+      "imprevus": ["Une panne.", "Une hospitalisation.", "Une perte de revenu."],
+      "repere": { "valeur": "3 à 6 mois", "detail": "De dépenses essentielles, pas de revenu" },
+      "formule": {
+        "nom": "Montant de l’épargne de précaution",
+        "besoins": 215000,
+        "remboursements": 25000,
+        "mois": 6,
+        "resultat": 1440000,
+        "exemple": "(215 000 de besoins + 25 000 de remboursements) × 6 mois = 1 440 000 FCFA"
+      },
+      "voix": "Une panne de voiture, une hospitalisation, une perte de revenu : l'imprévu arrive toujours au mauvais moment. L'épargne de précaution est la réserve qui le paie, sans emprunter et sans vendre vos placements. Le repère : trois à six mois de dépenses essentielles. Pour Awa, deux cent quinze mille francs de besoins et vingt-cinq mille de remboursements, multipliés par six mois, cela fait un million quatre cent quarante mille francs CFA."
+    },
+    {
+      "id": "combien_mois",
+      "gabarit": "plages",
+      "titre": "Combien de mois ? Cela dépend de votre situation",
+      "plages": [
+        { "label": "Salarié du secteur public, revenu stable", "min": 3, "max": 3, "affiche": "3 mois" },
+        { "label": "Salarié du secteur privé", "min": 3, "max": 6, "affiche": "3 à 6 mois" },
+        { "label": "Indépendant, commerçant, revenu saisonnier", "min": 6, "max": 12, "affiche": "6 à 12 mois" },
+        { "label": "Seul revenu du foyer, personnes à charge", "min": 6, "max": null, "affiche": "6 mois et plus" }
+      ],
+      "note": "Repères pédagogiques couramment utilisés en éducation financière ; ils portent sur les dépenses ESSENTIELLES (besoins et remboursements), pas sur le revenu total.",
+      "voix": "Combien de mois exactement ? Tout dépend de la stabilité de votre revenu. Un salarié du secteur public peut viser trois mois ; un salarié du privé, trois à six mois, car une recherche d'emploi prend du temps. Un commerçant, un indépendant ou un saisonnier visera six à douze mois. Et si vous êtes le seul revenu du foyer, comptez six mois et plus."
+    },
+    {
+      "id": "ou_garder",
+      "gabarit": "supports",
+      "titre": "Où la garder : disponible, sans risque de perte, séparée",
+      "criteres": ["La récupérer vite", "Ne rien risquer d’en perdre", "La tenir à l’écart des dépenses"],
+      "supports": [
+        { "label": "Compte ou livret d’épargne bancaire", "verdict": "oui", "pourquoi": "Oui, c’est le support type" },
+        { "label": "Compte courant", "verdict": "non", "pourquoi": "Non : la réserve se mélange aux dépenses" },
+        { "label": "Tontine", "verdict": "non", "pourquoi": "Non : l’argent n’est pas disponible à la demande" },
+        { "label": "Actions BRVM", "verdict": "non", "pourquoi": "Élevé : −61,85 % pour le Composite de 2016 à 2020", "baisse": -61.85 }
+      ],
+      "source": "Base WESTBOURSE : plus-haut 320,30 (22/04/2016), plus-bas 122,19 (26/10/2020)",
+      "voix": "Où la garder ? Trois critères, dans cet ordre : pouvoir la récupérer vite, ne rien risquer d'en perdre, et la tenir à l'écart des dépenses courantes. Le livret ou le compte d'épargne bancaire coche les trois cases. Le compte courant mélange la réserve aux dépenses, la tontine ne la rend qu'à votre tour. Et les actions sont exclues : le BRVM Composite a perdu soixante et un virgule quatre-vingt-cinq pour cent entre deux mille seize et deux mille vingt."
+    },
+    {
+      "id": "cote_ivoire_2011",
+      "gabarit": "frise",
+      "titre": "Côte d’Ivoire 2011 : dix semaines sans banque",
+      "evenements": [
+        { "date": "2011-01-26", "affiche": "Fin janvier", "texte": "Les agences ivoiriennes de la BCEAO ferment" },
+        { "date": "2011-02-14", "affiche": "14 février", "texte": "Des banques suspendent leurs opérations" },
+        { "date": "2011-04-26", "affiche": "26 avril", "texte": "Les banques rouvrent" }
+      ],
+      "stat": { "valeur": "≈ 80 % des actifs", "detail": "Du système bancaire ivoirien, selon le FMI" },
+      "lecon": "Ne pas faire dépendre toute sa réserve d’un seul établissement",
+      "source": "FMI, rapport pays n° 11/194 (2011) · BOA Côte d’Ivoire, rapport annuel 2011",
+      "voix": "Un cas réel le montre. En deux mille onze, pendant la crise postélectorale, les agences ivoiriennes de la BCEAO ferment fin janvier. Le quatorze février, des banques suspendent leurs opérations : celles qui ferment représentent environ quatre-vingts pour cent des actifs du système bancaire, selon le FMI. Elles ne rouvrent qu'à partir du vingt-six avril. Dix semaines sans accès à son compte. La leçon : répartir sa réserve entre deux établissements."
+    },
+    {
+      "id": "inflation",
+      "gabarit": "colonnes",
+      "titre": "L’inflation : le coût caché de l’argent qui dort",
+      "annees": ["2022", "2023", "2024", "2025"],
+      "valeurs": [7.4, 3.7, 3.5, 0],
+      "cible": { "min": 1, "max": 3, "texte": "Objectif de la BCEAO : entre 1 % et 3 %" },
+      "pouvoir": { "depart": 100000, "arrivee": 86750, "texte": "100 000 FCFA de fin 2021 = 86 750 FCFA de pouvoir d’achat fin 2024" },
+      "source": "BCEAO, rapport annuel sur l’inflation 2024 et rapport annuel 2025",
+      "voix": "Reste l'inflation, le coût caché de l'argent qui dort. Dans l'UEMOA, elle a atteint sept virgule quatre pour cent en deux mille vingt-deux, puis trois virgule sept et trois virgule cinq pour cent, avant de revenir à zéro en deux mille vingt-cinq. Résultat : cent mille francs gardés depuis fin deux mille vingt et un n'achetaient plus, fin deux mille vingt-quatre, que ce qu'achetaient quatre-vingt-six mille sept cent cinquante francs. Pour la réserve, c'est le prix de la sécurité."
+    },
+    {
+      "id": "pas_a_pas",
+      "gabarit": "etapes_progression",
+      "titre": "Constituer sa réserve pas à pas",
+      "etapes": [
+        "Ouvrir un compte séparé",
+        "Programmer un virement le jour de la paie",
+        "Viser un premier palier d’un mois",
+        "Reconstituer après chaque utilisation"
+      ],
+      "progression": { "versement": 50000, "objectif": 1440000, "mois": 29 },
+      "conclusion": "La réserve d’abord, la bourse ensuite.",
+      "voix": "Pour la constituer, quatre gestes. Ouvrir un compte séparé. Programmer un virement le jour de la paie. Viser d'abord un premier palier d'un mois de dépenses. Et reconstituer la réserve après chaque utilisation. Avec cinquante mille francs par mois, un million quatre cent quarante mille francs se réunissent en vingt-neuf mois. La réserve d'abord, la bourse ensuite."
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "_": "Fondations de l'investisseur · Module 3 · Leçon 8 « Reconnaître les arnaques financières » — chiffres strictement issus de frontend/lib/academy/contenus/autres/fondations-de-l-investisseur.json.",
+  "id": "fond-l8",
+  "slug": "fondations-de-l-investisseur",
+  "numero": 8,
+  "bandeau": "MODULE 3 · SÉCURITÉ & ARNAQUES · LEÇON 8",
+  "titre": "Reconnaître les arnaques financières",
+  "scenes": [
+    {
+      "id": "mirage_mensuel",
+      "gabarit": "hero_orbit",
+      "ton": "crimson",
+      "icone": "warning",
+      "legendeicone": "CE QUE CACHE « 10 % PAR MOIS GARANTI »",
+      "badge": "ALERTE MATHÉMATIQUE",
+      "compteur": {
+        "depart": 0,
+        "valeur": 213.8,
+        "decimales": 1,
+        "suffixe": " % / an",
+        "taille": 102
+      },
+      "titre": "10 % par mois ne font pas 120 %, mais 213,8 % par an",
+      "texte": "Gains réinvestis, 1,10 puissance 12 moins 1 donne 213,8 % par an : 100 000 FCFA deviendraient 313 843 FCFA en douze mois, en doublant tous les 7,3 mois. Aucune activité économique réelle ne garantit un tel rythme.",
+      "encadre": {
+        "titre": "La mécanique invariable du Ponzi (1920 → aujourd’hui)",
+        "texte": "Les premiers « gains » payés servent d’appât : ils proviennent uniquement de l’argent des nouveaux déposants, jusqu’à l’effondrement."
+      },
+      "voix": "Beaucoup, vite et sans aucun risque : cette promesse n'existe pas en finance. Lorsqu'un montage vous promet dix pour cent par mois, il ne promet pas cent vingt pour cent par an : intérêts composés compris, cela représente deux cent treize virgule huit pour cent par an ! Comme chez Charles Ponzi en mille neuf cent vingt, les premiers paiements ne viennent d'aucun investissement réel : c'est l'argent des nouveaux venus qui paie les anciens, jusqu'à la chute."
+    },
+    {
+      "id": "vrais_reperes",
+      "gabarit": "duel_bars",
+      "ton": "amber",
+      "badge": "ÉCHELLE DE RÉALITÉ · UMOA",
+      "titre": "Comparer toute promesse à ce que l’économie réelle produit vraiment",
+      "sousTitre": "Écart entre les rendements réels ou plafonds légaux et une promesse de « 10 % par mois ».",
+      "barres": [
+        {
+          "label": "BRVM Composite (2007–2025, hors dividendes)",
+          "detail": "Moyenne annuelle non garantie, avec −29,1 % en 2018 et +39,3 % en 2013",
+          "valeur": 3.1,
+          "affiche": "3,1 % / an",
+          "ton": "emerald"
+        },
+        {
+          "label": "Plafond légal d’usure bancaire UMOA",
+          "detail": "Taux effectif global maximal auquel une banque peut prêter (1er juin 2026)",
+          "valeur": 14.0,
+          "affiche": "14,0 % / an",
+          "ton": "cobalt"
+        },
+        {
+          "label": "Promesse frauduleuse « 10 % par mois »",
+          "detail": "Exige un flux infini de nouveaux recrutés pour ne pas imploser",
+          "valeur": 213.8,
+          "affiche": "213,8 % / an",
+          "ton": "crimson"
+        }
+      ],
+      "note": "Règle d’or : tout rendement « garanti » très au-dessus des placements réglementés est une arnaque jusqu’à preuve du contraire.",
+      "source": "BRVM · BCEAO (juin 2026)",
+      "voix": "Pour démasquer un mirage en dix secondes, posez-le face aux vrais chiffres. De deux mille sept à deux mille vingt-cinq, l'indice BRVM Composite a progressé en moyenne de trois virgule un pour cent par an hors dividendes, avec des années à moins vingt-neuf pour cent. Et dans l'UMOA, une banque n'a même pas le droit de prêter au-delà du taux d'usure de quatorze pour cent par an. Qui pourrait alors vous garantir deux cent treize pour cent sans risque ?"
+    },
+    {
+      "id": "icc_mmm",
+      "gabarit": "bento_cards",
+      "ton": "crimson",
+      "badge": "DRAMES DOCUMENTÉS EN AFRIQUE DE L’OUEST",
+      "titre": "ICC Services au Bénin et MMM au Nigeria : les mêmes promesses, la même fin",
+      "source": "FMI (rapport 11/60) · Banque mondiale (2019) · SEC Nigeria",
+      "cartes": [
+        {
+          "tag": "BÉNIN · ICC SERVICES (2010)",
+          "chiffre": "160 % / an",
+          "ton": "crimson",
+          "titre": "La promesse hors agrément",
+          "texte": "Collecte illégale d’épargne promettant 160 % d’intérêts annuels selon la Banque mondiale, devenue insolvable dès juin 2010."
+        },
+        {
+          "tag": "IMPACT MACRO · FMI",
+          "chiffre": "≈ 150 000",
+          "ton": "amber",
+          "titre": "Déposants touchés au Bénin",
+          "texte": "Entre 155,6 et 161 milliards FCFA engloutis, soit près de 5 % du PIB béninois de 2010."
+        },
+        {
+          "tag": "NIGERIA · MMM (2016)",
+          "chiffre": "30 % / mois",
+          "ton": "crimson",
+          "titre": "Soit 2 229,8 % par an composés",
+          "texte": "Malgré l’alerte publique de la SEC du Nigeria le 30 août 2016, la foule continue d’entrer sur la foi des premiers retraits."
+        },
+        {
+          "tag": "EFFONDREMENT BRUTAL",
+          "chiffre": "13/12/2016",
+          "ton": "cobalt",
+          "titre": "Gel soudain de tous les comptes",
+          "texte": "Trois mois et demi après l’alerte du régulateur, les retraits sont bloqués et des années d’économies disparaissent."
+        }
+      ],
+      "voix": "Ces montages ont déjà brisé des centaines de milliers de foyers dans notre région. Au Bénin en deux mille dix, l'affaire ICC Services promettait cent soixante pour cent par an et a piégé environ cent cinquante mille déposants, pour près de cinq pour cent du PIB national selon le FMI. Au Nigeria en deux mille seize, le système MMM promettait trente pour cent par mois avant de geler tous les comptes le treize décembre."
+    },
+    {
+      "id": "habillages_modernes",
+      "gabarit": "bento_cards",
+      "ton": "amber",
+      "badge": "NOUVEAUX MASQUES NUMÉRIQUES",
+      "titre": "Sur WhatsApp et Telegram, le vocabulaire change mais le piège reste identique",
+      "source": "Vigilance AMF-UMOA",
+      "cartes": [
+        {
+          "tag": "FAUX TABLEAUX DE BORD",
+          "chiffre": "Forex / IA",
+          "ton": "crimson",
+          "titre": "Robots miracles & profits fictifs",
+          "texte": "Un site affiche des gains imaginaires jusqu’au jour où vous demandez un retrait — on réclame alors de faux frais de déblocage."
+        },
+        {
+          "tag": "GROUPES « VIP »",
+          "chiffre": "Manipulation",
+          "ton": "amber",
+          "titre": "Faux coachs & copy-trading",
+          "texte": "Un inconnu vous démarche en message privé ou pousse un titre illiquide pour revendre ses propres lignes plus cher."
+        },
+        {
+          "tag": "PAIEMENT SANS TRACE",
+          "chiffre": "Mobile Money",
+          "ton": "crimson",
+          "titre": "Jamais sur le numéro d’un individu",
+          "texte": "Une SGI agréée ne vous demande jamais d’envoyer des fonds sur le portefeuille personnel d’un démarcheur ou en crypto."
+        },
+        {
+          "tag": "SEUL GENDARME OFFICIEL",
+          "chiffre": "AMF-UMOA",
+          "ton": "emerald",
+          "titre": "Vérifier la liste des SGI agréées",
+          "texte": "Avant le moindre franc versé, contrôlez que l’intermédiaire figure au registre officiel de l’AMF-UMOA (ex-CREPMF)."
+        }
+      ],
+      "voix": "Aujourd'hui, les escrocs s'habillent de faux robots de trading, de forex à deux cents pour cent, de cryptos exclusives ou de groupes VIP sur WhatsApp et Telegram. Retenez ce principe absolu : un courtier légitime ne vous démarche jamais en message privé et ne reçoit jamais votre épargne sur le compte mobile money personnel d'un individu."
+    },
+    {
+      "id": "sept_drapeaux",
+      "gabarit": "radar_checklist",
+      "ton": "crimson",
+      "icone": "warning",
+      "badge": "LES 7 DRAPEAUX ROUGES · LEÇON 8",
+      "titre": "Un seul drapeau rouge suffit pour refuser immédiatement",
+      "regles": [
+        {
+          "titre": "Rendement élevé ET « garanti »",
+          "detail": "Performance élevée et risque zéro sont incompatibles."
+        },
+        {
+          "titre": "Stratégie floue ou « secrète »",
+          "detail": "Si l’on refuse d’expliquer clairement d’où vient le gain, fuyez."
+        },
+        {
+          "titre": "Urgence fabriquée",
+          "detail": "« Plus que trois places ce soir » sert à vous empêcher de vérifier."
+        },
+        {
+          "titre": "Prime de parrainage / recrutement",
+          "detail": "Rémunérer l’apport de nouveaux membres signe la pyramide."
+        },
+        {
+          "titre": "Interlocuteur insaisissable",
+          "detail": "Aucun siège vérifiable, identité absente des registres officiels."
+        },
+        {
+          "titre": "Versement hors circuit bancaire SGI",
+          "detail": "Espèces, crypto ou mobile money au nom d’une personne physique."
+        },
+        {
+          "titre": "Aucun agrément AMF-UMOA",
+          "detail": "Vérifiez toujours l’annuaire officiel avant tout versement."
+        }
+      ],
+      "voix": "Apprenez ces sept drapeaux rouges par cœur : rendement élevé et garanti, stratégie floue, urgence fabriquée, prime de recrutement, interlocuteur introuvable, paiement sans trace bancaire, et absence d'agrément AMF-UMOA. Un seul de ces signaux doit vous arrêter net : en bourse, protéger des années d'épargne commence par vérifier l'agrément officiel."
+    }
+  ]
+}

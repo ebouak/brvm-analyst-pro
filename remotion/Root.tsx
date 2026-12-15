@@ -10,6 +10,7 @@ import AcademyLecon, { calculerLecon } from './academy-lecon';
 import AcademyAvatar, { calculerAvatar } from './academy-avatar';
 import AcademyPresentateur, { calculerPresentateur } from './academy-presentateur';
 import Etudiants, { calculerEtudiants } from './etudiants';
+import Fondations, { calculerFondations } from './fondations/Fondations';
 
 // 16 s × 30 fps = 480 frames (intro 75 + 4 écrans × 83 + outro 72 = 479 ≤ 480)
 export function RemotionRoot() {
@@ -92,6 +93,20 @@ export function RemotionRoot() {
         height={1920}
         defaultProps={{ durees: null, donnees: null }}
         calculateMetadata={calculerCanaux}
+      />
+      {/* Leçon « Fondations de l'investisseur » (L1, L5, L8…), 16:9 : chaque temps
+          calé sur le mot prononcé, bande-son (musique, bruitages, voix) de
+          fondations/audio.py. --props='{"lecon":"fond-l8","debut":0,"fin":70}'
+          pour un extrait. Préparer d'abord : node fondations/prep.mjs fond-l8. */}
+      <Composition
+        id="fondations"
+        component={Fondations}
+        durationInFrames={300}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ lecon: 'fond-l8', debut: null, fin: null, tl: null }}
+        calculateMetadata={calculerFondations}
       />
       {/* Une leçon Academy en motion design, 16:9, voix off. Leçon choisie
           par --props='{"lecon":"n1-l1"}' ; ajouter "section":3 pour ne rendre

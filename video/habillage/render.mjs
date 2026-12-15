@@ -25,19 +25,31 @@ fs.mkdirSync(OUT, { recursive: true });
 const FORMATS = { '16:9': { w: 1920, h: 1080, suf: '' }, '9:16': { w: 1080, h: 1920, suf: '-9x16' } };
 let FORMAT = '16:9';
 const ARGS = [];
+// Titre de leçon (facultatif) : --titre "…" --module "Leçon 1" --nom fond-l1 écrit intro-fond-l1.mp4
+// sans jamais toucher à intro.mp4 (Leçon 0, utilisé par les autres vidéos).
+let TITRE = null;
+let MODULE = null;
+let NOM = null;
 {
   const brut = process.argv.slice(2);
   for (let i = 0; i < brut.length; i++) {
     if (brut[i] === '--format') FORMAT = brut[++i];
     else if (brut[i].startsWith('--format=')) FORMAT = brut[i].slice(9);
+    else if (brut[i] === '--titre') TITRE = brut[++i];
+    else if (brut[i] === '--module') MODULE = brut[++i];
+    else if (brut[i] === '--nom') NOM = brut[++i];
     else ARGS.push(brut[i]);
   }
   if (!FORMATS[FORMAT]) { console.error(`format inconnu : ${FORMAT} (attendu : ${Object.keys(FORMATS).join(' | ')})`); process.exit(1); }
+  if ((TITRE || MODULE) && !NOM) { console.error('--titre / --module exigent --nom (sinon intro.mp4 serait écrasé)'); process.exit(1); }
+  if (NOM && !/^[a-z0-9-]+$/.test(NOM)) { console.error(`--nom invalide : ${NOM}`); process.exit(1); }
 }
-const { w: VW, h: VH, suf: SUF } = FORMATS[FORMAT];
+const { w: VW, h: VH } = FORMATS[FORMAT];
+const SUF = FORMATS[FORMAT].suf + (NOM ? `-${NOM}` : '');
 
 function config(seq, sansMusique) {
   const c = { sequence: seq, format: FORMAT, audio: { musique: !sansMusique } };
+  if (TITRE || MODULE) c.textes = { ...(TITRE ? { titre: TITRE } : {}), ...(MODULE ? { module: MODULE } : {}) };
   const fa = path.join(ICI, 'auteur.json');
   if (seq === 'outro' && fs.existsSync(fa)) c.auteur = JSON.parse(fs.readFileSync(fa, 'utf8'));
   return c;

@@ -1,0 +1,117 @@
+{
+  "_": "Fondations de l'investisseur · Module 3 · Leçon 9 « Investir en toute sécurité ». Chiffres et intitulés strictement issus de frontend/lib/academy/contenus/autres/fondations-de-l-investisseur.json (leçon 9). Exemples pédagogiques : aucune entité réelle visée, hors communiqués de l'AMF-UMOA cités par la leçon.",
+  "id": "fond-l9",
+  "slug": "fondations-de-l-investisseur",
+  "numero": 9,
+  "bandeau": "MODULE 3 · SÉCURITÉ & ARNAQUES · LEÇON 9",
+  "titre": "Investir en toute sécurité",
+  "scenes": [
+    {
+      "id": "chemin_officiel",
+      "gabarit": "flux",
+      "titre": "Le seul chemin officiel vers la BRVM",
+      "flux": [
+        { "titre": "Vous", "detail": "Compte-titres ouvert à votre nom" },
+        { "titre": "SGI agréée", "detail": "Reçoit vos fonds et vos ordres" },
+        { "titre": "BRVM", "detail": "Exécute les ordres en séance" },
+        { "titre": "DC/BR", "detail": "Conserve vos titres, séparés de ceux de la SGI" }
+      ],
+      "agrement": "Agréée par l’AMF-UMOA",
+      "contournements": ["Un particulier", "Une page de réseau social", "Une « plateforme » étrangère"],
+      "conclusion": "Aucune des protections du marché réglementé",
+      "voix": "Pour acheter une action cotée à la BRVM, un particulier passe obligatoirement par une SGI agréée par l'AMF-UMOA. La SGI reçoit vos fonds et vos ordres, la bourse les exécute en séance, et vos titres sont conservés au Dépositaire central, séparés de ceux de la SGI. Un particulier, une page de réseau social, une plateforme étrangère : tout ce qui contourne ce chemin vous prive des protections du marché."
+    },
+    {
+      "id": "regles_or",
+      "gabarit": "radar_checklist",
+      "titre": "Les règles d’or",
+      "regles": [
+        { "titre": "Vérifier l’agrément avant tout contact sérieux", "detail": "" },
+        { "titre": "Ouvrir un compte-titres à votre nom", "detail": "" },
+        { "titre": "Verser les fonds sur le compte bancaire de la SGI", "detail": "" },
+        { "titre": "Exiger un avis d’opéré pour chaque ordre", "detail": "" },
+        { "titre": "Ne jamais communiquer ses codes", "detail": "" },
+        { "titre": "Prendre le temps", "detail": "" }
+      ],
+      "fin": "L’urgence est l’arme de l’escroc",
+      "voix": "Les règles d'or ne demandent aucune compétence financière. Vérifier l'agrément avant tout contact sérieux, sous le nom exact. Ouvrir un compte-titres à votre nom. Verser les fonds sur le compte bancaire de la SGI, jamais à une personne. Exiger un avis d'opéré pour chaque ordre. Ne jamais communiquer ses codes : aucune SGI ne vous les demandera. Et prendre le temps : aucun bon placement ne disparaît en vingt-quatre heures. L'urgence est l'arme de l'escroc."
+    },
+    {
+      "id": "cinq_minutes",
+      "gabarit": "verification",
+      "titre": "Vérifier une offre en cinq minutes",
+      "offre": { "nom": "Capital Invest Afrique", "texte": "Un placement en actions BRVM à 4 % par mois" },
+      "note": "Exemple pédagogique.",
+      "taux_mensuel_pct": 4,
+      "mois": 12,
+      "annuel_pct": 60.1,
+      "etapes": [
+        { "titre": "Chercher le nom exact dans l’annuaire officiel", "detail": "Absent : arrêtez-vous là." },
+        { "titre": "Contacter la SGI par ses coordonnées officielles", "detail": "Pas par le numéro ou le lien du message." },
+        { "titre": "Lire la promesse de rendement", "detail": "" },
+        { "titre": "Vérifier le destinataire des fonds", "detail": "Un compte bancaire au nom de la SGI." },
+        { "titre": "En parler à quelqu’un de confiance avant de signer", "detail": "" }
+      ],
+      "drapeau": "Un drapeau rouge, même au nom d’une SGI réelle",
+      "voix": "Exemple : un message vante Capital Invest Afrique, un placement en actions BRVM à quatre pour cent par mois. Cinq minutes suffisent. D'abord, chercher le nom exact dans l'annuaire officiel des SGI : absent, on s'arrête là. Ensuite, contacter la SGI par ses coordonnées officielles, pas par le lien du message. Puis lire la promesse : quatre pour cent par mois font soixante virgule un pour cent par an, un drapeau rouge même au nom d'une vraie SGI. Enfin, vérifier que les fonds vont à la SGI, et en parler à quelqu'un de confiance avant de signer."
+    },
+    {
+      "id": "faux_agrements",
+      "gabarit": "bento_cards",
+      "titre": "Cas documentés : ce que l’AMF-UMOA a dû démentir",
+      "source": "AMF-UMOA : communiqués d’août 2023 et de 2025, liste des intervenants agréés",
+      "cartes": [
+        {
+          "tag": "AMF-UMOA · 2023",
+          "chiffre": "23 août 2023",
+          "ton": "crimson",
+          "titre": "Une fausse « décision d’agrément »",
+          "texte": "Au nom d’African Business Center : le régulateur n’en est pas l’auteur, et cette catégorie d’acteurs n’existe pas sur le marché régional."
+        },
+        {
+          "tag": "AMF-UMOA · 2025",
+          "chiffre": "2025",
+          "ton": "crimson",
+          "titre": "Des gains « triplés » par l’IA",
+          "texte": "Plateformes et robots de trading : ni reconnus, ni autorisés, avec un risque de perte totale."
+        },
+        {
+          "tag": "LA PARADE",
+          "chiffre": "1 minute",
+          "ton": "emerald",
+          "titre": "Chercher le nom exact",
+          "texte": "Sur la liste des intervenants agréés, rubrique « Intervenants » de amf-umoa.org."
+        }
+      ],
+      "voix": "Le vingt-trois août deux mille vingt-trois, l'AMF-UMOA dément une décision d'agrément qui circule sur les réseaux sociaux, au nom d'African Business Center : cette catégorie d'acteurs n'existe même pas. En deux mille vingt-cinq, elle alerte contre les plateformes qui promettent des gains triplés grâce à l'intelligence artificielle ou à des robots de trading. Dans les deux cas, une minute suffit : chercher le nom exact sur la liste des intervenants agréés. Un document reçu par message ne prouve rien."
+    },
+    {
+      "id": "securite_numerique",
+      "gabarit": "menaces",
+      "titre": "La sécurité numérique",
+      "menaces": [
+        { "menace": "Faux site ou faux message", "parade": "Ne jamais cliquer : taper soi-même l’adresse officielle" },
+        { "menace": "Compte WhatsApp usurpé", "parade": "Rappeler la personne par un autre moyen" },
+        { "menace": "Faux agent au téléphone", "parade": "Raccrocher et rappeler la SGI au numéro officiel" },
+        { "menace": "Vol de carte SIM", "parade": "Code PIN sur la SIM, alerte immédiate à l’opérateur" }
+      ],
+      "regle": "Un code reçu par SMS ne se donne à personne",
+      "voix": "Une part croissante des fraudes vise vos accès. Le faux message qui imite votre SGI : ne cliquez jamais, tapez vous-même l'adresse officielle. Le compte WhatsApp d'un proche, usurpé : rappelez-le par un autre moyen. Le faux agent qui connaît votre nom : raccrochez, et rappelez la SGI au numéro officiel. Le vol de carte SIM : un code PIN, et l'opérateur alerté si le réseau disparaît. Une règle unique : un code reçu par SMS ne se donne à personne."
+    },
+    {
+      "id": "deja_verse",
+      "gabarit": "urgence",
+      "titre": "Si vous avez déjà versé de l’argent",
+      "etapes": [
+        { "titre": "Arrêter tout nouveau versement", "detail": "Même contre des « frais » de déblocage : c’est une seconde arnaque." },
+        { "titre": "Rassembler les preuves", "detail": "" },
+        { "titre": "Prévenir votre banque ou votre opérateur mobile money", "detail": "" },
+        { "titre": "Porter plainte auprès de la police ou de la gendarmerie", "detail": "" },
+        { "titre": "Signaler l’offre à l’AMF-UMOA", "detail": "" },
+        { "titre": "Se méfier des « récupérateurs de fonds »", "detail": "Très souvent les mêmes escrocs, ou d’autres." }
+      ],
+      "fin": "Le canal officiel, ou rien.",
+      "voix": "Si vous avez déjà versé de l'argent, la honte fait perdre un temps précieux. Arrêtez tout nouveau versement, même contre des frais de déblocage : c'est une seconde arnaque. Rassemblez les preuves. Prévenez votre banque ou votre opérateur mobile money. Portez plainte, et signalez l'offre à l'AMF-UMOA. Et méfiez-vous des récupérateurs de fonds : ce sont très souvent les mêmes escrocs. Le canal officiel, ou rien."
+    }
+  ]
+}
