@@ -1,0 +1,83 @@
+{
+  "_": "Chorégraphie de la leçon 9 (même format que fond-l8.json). Temps fort unique : 4 % par mois = 60,1 % par an. Aucune ancre n'enjambe un « : » ni un guillemet (jetons vides après normalisation).",
+  "plan": "fond-l9",
+  "tonalite": "majeur",
+  "scenes": {
+    "chemin_officiel": [
+      { "id": "titre", "quand": "pour acheter", "son": "pose" },
+      { "id": "vous", "quand": "un particulier passe", "son": "carte" },
+      { "id": "sgi", "quand": "une sgi agreee", "son": "carte" },
+      { "id": "amf", "quand": "par l'amf-umoa", "son": "mot" },
+      { "id": "fonds", "quand": "recoit vos fonds", "son": "glisse", "duree": 0.8 },
+      { "id": "brvm", "quand": "la bourse les", "son": "carte" },
+      { "id": "dcbr", "quand": "depositaire central", "son": "carte" },
+      { "id": "separes", "quand": "separes de ceux", "son": "mot" },
+      { "id": "c0", "quand": "un particulier", "n": 2, "son": "carte" },
+      { "id": "c1", "quand": "une page de", "son": "carte" },
+      { "id": "c2", "quand": "une plateforme etrangere", "son": "carte" },
+      { "id": "contourne", "quand": "tout ce qui contourne", "son": "rature" },
+      { "id": "prive", "quand": "vous prive", "son": "pose_leger" }
+    ],
+    "regles_or": [
+      { "id": "titre", "quand": "les regles d'or", "son": "pose" },
+      { "id": "i0", "quand": "verifier l'agrement", "son": "carte" },
+      { "id": "i1", "quand": "ouvrir un compte-titres", "son": "carte" },
+      { "id": "i2", "quand": "verser les fonds", "son": "carte" },
+      { "id": "i3", "quand": "exiger un avis", "son": "carte" },
+      { "id": "i4", "quand": "ne jamais communiquer", "son": "carte" },
+      { "id": "i5", "quand": "et prendre le temps", "son": "carte" },
+      { "id": "fin", "quand": "l'urgence est", "son": "pose_leger" }
+    ],
+    "cinq_minutes": [
+      { "id": "offre", "quand": "un message vante", "son": "bulle" },
+      { "id": "promesse", "quand": "quatre pour cent par mois", "son": "mot" },
+      { "id": "titre", "quand": "cinq minutes suffisent", "son": "pose" },
+      { "id": "e0", "quand": "chercher le nom", "son": "carte" },
+      { "id": "arret", "quand": "absent", "son": "rature" },
+      { "id": "e1", "quand": "contacter la sgi", "son": "carte" },
+      { "id": "e2", "quand": "lire la promesse", "son": "carte" },
+      { "id": "mensuel", "quand": "quatre pour cent par mois", "n": 2, "son": "mot" },
+      { "id": "annuel", "quand": "soixante virgule un", "son": "compteur", "duree": 1.6, "impact": true },
+      { "id": "drapeau", "quand": "un drapeau rouge", "son": "pose" },
+      { "id": "e3", "quand": "verifier que les fonds", "son": "carte" },
+      { "id": "e4", "quand": "en parler", "son": "carte" }
+    ],
+    "faux_agrements": [
+      { "id": "titre", "quand": "le vingt-trois aout", "son": "pose" },
+      { "id": "c2023", "quand": "dement une decision", "son": "carte" },
+      { "id": "categorie", "quand": "cette categorie", "son": "mot" },
+      { "id": "existe", "quand": "n'existe meme pas", "son": "tampon" },
+      { "id": "c2025", "quand": "en deux mille vingt-cinq", "son": "carte" },
+      { "id": "robots", "quand": "robots de trading", "son": "mot" },
+      { "id": "minute", "quand": "une minute suffit", "son": "carte" },
+      { "id": "liste", "quand": "la liste des", "son": "mot" },
+      { "id": "prouve", "quand": "un document recu", "son": "pose_leger" }
+    ],
+    "securite_numerique": [
+      { "id": "titre", "quand": "vise vos acces", "son": "pose" },
+      { "id": "m0", "quand": "le faux message", "son": "carte" },
+      { "id": "p0", "quand": "ne cliquez jamais", "son": "glisse", "duree": 0.6 },
+      { "id": "m1", "quand": "le compte whatsapp", "son": "carte" },
+      { "id": "p1", "quand": "rappelez-le", "son": "glisse", "duree": 0.6 },
+      { "id": "m2", "quand": "le faux agent", "son": "carte" },
+      { "id": "p2", "quand": "raccrochez", "son": "glisse", "duree": 0.6 },
+      { "id": "m3", "quand": "le vol de carte", "son": "carte" },
+      { "id": "p3", "quand": "un code pin", "son": "glisse", "duree": 0.6 },
+      { "id": "regle", "quand": "une regle unique", "son": "pose" },
+      { "id": "sms", "quand": "un code recu", "son": "mot" }
+    ],
+    "deja_verse": [
+      { "id": "titre", "quand": "si vous avez", "son": "pose" },
+      { "id": "honte", "quand": "la honte", "son": "mot" },
+      { "id": "e0", "quand": "arretez tout", "son": "pose" },
+      { "id": "seconde", "quand": "une seconde arnaque", "son": "mot" },
+      { "id": "e1", "quand": "rassemblez les preuves", "son": "carte" },
+      { "id": "e2", "quand": "prevenez votre banque", "son": "carte" },
+      { "id": "e3", "quand": "portez plainte", "son": "carte" },
+      { "id": "e4", "quand": "signalez l'offre", "son": "carte" },
+      { "id": "e5", "quand": "et mefiez-vous", "son": "carte" },
+      { "id": "memes", "quand": "les memes escrocs", "son": "tampon" },
+      { "id": "fin", "quand": "le canal officiel", "son": "pose_leger" }
+    ]
+  }
+}

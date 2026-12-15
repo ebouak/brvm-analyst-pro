@@ -1,0 +1,67 @@
+{
+  "_": "Chorégraphie de la leçon 2 (même format que fond-l8.json). Temps fort unique : les 1 440 000 F de la réserve d'Awa.",
+  "plan": "fond-l2",
+  "tonalite": "majeur",
+  "scenes": {
+    "reserve_imprevus": [
+      { "id": "panne", "quand": "une panne", "son": "mot" },
+      { "id": "hospitalisation", "quand": "une hospitalisation", "son": "mot" },
+      { "id": "perte", "quand": "une perte de revenu", "son": "mot" },
+      { "id": "reserve", "quand": "la reserve qui le paie", "son": "pose" },
+      { "id": "sans_emprunter", "quand": "sans emprunter", "son": "mot" },
+      { "id": "sans_vendre", "quand": "sans vendre", "son": "mot" },
+      { "id": "repere", "quand": "trois a six mois", "son": "pose_leger" },
+      { "id": "besoins", "quand": "deux cent quinze mille", "son": "carte" },
+      { "id": "remb", "quand": "vingt-cinq mille", "son": "carte" },
+      { "id": "mois", "quand": "par six mois", "son": "carte" },
+      { "id": "compteur", "quand": "un million quatre cent quarante mille", "son": "compteur", "duree": 2.0, "impact": true }
+    ],
+    "combien_mois": [
+      { "id": "titre", "quand": "combien de mois", "son": "pose" },
+      { "id": "p0", "quand": "secteur public", "son": "glisse" },
+      { "id": "p1", "quand": "salarie du prive", "son": "glisse" },
+      { "id": "p2", "quand": "un commercant", "son": "glisse" },
+      { "id": "p3", "quand": "le seul revenu", "son": "glisse" }
+    ],
+    "ou_garder": [
+      { "id": "titre", "quand": "ou la garder", "son": "pose" },
+      { "id": "c0", "quand": "recuperer vite", "son": "mot" },
+      { "id": "c1", "quand": "rien risquer", "son": "mot" },
+      { "id": "c2", "quand": "a l'ecart", "son": "mot" },
+      { "id": "s0", "quand": "le livret", "son": "carte" },
+      { "id": "s1", "quand": "le compte courant", "son": "carte" },
+      { "id": "s2", "quand": "la tontine", "son": "carte" },
+      { "id": "s3", "quand": "les actions sont exclues", "son": "carte" },
+      { "id": "baisse", "quand": "soixante et un virgule", "son": "mot" }
+    ],
+    "cote_ivoire_2011": [
+      { "id": "titre", "quand": "un cas reel", "son": "pose" },
+      { "id": "e0", "quand": "agences ivoiriennes", "son": "carte" },
+      { "id": "e1", "quand": "le quatorze fevrier", "son": "carte" },
+      { "id": "stat", "quand": "quatre-vingts pour cent", "son": "pose" },
+      { "id": "e2", "quand": "vingt-six avril", "son": "carte" },
+      { "id": "semaines", "quand": "dix semaines", "son": "glisse", "duree": 1.4 },
+      { "id": "lecon", "quand": "repartir sa reserve", "son": "pose_leger" }
+    ],
+    "inflation": [
+      { "id": "titre", "quand": "reste l'inflation", "son": "pose" },
+      { "id": "a0", "quand": "sept virgule quatre", "son": "glisse", "duree": 0.8 },
+      { "id": "a1", "quand": "trois virgule sept", "son": "pose_leger", "duree": 0.6 },
+      { "id": "a2", "quand": "trois virgule cinq", "son": "pose_leger", "duree": 0.6 },
+      { "id": "a3", "quand": "revenir a zero", "son": "mot" },
+      { "id": "cent_mille", "quand": "cent mille francs", "son": "pose" },
+      { "id": "pouvoir", "quand": "quatre-vingt-six mille", "son": "glisse", "duree": 1.6 },
+      { "id": "prix", "quand": "le prix de la securite", "son": "mot" }
+    ],
+    "pas_a_pas": [
+      { "id": "titre", "quand": "quatre gestes", "son": "pose" },
+      { "id": "e0", "quand": "ouvrir un compte", "son": "carte" },
+      { "id": "e1", "quand": "programmer un virement", "son": "carte" },
+      { "id": "e2", "quand": "premier palier", "son": "carte" },
+      { "id": "e3", "quand": "reconstituer la reserve", "son": "carte" },
+      { "id": "versement", "quand": "cinquante mille francs par mois", "son": "glisse", "duree": 2.4 },
+      { "id": "mois29", "quand": "vingt-neuf mois", "son": "pose" },
+      { "id": "fin", "quand": "la reserve d'abord", "son": "pose_leger" }
+    ]
+  }
+}

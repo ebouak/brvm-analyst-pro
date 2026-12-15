@@ -1,0 +1,70 @@
+{
+  "_": "Chorégraphie de la leçon 10 (même format que fond-l8.json). Temps fort unique : plus de 150 Md FCFA collectés par ICC Services, face aux 8,3 Md rendus. Aucune ancre n'enjambe un « : ».",
+  "plan": "fond-l10",
+  "tonalite": "majeur",
+  "scenes": {
+    "gendarme": [
+      { "id": "titre", "quand": "est le regulateur", "son": "pose" },
+      { "id": "huit", "quand": "huit pays", "son": "glisse", "duree": 1.0 },
+      { "id": "crepmf", "quand": "au crepmf", "son": "mot" },
+      { "id": "date", "quand": "le premier octobre", "son": "pose" },
+      { "id": "mission", "quand": "proteger l'epargne", "son": "pose_leger" },
+      { "id": "a0", "quand": "elle agree", "son": "carte" },
+      { "id": "a1", "quand": "elle vise", "son": "carte" },
+      { "id": "a2", "quand": "elle informe", "son": "carte" },
+      { "id": "a3", "quand": "elle sanctionne", "son": "carte" }
+    ],
+    "six_droits": [
+      { "id": "titre", "quand": "six droits", "son": "pose" },
+      { "id": "i0", "quand": "le droit a l'information", "son": "carte" },
+      { "id": "i1", "quand": "la transparence des frais", "son": "carte" },
+      { "id": "i2", "quand": "l'execution fidele", "son": "carte" },
+      { "id": "i3", "quand": "la conservation separee", "son": "carte" },
+      { "id": "i4", "quand": "les droits de l'actionnaire", "son": "carte" },
+      { "id": "i5", "quand": "et le droit au recours", "son": "carte" },
+      { "id": "fin", "quand": "quel que soit", "son": "pose_leger" }
+    ],
+    "conservation": [
+      { "id": "titre", "quand": "la conservation separee", "son": "pose" },
+      { "id": "titres", "quand": "vos titres ne", "son": "carte" },
+      { "id": "meles", "quand": "meles aux biens", "son": "mot" },
+      { "id": "dc", "quand": "depositaire central", "son": "glisse", "duree": 0.9 },
+      { "id": "separes", "quand": "separes de son", "son": "mot" },
+      { "id": "defaut", "quand": "fait defaut", "son": "chute" },
+      { "id": "restent", "quand": "restent votre propriete", "son": "pose" },
+      { "id": "transfert", "quand": "transferes vers", "son": "glisse", "duree": 1.0 }
+    ],
+    "litige": [
+      { "id": "titre", "quand": "votre releve", "son": "pose" },
+      { "id": "e0", "quand": "ecrire a votre sgi", "son": "carte" },
+      { "id": "trace", "quand": "un appel ne", "son": "rature" },
+      { "id": "e1", "quand": "joindre les pieces", "son": "carte" },
+      { "id": "e2", "quand": "relancer par ecrit", "son": "carte" },
+      { "id": "e3", "quand": "puis saisir", "son": "carte" },
+      { "id": "e4", "quand": "consulter un avocat", "son": "carte" },
+      { "id": "plupart", "quand": "la plupart", "son": "pose_leger" }
+    ],
+    "recuperer": [
+      { "id": "titre", "quand": "recuperer l'argent", "son": "pose" },
+      { "id": "benin", "quand": "au benin", "son": "carte" },
+      { "id": "deposants", "quand": "soixante-huit mille", "son": "mot" },
+      { "id": "rendu", "quand": "huit virgule trois", "son": "compteur", "duree": 1.4 },
+      { "id": "collecte", "quand": "plus de cent cinquante", "son": "glisse", "duree": 1.6, "impact": true },
+      { "id": "madoff", "quand": "l'affaire madoff", "son": "carte" },
+      { "id": "recupere", "quand": "quinze virgule cinq", "son": "mot" },
+      { "id": "ans", "quand": "dix-huit ans", "son": "mot" },
+      { "id": "taux", "quand": "soixante-douze virgule huit", "son": "compteur", "duree": 1.2 },
+      { "id": "amont", "quand": "reste en amont", "son": "pose_leger" }
+    ],
+    "sources": [
+      { "id": "titre", "quand": "une source et", "son": "pose" },
+      { "id": "s0", "quand": "la brvm publie", "son": "carte" },
+      { "id": "s1", "quand": "l'amf-umoa la", "son": "carte" },
+      { "id": "s2", "quand": "les societes leurs", "son": "carte" },
+      { "id": "s3", "quand": "les notes des", "son": "carte" },
+      { "id": "s4", "quand": "et westbourse", "son": "carte" },
+      { "id": "rumeur", "quand": "c'est une rumeur", "son": "rature" },
+      { "id": "fin", "quand": "un investisseur informe", "son": "pose" }
+    ]
+  }
+}

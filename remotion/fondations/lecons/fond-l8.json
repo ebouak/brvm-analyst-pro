@@ -1,0 +1,68 @@
+{
+  "_": "Chorégraphie de la leçon 8. Chaque temps apparaît quand la voix prononce `quand` (n = occurrence, 1 par défaut). `son` = bruitage du kit (sons.spec.json). `duree` = durée d'un compteur ou d'une barre qui pousse. `impact` = le seul temps fort de la leçon : la musique se tait avant lui.",
+  "plan": "fond-l8",
+  "tonalite": "mineur",
+  "scenes": {
+    "mirage_mensuel": [
+      { "id": "beaucoup", "quand": "beaucoup", "son": "mot" },
+      { "id": "vite", "quand": "vite", "son": "mot" },
+      { "id": "risque", "quand": "sans aucun risque", "son": "mot" },
+      { "id": "rature", "quand": "n'existe pas", "son": "rature" },
+      { "id": "dix", "quand": "dix pour cent par mois", "son": "pose" },
+      { "id": "cent_vingt", "quand": "cent vingt pour cent", "son": "pose_leger" },
+      { "id": "barre_120", "quand": "interets composes", "son": "rature" },
+      { "id": "compteur", "quand": "deux cent treize", "son": "compteur", "duree": 2.0, "impact": true },
+      { "id": "ponzi", "quand": "charles ponzi", "son": "glisse" },
+      { "id": "premiers", "quand": "premiers paiements", "son": "carte" },
+      { "id": "reel", "quand": "investissement reel", "son": "rature" },
+      { "id": "nouveaux", "quand": "nouveaux venus", "son": "carte" },
+      { "id": "paie", "quand": "paie les anciens", "son": "pieces" },
+      { "id": "chute", "quand": "la chute", "son": "chute" }
+    ],
+    "vrais_reperes": [
+      { "id": "intro", "quand": "demasquer un mirage", "son": "mot" },
+      { "id": "titre", "quand": "face aux vrais chiffres", "son": "pose" },
+      { "id": "axe", "quand": "de deux mille sept", "son": "glisse" },
+      { "id": "brvm", "quand": "trois virgule un", "son": "pose_leger", "duree": 1.0 },
+      { "id": "creux", "quand": "moins vingt-neuf", "son": "mot" },
+      { "id": "usure", "quand": "quatorze", "son": "pose_leger", "duree": 1.0 },
+      { "id": "promesse", "quand": "deux cent treize", "son": "glisse", "duree": 1.6 },
+      { "id": "question", "quand": "sans risque", "son": "pose" }
+    ],
+    "icc_mmm": [
+      { "id": "titre", "quand": "centaines de milliers de foyers", "son": "pose" },
+      { "id": "benin", "quand": "benin", "son": "carte" },
+      { "id": "icc160", "quand": "cent soixante", "son": "pose" },
+      { "id": "deposants", "quand": "cent cinquante mille", "son": "glisse", "duree": 1.4 },
+      { "id": "pib", "quand": "cinq pour cent du pib", "son": "pose_leger" },
+      { "id": "fmi", "quand": "selon le fmi", "son": "mot" },
+      { "id": "nigeria", "quand": "nigeria", "son": "carte" },
+      { "id": "mmm30", "quand": "trente pour cent", "son": "pose" },
+      { "id": "gel", "quand": "geler tous les comptes", "son": "tampon" },
+      { "id": "date", "quand": "treize decembre", "son": "mot" }
+    ],
+    "habillages_modernes": [
+      { "id": "robots", "quand": "faux robots", "son": "bulle" },
+      { "id": "forex", "quand": "forex", "son": "bulle" },
+      { "id": "crypto", "quand": "cryptos exclusives", "son": "bulle" },
+      { "id": "vip", "quand": "groupes vip", "son": "bulle" },
+      { "id": "canaux", "quand": "whatsapp et telegram", "son": "mot" },
+      { "id": "principe", "quand": "principe absolu", "son": "pose" },
+      { "id": "demarche", "quand": "ne vous demarche jamais", "son": "rature" },
+      { "id": "recoit", "quand": "ne recoit jamais", "son": "rature" }
+    ],
+    "sept_drapeaux": [
+      { "id": "titre", "quand": "sept drapeaux rouges", "son": "pose" },
+      { "id": "d1", "quand": "rendement eleve", "son": "carte" },
+      { "id": "d2", "quand": "strategie floue", "son": "carte" },
+      { "id": "d3", "quand": "urgence fabriquee", "son": "carte" },
+      { "id": "d4", "quand": "prime de recrutement", "son": "carte" },
+      { "id": "d5", "quand": "interlocuteur introuvable", "son": "carte" },
+      { "id": "d6", "quand": "paiement sans trace", "son": "carte" },
+      { "id": "d7", "quand": "absence d'agrement", "son": "carte" },
+      { "id": "un_seul", "quand": "un seul", "son": "pose" },
+      { "id": "arret", "quand": "arreter net", "son": "tampon" },
+      { "id": "verifier", "quand": "verifier l'agrement", "son": "pose_leger" }
+    ]
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "_": "Fondations de l'investisseur · Module 2 · Leçon 5 « Les émotions en bourse — peur et cupidité » — chiffres strictement issus de frontend/lib/academy/contenus/autres/fondations-de-l-investisseur.json.",
+  "id": "fond-l5",
+  "slug": "fondations-de-l-investisseur",
+  "numero": 5,
+  "bandeau": "MODULE 2 · PSYCHOLOGIE DE L’INVESTISSEUR · LEÇON 5",
+  "titre": "Les émotions en bourse : peur et cupidité",
+  "scenes": [
+    {
+      "id": "cout_cerveau",
+      "gabarit": "hero_orbit",
+      "ton": "amber",
+      "icone": "brain",
+      "legendeicone": "ÉCART DE COMPORTEMENT · MORNINGSTAR 2025",
+      "badge": "PSYCHOLOGIE & RENDEMENT",
+      "compteur": {
+        "depart": 0,
+        "valeur": -1.2,
+        "decimales": 1,
+        "suffixe": " pt / an",
+        "taille": 106
+      },
+      "titre": "Le plus grand risque n’est pas dans le marché, il est dans notre tête",
+      "texte": "Dans son étude Mind the Gap 2025 sur dix ans, Morningstar mesure que les fonds ont rapporté 8,2 % par an, mais que les épargnants n’ont perçu que 7,0 % : 1,2 point perdu chaque année en entrant et sortant au mauvais moment.",
+      "encadre": {
+        "titre": "Peur et cupidité agissent à l’envers",
+        "texte": "La cupidité pousse à acheter au sommet quand tout le monde s’enthousiasme ; la peur pousse à vendre au creux quand tout baisse."
+      },
+      "voix": "Quel est l'ennemi numéro un de votre portefeuille ? Rarement le marché lui-même, presque toujours nos propres émotions. Dans son étude Mind the Gap deux mille vingt-cinq, Morningstar montre que les épargnants perdent en moyenne un virgule deux point de rendement chaque année, simplement parce que la cupidité fait acheter trop haut et que la peur fait vendre au plus bas."
+    },
+    {
+      "id": "cycle_brvm",
+      "gabarit": "cycle_curve",
+      "ton": "amber",
+      "badge": "CYCLE RÉEL · BRVM COMPOSITE (2013–2026)",
+      "titre": "Neuf ans de patience entre l’euphorie, la purge et le nouveau sommet",
+      "source": "Clôtures officielles BRVM Composite",
+      "points": [
+        { "label": "Sommet d’euphorie", "date": "Cycle 2016", "valeur": 320.30, "affiche": "320,30 pts", "ton": "amber" },
+        { "label": "Creux de capitulation", "date": "2020 (−61,85 %)", "valeur": 122.19, "affiche": "122,19 pts", "ton": "crimson" },
+        { "label": "Sommet enfin repassé", "date": "26 août 2025", "valeur": 321.50, "affiche": "> 320,30 pts", "ton": "cobalt" },
+        { "label": "Expansion ultérieure", "date": "3 décembre 2026", "valeur": 485.62, "affiche": "485,62 pts", "ton": "emerald" }
+      ],
+      "conclusion": "Entre 2016 et 2020, le BRVM Composite a cédé 61,85 % avant de quadrupler depuis son point bas.",
+      "voix": "Regardez l'histoire réelle du BRVM Composite : après son sommet à trois cent vingt virgule trente points, l'indice a reculé de soixante et un virgule quatre-vingt-cinq pour cent jusqu'à cent vingt-deux virgule dix-neuf en deux mille vingt. Il a fallu attendre août deux mille vingt-cinq pour repasser ce sommet, avant d'atteindre quatre cent quatre-vingt-cinq virgule soixante-deux le trois décembre deux mille vingt-six."
+    },
+    {
+      "id": "secousse_novembre",
+      "gabarit": "duel_bars",
+      "ton": "crimson",
+      "badge": "ZOOM COURT TERME · AUTOMNE 2026",
+      "titre": "Vendre sous la panique fige une baisse provisoire en perte définitive",
+      "sousTitre": "Épisode réel du BRVM Composite entre le 14 septembre et le 3 décembre 2026.",
+      "barres": [
+        {
+          "label": "Correction depuis le plus-haut annuel",
+          "detail": "De 555,48 pts (14/09/2026) à 453,34 pts (27/11/2026), dont −3,32 % le 23 novembre",
+          "valeur": 18.4,
+          "affiche": "−18,4 %",
+          "ton": "crimson"
+        },
+        {
+          "label": "Semaine de tension maximale",
+          "detail": "Du 20 au 27 novembre 2026 : ceux qui cèdent à la peur vendent au plus bas",
+          "valeur": 8.0,
+          "affiche": "−8,0 %",
+          "ton": "amber"
+        },
+        {
+          "label": "Rebond des 4 séances suivantes",
+          "detail": "Remontée rapide à 485,62 pts dès le 3 décembre 2026",
+          "valeur": 7.1,
+          "affiche": "+7,1 %",
+          "ton": "emerald"
+        }
+      ],
+      "note": "Consulter l’indice de nervosité WESTBOURSE avant d’agir aide à distinguer une séance de panique d’un changement fondamental.",
+      "source": "Séances BRVM · Sept.–Déc. 2026",
+      "voix": "La même mécanique joue en quelques jours. Entre le quatorze septembre et le vingt-sept novembre deux mille vingt-six, le Composite lâche dix-huit virgule quatre pour cent, dont huit pour cent en une seule semaine. Quatre séances plus tard, le trois décembre, il rebondit de sept virgule un pour cent : qui a vendu le vingt-sept novembre par panique a vendu exactement au plus bas."
+    },
+    {
+      "id": "newton_nasdaq",
+      "gabarit": "bento_cards",
+      "ton": "cobalt",
+      "badge": "ARCHIVES HISTORIQUES",
+      "titre": "L’intelligence pure ne protège jamais contre la fièvre collective",
+      "source": "Odlyzko (Royal Society, 2019) · Nasdaq Composite",
+      "cartes": [
+        {
+          "tag": "LONDRES · 1720",
+          "chiffre": "> 10 000 £",
+          "ton": "crimson",
+          "titre": "Le piège d’Isaac Newton",
+          "texte": "Après avoir encaissé un beau gain sur la Compagnie des mers du Sud, Newton rachète deux fois plus cher par peur de rater la hausse… juste avant le krach."
+        },
+        {
+          "tag": "NASDAQ · 2000–2002",
+          "chiffre": "−77,9 %",
+          "ton": "amber",
+          "titre": "L’éclatement de la bulle Internet",
+          "texte": "De 5 048,62 points le 10 mars 2000 à 1 114,11 points le 9 octobre 2002 : acheter l’euphorie coûte quinze ans d’attente."
+        },
+        {
+          "tag": "PATIENCE · 2015",
+          "chiffre": "15 ans",
+          "ton": "cobalt",
+          "titre": "Retour au sommet le 23/04/2015",
+          "texte": "Même sur de grandes valeurs technologiques, le prix payé au pic d’enthousiasme pèse pendant plus d’une décennie."
+        },
+        {
+          "tag": "MORNINGSTAR · 2025",
+          "chiffre": "7,0 % vs 8,2 %",
+          "ton": "emerald",
+          "titre": "La discipline bat l’agitation",
+          "texte": "Rester fidèle à un plan écrit capture la performance réelle des actifs au lieu de financer ses propres allers-retours."
+        }
+      ],
+      "voix": "Même le génie scientifique n'immunise pas contre la foule. En mille sept cent vingt, Isaac Newton reperd plus de dix mille livres sterling en rachetant au sommet de la bulle des mers du Sud. Et sur le Nasdaq en l'an deux mille, acheter l'euphorie à cinq mille quarante-huit points a infligé moins soixante-dix-sept virgule neuf pour cent et quinze ans d'attente."
+    },
+    {
+      "id": "balancier_emotion",
+      "gabarit": "hero_orbit",
+      "ton": "cobalt",
+      "icone": "pendulum",
+      "legendeicone": "MONSIEUR MARCHÉ PROPOSE · VOUS DISPOSEZ",
+      "badge": "RÈGLE DE DÉCISION",
+      "compteur": {
+        "depart": 48,
+        "valeur": 0,
+        "decimales": 0,
+        "suffixe": " ordre impulsif",
+        "taille": 88
+      },
+      "titre": "Ne prenez jamais une décision d’achat ou de vente sous le choc d’une séance",
+      "texte": "Une baisse de cours n’est pas une perte tant que vous n’avez pas vendu. Avant tout ordre, vérifiez une seule chose : les comptes, la dette ou le métier de l’entreprise ont-ils réellement changé ?",
+      "encadre": {
+        "titre": "Le filtre de Benjamin Graham",
+        "texte": "L’humeur quotidienne du marché est une proposition de prix, jamais un ordre d’agir."
+      },
+      "voix": "Retenez cette règle simple : zéro ordre impulsif pendant une séance agitée. Tant que vous ne vendez pas, un recul du cours n'est qu'une fluctuation, pas une perte réalisée. Posez-vous toujours une seule question froide : qu'est-ce qui a réellement changé dans les comptes et le métier de l'entreprise ?"
+    },
+    {
+      "id": "synthese_l5",
+      "gabarit": "radar_checklist",
+      "ton": "emerald",
+      "icone": "shield",
+      "badge": "5 RÉFLEXES PROTECTEURS · LEÇON 5",
+      "titre": "Cinq réactions émotionnelles à désamorcer immédiatement",
+      "regles": [
+        {
+          "titre": "Refuser la vente de panique",
+          "detail": "Vérifier les fondamentaux publiés avant toute décision sur une baisse."
+        },
+        {
+          "titre": "Fuir l’achat par euphorie",
+          "detail": "Quand « tout le monde gagne » dans les groupes, l’optimisme est déjà dans le prix."
+        },
+        {
+          "titre": "Espacer la consultation des cours",
+          "detail": "Regarder son écran dix fois par jour multiplie l’anxiété et la tentation d’agir."
+        },
+        {
+          "titre": "Ne jamais chercher à « se refaire »",
+          "detail": "Doubler la mise après un revers relève du casino, jamais de l’investissement."
+        },
+        {
+          "titre": "Ignorer les rumeurs WhatsApp",
+          "detail": "Seuls les états financiers et communiqués officiels de la BRVM font foi."
+        }
+      ],
+      "voix": "Pour protéger votre capital, repérez ces cinq pièges dès qu'ils apparaissent : ne vendez pas dans la panique, n'achetez pas parce que tout le monde s'excite, cessez de scruter les cours dix fois par jour, ne cherchez jamais à vous refaire, et ignorez les rumeurs transférées sur WhatsApp. Reconnaissez l'émotion, puis décidez avec méthode."
+    }
+  ]
+}

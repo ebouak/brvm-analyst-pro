@@ -1,0 +1,87 @@
+{
+  "_": "Fondations de l'investisseur · Module 1 · Leçon 4 « Objectifs, horizon et passage à l'investissement ». Chiffres strictement issus de frontend/lib/academy/contenus/autres/fondations-de-l-investisseur.json (leçon 4).",
+  "id": "fond-l4",
+  "slug": "fondations-de-l-investisseur",
+  "numero": 4,
+  "bandeau": "MODULE 1 · ÉPARGNE & BUDGET · LEÇON 4",
+  "titre": "Objectifs, horizon et passage à l’investissement",
+  "scenes": [
+    {
+      "id": "objectif",
+      "gabarit": "objectif",
+      "vague": "Épargner plus",
+      "cartes": [
+        { "tag": "Un montant", "valeur": "1 200 000 F" },
+        { "tag": "Une date", "valeur": "dans 24 mois" },
+        { "tag": "Une raison", "valeur": "l’apport d’un terrain" }
+      ],
+      "formule": { "montant": 1200000, "mois": 24, "mensuel": 50000, "nom": "Épargne mensuelle nécessaire (sans rendement)" },
+      "voix": "« Épargner plus » n'est pas un objectif. « Réunir un million deux cent mille francs dans vingt-quatre mois pour l'apport d'un terrain », en est un. Un montant, une date, une raison : l'intention devient un versement mensuel précis. Un million deux cent mille divisé par vingt-quatre mois, cela fait cinquante mille francs par mois, et chaque mois, on vérifie si l'on est sur la bonne trajectoire."
+    },
+    {
+      "id": "annees_brvm",
+      "gabarit": "annees",
+      "titre": "BRVM Composite : variation de chaque année civile (2008-2025)",
+      "labels": ["2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"],
+      "valeurs": [-10.7, -25.9, 20.5, -12.7, 19.9, 39.3, 11.2, 17.8, -3.9, -16.8, -29.1, -7.5, -8.7, 39.1, 0.5, 5.4, 28.9, 25.3],
+      "baisses": "Huit années sur dix-huit sont en baisse",
+      "source": "Base WESTBOURSE, clôtures de fin d’année du BRVM Composite (indice de prix, hors dividendes)",
+      "voix": "Pourquoi l'horizon compte-t-il autant ? Regardez chaque année du BRVM Composite depuis deux mille huit. D'une fin d'année à l'autre, l'indice a varié de moins vingt-neuf virgule un pour cent en deux mille dix-huit à plus trente-neuf virgule trois pour cent en deux mille treize. Huit années sur dix-huit sont en baisse. Sur un an, tout est possible."
+    },
+    {
+      "id": "eventail",
+      "gabarit": "eventail",
+      "titre": "L’horizon change la donne, sans rien garantir",
+      "durees": [
+        { "duree": "1 an", "pire": -29.1, "pire_periode": "2017-2018", "meilleure": 39.3, "meilleure_periode": "2012-2013", "hausse": "10 périodes sur 18 en hausse" },
+        { "duree": "5 ans", "pire": -52.2, "pire_periode": "2015-2020", "meilleure": 137.8, "meilleure_periode": "2020-2025", "hausse": "8 périodes sur 14 en hausse" },
+        { "duree": "10 ans", "pire": -8.6, "pire_periode": "2010-2020", "meilleure": 45.7, "meilleure_periode": "2011-2021", "hausse": "6 périodes sur 9 en hausse" }
+      ],
+      "conclusion": "Un horizon long réduit le risque. Il ne le supprime pas.",
+      "source": "Base WESTBOURSE, clôtures de fin d’année du BRVM Composite (2007-2025), hors dividendes",
+      "voix": "Sur plusieurs années, le tableau change. Sur un an, les résultats vont de moins vingt-neuf à plus trente-neuf pour cent. Sur cinq ans, la pire période perd cinquante-deux pour cent, la meilleure gagne cent trente-sept pour cent. Sur dix ans, l'éventail se resserre nettement : de moins huit virgule six à plus quarante-cinq virgule sept pour cent. Un horizon long réduit le risque. Il ne le supprime pas."
+    },
+    {
+      "id": "horizon_support",
+      "gabarit": "horizons",
+      "titre": "L’horizon décide du support",
+      "horizons": [
+        { "horizon": "Moins de 2 ans", "supports": "Compte ou livret d’épargne, dépôt à terme", "risque": "Aucun" },
+        { "horizon": "2 à 5 ans", "supports": "Dépôt à terme, emprunts obligataires d’État, OPCVM monétaires ou obligataires", "risque": "Faible" },
+        { "horizon": "Plus de 5 ans", "supports": "Actions BRVM et OPCVM actions, en complément des supports ci-dessus", "risque": "Réel : des baisses de 30 % ou plus sont possibles" }
+      ],
+      "regle": "Plus l’échéance est proche, plus le support doit être sûr et disponible.",
+      "voix": "D'où une règle simple : plus l'échéance est proche, plus le support doit être sûr. À moins de deux ans, un compte ou un livret d'épargne, sans aucun risque de perte. De deux à cinq ans, des dépôts à terme ou des emprunts obligataires d'État. Au-delà de cinq ans seulement, les actions de la BRVM, en acceptant des baisses de trente pour cent ou plus."
+    },
+    {
+      "id": "pyramide",
+      "gabarit": "pyramide",
+      "titre": "La pyramide de l’épargnant",
+      "etages": [
+        { "titre": "Budget positif", "detail": "Un reste à épargner chaque mois." },
+        { "titre": "Réserve de précaution", "detail": "3 à 6 mois de dépenses essentielles." },
+        { "titre": "Dettes chères soldées", "detail": "Plus aucun crédit au-dessus de ce qu’un placement peut espérer." },
+        { "titre": "Projets financés", "detail": "Épargne dédiée pour chaque projet à moins de 5 ans." },
+        { "titre": "Investissement de long terme", "detail": "Versements réguliers, sur plusieurs années." }
+      ],
+      "sable": "Commencer par le sommet, c’est construire sur du sable.",
+      "voix": "Chaque étage s'appuie sur celui du dessous. D'abord un budget positif, puis la réserve de précaution, ensuite les dettes chères soldées, puis les projets financés. Et seulement au sommet, l'investissement de long terme, par versements réguliers. Commencer par le sommet, c'est construire sur du sable : le premier imprévu oblige à tout démolir."
+    },
+    {
+      "id": "pret_a_investir",
+      "gabarit": "controle",
+      "titre": "Êtes-vous prêt à investir ? La liste de contrôle",
+      "points": [
+        "Mon budget dégage un reste positif depuis trois mois",
+        "Ma réserve de précaution est constituée",
+        "Je n’ai plus de dette chère",
+        "Je n’aurai pas besoin de cet argent avant cinq ans",
+        "J’accepte de voir mon placement baisser fortement sans vendre",
+        "Je sais passer par une SGI agréée"
+      ],
+      "rappel": { "valeur": -61.85, "texte": "Le BRVM Composite a perdu 61,85 % entre avril 2016 et octobre 2020 avant de repasser son plus-haut en août 2025." },
+      "conclusion": "Une case vide ? La priorité n’est pas encore la bourse.",
+      "voix": "Avant votre premier ordre, vérifiez six points. Un budget positif depuis trois mois. Une réserve de précaution constituée. Plus aucune dette chère. Pas besoin de cet argent avant cinq ans. Accepter de le voir baisser fortement sans vendre : le Composite a perdu soixante et un virgule quatre-vingt-cinq pour cent entre deux mille seize et deux mille vingt. Et passer par une SGI agréée. Une case vide ? La priorité n'est pas encore la bourse."
+    }
+  ]
+}
