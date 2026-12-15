@@ -1,0 +1,58 @@
+/**
+ * /formations : apparitions au défilement, CSS PUR.
+ *
+ * Même parti pris que components/landing/revelation.css : `animation-timeline:
+ * view()` sous `@supports`. Là où il n'est pas pris en charge (Safari,
+ * Firefox), la règle n'existe pas et l'élément reste PLEINEMENT visible :
+ * aucun contenu n'attend à `opacity: 0` un déclencheur qui pourrait ne jamais
+ * venir. Neutralisé par `prefers-reduced-motion`.
+ *
+ * Le titre principal (LCP) n'est jamais animé.
+ */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fm-revele,
+    .fm-grille > * {
+      animation: fm-monte linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+
+    /* Les cartes d'une grille arrivent légèrement décalées : la 2e et la 3e
+       colonne finissent un peu plus tard, sans JavaScript. */
+    .fm-grille > :nth-child(3n + 2) {
+      animation-range: entry 4% cover 30%;
+    }
+    .fm-grille > :nth-child(3n) {
+      animation-range: entry 8% cover 34%;
+    }
+  }
+}
+
+@keyframes fm-monte {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Halo de l'en-tête : dérive lente, décorative, coupée en mouvement réduit. */
+.fm-halo {
+  background:
+    radial-gradient(40% 60% at 85% 20%, rgb(var(--color-accent) / 0.16), transparent 70%),
+    radial-gradient(35% 55% at 10% 90%, rgb(var(--color-purple) / 0.1), transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fm-halo {
+    animation: fm-derive 18s ease-in-out infinite alternate;
+  }
+}
+@keyframes fm-derive {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to   { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}

@@ -13,6 +13,8 @@ import { AccessGate } from '@/components/premium/AccessGate';
 import VisiteGuidee from '@/components/academy/VisiteGuidee';
 import { jsonLdScript } from '@/lib/jsonLd';
 import { TRANSCRIPTION, VISITE_GUIDEE } from '@/lib/academy/visiteGuidee';
+import ParcoursDefilant from '@/components/formations/parcours/ParcoursDefilant';
+import './formations.css';
 
 export const metadata = { title: 'Formations et conférences' };
 // Garde par utilisateur (plan Platinium) : rendu dynamique.
@@ -111,6 +113,42 @@ function CarteParcours({
   );
 }
 
+/**
+ * Le programme raconté au défilement : un niveau par étape, une scène Remotion
+ * par niveau (components/formations/parcours/). Commun aux deux variantes de
+ * la page : c'est d'abord pour le visiteur qui découvre l'Academy.
+ */
+function SectionParcours() {
+  return (
+    <section aria-labelledby="h-niveaux" className="space-y-2">
+      <div className="fm-revele max-w-3xl">
+        <h2 id="h-niveaux" className="font-display text-3xl leading-tight text-ivory [text-wrap:balance] sm:text-4xl">
+          Quatre niveaux, de votre premier ordre aux rouages du marché
+        </h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+          Chaque niveau part de la place telle qu’elle fonctionne, avec ses acteurs, ses sociétés cotées et son historique. Faites défiler : le schéma suit votre lecture.
+        </p>
+      </div>
+      <ParcoursDefilant />
+      <div className="fm-revele flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface px-5 py-4 sm:px-6">
+        <p className="mr-auto text-sm text-muted">Commencez sans rien acheter : la première leçon du Niveau 1 est offerte.</p>
+        <Link
+          href="#h-gratuit"
+          className="inline-flex min-h-11 items-center rounded-xl border border-border bg-bg/60 px-4 py-2.5 text-sm font-medium text-ivory transition hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          Voir les leçons gratuites
+        </Link>
+        <Link
+          href="/formations/academy"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition hover:bg-gold-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        >
+          Commencer l’Academy <ArrowUpRight size={16} aria-hidden />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export default async function FormationsPage() {
   // Niveau requis LU EN BASE (feature_flags, editable dans /admin/features).
   // La page ne decide rien : elle demande.
@@ -119,30 +157,47 @@ export default async function FormationsPage() {
     const acces = await accesAcademy();
     return (
       <>
-        <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-8 sm:px-6">
           {/* Le visiteur sans accès est le premier public de la visite guidée :
               même vidéo, même balisage VideoObject que la version complète. */}
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(visiteGuideeLd) }} />
           <header className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-accent/10 via-surface to-elevated/50 px-5 py-7 sm:px-8 sm:py-9">
+            <div aria-hidden className="fm-halo pointer-events-none absolute -inset-[20%]" />
             <div className="relative grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-10">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-ink">WestBourse Academy</p>
-                <h1 className="mt-3 max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-ivory sm:text-4xl xl:text-5xl">
+                <h1 className="max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-ivory sm:text-4xl xl:text-5xl">
                   Comprendre la BRVM, puis passer à la pratique.
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
                   Des repères concrets, des cas réels et des formats pour apprendre à votre rythme.
                 </p>
+                <div className="mt-6 flex flex-wrap gap-2.5">
+                  <Link
+                    href="#h-niveaux"
+                    className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface/70 px-4 py-2.5 text-sm font-medium text-ivory transition hover:border-accent/40 hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    Découvrir le programme
+                  </Link>
+                </div>
               </div>
               <VisiteGuidee variante="entete" />
             </div>
           </header>
-          <div className="grid gap-3 md:grid-cols-2">
-            <Lecon0Carte />
-            <SimulateurSgiCarte />
-            <LeconsOffertesCartes />
-          </div>
-          <div className="max-w-4xl">
+          <SectionParcours />
+          <section aria-labelledby="h-gratuit" className="space-y-4">
+            <div className="fm-revele">
+              <h2 id="h-gratuit" className="font-display text-2xl text-ivory">Cours et leçons gratuits</h2>
+              <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
+                Commencez sans achat, puis choisissez le niveau qui vous correspond.
+              </p>
+            </div>
+            <div className="fm-grille grid gap-3 md:grid-cols-2">
+              <Lecon0Carte />
+              <SimulateurSgiCarte />
+              <LeconsOffertesCartes />
+            </div>
+          </section>
+          <div className="fm-revele max-w-4xl">
             <OffresNiveaux userId={acces.userId} possedes={acces.niveaux} retour="/formations" />
           </div>
         </div>
@@ -177,16 +232,13 @@ export default async function FormationsPage() {
   const volumeModules = modules.length > 0 ? pluriel(modules.length, 'module') : 'Voir les modules';
 
   return (
-    <div className="mx-auto max-w-6xl space-y-9 px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(visiteGuideeLd) }} />
       <header className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-accent/10 via-surface to-elevated/50 px-5 py-7 sm:px-8 sm:py-9">
+        <div aria-hidden className="fm-halo pointer-events-none absolute -inset-[20%]" />
         <div className="relative grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-10">
           <div>
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-accent-ink">
-              <GraduationCap size={15} aria-hidden />
-              Apprendre · comprendre · pratiquer
-            </p>
-            <h1 className="mt-3 max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-ivory sm:text-4xl xl:text-5xl">
+            <h1 className="max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-ivory sm:text-4xl xl:text-5xl">
               Comprendre la BRVM, puis passer à la pratique.
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
@@ -223,16 +275,17 @@ export default async function FormationsPage() {
         </div>
       </header>
 
+      <SectionParcours />
+
       {/* Leçon 0 & Guide Simulateur SGI : gratuits, ouverts à tous. */}
       <section aria-labelledby="h-gratuit" className="space-y-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-up">Premiers pas sans frais</p>
-          <h2 id="h-gratuit" className="mt-1 font-display text-2xl text-ivory">Cours et leçons gratuits</h2>
+        <div className="fm-revele">
+          <h2 id="h-gratuit" className="font-display text-2xl text-ivory">Cours et leçons gratuits</h2>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
             Quatre portes d’entrée sans achat : la carte des acteurs de la BRVM, le comparateur de SGI, la première leçon du Niveau 1 et, avec un compte gratuit, le cas Sonatel du Niveau 2.
           </p>
         </div>
-        <div className="grid gap-3 md:grid-cols-2 md:items-stretch">
+        <div className="fm-grille grid gap-3 md:grid-cols-2 md:items-stretch">
           <Lecon0Carte className="h-full" />
           <SimulateurSgiCarte className="h-full" />
           <LeconsOffertesCartes className="h-full" />
@@ -240,14 +293,11 @@ export default async function FormationsPage() {
       </section>
 
       <section aria-labelledby="h-parcours" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink">Choisissez votre rythme</p>
-            <h2 id="h-parcours" className="mt-1 font-display text-2xl text-ivory">Les parcours de formation</h2>
-          </div>
+        <div className="fm-revele flex flex-wrap items-end justify-between gap-3">
+          <h2 id="h-parcours" className="font-display text-2xl text-ivory">Choisissez votre format</h2>
           <span className="text-xs text-faint">Tous les formats partent de cas BRVM concrets</span>
         </div>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="fm-grille grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <CarteParcours
             href="/formations/academy"
             titre="WestBourse Academy"
@@ -278,16 +328,13 @@ export default async function FormationsPage() {
       {/* Cours générés (Academy) */}
       {courses.length > 0 && (
         <section aria-labelledby="h-cours" className="space-y-4">
-          <div className="flex items-baseline justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-faint">À découvrir</p>
-              <h2 id="h-cours" className="mt-1 font-display text-2xl text-ivory">Quelques cours de l’Academy</h2>
-            </div>
+          <div className="fm-revele flex flex-wrap items-baseline justify-between gap-4">
+            <h2 id="h-cours" className="font-display text-2xl text-ivory">Les cours de l’Academy</h2>
             <Link href="/formations/academy" className="text-sm font-medium text-accent-ink hover:underline">
               Explorer tout le catalogue ({courses.length}) →
             </Link>
           </div>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="fm-grille grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[...courses]
               .sort((a, b) => rangNiveau(a.niveau) - rangNiveau(b.niveau) || numeroTitre(a.titre) - numeroTitre(b.titre))
               .map((c) => (
@@ -318,11 +365,8 @@ export default async function FormationsPage() {
       {/* Catalogue : replays, webinaires, conférences (masqué si aucun replay publié) */}
       {formations.length > 0 && (
         <section aria-labelledby="h-catalogue" className="space-y-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-faint">Pour aller plus loin</p>
-            <h2 id="h-catalogue" className="mt-1 font-display text-2xl text-ivory">Replays et conférences</h2>
-          </div>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 id="h-catalogue" className="fm-revele font-display text-2xl text-ivory">Replays et conférences</h2>
+          <ul className="fm-grille grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {formations.map((f) => (
               <li key={f.id}>
                 <Link
