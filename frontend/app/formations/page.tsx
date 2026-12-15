@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ArrowRight, ArrowUpRight, GraduationCap } from 'lucide-react';
+import { ArrowRight, GraduationCap } from 'lucide-react';
 import OffresNiveaux from '@/components/billing/OffresNiveaux';
 import { accesAcademy } from '@/lib/server/academyAccess';
 import { listFormations, type FormationCard } from '@/lib/formations/server';
@@ -10,7 +10,7 @@ import { listCourses, type VideoCourseCard } from '@/lib/video/server';
 import { NIVEAUX } from '@/lib/academy/types';
 import { PASS_THRESHOLD } from '@/lib/academy/exam';
 import { LECON0 } from '@/lib/academy/lecon0';
-import { LeconsOffertesCartes, Lecon0Carte, SimulateurSgiCarte } from '@/components/academy/Lecon0Carte';
+import { LeconsGratuites } from '@/components/academy/LeconsGratuites';
 import { canAccess } from '@/lib/server/featureAccess';
 import { AccessGate } from '@/components/premium/AccessGate';
 import { urlFormules } from '@/lib/auth/urlsAcces';
@@ -108,20 +108,20 @@ function Bande({ children, className = '', label }: { children: ReactNode; class
   );
 }
 
-/** Ouverture : la promesse, l'action, et les portes d'entrée gratuites à côté. */
+/** Ouverture : la promesse et l'action. Les leçons gratuites suivent aussitôt, en section propre. */
 function Ouverture({ abonne }: { abonne: boolean }) {
   return (
-    <Bande className="border-b border-border pb-16 pt-10 sm:pb-20 sm:pt-16">
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16">
-        <div className="lg:pt-4">
-          <h1 className="font-display text-[clamp(2.6rem,4.4vw,4.25rem)] font-semibold leading-[0.98] tracking-[-0.05em] text-ivory [text-wrap:balance]">
-            Comprendre la BRVM, puis passer <span className="font-accent">à la pratique.</span>
-          </h1>
-          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted sm:text-xl">
+    <Bande className="pb-14 pt-12 sm:pb-16 sm:pt-20">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+        <h1 className="font-display text-[clamp(2.6rem,6vw,5.5rem)] font-semibold leading-[0.96] tracking-[-0.055em] text-ivory [text-wrap:balance]">
+          Comprendre la BRVM, puis passer <span className="font-accent">à la pratique.</span>
+        </h1>
+        <div>
+          <p className="text-lg leading-relaxed text-muted">
             Une formation en {NIVEAUX.length} niveaux, construite sur les cours et les comptes réels des sociétés cotées.
             On commence sans payer, à son rythme.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             {abonne ? (
               <>
                 <Link href="/formations/academy" className={BOUTON_PLEIN}>
@@ -134,25 +134,13 @@ function Ouverture({ abonne }: { abonne: boolean }) {
             ) : (
               <>
                 <Link href={LECON0.chemin} className={BOUTON_PLEIN}>
-                  Commencer la Leçon 0, gratuite <ArrowRight size={16} aria-hidden />
+                  Commencer la Leçon 0 <ArrowRight size={16} aria-hidden />
                 </Link>
                 <Link href={LIEN_DIAGNOSTIC} className={BOUTON_FANTOME}>
                   Trouver mon niveau
                 </Link>
               </>
             )}
-          </div>
-        </div>
-
-        <div>
-          <h2 id="h-gratuit" className="text-sm font-medium text-muted">
-            Pour commencer, sans payer
-          </h2>
-          <div className="mt-3 grid gap-3">
-            {/* Le visiteur a déjà la Leçon 0 en bouton principal : pas de doublon. */}
-            {abonne && <Lecon0Carte />}
-            <SimulateurSgiCarte />
-            <LeconsOffertesCartes />
           </div>
         </div>
       </div>
@@ -289,6 +277,7 @@ export default async function FormationsPage() {
             même vidéo, même balisage VideoObject que la version complète. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(visiteGuideeLd) }} />
         <Ouverture abonne={false} />
+        <LeconsGratuites />
         <BandeVisite />
         <Parcours />
         {/* Sans offre en vente, OffresNiveaux ne rend rien : le conteneur disparaît. */}
@@ -351,6 +340,7 @@ export default async function FormationsPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(visiteGuideeLd) }} />
       <Ouverture abonne />
+      <LeconsGratuites />
       <BandeVisite />
       <Parcours />
       <Formats lignes={formats} />
@@ -366,7 +356,7 @@ export default async function FormationsPage() {
               className="inline-flex items-center gap-1 text-sm font-medium text-accent-ink hover:underline"
             >
               Tout le catalogue (<span className="tabular">{courses.length}</span>)
-              <ArrowUpRight size={14} aria-hidden />
+              <ArrowRight size={14} aria-hidden />
             </Link>
           </div>
           <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -384,7 +374,7 @@ export default async function FormationsPage() {
                     </h3>
                     {c.resume && <p className="mt-2 line-clamp-3 text-sm text-muted">{c.resume}</p>}
                     <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-semibold text-accent-ink">
-                      Ouvrir ce cours <ArrowUpRight size={14} aria-hidden />
+                      Ouvrir ce cours <ArrowRight size={14} aria-hidden />
                     </span>
                   </Link>
                 </li>
