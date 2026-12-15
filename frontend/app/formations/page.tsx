@@ -1,5 +1,16 @@
 import Link from 'next/link';
-import { ArrowUpRight, BookOpen, CalendarDays, GraduationCap, Video, type LucideIcon } from 'lucide-react';
+import {
+  Award,
+  ArrowUpRight,
+  BookOpen,
+  CalendarDays,
+  CheckCircle2,
+  GraduationCap,
+  LineChart,
+  Target,
+  Video,
+  type LucideIcon,
+} from 'lucide-react';
 import OffresNiveaux from '@/components/billing/OffresNiveaux';
 import { accesAcademy } from '@/lib/server/academyAccess';
 import { listFormations, type FormationCard } from '@/lib/formations/server';
@@ -64,6 +75,53 @@ const visiteGuideeLd = {
 const pluriel = (n: number, mot: string, motPluriel = `${mot}s`) => `${n} ${n > 1 ? motPluriel : mot}`;
 
 /**
+ * Pourquoi se former ici : trois faits déjà réels du produit (données de
+ * marché, simulateurs, examens/certificats) — descriptifs, aucun chiffre
+ * de performance ou de popularité inventé.
+ */
+const ATOUTS: { icon: LucideIcon; titre: string; description: string }[] = [
+  {
+    icon: LineChart,
+    titre: 'Données réelles de la BRVM',
+    description: 'Chaque cas s’appuie sur des cours, des comptes et des indicateurs calculés depuis le marché régional, jamais un exemple fictif.',
+  },
+  {
+    icon: Target,
+    titre: 'Simulateurs pratiques',
+    description: 'Des ateliers qui recalculent vos propres chiffres (ratios, moyennes, bougies) pour s’entraîner avant de décider.',
+  },
+  {
+    icon: Award,
+    titre: 'Examens et certificats',
+    description: 'Chaque niveau se valide par un examen à seuil fixe ; le certificat obtenu est vérifiable en ligne et partageable.',
+  },
+];
+
+function SectionAtouts() {
+  return (
+    <section aria-labelledby="h-atouts" className="space-y-4">
+      <h2 id="h-atouts" className="sr-only">
+        Pourquoi se former avec WESTBOURSE
+      </h2>
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {ATOUTS.map((a) => (
+          <li
+            key={a.titre}
+            className="rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-accent/30"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-elevated text-accent-ink">
+              <a.icon size={18} strokeWidth={1.7} aria-hidden />
+            </span>
+            <p className="mt-4 font-display text-base text-ivory">{a.titre}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">{a.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
  * Carte de parcours : contenu et volume sont issus des lecteurs de destination.
  */
 function CarteParcours({
@@ -72,6 +130,7 @@ function CarteParcours({
   description,
   volume,
   icon: Icon,
+  points,
   featured = false,
 }: {
   href: string;
@@ -79,13 +138,14 @@ function CarteParcours({
   description: string;
   volume: string;
   icon: LucideIcon;
+  points?: string[];
   featured?: boolean;
 }) {
   return (
     <li className="h-full">
       <Link
         href={href}
-        className={`group flex h-full min-h-[210px] flex-col rounded-2xl border p-5 transition duration-200 hover:-translate-y-0.5 hover:border-accent/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        className={`group flex h-full min-h-[250px] flex-col rounded-2xl border p-5 transition duration-200 hover:-translate-y-0.5 hover:border-accent/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           featured
             ? 'border-accent/30 bg-gradient-to-br from-accent/10 via-surface to-elevated/50'
             : 'border-border bg-surface hover:bg-elevated/40'
@@ -103,6 +163,16 @@ function CarteParcours({
           {titre}
         </span>
         <span className="mt-2 max-w-[42ch] text-sm leading-relaxed text-muted">{description}</span>
+        {points && points.length > 0 && (
+          <ul className="mt-3 space-y-1.5">
+            {points.map((p) => (
+              <li key={p} className="flex items-start gap-1.5 text-xs text-muted">
+                <CheckCircle2 size={13} strokeWidth={2} aria-hidden className="mt-0.5 flex-none text-accent-ink" />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         <span className="mt-auto inline-flex items-center gap-1 pt-5 text-xs font-semibold text-accent-ink">
           Découvrir le parcours <ArrowUpRight size={14} aria-hidden />
         </span>
@@ -137,6 +207,7 @@ export default async function FormationsPage() {
               <VisiteGuidee variante="entete" />
             </div>
           </header>
+          <SectionAtouts />
           <div className="grid gap-3 md:grid-cols-2">
             <Lecon0Carte />
             <SimulateurSgiCarte />
@@ -223,6 +294,8 @@ export default async function FormationsPage() {
         </div>
       </header>
 
+      <SectionAtouts />
+
       {/* Leçon 0 & Guide Simulateur SGI : gratuits, ouverts à tous. */}
       <section aria-labelledby="h-gratuit" className="space-y-4">
         <div>
@@ -254,6 +327,7 @@ export default async function FormationsPage() {
             description="Progressez par niveau avec des cas réels, des simulateurs, des fiches mémo, des quiz et des certificats."
             volume={volumeAcademy}
             icon={BookOpen}
+            points={['Cas réels (Sonatel, SGBC, ECOC…)', 'Examen et certificat par niveau']}
             featured
           />
           <CarteParcours
@@ -262,6 +336,7 @@ export default async function FormationsPage() {
             description="Travaillez en petit groupe sur des situations de marché, en ligne ou en présentiel, à date fixe."
             volume={volumeSessions}
             icon={CalendarDays}
+            points={['En ligne ou en présentiel', 'Échanges directs avec un formateur']}
           />
           {modules.length > 0 && (
             <CarteParcours
@@ -270,6 +345,7 @@ export default async function FormationsPage() {
               description="Suivez des vidéos chapitrées, validez vos acquis par quiz et reprenez votre progression."
               volume={volumeModules}
               icon={Video}
+              points={['Chapitrage et reprise automatique', 'Quiz de validation intégrés']}
             />
           )}
         </ul>
@@ -366,12 +442,25 @@ export default async function FormationsPage() {
         </section>
       )}
 
-      <p className="text-xs text-faint">
-        Les replays et supports sont réservés aux membres Premium.{' '}
-        <Link href="/pricing" className="text-accent-ink hover:underline">
-          Voir les offres
-        </Link>
-      </p>
+      <section className="overflow-hidden rounded-3xl border border-accent/25 bg-gradient-to-br from-accent/10 via-surface to-elevated/50 px-6 py-8 sm:px-10 sm:py-10">
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <p className="font-display text-xl text-ivory sm:text-2xl">
+              Prêt à passer à la pratique&nbsp;?
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              L’abonnement Premium WESTBOURSE inclut les {NIVEAUX.length} niveaux certifiants de l’Academy, les replays et
+              conférences, et les outils d’analyse du marché BRVM.
+            </p>
+          </div>
+          <Link
+            href="/pricing"
+            className="inline-flex min-h-11 flex-none items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition hover:bg-gold-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >
+            Voir les offres <ArrowUpRight size={16} aria-hidden />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
