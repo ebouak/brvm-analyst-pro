@@ -16,6 +16,7 @@ import { Ouverture, Indice, BandeauSeance, SectionMosaique, SectionFilm } from '
 import type { DonneesFilm } from '@/components/vitrine/FilmSeance';
 import { casesMosaique, dateLongue, releve, sceneIndice, motsBandeau, plusFortesVariations, traceSerie, pctTexte, type ChiffresSeance } from '@/lib/vitrine/seance';
 import { estEnSeance } from '@/lib/freshness';
+import { tonSeance } from '@/lib/vitrine/grillePoints';
 import { RailDecouvrir, SectionOutils, SectionMethode, TuilesSeance, SectionPublicite } from '@/components/vitrine/SectionsDecouverte';
 import type { EtapeMethode } from '@/components/vitrine/MethodeEtapes';
 import { chargerDemosOutils, chargerDecouvrir } from '@/lib/vitrine/outils';
@@ -143,7 +144,7 @@ export default async function Landing() {
     <div className={`vitrine ${classesPolices}`}>
 
       {/* Refonte « vitrine » (PR 1, spec 2026-11-12) : sections 3.2 à 3.6. */}
-      <Ouverture o={{ dateLongue: d.dateMarche ? dateLongue(d.dateMarche) : null, enSeance: estEnSeance(new Date()), membres, nbValeurs: d.nbActions || NB_SOCIETES_COTEES }} />
+      <Ouverture o={{ dateLongue: d.dateMarche ? dateLongue(d.dateMarche) : null, enSeance: estEnSeance(new Date()), membres, nbValeurs: d.nbActions || NB_SOCIETES_COTEES, ton: tonSeance(d.brvmC?.variation) }} />
       <AvantPremiereCoris />
       <Indice d={sceneIndice(d.brvmC?.valeur ?? null, d.brvmC?.variation ?? null, d.brvmCSerie)} releve={releveTxt} hausses={d.hausses} stables={d.inchangees} baisses={d.baisses} />
       <SectionThermometre t={thermometre} />
