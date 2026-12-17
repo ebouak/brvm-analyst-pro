@@ -8,6 +8,7 @@
 import Link from 'next/link';
 import NewsletterForm from '@/components/NewsletterForm';
 import { Apparition } from './mouvement/Apparition';
+import { GrillePoints } from './mouvement/GrillePoints';
 import { Compteur } from './mouvement/Compteur';
 import { Vague, VagueElement } from './mouvement/Vague';
 import { LienInscription } from './LienInscription';
@@ -248,6 +249,7 @@ export function SectionFinale() {
       <div className="v-colonne">
         <Apparition>
           <div className="v-final bande-sombre" data-bloc-final="">
+            <GrillePoints variante="revele" ton="accent" />
             <div className="v-final-texte">
               <h2 id="h-final" className="v-section v-section--petit">Votre première analyse peut commencer <span className="vitrine-accent">maintenant.</span></h2>
               <p className="v-carte-pied" style={{ maxWidth: '40ch', fontSize: 16 }}>Explorez gratuitement la BRVM, découvrez les sociétés cotées et entraînez-vous avant d&apos;aller plus loin.</p>
