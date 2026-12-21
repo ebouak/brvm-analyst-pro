@@ -17,6 +17,7 @@ import { urlFormules } from '@/lib/auth/urlsAcces';
 import VisiteGuidee, { LIEN_DIAGNOSTIC } from '@/components/academy/VisiteGuidee';
 import { jsonLdScript } from '@/lib/jsonLd';
 import { TRANSCRIPTION, VISITE_GUIDEE } from '@/lib/academy/visiteGuidee';
+import ParcoursDefilant from '@/components/formations/parcours/ParcoursDefilant';
 
 export const metadata = { title: 'Formations et conférences' };
 // Garde par utilisateur (plan Platinium) : rendu dynamique.
@@ -60,38 +61,6 @@ const visiteGuideeLd = {
 };
 
 const pluriel = (n: number, mot: string, motPluriel = `${mot}s`) => `${n} ${n > 1 ? motPluriel : mot}`;
-
-/**
- * Les quatre niveaux, dans l'ordre de l'examen de placement. Contenus repris de
- * lib/academy/placement.ts (recommandations du diagnostic) et du titre du cours
- * Expert (migration 0230) ; slugs = cours publiés. Rien d'ajouté.
- */
-const PARCOURS = [
-  {
-    n: 1,
-    nom: 'Initiation à la BRVM',
-    contenu: 'Les acteurs (BRVM, AMF-UMOA, SGI, DC/BR), les frais réels, le détachement du dividende et un premier budget.',
-    href: '/formations/academy/academy-niveau-1-initiation',
-  },
-  {
-    n: 2,
-    nom: 'Analyse fondamentale',
-    contenu: 'Les états financiers, les banques de l’UEMOA, le PER, le ROE et les dividendes.',
-    href: '/formations/academy/academy-niveau-2-fondamental',
-  },
-  {
-    n: 3,
-    nom: 'Analyse technique',
-    contenu: 'La lecture des graphiques, la liquidité de la BRVM, le RSI, le MACD et le risque.',
-    href: '/formations/academy/academy-niveau-3-technique',
-  },
-  {
-    n: 4,
-    nom: 'Expert',
-    contenu: 'La régulation du marché et le marché primaire, jusqu’aux introductions en bourse.',
-    href: '/formations/academy/academy-niveau-4-expert',
-  },
-] as const;
 
 const TITRE_SECTION = 'font-display text-[32px] font-semibold leading-[1.04] tracking-[-0.045em] text-ivory [text-wrap:balance] sm:text-[44px]';
 const BOUTON_PLEIN =
@@ -162,7 +131,12 @@ function BandeVisite() {
   );
 }
 
-/** Le parcours : quatre niveaux, un examen à chacun. Élément signature de la page. */
+/**
+ * Le parcours : quatre niveaux, un examen à chacun. Élément signature de la page.
+ * Raconté au défilement : le texte de chaque niveau à gauche, une scène Remotion
+ * collante à droite (components/formations/parcours/, textes et liens dans
+ * lib/formations/parcoursNiveaux.ts).
+ */
 function Parcours() {
   return (
     <Bande label="h-parcours" className="py-16 sm:py-24">
@@ -176,30 +150,9 @@ function Parcours() {
         </p>
       </div>
 
-      <ol className="mt-12 border-t border-border lg:grid lg:grid-cols-4">
-        {PARCOURS.map((p) => (
-          <li key={p.n} className="border-b border-border lg:border-b-0 lg:border-r lg:last:border-r-0">
-            <Link
-              href={p.href}
-              className="group grid h-full grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 py-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent lg:flex lg:flex-col lg:px-6 lg:py-8"
-            >
-              <span
-                aria-hidden
-                className="tabular text-[56px] font-semibold leading-[0.85] tracking-[-0.06em] text-faint transition-colors group-hover:text-accent-ink lg:text-[96px]"
-              >
-                {p.n}
-              </span>
-              <span className="flex min-w-0 flex-col lg:mt-8 lg:flex-1">
-                <span className="sr-only">Niveau {p.n} : </span>
-                <span className="font-display text-xl font-semibold tracking-tight text-ivory transition-colors group-hover:text-accent-ink">
-                  {p.nom}
-                </span>
-                <span className="mt-2 text-sm leading-relaxed text-muted">{p.contenu}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
+      <div className="mt-6 lg:mt-10">
+        <ParcoursDefilant />
+      </div>
     </Bande>
   );
 }
