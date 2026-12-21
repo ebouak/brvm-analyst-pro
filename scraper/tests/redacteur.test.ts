@@ -21,28 +21,29 @@ function faux(reponses: Record<string, { status: number; texte?: string; fin?: s
 const toutesCles = async (f: string) => `cle-${f}`;
 
 describe('rediger (scraper)', () => {
-  it('DeepSeek répond : un seul appel', async () => {
-    const { appels, fetchFn } = faux({ deepseek: { status: 200, texte: 'Bonjour' } });
+  it('Gemini répond en premier : un seul appel, réflexion bridée', async () => {
+    const { appels, fetchFn } = faux({ generativelanguage: { status: 200, texte: 'Bonjour' } });
     const r = await rediger([{ role: 'user', content: 'Q' }], toutesCles, {}, fetchFn);
-    expect(r).toEqual({ texte: 'Bonjour', fournisseur: 'deepseek', modele: 'deepseek-chat' });
+    expect(r).toEqual({ texte: 'Bonjour', fournisseur: 'gemini', modele: 'gemini-3.8-flash' });
     expect(appels).toHaveLength(1);
+    expect(appels[0]!.corps.reasoning_effort).toBe('low');
   });
 
-  it('DeepSeek à court de crédit (402) : Gemini prend le relais, réflexion bridée', async () => {
+  it('Gemini en erreur (429) : DeepSeek prend le relais sans reasoning_effort', async () => {
     const { appels, fetchFn } = faux({
-      deepseek: { status: 402 },
-      generativelanguage: { status: 200, texte: 'Relais' },
+      generativelanguage: { status: 429 },
+      deepseek: { status: 200, texte: 'Relais' },
     });
     const r = await rediger([{ role: 'user', content: 'Q' }], toutesCles, {}, fetchFn);
-    expect(r?.fournisseur).toBe('gemini');
-    expect(appels[1]!.corps.reasoning_effort).toBe('low');
-    expect(appels[0]!.corps.reasoning_effort).toBeUndefined();
+    expect(r?.fournisseur).toBe('deepseek');
+    expect(appels[0]!.corps.reasoning_effort).toBe('low');
+    expect(appels[1]!.corps.reasoning_effort).toBeUndefined();
   });
 
   it('une sortie refusée par le garde-fou passe au fournisseur suivant', async () => {
     const { fetchFn } = faux({
-      deepseek: { status: 200, texte: 'Contient 999' },
-      generativelanguage: { status: 200, texte: 'Propre' },
+      generativelanguage: { status: 200, texte: 'Contient 999' },
+      deepseek: { status: 200, texte: 'Propre' },
     });
     const refus: string[] = [];
     const r = await rediger([{ role: 'user', content: 'Q' }], toutesCles, {
@@ -50,7 +51,7 @@ describe('rediger (scraper)', () => {
       journal: (e) => refus.push(`${e.fournisseur}:${e.raison}`),
     }, fetchFn);
     expect(r?.texte).toBe('Propre');
-    expect(refus).toEqual(['deepseek:refusée par le garde-fou']);
+    expect(refus).toEqual(['gemini:refusée par le garde-fou']);
   });
 
   it('une réponse tronquée (finish_reason length) n’est pas un texte', async () => {
