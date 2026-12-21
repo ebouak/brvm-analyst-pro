@@ -234,3 +234,17 @@ describe('planEnrichment guardrails', () => {
     expect(plan.discrepancies.some((d) => d.severity === 'info' && d.year === 2025)).toBe(true);
   });
 });
+
+import { classerCouverture } from '../src/stockanalysis/runStockAnalysis.js';
+
+describe('classerCouverture', () => {
+  const ok = { html: '<html></html>', absente: false };
+  const absente = { html: null, absente: true };
+  const panne = { html: null, absente: false };
+  it('une page lue suffit', () => expect(classerCouverture([absente, ok, panne])).toBe('ok'));
+  it('toutes absentes (404) → non couverte, pas un échec (cas ETIT du 2026-11-29)', () =>
+    expect(classerCouverture([absente, absente, absente])).toBe('non_couverte'));
+  it('une panne parmi des absences reste un échec', () =>
+    expect(classerCouverture([absente, panne, absente])).toBe('injoignable'));
+  it('tout en panne → échec', () => expect(classerCouverture([panne, panne, panne])).toBe('injoignable'));
+});

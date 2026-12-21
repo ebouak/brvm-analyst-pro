@@ -597,6 +597,7 @@ async function main(): Promise<number> {
                 totalFieldsFilled: r.totalFieldsFilled,
                 totalDiscrepancies: r.totalDiscrepancies,
                 echecs: r.echecs,
+                nonCouvertes: r.nonCouvertes,
                 reportPath: r.reportPath,
               },
             },

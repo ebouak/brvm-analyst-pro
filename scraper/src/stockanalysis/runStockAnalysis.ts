@@ -22,26 +22,54 @@ const UA = 'WestBourse-Verification/1.0 (+https://www.westbourse.com)';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function fetchHtml(url: string): Promise<string | null> {
+/** Une page lue : son HTML, ou rien — en distinguant « absente » (404) d'une panne. */
+export interface PageLue {
+  html: string | null;
+  /** true seulement sur un 404 : la source ne publie pas cette page. */
+  absente: boolean;
+}
+
+async function fetchPage(url: string): Promise<PageLue> {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const res = await fetch(url, {
         headers: { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml' },
         signal: AbortSignal.timeout(15_000),
       });
-      if (res.status === 404) return null;
+      if (res.status === 404) return { html: null, absente: true };
       if (res.status === 429 || res.status >= 500) {
         await sleep(2000 * attempt);
         continue;
       }
-      if (!res.ok) return null;
-      return await res.text();
+      if (!res.ok) return { html: null, absente: false };
+      return { html: await res.text(), absente: false };
     } catch {
-      if (attempt === 2) return null;
+      if (attempt === 2) return { html: null, absente: false };
       await sleep(1500);
     }
   }
-  return null;
+  return { html: null, absente: false };
+}
+
+async function fetchHtml(url: string): Promise<string | null> {
+  return (await fetchPage(url)).html;
+}
+
+/**
+ * Couverture d'une valeur par StockAnalysis, d'après ses pages essentielles
+ * (compte de résultat, bilan, profil).
+ *
+ * POURQUOI. Le 2026-11-29, premier passage planifié : ETIT a sa page de cotation
+ * chez StockAnalysis mais AUCUNE page de comptes ni de profil (404). L'ancienne
+ * lecture confondait ce 404 avec une panne : le passage sortait rouge, et l'aurait
+ * fait chaque semaine. Un rouge permanent est un rouge ignoré. Une valeur que la
+ * source ne couvre pas est désormais NOMMÉE dans le rapport, sans échec ; une
+ * panne (réseau, 5xx, 429 persistant) reste un échec.
+ */
+export function classerCouverture(pages: readonly PageLue[]): 'ok' | 'non_couverte' | 'injoignable' {
+  if (pages.some((p) => p.html)) return 'ok';
+  if (pages.length > 0 && pages.every((p) => p.absente)) return 'non_couverte';
+  return 'injoignable';
 }
 
 export interface RunStockAnalysisOptions {
@@ -58,6 +86,8 @@ export interface RunStockAnalysisResult {
   totalFieldsFilled: number;
   totalDiscrepancies: number;
   echecs: number;
+  /** Valeurs dont la source ne publie ni comptes ni profil (404) : nommées, pas en échec. */
+  nonCouvertes: string[];
   reportPath: string | null;
 }
 
@@ -70,6 +100,7 @@ export async function runStockAnalysis(opts: RunStockAnalysisOptions = {}): Prom
       totalFieldsFilled: 0,
       totalDiscrepancies: 0,
       echecs: 0,
+      nonCouvertes: [],
       reportPath: null,
     };
   }
@@ -128,6 +159,7 @@ export async function runStockAnalysis(opts: RunStockAnalysisOptions = {}): Prom
   let enrichedStocks = 0;
   let totalFieldsFilled = 0;
   let echecs = 0;
+  const nonCouvertes: string[] = [];
   const allDiscrepancies: Discrepancy[] = [];
   const perCodeSummary: Array<{
     code: string;
@@ -143,15 +175,25 @@ export async function runStockAnalysis(opts: RunStockAnalysisOptions = {}): Prom
     const code = instr.code as string;
     const famille = (instr.famille_comptable as string | null) ?? null;
 
-    const [incHtml, balHtml, cfHtml, compHtml, divHtml] = await Promise.all([
-      fetchHtml(`${BASE}/${code}/financials/income-statement/`),
-      fetchHtml(`${BASE}/${code}/financials/balance-sheet/`),
+    const [incPage, balPage, cfHtml, compPage, divHtml] = await Promise.all([
+      fetchPage(`${BASE}/${code}/financials/income-statement/`),
+      fetchPage(`${BASE}/${code}/financials/balance-sheet/`),
       fetchHtml(`${BASE}/${code}/financials/cash-flow-statement/`),
-      fetchHtml(`${BASE}/${code}/company/`),
+      fetchPage(`${BASE}/${code}/company/`),
       fetchHtml(`${BASE}/${code}/dividend/`),
     ]);
+    const incHtml = incPage.html;
+    const balHtml = balPage.html;
+    const compHtml = compPage.html;
 
-    if (!incHtml && !balHtml && !compHtml) {
+    const couverture = classerCouverture([incPage, balPage, compPage]);
+    if (couverture === 'non_couverte') {
+      logger.info({ code }, '[stockanalysis] Valeur non couverte par la source (pages absentes, 404)');
+      nonCouvertes.push(code);
+      await sleep(delayMs);
+      continue;
+    }
+    if (couverture === 'injoignable') {
       logger.warn({ code }, '[stockanalysis] Pages injoignables');
       echecs++;
       await sleep(delayMs);
@@ -305,6 +347,7 @@ export async function runStockAnalysis(opts: RunStockAnalysisOptions = {}): Prom
     `- Champs complétés : **${totalFieldsFilled}**`,
     `- Incohérences / écarts détectés : **${allDiscrepancies.length}**`,
     `- Échecs réseau/base : **${echecs}**`,
+    `- Non couvertes par StockAnalysis (pages absentes) : **${nonCouvertes.length}**${nonCouvertes.length ? ` — ${nonCouvertes.join(', ')}` : ''}`,
     '',
     '## Résumé par valeur',
     '',
@@ -333,6 +376,7 @@ export async function runStockAnalysis(opts: RunStockAnalysisOptions = {}): Prom
     totalFieldsFilled,
     totalDiscrepancies: allDiscrepancies.length,
     echecs,
+    nonCouvertes,
     reportPath: mdPath,
   };
 }
