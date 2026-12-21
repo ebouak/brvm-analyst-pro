@@ -15,7 +15,7 @@
  *                                  <CODE>/dernier.pdf (ce que sert /api/dossier/[code]/pdf)
  *
  * VERROU. Un PDF n'est rangé que si la page a rendu toutes ses feuilles (`[data-feuille]` : feuilles du dossier et pages du système de document)
- * et si le fichier fait plus de 30 ko. Une page d'erreur imprimée fait une
+ * et si le fichier fait plus de 30 ko (et moins de 10 Mo, voir OCTETS_MAX). Une page d'erreur imprimée fait une
  * feuille et quelques ko ; la ranger sous « dernier.pdf » livrerait une erreur
  * à un client. Un code en échec n'arrête pas le lot ; il est listé à la fin et
  * fait échouer le processus (code 1) pour que le workflow le signale.
@@ -29,6 +29,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { entetesSupabase } from './supabaseEntetes.mjs';
+import { analyserPdf, resumerPoids } from './pdfPoids.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const RACINE = resolve(ICI, '..');
@@ -56,6 +57,12 @@ const BUCKET = 'dossiers';
 const DRY = lire('DOSSIER_DRY') === '1';
 const FEUILLES_ATTENDUES = 17; // ⚠️ = TOTAL_FEUILLES de frontend/lib/dossier/structure.ts (structure.test.ts les compare)
 const OCTETS_MIN = 30_000;
+/* Un dossier pèse ~500 ko. Le 13/12/2026 (SICC) puis le 19/12 (ECOC, SMBC), un
+   seul code du lot est sorti à ~30 Mo, refusé par le stockage (413), alors que
+   le même code imprimait normalement la semaine d'avant ou d'après : la cause
+   n'a pas pu être reproduite hors du runner. Au-delà de ce seuil, on dit ce qui
+   pèse (pdfPoids.mjs) et on réimprime UNE fois dans un Chromium neuf. */
+const OCTETS_MAX = 10 * 1024 * 1024;
 
 const manquants = [['SUPABASE_URL', URL_SB], ['SUPABASE_SERVICE_ROLE_KEY', SERVICE], ['DOSSIER_RENDER_SECRET', SECRET]]
   .filter(([k, v]) => !v && !(DRY && k === 'SUPABASE_SERVICE_ROLE_KEY')).map(([k]) => k);
@@ -150,25 +157,47 @@ const jour = new Date().toISOString().slice(0, 10);
 console.log(`Dossiers : ${codes.length} valeur(s)${date ? ` (séance du ${date})` : ''} → ${BUCKET}/<CODE>/${jour}.pdf`);
 mkdirSync(OUT, { recursive: true });
 
+async function ouvrirPage(browser) {
+  const contexte = await browser.newContext({
+    extraHTTPHeaders: { 'x-dossier-render': SECRET },
+    locale: 'fr-FR',
+  });
+  /* Le splash d'intro (components/brand/SplashScreen) s'affiche une seconde au
+     premier chargement d'une session, en `fixed` par-dessus tout. Un contexte
+     Playwright est toujours une session neuve : sans ce drapeau — le sien —
+     la première impression sortait avec un voile sombre sur chaque page. */
+  await contexte.addInitScript(() => {
+    try { sessionStorage.setItem('ws_splash_seen', '1'); } catch {}
+  });
+  return contexte.newPage();
+}
+
+/** Impression, puis UNE seconde dans un Chromium neuf si le PDF est anormalement lourd. */
+async function imprimerSansExces(page, code) {
+  const octets = await imprimer(page, code);
+  if (octets.length <= OCTETS_MAX) return octets;
+  console.log(`  ${code}  PDF anormalement lourd — ${resumerPoids(analyserPdf(octets))} — nouvelle impression dans un Chromium neuf`);
+  const neuf = await chromium.launch();
+  try {
+    const second = await imprimer(await ouvrirPage(neuf), code);
+    if (second.length > OCTETS_MAX) {
+      throw new Error(`PDF trop lourd, deux fois de suite — ${resumerPoids(analyserPdf(second))} — non rangé`);
+    }
+    console.log(`  ${code}  seconde impression : ${resumerPoids(analyserPdf(second))}`);
+    return second;
+  } finally {
+    await neuf.close();
+  }
+}
+
 const browser = await chromium.launch();
-const contexte = await browser.newContext({
-  extraHTTPHeaders: { 'x-dossier-render': SECRET },
-  locale: 'fr-FR',
-});
-/* Le splash d'intro (components/brand/SplashScreen) s'affiche une seconde au
-   premier chargement d'une session, en `fixed` par-dessus tout. Un contexte
-   Playwright est toujours une session neuve : sans ce drapeau — le sien —
-   la première impression sortait avec un voile sombre sur chaque page. */
-await contexte.addInitScript(() => {
-  try { sessionStorage.setItem('ws_splash_seen', '1'); } catch {}
-});
-const page = await contexte.newPage();
+const page = await ouvrirPage(browser);
 
 const echecs = [];
 let ranges = 0;
 for (const code of codes) {
   try {
-    const octets = await imprimer(page, code);
+    const octets = await imprimerSansExces(page, code);
     writeFileSync(`${OUT}/${code}-${jour}.pdf`, octets);
     if (!DRY) {
       await ranger(`${code}/${jour}.pdf`, octets);
