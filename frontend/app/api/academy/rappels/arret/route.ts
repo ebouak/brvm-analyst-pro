@@ -1,4 +1,5 @@
-// Désabonnement « un clic » des rappels de progression Academy (RFC 8058).
+// Désabonnement « un clic » des e-mails Academy (RFC 8058) : rappels de
+// progression J+5 et bilan hebdomadaire — le jeton dit lequel (arretRappels.ts).
 //
 // La messagerie (Gmail, Outlook…) envoie `POST <URL de List-Unsubscribe>` avec
 // le corps `List-Unsubscribe=One-Click`, sans cookie ni session : le jeton de

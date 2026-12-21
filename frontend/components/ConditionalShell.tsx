@@ -32,6 +32,10 @@ const BARE_PREFIXES = [
   // ni footer, ni encart de contact) — cf. spec widgets §5.
   '/embed',
   '/debutant',
+  // Plan SEO « formation bourse BRVM » (2026-12-04) : PublicShell.
+  '/formation-bourse-brvm',
+  '/lexique-bourse-brvm',
+  '/investir-bourse',
   '/developers',
   '/qualite-donnees', // PublicShell : sans lui ici, sidebar + en-tête public en double
   '/operations-titres',

@@ -1,0 +1,17 @@
+{
+  "_": "Kit de bruitages des leçons Fondations (earshot, enregistrements du domaine public). Rendu : earshot make --spec remotion/fondations/sons.spec.json -o remotion/public/fondations/_sons",
+  "sounds": [
+    { "name": "mot", "sound": "tick/key", "n": 4 },
+    { "name": "pose", "sound": "thump/door", "n": 3 },
+    { "name": "pose_leger", "sound": "pop/soft", "n": 3 },
+    { "name": "rature", "sound": "flick/thin", "n": 3 },
+    { "name": "transition", "sound": "whoosh/sweep", "n": 3 },
+    { "name": "impact", "sound": "drop/sack", "n": 2 },
+    { "name": "chute", "sound": "hit/wood", "n": 4 },
+    { "name": "tampon", "sound": "stamp/press", "n": 2 },
+    { "name": "carte", "sound": "paper/card", "n": 4 },
+    { "name": "pieces", "sound": "coins/handful", "n": 2 },
+    { "name": "bulle", "sound": "pop/bubble", "n": 4 },
+    { "name": "glisse", "sound": "slide/paper", "n": 3 }
+  ]
+}

@@ -37,6 +37,7 @@
  *   tsx src/index.ts veille [<YYYY-MM-DD>] [--mock] # date spécifique ou démo
  *   tsx src/index.ts communaute            # membres du canal Telegram -> communaute_releves
  *   tsx src/index.ts sante:llm             # sonde DeepSeek/Mistral/xAI, alerte Telegram si panne
+ *   tsx src/index.ts indexnow [--tout] [--a-blanc]  # notifie à IndexNow les pages modifiées (48 h)
  *   tsx src/index.ts agregats:bancaires    # agrégats bancaires des publications nouvelles (cron)
  *   tsx src/index.ts agregats:reprise      # reprise À BLANC de l'historique, rapport sans écriture (--depuis=AAAA-MM-JJ pour borner)
  *   tsx src/index.ts agregats:reprise --ecrire --depuis-rapport=output/agregats/reprise-AAAA-MM-JJ.json [--partielle-acceptee]
@@ -521,6 +522,24 @@ async function main(): Promise<number> {
       logger.info({ ...r }, 'social:articles');
       return r.echecs > 0 ? 1 : 0;
     }
+    case 'social:relais-whatsapp': {
+      const { runRelaisWhatsapp } = await import('./social/runRelaisWhatsapp.js');
+      const depuis = rest.find((a) => a.startsWith('--depuis='))?.slice('--depuis='.length);
+      const maxStr = rest.find((a) => a.startsWith('--max='))?.slice('--max='.length);
+      const maxLot = maxStr ? Number.parseInt(maxStr, 10) : undefined;
+      const dryRun = rest.includes('--dry-run');
+      const r = await runRelaisWhatsapp({
+        ...(depuis ? { depuis } : {}),
+        ...(Number.isFinite(maxLot) ? { maxLot } : {}),
+        dryRun,
+      });
+      logger.info({ ...r }, 'social:relais-whatsapp');
+      if (r.echecs > 0) {
+        process.exitCode = 1;
+        return 1;
+      }
+      return 0;
+    }
     case 'sante:reseaux': {
       // Expiration des connexions LinkedIn (60 j, sans renouvellement) et
       // TikTok, publications restées en plan : alerte Telegram quotidienne.
@@ -593,6 +612,43 @@ async function main(): Promise<number> {
       const { runCommunaute } = await import('./communaute/runCommunaute.js');
       const r = await runCommunaute({ mock });
       logger.info(r, 'communauté relevée');
+      return 0;
+    }
+    case 'indexnow': {
+      // Notifie à IndexNow (Bing, Yandex…) les pages modifiées depuis 48 h,
+      // d'après les plans du site en production. --tout : toutes les pages
+      // (premier envoi, à la main). --a-blanc : liste sans rien envoyer.
+      // Tout refus du moteur lève : le run est rouge, jamais vert par défaut.
+      const { runIndexNow } = await import('./indexnow/runIndexNow.js');
+      const tout = rest.includes('--tout');
+      const aBlanc = rest.includes('--a-blanc');
+      const res = await monitored(
+        { code: 'indexnow', label: 'Notification IndexNow' },
+        async () => {
+          const r = await runIndexNow({ tout, aBlanc });
+          return {
+            value: r,
+            outcome: {
+              status: r.auDelaDuPlafond > 0 ? ('partial' as const) : ('success' as const),
+              rows_extracted: r.lues,
+              rows_upserted: r.envoyees,
+              metadata: {
+                tout,
+                aBlanc,
+                statut: r.statut,
+                sens: r.sens,
+                horsHote: r.horsHote,
+                auDelaDuPlafond: r.auDelaDuPlafond,
+              },
+            },
+          };
+        },
+      );
+      logger.info(
+        { lues: res.lues, envoyees: res.envoyees, horsHote: res.horsHote, statut: res.statut },
+        `indexnow : ${res.sens}`,
+      );
+      for (const u of res.urls) logger.info(`  ${u}`);
       return 0;
     }
     case 'sante:llm': {
@@ -833,6 +889,42 @@ async function main(): Promise<number> {
         },
       );
       return res.status === 'failed' ? 1 : 0;
+    }
+    case 'coherence:bilan': {
+      // Bilan quotidien (2026-11-30) : nouvelles / persistantes / résolues /
+      // URGENT > 7 j, envoyé à l'exploitant seul (Telegram), jamais publié
+      // dans le dépôt (public). Lit 90 jours d'historique de coherence_anomalies.
+      const { calculerBilan, texteBilan, ligneJson } = await import('./coherence/bilan.js');
+      const { getSupabase } = await import('./persistence/supabase.js');
+      const { alerterExploitant } = await import('./alerts/alerteExploitant.js');
+      const sb = getSupabase();
+      const aujourdhui = new Date().toISOString().slice(0, 10);
+      const depuis = new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10);
+      const lignes: { code: string; regle: string; message: string; detectee_le: string; resolue_le: string | null }[] = [];
+      for (let de = 0; ; de += 1000) {
+        const { data, error } = await sb.from('coherence_anomalies')
+          .select('code, regle, message, detectee_le, resolue_le')
+          .gte('detectee_le', depuis).order('detectee_le').range(de, de + 999);
+        if (error) throw new Error(`lecture coherence_anomalies : ${error.message}`);
+        lignes.push(...((data ?? []) as typeof lignes));
+        if ((data ?? []).length < 1000) break;
+      }
+      const bilan = calculerBilan(lignes, aujourdhui);
+      // --fichier <chemin> : export JSON lu par l'agent d'audit (audit-quotidien.yml),
+      // qui n'a ainsi AUCUN accès à la base. L'historique est joint pour qu'il compare.
+      const iFichier = rest.indexOf('--fichier');
+      if (iFichier >= 0 && rest[iFichier + 1]) {
+        const fs = await import('node:fs');
+        fs.writeFileSync(rest[iFichier + 1]!, JSON.stringify({ bilan, historique_90j: lignes }, null, 2));
+        console.log(`Export : ${rest[iFichier + 1]}`);
+        return 0;
+      }
+      const texte = texteBilan(bilan);
+      console.log(texte);
+      console.log(ligneJson(bilan));
+      const res = await alerterExploitant({ sujet: `WESTBOURSE · cohérence ${aujourdhui}`, corps: texte });
+      if (res?.status !== 'sent') logger.warn({ res }, 'Bilan de cohérence non envoyé (Telegram non configuré ou en échec)');
+      return 0;
     }
     case 'coherence': {
       // Balayage hebdomadaire des 4 règles de cohérence (notation périmée,
@@ -1089,18 +1181,23 @@ async function main(): Promise<number> {
         { code: 'intraday', label: 'Cours intraday (brvm.org)' },
         async () => {
           const r = await runIntraday({ mock });
+          const ok = r.nbActions > 0 || Boolean(r.ignore);
           return {
             value: r,
             outcome: {
-              status: r.nbActions > 0 ? 'success' : 'failed',
+              status: ok ? 'success' : 'failed',
               rows_extracted: r.nbActions + r.nbIndices,
               rows_upserted: r.nbActions + r.nbIndices,
-              metadata: { nbActions: r.nbActions, nbIndices: r.nbIndices },
+              metadata: {
+                nbActions: r.nbActions,
+                nbIndices: r.nbIndices,
+                ...(r.ignore ? { ignore: r.ignore } : {}),
+              },
             },
           };
         },
       );
-      return res.nbActions > 0 ? 0 : 1;
+      return res.nbActions > 0 || Boolean(res.ignore) ? 0 : 1;
     }
     case 'african': {
       const res = await monitored(
@@ -1269,9 +1366,32 @@ async function main(): Promise<number> {
       return 0;
     }
     case 'notations': {
+      // RETIRÉE le 2026-11-30 : RichBourse refuse les robots (2026-11-06) et
+      // cette commande contournait sa protection. La source est désormais la
+      // notice officielle BRVM : `notations:officielles`. Le mock reste pour les tests.
+      if (!mock) {
+        logger.error('Commande « notations » (RichBourse) retirée : utiliser « notations:officielles ».');
+        return 1;
+      }
       const res = await runNotations({ mock });
       logger.info(res, 'Notations terminées');
       return res.errors > 0 ? 1 : 0;
+    }
+    case 'notations:officielles': {
+      const { runNotationsOfficielles } = await import('./notations/runNotationsOfficielles.js');
+      const res = await runNotationsOfficielles({ ecrire: rest.includes('--ecrire'), relire: rest.includes('--relire') });
+      console.log(`\nNotices de notation en base : ${res.noticesConnues} · lues ce passage : ${res.noticesLues} · ${res.ecrit ? 'ÉCRIT EN BASE' : 'À BLANC (rien écrit)'}`);
+      console.log('\nValeur | avant → après | raison');
+      for (const r of res.remplacements) console.log(`${r.code.padEnd(6)} | ${r.avant} → ${r.apres} | ${r.raison}`);
+      console.log(`\nInchangées : ${res.inchanges}`);
+      for (const v of res.aVerifier) console.log(`À VÉRIFIER ${v.code.padEnd(6)} | ${v.raison}`);
+      for (const e of res.erreursLecture) console.log(`::warning title=Notice illisible ${e.code}::${e.erreur}`);
+      console.log(`Rapport : ${res.rapport}`);
+      // Une notice récente illisible doit se voir (run rouge) : c'est une
+      // notation que le site n'affichera pas. Une vieille notice scannée, non.
+      const limite = new Date(Date.now() - 400 * 86_400_000).toISOString().slice(0, 10);
+      const recentes = res.erreursLecture.filter((e) => e.date_publication >= limite);
+      return recentes.length > 0 ? 1 : 0;
     }
     case 'flottant': {
       const { runFlottant } = await import('./refdata/runFlottant.js');

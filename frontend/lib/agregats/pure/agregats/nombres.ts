@@ -18,7 +18,7 @@ export function granularite(o: { unite_source?: UniteSource | null; decimales?: 
   return facteur(o.unite_source) * 10 ** -(o.decimales ?? 0);
 }
 
-export function lireNombre(texte: string): { valeur: number; decimales: number } | null {
+export function lireNombre(texte: string, unite?: UniteSource | null): { valeur: number; decimales: number } | null {
   let t = texte.trim().replace(/[\s  ]/g, '').replace(/[−–]/g, '-').replace(/%$/, '');
   if (!t) return null;
   let negatif = false;
@@ -32,7 +32,20 @@ export function lireNombre(texte: string): { valeur: number; decimales: number }
     t = t.slice(1);
   }
   let decimales = 0;
-  if (t.includes(',')) {
+  if (/^\d{1,3}(,\d{3})+\.\d+$/.test(t)) {
+    decimales = t.split('.')[1]!.length;
+    t = t.replace(/,/g, '');
+  } else if (/^\d{1,3}(,\d{3})+$/.test(t)) {
+    const nbVirgules = (t.match(/,/g) ?? []).length;
+    if (nbVirgules >= 2 || unite === 'unites' || unite === 'milliers' || unite === 'millions') {
+      decimales = 0;
+      t = t.replace(/,/g, '');
+    } else {
+      const [ent, dec] = t.split(',') as [string, string];
+      decimales = dec.length;
+      t = `${ent}.${dec}`;
+    }
+  } else if (t.includes(',')) {
     const morceaux = t.split(',');
     if (morceaux.length !== 2) return null;
     const [ent, dec] = morceaux as [string, string];

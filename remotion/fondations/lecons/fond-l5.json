@@ -1,0 +1,65 @@
+{
+  "_": "Chorégraphie de la leçon 5 (même format que fond-l8.json). Temps fort unique : le creux de 2020, −61,85 % depuis le sommet.",
+  "plan": "fond-l5",
+  "tonalite": "mineur",
+  "scenes": {
+    "cout_cerveau": [
+      { "id": "ennemi", "quand": "l'ennemi numero un", "son": "pose" },
+      { "id": "marche", "quand": "rarement le marche", "son": "mot" },
+      { "id": "barre_marche", "quand": "lui-meme", "son": "rature" },
+      { "id": "emotions", "quand": "nos propres emotions", "son": "pose" },
+      { "id": "etude", "quand": "mind the gap", "son": "mot" },
+      { "id": "morningstar", "quand": "morningstar montre", "son": "glisse" },
+      { "id": "ecart", "quand": "un virgule deux point", "son": "compteur", "duree": 1.2 },
+      { "id": "cupidite", "quand": "la cupidite", "son": "mot" },
+      { "id": "peur", "quand": "la peur", "son": "mot" }
+    ],
+    "cycle_brvm": [
+      { "id": "titre", "quand": "l'histoire reelle", "son": "pose" },
+      { "id": "sommet", "quand": "son sommet", "son": "pose" },
+      { "id": "recul", "quand": "a recule", "son": "glisse" },
+      { "id": "creux", "quand": "soixante et un virgule", "son": "compteur", "duree": 2.2, "impact": true },
+      { "id": "creux_pts", "quand": "cent vingt-deux virgule", "son": "mot" },
+      { "id": "attente", "quand": "il a fallu attendre", "son": "glisse", "duree": 2.6 },
+      { "id": "repasse", "quand": "repasser ce sommet", "son": "pose_leger" },
+      { "id": "expansion", "quand": "quatre cent quatre-vingt-cinq", "son": "glisse", "duree": 1.4 },
+      { "id": "decembre", "quand": "trois decembre", "son": "mot" }
+    ],
+    "secousse_novembre": [
+      { "id": "titre", "quand": "la meme mecanique", "son": "pose" },
+      { "id": "periode", "quand": "entre le quatorze septembre", "son": "mot" },
+      { "id": "b1", "quand": "dix-huit virgule quatre", "son": "glisse", "duree": 1.2 },
+      { "id": "b2", "quand": "dont huit pour cent", "son": "pose_leger", "duree": 0.8 },
+      { "id": "b3", "quand": "sept virgule un", "son": "glisse", "duree": 1.0 },
+      { "id": "panique", "quand": "par panique", "son": "tampon" }
+    ],
+    "newton_nasdaq": [
+      { "id": "titre", "quand": "le genie scientifique", "son": "pose" },
+      { "id": "newton", "quand": "isaac newton", "son": "carte" },
+      { "id": "livres", "quand": "dix mille livres", "son": "mot" },
+      { "id": "nasdaq", "quand": "sur le nasdaq", "son": "carte" },
+      { "id": "euphorie", "quand": "cinq mille quarante-huit", "son": "mot" },
+      { "id": "moins", "quand": "moins soixante-dix-sept", "son": "mot" },
+      { "id": "quinze", "quand": "quinze ans", "son": "carte" }
+    ],
+    "balancier_emotion": [
+      { "id": "regle", "quand": "retenez cette regle", "son": "mot" },
+      { "id": "zero", "quand": "zero ordre impulsif", "son": "pose" },
+      { "id": "vendez", "quand": "ne vendez pas", "son": "mot" },
+      { "id": "fluctuation", "quand": "qu'une fluctuation", "son": "pose_leger" },
+      { "id": "perte", "quand": "une perte realisee", "son": "rature" },
+      { "id": "question", "quand": "une seule question", "son": "pose" },
+      { "id": "comptes", "quand": "les comptes", "son": "mot" },
+      { "id": "metier", "quand": "le metier", "son": "mot" }
+    ],
+    "synthese_l5": [
+      { "id": "titre", "quand": "cinq pieges", "son": "pose" },
+      { "id": "i0", "quand": "ne vendez pas", "son": "carte" },
+      { "id": "i1", "quand": "n'achetez pas", "son": "carte" },
+      { "id": "i2", "quand": "cessez de scruter", "son": "carte" },
+      { "id": "i3", "quand": "ne cherchez jamais", "son": "carte" },
+      { "id": "i4", "quand": "ignorez les rumeurs", "son": "carte" },
+      { "id": "fin", "quand": "reconnaissez l'emotion", "son": "pose_leger" }
+    ]
+  }
+}

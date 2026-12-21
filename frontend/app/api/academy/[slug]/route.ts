@@ -1,6 +1,7 @@
 import { getCourseHtml } from '@/lib/academy/server';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { peutSuivreNiveau } from '@/lib/server/academyAccess';
+import { coursOuvert } from '@/lib/academy/coursGratuits';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +31,7 @@ export async function GET(_req: Request, props: { params: Promise<{ slug: string
   if (!card) return introuvable();
 
   const gate = await peutSuivreNiveau((card as { niveau: string | null }).niveau);
-  if (!gate.allowed) {
+  if (!gate.allowed && !coursOuvert(params.slug, Boolean(gate.acces.userId))) {
     return new Response('Accès réservé', {
       status: 403,
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },

@@ -54,7 +54,7 @@ export function Lecon0Carte({ className = '' }: { className?: string }) {
           {LECON0.titre}
         </p>
         <p className="mt-1 text-xs text-accent-ink">
-          Leçon 0 · gratuite · vidéo <span className="tabular">{LECON0.duree}</span>
+          Formation BRVM gratuite · Leçon 0 · vidéo <span className="tabular">{LECON0.duree}</span>
         </p>
         <p className="mt-1 line-clamp-2 text-sm text-muted">{LECON0.resume}</p>
       </div>
@@ -102,7 +102,7 @@ export function SimulateurSgiCarte({ className = '' }: { className?: string }) {
         <p className="font-display text-base text-ivory transition-colors group-hover:text-accent-ink">
           {GUIDE_SGI.titre}
         </p>
-        <p className="mt-1 text-xs text-up">
+        <p className="mt-1 text-xs text-accent-ink">
           Cours gratuit · vidéo <span className="tabular">{GUIDE_SGI.duree}</span>
         </p>
         <p className="mt-1 line-clamp-2 text-sm text-muted">{GUIDE_SGI.resume}</p>
@@ -132,7 +132,7 @@ export function LeconOfferteCarte({ offre, className = '' }: { offre: LeconOffer
       </div>
       <div className="min-w-0">
         <p className="font-display text-base text-ivory transition-colors group-hover:text-accent-ink">{offre.titre}</p>
-        <p className={`mt-1 text-xs ${offre.acces === 'public' ? 'text-up' : 'text-accent-ink'}`}>
+        <p className="mt-1 text-xs text-accent-ink">
           {offre.niveau} · {offre.acces === 'public' ? 'leçon offerte, sans compte' : 'leçon offerte avec un compte gratuit'}
         </p>
         <p className="mt-1 line-clamp-2 text-sm text-muted">{offre.resume}</p>

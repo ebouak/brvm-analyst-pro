@@ -18,7 +18,11 @@ export default function ConfidentialitePage() {
       <section>
         <h2>Données collectées</h2>
         <ul>
-          <li><strong>Compte</strong> : adresse e-mail, identifiant de session.</li>
+          <li>
+            <strong>Compte</strong> : adresse e-mail, identifiant de session. Donner son adresse pour continuer
+            une vidéo gratuite de l&apos;Academy crée ce compte gratuit ; la newsletter n&apos;est envoyée que si
+            la case prévue est cochée, puis confirmée.
+          </li>
           <li><strong>Usage</strong> : watchlist, portefeuille, simulations de paper-trading, préférences.</li>
           <li><strong>Newsletter</strong> : adresse e-mail, si vous y consentez.</li>
           <li>
@@ -51,6 +55,13 @@ export default function ConfidentialitePage() {
             Rappels de progression de l&apos;Academy par e-mail (après 5 jours sans activité sur un parcours
             commencé, au plus un tous les 14 jours, sans offre commerciale) : intérêt légitime. Vous pouvez les
             arrêter depuis chaque e-mail ou dans Paramètres → Alertes.
+          </li>
+          <li>
+            Bilan hebdomadaire de la formation Academy par e-mail, réservé aux inscrits de la formation complète :
+            une fois par semaine au plus, et seulement les semaines où vous avez terminé une leçon (leçons
+            terminées, avancement, leçon suivante ; aucune offre commerciale) : suivi d&apos;un service payé
+            (exécution du contrat) et intérêt légitime. Vous pouvez vous y opposer à tout moment, depuis chaque
+            e-mail ou dans Paramètres → Alertes.
           </li>
           <li>
             Réponse aux messages du formulaire de contact : mesures précontractuelles et intérêt
@@ -123,7 +134,7 @@ export default function ConfidentialitePage() {
           <li>Envois de dossiers par e-mail ou messagerie : 90 jours.</li>
           <li>Rappel par l&apos;assistant vocal : transcription de l&apos;appel 30 jours ; durée, issue et coût de l&apos;appel 12 mois ; numéro de téléphone avec le message de contact (12 mois après le dernier échange). Si vous avez dit « stop », nous conservons seulement une empreinte du numéro, pour ne plus l&apos;appeler.</li>
           <li>Relation commerciale : consultations 90 jours, messages de proposition et notes 24 mois ; liste d&apos;opposition : conservée.</li>
-          <li>Journal des rappels de progression de l&apos;Academy : 6 mois.</li>
+          <li>Journal des rappels de progression et des bilans hebdomadaires de l&apos;Academy : 6 mois.</li>
           <li>Sécurité des comptes : appareils observés, sessions fermées et signaux 6 mois ; décisions (avertissement, suspension) 12 mois.</li>
           <li>Sessions d&apos;examen de l&apos;Academy : 7 jours. Certificats : jusqu&apos;à leur révocation ou la suppression du compte.</li>
           <li>Recherche en langage naturel : empreinte 24 heures ; compteurs de quota 30 jours ; décisions d&apos;aiguillage WhatsApp 90 jours.</li>

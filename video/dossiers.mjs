@@ -91,7 +91,7 @@ async function ranger(chemin, octets) {
     },
     body: octets,
   });
-  if (!r.ok) throw new Error(`${chemin} → ${r.status} ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw new Error(`${chemin} (${(octets.length / 1024).toFixed(0)} ko) → ${r.status} ${(await r.text()).slice(0, 200)}`);
 }
 
 /* ── Impression ─────────────────────────────────────────────────────────── */

@@ -1,6 +1,7 @@
 import 'server-only';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import type { DonneesFraicheur } from './donnees';
+import { urlPubliqueR2 } from '@/lib/server/r2';
 
 /**
  * Chargeur serveur du domaine « données » de la Tour de contrôle.
@@ -95,10 +96,22 @@ async function feries(sb: Client, maintenant: Date): Promise<string[]> {
 
 /** Date de séance de la dernière vidéo publiée, ou null si aucune n'est publiée. */
 async function video(): Promise<string | null> {
+  // R2 d'abord : depuis le 2026-12-05, video/publie.mjs y écrit derniere.json.
+  // Introuvable sur R2 → repli sur l'ancienne fiche Supabase.
+  const r2 = urlPubliqueR2('seance-video/derniere.json');
+  if (r2) {
+    const d = await lireFicheVideo(r2);
+    if (d !== undefined) return d;
+  }
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base) throw new Error('NEXT_PUBLIC_SUPABASE_URL absente : derniere.json non lisible');
+  return (await lireFicheVideo(`${base}/${CHEMIN_VIDEO}`)) ?? null;
+}
+
+/** Séance (ou null si fiche illisible) ; undefined = objet introuvable ; lève sinon. */
+async function lireFicheVideo(url: string): Promise<string | null | undefined> {
   // Un échec réseau ou le délai dépassé lèvent ici, volontairement.
-  const r = await fetch(`${base}/${CHEMIN_VIDEO}`, { cache: 'no-store', signal: AbortSignal.timeout(DELAI_VIDEO_MS) });
+  const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(DELAI_VIDEO_MS) });
   if (r.ok) {
     let d: { seance?: unknown };
     try {
@@ -108,12 +121,12 @@ async function video(): Promise<string | null> {
     }
     return typeof d.seance === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d.seance) ? d.seance.slice(0, 10) : null;
   }
-  if (r.status === 404) return null;
+  if (r.status === 404) return undefined;
   // Le stockage Supabase répond 400 + {"error":"not_found","code":"NoSuchKey"}
   // pour un objet public introuvable (mesuré le 2026-11-03).
   if (r.status === 400) {
     const corps = (await r.json().catch(() => null)) as { code?: string } | null;
-    if (corps?.code === 'NoSuchKey') return null;
+    if (corps?.code === 'NoSuchKey') return undefined;
   }
   throw new Error(`seance-video/derniere.json : HTTP ${r.status}`);
 }

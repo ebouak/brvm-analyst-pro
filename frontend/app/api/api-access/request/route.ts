@@ -101,6 +101,6 @@ export async function POST(req: Request) {
   return NextResponse.json({
     ok: true,
     message:
-      'Demande enregistrée. Nous revenons vers vous par email après examen (généralement sous 48 h ouvrées).',
+      'Demande enregistrée sur la liste d’attente. Aucune clé n’est délivrée pour le moment : nous vous écrirons si l’API ouvre.',
   });
 }

@@ -11,6 +11,8 @@ import { derivePortfolio, type PortfolioState, type RawPosition, type PricePoint
 import { toutesLesPages } from './pagination';
 import type { AssembleeSource, DividendeSource, FermetureSource } from './agenda';
 import { agAVenir, COLONNES_AG, versAgenda, type BocAssemblee } from '@/lib/boc/assemblees';
+import { getServiceClient } from '@/lib/billing/serviceClient';
+import { courseProgress, resumeTarget, type ProgressRowFull } from '@/lib/academy/progressCalc';
 import type { PublicationSource } from './publications';
 import type { LiquiditeSource } from './liquiditeBloc';
 
@@ -199,4 +201,112 @@ export async function chargerCompteMotifs(sb: SupabaseClient, date: string): Pro
   const { count, error } = await sb.from('brvm_pattern_scores').select('*', { count: 'exact', head: true }).eq('date_marche', date);
   if (error) return journal('motifs (compte)', error.message);
   return count ?? 0;
+}
+
+export interface WatchlistChargee {
+  nom: string | null;
+  codes: string[];
+}
+
+/** Watchlist par défaut (ou toutes les valeurs suivies) de l'utilisateur connecté. */
+export async function chargerWatchlist(sb: SupabaseClient, userId: string): Promise<WatchlistChargee | null> {
+  const { data: lists, error: e1 } = await sb
+    .from('watchlists')
+    .select('id, nom, is_default')
+    .eq('user_id', userId)
+    .order('is_default', { ascending: false });
+  if (e1) return journal('watchlist', e1.message);
+  const wls = (lists ?? []) as { id: string; nom: string | null; is_default: boolean }[];
+  if (wls.length === 0) return { nom: null, codes: [] };
+  const ids = wls.map((w) => w.id);
+  const { data: items, error: e2 } = await sb
+    .from('watchlist_items')
+    .select('code, watchlist_id')
+    .in('watchlist_id', ids);
+  if (e2) return journal('watchlist (valeurs)', e2.message);
+  const principale = wls.find((w) => w.is_default) ?? wls[0]!;
+  const codes = [...new Set(((items ?? []) as { code: string }[]).map((r) => r.code.trim().toUpperCase()).filter(Boolean))];
+  return { nom: principale.nom, codes };
+}
+
+export interface RepriseAcademy {
+  slug: string;
+  titre: string;
+  lessonIdx: number;
+  pct: number;
+}
+
+/** Cours Academy le plus récemment entamé (non terminé) pour un utilisateur. */
+export async function chargerRepriseAcademy(sb: SupabaseClient, userId: string): Promise<RepriseAcademy | null> {
+  try {
+    const svc = getServiceClient();
+    const [{ data: courses, error: e1 }, { data: prog, error: e2 }] = await Promise.all([
+      svc.from('academy_courses').select('id, slug, titre, content').eq('published', true),
+      sb.from('academy_progress').select('course_id, lesson_idx, completed, updated_at').eq('user_id', userId),
+    ]);
+    if (e1 || e2) return null;
+    const rows = (prog ?? []) as ProgressRowFull[];
+    if (rows.length === 0) return null;
+    const list = (courses ?? []) as { id: string; slug: string; titre: string; content: { lessons?: unknown[] } | null }[];
+    const cards = list.map((c) => ({ id: c.id, slug: c.slug, lessonsCount: c.content?.lessons?.length ?? 0 }));
+    const target = resumeTarget(cards, rows);
+    if (!target) return null;
+    const course = list.find((c) => c.slug === target.slug);
+    if (!course) return null;
+    const p = courseProgress(course.content?.lessons?.length ?? 0, rows.filter((r) => r.course_id === course.id));
+    return { slug: course.slug, titre: course.titre, lessonIdx: target.lessonIdx, pct: p.pct };
+  } catch {
+    return null;
+  }
+}
+
+/** Série historique du BRVM Composite pour le benchmark base 100 du portefeuille. */
+export async function chargerBrvmcHistorique(
+  sb: SupabaseClient,
+  depuis: string,
+  jusquA: string,
+): Promise<{ date: string; valeur: number }[]> {
+  const { data, error } = await sb
+    .from('brvm_indices_daily')
+    .select('date_marche, valeur')
+    .eq('code', 'BRVMC')
+    .gte('date_marche', depuis)
+    .lte('date_marche', jusquA)
+    .not('valeur', 'is', null)
+    .order('date_marche', { ascending: true })
+    .limit(400);
+  if (error) return [];
+  return ((data ?? []) as { date_marche: string; valeur: number }[])
+    .filter((r) => Number.isFinite(Number(r.valeur)) && Number(r.valeur) > 0)
+    .map((r) => ({ date: r.date_marche, valeur: Number(r.valeur) }));
+}
+
+export interface DividendeConnu {
+  montant: number;
+  mois: number; // 0..11
+  date: string | null;
+}
+
+/** Dernier dividende annuel connu par valeur (pour la projection de rente 12 mois). */
+export async function chargerDerniersDividendes(sb: SupabaseClient): Promise<Record<string, DividendeConnu>> {
+  const { data, error } = await sb
+    .from('dividends')
+    .select('code, montant, ex_date, payment_date')
+    .gt('montant', 0)
+    .order('ex_date', { ascending: false, nullsFirst: false })
+    .limit(600);
+  if (error) return {};
+  const parCode: Record<string, DividendeConnu> = {};
+  for (const r of (data ?? []) as { code: string; montant: number; ex_date: string | null; payment_date: string | null }[]) {
+    const code = r.code.trim().toUpperCase();
+    if (!code || parCode[code]) continue;
+    const ref = r.payment_date ?? r.ex_date;
+    let mois = 4; // défaut mai si date manquante
+    if (ref && /^\d{4}-\d{2}-\d{2}$/.test(ref)) {
+      const m = Number(ref.slice(5, 7)) - 1;
+      if (m >= 0 && m <= 11) mois = m;
+    }
+    parCode[code] = { montant: Number(r.montant), mois, date: ref ?? null };
+  }
+  return parCode;
 }

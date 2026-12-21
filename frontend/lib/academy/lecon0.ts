@@ -19,8 +19,10 @@
  * reporter des deux côtés, puis la vidéo à re-rendre.
  */
 
-const BASE = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, '');
-const DOSSIER = `${BASE}/storage/v1/object/public/academy-lecon0`;
+// Hébergé sur Cloudflare R2 depuis le 2026-12-05 (bucket public, media.westbourse.com) :
+// le projet Supabase avait été restreint pour dépassement du stockage et du trafic.
+const BASE = 'https://media.westbourse.com';
+const DOSSIER = `${BASE}/academy-lecon0`;
 
 export const LECON0 = {
   chemin: '/formations/academy/lecon-0',

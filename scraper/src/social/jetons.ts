@@ -24,7 +24,7 @@ interface Ligne {
 
 export type Jeton =
   | { ok: true; token: string; compteId: string | null; scopes: string | null }
-  | { ok: false; raison: string; alerter: boolean };
+  | { ok: false; raison: string; alerter: boolean; coupe?: boolean };
 
 const MARGE_MS = 5 * 60_000;
 const valide = (expire: string | null) => !expire || new Date(expire).getTime() > Date.now() + MARGE_MS;
@@ -84,7 +84,7 @@ export async function jetonUtilisable(reseau: ReseauSocial): Promise<Jeton> {
   const l = await lire(reseau);
   if (l === 'table_absente') return { ok: false, raison: 'migration 0170 non appliquée', alerter: false };
   if (!l) return { ok: false, raison: 'compte non connecté', alerter: false };
-  if (!l.actif) return { ok: false, raison: 'publication coupée par l’exploitant', alerter: false };
+  if (!l.actif) return { ok: false, raison: 'publication coupée par l’exploitant', alerter: false, coupe: true };
   if (valide(l.expire_le)) return { ok: true, token: l.access_token, compteId: l.compte_id, scopes: l.scopes };
   if (reseau === 'linkedin') return { ok: false, raison: 'jeton LinkedIn expiré, reconnectez LinkedIn depuis /admin/reseaux', alerter: true };
   return rafraichirTikTok(l);

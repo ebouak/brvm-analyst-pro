@@ -1,0 +1,62 @@
+{
+  "_": "Chorégraphie de la leçon 1 (même format que fond-l8.json). Temps fort unique : les 182 500 F d'une année de 500 F par jour.",
+  "plan": "fond-l1",
+  "tonalite": "majeur",
+  "scenes": {
+    "fuite_invisible": [
+      { "id": "question", "quand": "ou passe reellement", "son": "mot" },
+      { "id": "cinq_cents", "quand": "cinq cents francs", "son": "pose" },
+      { "id": "grille", "quand": "sans y preter attention", "son": "glisse" },
+      { "id": "compteur", "quand": "cent quatre-vingt-deux mille", "son": "compteur", "duree": 1.8, "impact": true },
+      { "id": "an", "quand": "au bout d'un an", "son": "mot" },
+      { "id": "ocde", "quand": "l'ocde", "son": "pose" },
+      { "id": "privation", "quand": "pas une privation", "son": "rature" },
+      { "id": "plan", "quand": "c'est le plan", "son": "pose_leger" },
+      { "id": "franc", "quand": "chaque franc", "son": "mot" }
+    ],
+    "ordre_fondations": [
+      { "id": "titre", "quand": "quatre marches", "son": "pose" },
+      { "id": "m1", "quand": "relever vos depenses", "son": "carte" },
+      { "id": "m2", "quand": "constituer votre epargne", "son": "carte" },
+      { "id": "m3", "quand": "rembourser vos dettes", "son": "carte" },
+      { "id": "m4", "quand": "enfin investir", "son": "pose" },
+      { "id": "saut", "quand": "sauter une marche", "son": "rature" },
+      { "id": "pire", "quand": "au pire moment", "son": "chute" }
+    ],
+    "cascade_awa": [
+      { "id": "awa", "quand": "l'exemple pedagogique", "son": "pose" },
+      { "id": "revenu", "quand": "trois cent cinquante mille", "son": "glisse", "duree": 1.0 },
+      { "id": "besoins", "quand": "deux cent quinze mille", "son": "glisse", "duree": 1.0 },
+      { "id": "envies", "quand": "soixante mille", "son": "pose_leger" },
+      { "id": "credit", "quand": "vingt-cinq mille", "son": "pose_leger" },
+      { "id": "reste", "quand": "il lui reste", "son": "pose" },
+      { "id": "pct", "quand": "quatorze virgule trois", "son": "mot" }
+    ],
+    "trois_methodes": [
+      { "id": "trois", "quand": "trois methodes", "son": "pose" },
+      { "id": "r50", "quand": "cinquante", "son": "pose_leger" },
+      { "id": "r30", "quand": "trente", "son": "pose_leger" },
+      { "id": "r20", "quand": "vingt", "son": "pose_leger" },
+      { "id": "labels", "quand": "repartir besoins", "son": "mot" },
+      { "id": "enveloppes", "quand": "les enveloppes", "son": "carte" },
+      { "id": "premier", "quand": "se payer en premier", "son": "pose" },
+      { "id": "virement", "quand": "virant votre epargne", "son": "glisse" }
+    ],
+    "realites_uemoa": [
+      { "id": "titre", "quand": "quatre ajustements", "son": "pose" },
+      { "id": "c1", "quand": "caler vos depenses", "son": "carte" },
+      { "id": "c2", "quand": "solidarite familiale", "son": "carte" },
+      { "id": "c3", "quand": "controler vos historiques", "son": "carte" },
+      { "id": "c4", "quand": "lisser sur douze mois", "son": "carte" }
+    ],
+    "synthese_l1": [
+      { "id": "titre", "quand": "l'etude des gagnants", "son": "pose" },
+      { "id": "i0", "quand": "loterie en floride", "son": "carte" },
+      { "id": "gain", "quand": "cinquante a cent cinquante mille dollars", "son": "mot" },
+      { "id": "faillites", "quand": "troisieme et la cinquieme", "son": "mot" },
+      { "id": "i1", "quand": "relevez vos depenses", "son": "carte" },
+      { "id": "i2", "quand": "payez-vous en premier", "son": "carte" },
+      { "id": "fin", "quand": "passez au simulateur", "son": "pose_leger" }
+    ]
+  }
+}

@@ -65,12 +65,28 @@ export function periodeDuLibelle(libelle: string | null | undefined): PeriodeInt
   // est ambigu : on n'en tire rien plutôt que de deviner laquelle retenir.
   if ((t.match(/(trimestre|semestre)/g) ?? []).length > 1) return null;
   const m = /(1er|1ere|premier|2e|2eme|deuxieme|second|3e|3eme|troisieme)\s+(trimestre|semestre)\s+(20\d{2})/.exec(t);
-  if (!m) return null;
-  const r = m[1] ?? '';
-  const rang = r.startsWith('1') || r === 'premier' ? 1 : r.startsWith('2') || r === 'deuxieme' || r === 'second' ? 2 : 3;
-  const annee = Number(m[3]);
-  if (m[2] === 'semestre') return rang === 1 ? { annee, code: 'S1' } : null; // S2 = l'exercice entier : attendre l'annuel
-  if (rang === 1) return { annee, code: 'T1' };
-  if (rang === 2) return { annee, code: 'S1' };
-  return { annee, code: 'T3' };
+  if (m) {
+    const r = m[1] ?? '';
+    const rang = r.startsWith('1') || r === 'premier' ? 1 : r.startsWith('2') || r === 'deuxieme' || r === 'second' ? 2 : 3;
+    const annee = Number(m[3]);
+    if (m[2] === 'semestre') return rang === 1 ? { annee, code: 'S1' } : null; // S2 = l'exercice entier : attendre l'annuel
+    if (rang === 1) return { annee, code: 'T1' };
+    if (rang === 2) return { annee, code: 'S1' };
+    return { annee, code: 'T3' };
+  }
+  if (!/trimestre|semestre/i.test(t) && !/31\s+decembre/.test(t)) {
+    const dates = [...t.matchAll(/\b(31\s+mars|30\s+juin|30\s+septembre)\s+(20\d{2})\b/g)];
+    const uniques = [...new Map(dates.map((d) => {
+      const jour = d[1]!.replace(/\s+/g, ' ');
+      const annee = d[2]!;
+      return [`${jour}|${annee}`, { jour, annee: Number(annee) }] as const;
+    })).values()];
+    if (uniques.length === 1) {
+      const { jour, annee } = uniques[0]!;
+      if (jour === '31 mars') return { annee, code: 'T1' };
+      if (jour === '30 juin') return { annee, code: 'S1' };
+      return { annee, code: 'T3' };
+    }
+  }
+  return null;
 }

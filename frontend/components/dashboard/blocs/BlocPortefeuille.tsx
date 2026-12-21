@@ -4,9 +4,12 @@ import { fmtDateFR, fmtFcfa, fmtFcfaSigne, fmtNumber, fmtPctSigne } from '@/lib/
 import type { PortfolioState } from '@/lib/portfolio/derive';
 import type { ResultatPerfJour } from '@/lib/dashboard/performanceJour';
 import { contributions, syntheseValorisee, secteursValorises, echantillonner } from '@/lib/dashboard/portefeuilleBloc';
+import type { TitreModeleInput } from '@/lib/dashboard/bacASable';
 import { CadreBloc, EtatVide, Indisponible } from './Cadre';
+import BacASablePortefeuille from './BacASablePortefeuille';
 import CourbeValeur from './CourbeValeurLazy';
 import AnneauRepartition from './AnneauRepartition';
+import BoutonAlerteRapide from '../BoutonAlerteRapide';
 
 const sens = (v: number | null | undefined) => (v == null ? 'text-ivory' : v > 0 ? 'text-up' : v < 0 ? 'text-down' : 'text-ivory');
 
@@ -21,18 +24,23 @@ const INVITATION = [
  * Aucun bouton « Vendre » : la plateforme ne passe pas d'ordres (spec §9).
  */
 export default function BlocPortefeuille({
-  etat, perf, variations, debutCourbe,
+  etat, perf, variations, debutCourbe, brvmc = [], bacASable,
 }: {
   etat: PortfolioState | null | undefined;
   debutCourbe: string | null;
   perf: ResultatPerfJour | null;
   variations: ReadonlyMap<string, number | null>;
+  brvmc?: { date: string; valeur: number }[];
+  bacASable?: { titres: TitreModeleInput[]; dateSeance: string };
 }) {
   const titres = etat?.positions.filter((p) => !p.isLiquidites) ?? [];
   if (etat === null) {
     return <CadreBloc id="bloc-portefeuille" titre="Mon portefeuille" dateReference={null}><Indisponible /></CadreBloc>;
   }
   if (etat === undefined || titres.length === 0) {
+    if (bacASable && bacASable.titres.length > 0) {
+      return <BacASablePortefeuille titres={bacASable.titres} dateSeance={bacASable.dateSeance} />;
+    }
     return (
       <CadreBloc id="bloc-portefeuille" titre="Mon portefeuille" dateReference={null} sansDate>
         <EtatVide message="Vous ne suivez encore aucune position." actions={INVITATION} />
@@ -106,11 +114,12 @@ export default function BlocPortefeuille({
       </div>
 
       <div className="mt-5">
-        <CourbeValeur points={echantillonner(etat.equityCurve)} />
+        <CourbeValeur points={echantillonner(etat.equityCurve)} brvmc={brvmc} />
         <p className="mt-1 text-[11px] text-faint">
           Courbe sur la période depuis le {debutCourbe ? fmtDateFR(debutCourbe) : 'début de l’historique'} (au plus 12 mois). Trait plein : valeur au cours du
           marché · pointillés : capital investi. Suppose une détention continue depuis la date d&apos;entrée de chaque position.
-          Historique complet sur la page Portefeuille.
+          Historique complet sur la page Portefeuille ·{' '}
+          <Link href="/dashboard/bilan" className="text-accent-ink hover:underline">Bilan PDF</Link>.
         </p>
       </div>
 
@@ -125,6 +134,7 @@ export default function BlocPortefeuille({
               <th scope="col" className="px-1 py-2 text-right font-medium">Var. jour</th>
               <th scope="col" className="px-1 py-2 text-right font-medium">Perf. latente</th>
               <th scope="col" className="px-1 py-2 text-right font-medium">Montant</th>
+              <th scope="col" className="px-1 py-2 text-right font-medium"><span className="sr-only">Alerte</span></th>
             </tr>
           </thead>
           <tbody>
@@ -151,6 +161,9 @@ export default function BlocPortefeuille({
                     )}
                   </td>
                   <td className="tabular px-1 py-2 text-right text-ivory">{sansCours ? '—' : fmtFcfa(p.valeur)}</td>
+                  <td className="px-1 py-2 text-right">
+                    {!p.isLiquidites && <BoutonAlerteRapide code={p.code} cours={sansCours ? null : p.cours} />}
+                  </td>
                 </tr>
               );
             })}

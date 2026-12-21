@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { sma, ema, rsi, macd, emaSeries, clamp } from '../src/scoring/indicators.js';
-import { computeScore, SCORING_PARAMS } from '../src/scoring/score.js';
+import { computeScore, etiquetteRsi, SCORING_PARAMS } from '../src/scoring/score.js';
 
 describe('indicateurs', () => {
   it('sma: moyenne des N derniers', () => {
@@ -226,5 +226,23 @@ describe('corrections du 2026-11-13 (constats contrôlés sur le code réel)', (
     const liquide = computeScore({ ...base, liquidity_score: 90 });
     const illiquide = computeScore({ ...base, liquidity_score: 0 });
     expect(illiquide.score_total).toBeCloseTo(liquide.score_total * 0.5, 3);
+  });
+});
+
+describe('etiquetteRsi', () => {
+  // Balayage de cohérence du 2026-12-05 : « RSI 32 (neutre) » alors que le
+  // sous-score RSI valait +0,9. L'étiquette suit désormais le sous-score.
+  it('ne dit « neutre » que si le sous-score RSI l’est aussi', () => {
+    expect(etiquetteRsi(50)).toBe('neutre');
+    expect(etiquetteRsi(39)).toBe('neutre'); // sous-score 0,55
+    expect(etiquetteRsi(38)).toBe('bas'); // sous-score 0,60
+    expect(etiquetteRsi(32)).toBe('bas');
+    expect(etiquetteRsi(62)).toBe('élevé');
+    expect(etiquetteRsi(69.8)).toBe('élevé');
+  });
+
+  it('garde les zones classiques sous 30 et au-dessus de 70', () => {
+    expect(etiquetteRsi(29)).toBe('zone de survente');
+    expect(etiquetteRsi(71)).toBe('zone de surachat');
   });
 });

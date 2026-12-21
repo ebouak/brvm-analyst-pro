@@ -187,6 +187,14 @@ jobs:
           # étape se limiterait aux réseaux sociaux et le site ne verrait rien.
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Depuis le 2026-12-05, la vidéo, l'affiche et derniere.json sont
+          # hébergées sur Cloudflare R2 (servies par media.westbourse.com) ;
+          # Supabase ne garde que les marqueurs de verrou. video/r2.mjs.
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           FB_BROUILLON: ${{ vars.FB_BROUILLON }}

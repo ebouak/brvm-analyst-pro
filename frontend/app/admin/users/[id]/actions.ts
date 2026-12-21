@@ -8,6 +8,7 @@ import { sendEmail } from '@/lib/server/email';
 import { individualHtml, textToHtml } from '@/lib/email/templates';
 import { validateUploads } from '@/lib/email/uploads';
 import { fermerToutesSessions } from '@/lib/securite/serveur';
+import { isAdminEmail } from '@/lib/server/admin-emails';
 
 type R = { ok: boolean; message?: string };
 
@@ -71,10 +72,13 @@ async function guardTarget(
   if (ctx.userId === targetId) return 'Vous ne pouvez pas appliquer cette action à votre propre compte.';
 
   const db = getServiceClient();
-  const { data } = await db
+  const { data, error } = await db
     .from('admin_user_roles')
     .select('admin_roles(code)')
     .eq('user_id', targetId);
+  // Audit 2026-12-05 : rôles illisibles = refus (l'erreur était ignorée, donc
+  // la garde s'ouvrait).
+  if (error) return 'Rôles illisibles : action annulée.';
 
   // Le join to-one peut être typé objet OU tableau selon le client — accès souple.
   const isSuper = ((data ?? []) as unknown[]).some((row) => {
@@ -83,6 +87,12 @@ async function guardTarget(
     return (one as { code?: string } | null)?.code === 'super_admin';
   });
   if (isSuper) return 'Action impossible sur un super administrateur.';
+
+  // Un super-admin peut l'être par la seule liste ADMIN_EMAILS, sans ligne de
+  // rôle (rbac.ts) : il doit être protégé de la même façon (audit 2026-12-05).
+  const { data: cible, error: eCible } = await db.auth.admin.getUserById(targetId);
+  if (eCible) return 'Compte cible illisible : action annulée.';
+  if (isAdminEmail(cible?.user?.email)) return 'Action impossible sur un super administrateur.';
   return null;
 }
 
@@ -165,6 +175,8 @@ export async function deleteUser(userId: string, confirmEmail: string): Promise<
 /** Change l'email de connexion (confirmé d'office : c'est un acte d'admin). */
 export async function updateUserEmail(userId: string, newEmail: string): Promise<R> {
   const ctx = await requirePermission('users.write');
+  const bloqueEmail = await guardTarget(ctx, userId);
+  if (bloqueEmail) return { ok: false, message: bloqueEmail };
   const email = newEmail.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return { ok: false, message: 'Adresse email invalide.' };
@@ -196,6 +208,8 @@ export async function updateUserEmail(userId: string, newEmail: string): Promise
 /** Déconnecte le compte de tous ses appareils (révoque les sessions). */
 export async function signOutUser(userId: string): Promise<R> {
   const ctx = await requirePermission('users.write');
+  const bloqueSortie = await guardTarget(ctx, userId);
+  if (bloqueSortie) return { ok: false, message: bloqueSortie };
 
   // `auth.admin.signOut` attend le JETON d'une session, pas un identifiant de
   // compte : l'appel précédent renvoyait toujours une erreur. Les sessions sont
@@ -226,6 +240,8 @@ export async function signOutUser(userId: string): Promise<R> {
  */
 export async function sendPasswordReset(userId: string): Promise<R> {
   const ctx = await requirePermission('users.write');
+  const bloqueReset = await guardTarget(ctx, userId);
+  if (bloqueReset) return { ok: false, message: bloqueReset };
 
   const db = getServiceClient();
   const { data: profile } = await db.from('profiles').select('email').eq('id', userId).maybeSingle();

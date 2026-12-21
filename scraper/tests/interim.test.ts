@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { periodeDuLibelle, lireCodePeriode, typePeriode } from '../src/interim/periode.js';
 import { verifierExtraction, bornesCumul, schemaExtraction } from '../src/interim/extraction.js';
-import { choisirPublications, lignesInterim } from '../src/interim/selection.js';
+import { attestationSeule, choisirPublications, lignesInterim } from '../src/interim/selection.js';
 
 describe('periodeDuLibelle — libellés réels de la base', () => {
   it.each([
@@ -12,6 +12,9 @@ describe('periodeDuLibelle — libellés réels de la base', () => {
     ['Etats financiers - 1er semestre 2026 - BOA BF', '2026-S1'],
     ["Rapport d'activités - 3ème trimestre 2025 - SONATEL SN", '2025-T3'],
     ["Rapport d'examen limité sur les informations financières intermediaires - 1er semestre 2026 - ETI TG", '2026-S1'],
+    ["Rapport d'Examen Limité des CAC sur les Etats financiers au 30 juin 2026 - CORIS BANK INTERNATIONAL BF", '2026-S1'],
+    ['Etats financiers au 31 mars 2026 - TEST', '2026-T1'],
+    ['Etats financiers au 30 septembre 2025 - TEST', '2025-T3'],
   ])('%s → %s', (libelle, attendu) => {
     const p = periodeDuLibelle(libelle);
     expect(p ? `${p.annee}-${p.code}` : null).toBe(attendu);
@@ -169,5 +172,31 @@ describe('corpsRequete — gros PDF', () => {
     const c = corpsRequete('S', 'Q', { fileUri: 'https://generativelanguage.googleapis.com/v1beta/files/abc' }) as any;
     expect(c.contents[0].parts[0]).toEqual({ fileData: { mimeType: 'application/pdf', fileUri: 'https://generativelanguage.googleapis.com/v1beta/files/abc' } });
     expect(JSON.stringify(c)).not.toContain('inlineData');
+  });
+});
+
+describe('attestation seule des commissaires aux comptes', () => {
+  const pub = (id: string, libelle: string, date: string) => ({
+    id, code: 'STAC', libelle, date_publication: date, source_url: `https://x/${id}.pdf`,
+  });
+
+  it('choisit le rapport plutôt que l’attestation de même date (cas réel STAC, S1 2026)', () => {
+    const r = choisirPublications([
+      pub('rapport', "Rapport d'activités - 1er semestre 2026 - SETAO CI", '2026-11-02'),
+      pub('attestation', "Attestation des Commissaires Aux Comptes sur le rapport d'activités - 1er semestre 2026 - SETAO CI", '2026-11-02'),
+    ], 2025);
+    expect(r.map((p) => p.id)).toEqual(['rapport']);
+  });
+
+  it('garde l’attestation quand elle est la seule publication de la période', () => {
+    const r = choisirPublications([pub('a', "Attestation des Commissaires Aux Comptes sur le rapport d'activités - 1er semestre 2026 - SETAO CI", '2026-10-01')], 2025);
+    expect(r.map((p) => p.id)).toEqual(['a']);
+  });
+
+  it('distingue l’attestation seule des documents combinés', () => {
+    expect(attestationSeule("Attestation des Commissaires Aux Comptes sur le rapport d'activités - 1er semestre 2026 - SETAO CI")).toBe(true);
+    expect(attestationSeule("Rapport d'activités et Attestation des Commissaires Aux Comptes - 1er semestre 2026 - ONATEL BF")).toBe(false);
+    expect(attestationSeule("Attestation des Commissaires Aux Comptes et Rapport d'activités - 1er semestre 2026 - BOA NIGER")).toBe(false);
+    expect(attestationSeule("Rapport d'activités - 1er semestre 2026 - SETAO CI")).toBe(false);
   });
 });

@@ -9,7 +9,7 @@ import ApiAccessForm from '@/components/developers/ApiAccessForm';
 export const metadata = {
   title: 'API Développeurs',
   description:
-    "API REST des données de marché BRVM : actions, indices, obligations. JSON, accès gratuit sur autorisation (clé délivrée après examen de la demande).",
+    "API REST des données de marché BRVM : actions, indices, obligations. JSON. Accès en attente de l'accord de nos fournisseurs de données : inscription prioritaire ouverte.",
 };
 
 interface Endpoint {
@@ -80,9 +80,11 @@ export default function DevelopersPage() {
           <h1 className="font-display text-3xl text-white">API BRVM</h1>
           <p className="mt-3 max-w-2xl text-muted leading-relaxed">
             API REST JSON sur les données de marché de la BRVM (Bourse Régionale des Valeurs
-            Mobilières, UEMOA). <strong className="text-white">Accès sur autorisation</strong> :
-            demandez une clé ci-dessous : c&apos;est gratuit pour un usage éditorial ou de recherche,
-            et cela nous permet de protéger le service et de vous prévenir en cas de changement.
+            Mobilières, UEMOA). <strong className="text-white">Aucune clé n&apos;est délivrée pour le moment</strong> :
+            rediffuser nos données de marché suppose l&apos;accord de nos fournisseurs de données, qui
+            ne nous a pas encore été donné. Inscrivez-vous ci-dessous : les demandeurs inscrits seront
+            prévenus avant toute annonce publique et leur demande sera examinée en priorité si l&apos;API
+            est ouverte. Nous ne pouvons pas encore annoncer de date.
           </p>
         </div>
 
@@ -105,7 +107,7 @@ export default function DevelopersPage() {
         </div>
 
         <section className="space-y-3">
-          <h2 className="font-display text-xl text-white">Demander une clé</h2>
+          <h2 className="font-display text-xl text-white">S&apos;inscrire sur la liste d&apos;attente</h2>
           <ApiAccessForm />
         </section>
 

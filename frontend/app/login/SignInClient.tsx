@@ -4,7 +4,7 @@
 // OTP e-mail (code 6 chiffres) qui gère connexion ET inscription
 // (shouldCreateUser), plus OAuth Google. Aucune dépendance Supabase
 // dans le composant UI : tout passe par ces handlers.
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { createClient } from '@/lib/supabase/client';
@@ -25,6 +25,7 @@ export default function SignInClient({
   next,
   emailInitial,
   src,
+  apresFormulaire,
 }: {
   /** Adresse saisie sur l'accueil : préremplit le formulaire, le parcours reste inchangé. */
   emailInitial?: string;
@@ -35,6 +36,8 @@ export default function SignInClient({
   next?: string;
   /** Source de campagne de /signup?src= (déjà normalisée) : comptée après une inscription réussie. */
   src?: string;
+  /** Contenu discret sous le formulaire d'e-mail (transmis tel quel à SignInPage). */
+  apresFormulaire?: ReactNode;
 }) {
   const router = useRouter();
   const supabase = createClient();
@@ -89,6 +92,7 @@ export default function SignInClient({
     <SignInPage
       showNavbar={false}
       emailInitial={emailInitial}
+      apresFormulaire={apresFormulaire}
       // Doit correspondre au réglage Supabase « Email OTP Length ».
       codeLength={8}
       // Cyan DeFi pour coller au thème.

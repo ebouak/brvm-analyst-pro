@@ -5,8 +5,16 @@ name: Emails de bienvenue
 # fois par compte et par motif — table emails_bienvenue (migration 0145) ;
 # relancer ce workflow ne réécrit à personne.
 #
+# Et un remerciement à chaque ACHAT de la formation complète (motif
+# 'formation', migration 0298) : ce que comprend l'achat, vidéo de
+# présentation. L'abonnement Premium ouvert par cette vente ne déclenche plus
+# l'email 'abonnement' en plus.
+#
 # Jamais rétroactif : seuls les comptes créés et les abonnements démarrés
 # après le 2026-09-29 (MISE_EN_SERVICE, scraper/src/bienvenue/selection.ts).
+# EXCEPTION DÉLIBÉRÉE (2026-12-07) : les achats de formation faits depuis
+# cette date reçoivent le remerciement au premier passage, y compris les
+# quatre premiers acheteurs. Ne pas la « corriger ».
 #
 # Échec visible : un envoi refusé fait sortir le job en code 1 ; une
 # configuration Resend absente l'arrête sans rien journaliser.

@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import SignInClient from '../login/SignInClient';
+import { LECON0 } from '@/lib/academy/lecon0';
 import { getLoginMarket } from '../login/getLoginMarket';
 import { LoginMarketBar } from '@/components/auth/LoginMarketBar';
 import { fromSur } from '@/lib/auth/urlsAcces';
@@ -41,7 +43,17 @@ export default async function SignupPage(
           </p>
         </div>
       )}
-      <SignInClient subscribeNewsletter subtitle="Créez votre compte gratuit" next={searchParams.next} emailInitial={emailSaisie(searchParams.email)} src={src} />
+      <SignInClient subscribeNewsletter subtitle="Créez votre compte gratuit" next={searchParams.next} emailInitial={emailSaisie(searchParams.email)} src={src}
+        apresFormulaire={
+          <p className="text-xs text-white/50">
+            Pas encore prêt ?{' '}
+            <Link href={LECON0.chemin} className="underline text-white/70 transition-colors hover:text-white">
+              Formation BRVM gratuite : leçon 0
+            </Link>
+            , sans compte ({LECON0.duree}).
+          </p>
+        }
+      />
     </div>
   );
 }

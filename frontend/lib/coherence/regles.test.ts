@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  collecterAnomalies, verifierAttribution, verifierEtiquetteTechnique, verifierFraicheurComptes, verifierNotation,
+  collecterAnomalies, lirePeriodeStockee, verifierAttribution, verifierEtiquetteTechnique, verifierFraicheurComptes, verifierNotation,
   type EntreeAnomalies, type RefSociete,
 } from './regles';
 
@@ -12,24 +12,24 @@ describe('verifierNotation', () => {
   it('signale une notation périmée par une publication de notation plus récente (PALC)', () => {
     const a = verifierNotation({
       dateNotation: '2025-07-01',
-      publications: [{ date_publication: '2026-08-26', libelle: 'Notation Financière - PALM CI' }],
+      publications: [{ date_publication: '2026-08-26', libelle: 'Notation Financière - PALM CI', date_reference: '2026-08-26' }],
     });
     expect(a).not.toBeNull();
     expect(a!.regle).toBe('notation_perimee');
     expect(a!.gravite).toBe('trompeuse');
     expect(a!.message).toBe(
-      "La notation affichée date de juillet 2025 ; une notation plus récente a été publiée le 26 août 2026 (« Notation Financière - PALM CI ») et n'est pas encore reprise.",
+      "La notation affichée date de juillet 2025 ; la notice officielle publiée le 26 août 2026 (« Notation Financière - PALM CI ») porte une notation de août 2026, qui n'est pas encore reprise.",
     );
     expect(a!.preuve.date_notation).toBe('2025-07-01');
     expect(a!.preuve.date_publication).toBe('2026-08-26');
   });
 
   it('rend null quand aucune date de notation n’est affichée', () => {
-    expect(verifierNotation({ dateNotation: null, publications: [{ date_publication: '2026-08-26', libelle: 'Notation Financière - X' }] })).toBeNull();
+    expect(verifierNotation({ dateNotation: null, publications: [{ date_publication: '2026-08-26', libelle: 'Notation Financière - X', date_reference: '2026-08-26' }] })).toBeNull();
   });
 
   it('rend null quand la date de notation est illisible', () => {
-    expect(verifierNotation({ dateNotation: 'pas-une-date', publications: [{ date_publication: '2026-08-26', libelle: 'Notation Financière - X' }] })).toBeNull();
+    expect(verifierNotation({ dateNotation: 'pas-une-date', publications: [{ date_publication: '2026-08-26', libelle: 'Notation Financière - X', date_reference: '2026-08-26' }] })).toBeNull();
   });
 
   it('rend null sans publication dont le libellé contient « notation »', () => {
@@ -42,19 +42,19 @@ describe('verifierNotation', () => {
   it('rend null quand la publication de notation n’est PAS postérieure à la date affichée', () => {
     expect(verifierNotation({
       dateNotation: '2026-08-26',
-      publications: [{ date_publication: '2025-07-01', libelle: 'Notation Financière - X' }],
+      publications: [{ date_publication: '2025-07-01', libelle: 'Notation Financière - X', date_reference: '2025-07-01' }],
     })).toBeNull();
     // Égalité stricte : une publication à la MÊME date n'est pas "plus récente".
     expect(verifierNotation({
       dateNotation: '2026-08-26',
-      publications: [{ date_publication: '2026-08-26', libelle: 'Notation Financière - X' }],
+      publications: [{ date_publication: '2026-08-26', libelle: 'Notation Financière - X', date_reference: '2026-08-26' }],
     })).toBeNull();
   });
 
   it('détecte « notation » sans être sensible à la casse', () => {
     const a = verifierNotation({
       dateNotation: '2025-07-01',
-      publications: [{ date_publication: '2026-08-26', libelle: 'NOTATION FINANCIÈRE - PALM CI' }],
+      publications: [{ date_publication: '2026-08-26', libelle: 'NOTATION FINANCIÈRE - PALM CI', date_reference: '2026-08-26' }],
     });
     expect(a).not.toBeNull();
   });
@@ -68,7 +68,7 @@ describe('verifierNotation', () => {
   it('détecte « notation » même déformé par un accent parasite — preuve que la normalisation retire les diacritiques', () => {
     const a = verifierNotation({
       dateNotation: '2025-07-01',
-      publications: [{ date_publication: '2026-08-26', libelle: 'NOTATIÓN Financière - PALM CI' }],
+      publications: [{ date_publication: '2026-08-26', libelle: 'NOTATIÓN Financière - PALM CI', date_reference: '2026-08-26' }],
     });
     expect(a).not.toBeNull();
   });
@@ -77,9 +77,9 @@ describe('verifierNotation', () => {
     const a = verifierNotation({
       dateNotation: '2025-07-01',
       publications: [
-        { date_publication: '2026-01-10', libelle: 'Notation Financière - ancienne' },
-        { date_publication: '2026-08-26', libelle: 'Notation Financière - la plus récente' },
-        { date_publication: '2026-03-15', libelle: 'Notation Financière - intermédiaire' },
+        { date_publication: '2026-01-10', libelle: 'Notation Financière - ancienne', date_reference: '2026-01-10' },
+        { date_publication: '2026-08-26', libelle: 'Notation Financière - la plus récente', date_reference: '2026-08-26' },
+        { date_publication: '2026-03-15', libelle: 'Notation Financière - intermédiaire', date_reference: '2026-03-15' },
       ],
     });
     expect(a!.preuve.date_publication).toBe('2026-08-26');
@@ -372,6 +372,51 @@ describe('verifierFraicheurComptes', () => {
     })).toBeNull();
   });
 
+  // Correction du 2026-12-05 : 39 des 40 alertes comparaient un semestre ou un
+  // trimestre 2026 à l'exercice ANNUEL 2025, alors que ce semestre était en base.
+  it('ne signale pas un semestre publié déjà présent en comptes intermédiaires', () => {
+    expect(verifierFraicheurComptes({
+      dernierExercice: 2025,
+      dernierePeriode: '2026-S1',
+      publicationsEtatsFinanciers: [{ date_publication: '2026-08-01', libelle: "Rapport d'activités - 1er semestre 2026 - BOA SN" }],
+    })).toBeNull();
+  });
+
+  it('signale un trimestre plus récent que la dernière période intermédiaire, en la nommant', () => {
+    const a = verifierFraicheurComptes({
+      dernierExercice: 2025,
+      dernierePeriode: '2026-T1',
+      publicationsEtatsFinanciers: [{ date_publication: '2026-08-01', libelle: "Rapport d'activités - 2eme trimestre 2026 - SITAB CI" }],
+    });
+    expect(a!.message).toBe("Les comptes en base s'arrêtent au 1er trimestre 2026, alors qu'une publication porte sur le 2eme trimestre 2026.");
+    expect(a!.preuve.derniere_periode_intermediaire).toBe('2026-T1');
+  });
+
+  it('compare un exercice publié aux comptes ANNUELS, même si un semestre plus récent est en base', () => {
+    const a = verifierFraicheurComptes({
+      dernierExercice: 2024,
+      dernierePeriode: '2026-S1',
+      publicationsEtatsFinanciers: [{ date_publication: '2026-06-12', libelle: 'Etats Financiers - Exercice 2025 - SICOR CI' }],
+    });
+    expect(a!.message).toBe("Les comptes en base s'arrêtent à l'exercice 2024, alors qu'une publication porte sur l'exercice 2025.");
+  });
+
+  it('ignore un bilan de contrat de liquidité, qui n’est pas un document comptable', () => {
+    expect(verifierFraicheurComptes({
+      dernierExercice: 2025,
+      dernierePeriode: '2026-T1',
+      publicationsEtatsFinanciers: [{ date_publication: '2026-07-20', libelle: 'Bilan semestriel du contrat de liquidité -1er semestre 2026 - BOA C I' }],
+    })).toBeNull();
+  });
+
+  it('lit les périodes stockées et refuse les formes inconnues', () => {
+    expect(lirePeriodeStockee('2026-S1')).toEqual({ annee: 2026, mois: 6 });
+    expect(lirePeriodeStockee('2026-T3')).toEqual({ annee: 2026, mois: 9 });
+    expect(lirePeriodeStockee('2026-S3')).toBeNull();
+    expect(lirePeriodeStockee('2025')).toBeNull();
+    expect(lirePeriodeStockee(null)).toBeNull();
+  });
+
   it('retient la période la PLUS RÉCENTE quand plusieurs publications qualifient', () => {
     const a = verifierFraicheurComptes({
       dernierExercice: 2024,
@@ -393,8 +438,8 @@ describe('collecterAnomalies', () => {
     sousScores: { rsi: -0.9871 },
     dernierExercice: 2025,
     publications: [
-      { date_publication: '2026-08-26', libelle: 'Notation Financière - PALMCI' }, // règle 1
-      { date_publication: '2026-06-01', libelle: 'Notation Financière - SAFCA CI' }, // règle 3
+      { date_publication: '2026-08-26', libelle: 'Notation Financière - PALMCI', date_reference: '2026-08-26' }, // règle 1
+      { date_publication: '2026-06-01', libelle: 'Notation Financière - SAFCA CI', date_reference: '2026-06-01' }, // règle 3
       { date_publication: '2026-06-15', libelle: 'Communiqué - SAFCA CI' }, // règle 3, même société usurpée
       { date_publication: '2026-08-01', libelle: 'Rapport financier - 1er semestre 2026' }, // règle 4
     ],
@@ -416,6 +461,27 @@ describe('collecterAnomalies', () => {
       'comptes_perimes',
     ]));
     expect(anomalies.map((a) => a.gravite)).toEqual(['trompeuse', 'trompeuse', 'a_surveiller', 'a_surveiller']);
+  });
+
+  it('ne récuse pas un document que son contenu rattache à la fiche, malgré un titre faux', () => {
+    // Cas réel du 2026-12-05 : « Etats financiers Approuvés - exercice 2012:
+    // UNIWAX CI » était un bilan de la BICICI (lu dans le PDF).
+    const entree: EntreeAnomalies = {
+      code: 'BICC',
+      designation: 'BICICI',
+      dateNotation: null,
+      explication: null,
+      sousScores: {},
+      dernierExercice: null,
+      publications: [{ date_publication: '2013-07-12', libelle: 'Etats financiers Approuvés - exercice 2012: UNIWAX CI' }],
+      autresSocietes: [{ code: 'UNXC', designation: 'UNIWAX CI' }],
+    };
+    expect(collecterAnomalies(entree).map((a) => a.regle)).toEqual(['publication_mal_attribuee']);
+    const prouvee = { ...entree, publications: [{ ...entree.publications[0]!, code_prouve: 'BICC' }] };
+    expect(collecterAnomalies(prouvee)).toEqual([]);
+    // Une preuve vers une AUTRE société n'efface rien : le document reste accusé.
+    const ailleurs = { ...entree, publications: [{ ...entree.publications[0]!, code_prouve: 'UNXC' }] };
+    expect(collecterAnomalies(ailleurs).map((a) => a.regle)).toEqual(['publication_mal_attribuee']);
   });
 
   it('déduplique les publications mal attribuées à la MÊME autre société (un seul message)', () => {
@@ -447,7 +513,7 @@ describe('défauts bloquants relevés en revue, corrigés', () => {
     // seule publication « notation » présente = celle d'une AUTRE société.
     const a = collecterAnomalies({
       ...PALC, dateNotation: '2026-08-26',
-      publications: [{ date_publication: '2026-09-01', libelle: 'Notation Financière - SAFCA CI' }],
+      publications: [{ date_publication: '2026-09-01', libelle: 'Notation Financière - SAFCA CI', date_reference: '2026-09-01' }],
       autresSocietes: [SAFC], dernierExercice: 2025, explication: null, sousScores: {},
     });
     expect(a.map((x) => x.regle)).toEqual(['publication_mal_attribuee']);
@@ -466,7 +532,7 @@ describe('défauts bloquants relevés en revue, corrigés', () => {
   it('accuse TOUJOURS sur un document qui, lui, appartient bien à la fiche', () => {
     const a = collecterAnomalies({
       ...PALC, dateNotation: '2025-07-01',
-      publications: [{ date_publication: '2026-08-26', libelle: 'Notation Financière - PALM CI' }],
+      publications: [{ date_publication: '2026-08-26', libelle: 'Notation Financière - PALM CI', date_reference: '2026-08-26' }],
       autresSocietes: [SAFC], dernierExercice: 2025, explication: null, sousScores: {},
     });
     const n = a.find((x) => x.regle === 'notation_perimee');
@@ -480,7 +546,7 @@ describe('défauts bloquants relevés en revue, corrigés', () => {
       ...PALC, dateNotation: '2025-07-01',
       publications: [
         { date_publication: '2026-08-26', libelle: null as unknown as string },
-        { date_publication: '2026-08-27', libelle: 'Notation Financière - PALM CI' },
+        { date_publication: '2026-08-27', libelle: 'Notation Financière - PALM CI', date_reference: '2026-08-27' },
       ],
       autresSocietes: [SAFC], dernierExercice: 2025, explication: null, sousScores: {},
     });
@@ -492,7 +558,7 @@ describe('défauts bloquants relevés en revue, corrigés', () => {
     // plus récente qu'elle ne l'est, et suffirait à déclencher l'accusation.
     const a = collecterAnomalies({
       ...PALC, dateNotation: '2026-02-28',
-      publications: [{ date_publication: '2026-02-30', libelle: 'Notation Financière - PALM CI' }],
+      publications: [{ date_publication: '2026-02-30', libelle: 'Notation Financière - PALM CI', date_reference: '2026-02-30' }],
       autresSocietes: [], dernierExercice: 2025, explication: null, sousScores: {},
     });
     expect(a.map((x) => x.regle)).not.toContain('notation_perimee');

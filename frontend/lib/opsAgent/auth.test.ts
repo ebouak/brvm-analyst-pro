@@ -42,6 +42,8 @@ describe('opsAgent auth & parser', () => {
       motif: 'Fête nationale',
     });
     expect(parserCommandeOps('/audit SNTS')).toEqual({ type: 'audit', code: 'SNTS' });
+    expect(parserCommandeOps('/controles')).toEqual({ type: 'controles' });
+    expect(parserCommandeOps('/agents@WestbourseOpsBot')).toEqual({ type: 'controles' });
     expect(parserCommandeOps('Pourquoi la tour est rouge ?')).toEqual({
       type: 'libre',
       texte: 'Pourquoi la tour est rouge ?',
@@ -50,6 +52,7 @@ describe('opsAgent auth & parser', () => {
 
   it('parse les callback_data structurés', () => {
     expect(parserCallbackOps('wf:daily-brvm')).toEqual({ kind: 'wf', alias: 'daily-brvm' });
+    expect(parserCallbackOps('pack:controles')).toEqual({ kind: 'pack', nom: 'controles' });
     expect(parserCallbackOps('cfm:abc-123')).toEqual({ kind: 'cfm', runId: 'abc-123' });
     expect(parserCallbackOps('inc_ack:inc-1')).toEqual({ kind: 'inc_ack', id: 'inc-1' });
     expect(parserCallbackOps('bad')).toEqual({ kind: 'unknown', raw: 'bad' });

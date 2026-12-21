@@ -69,7 +69,8 @@ test("fiscalité du dividende : le taux vient du barème du pays de l'émetteur,
   assert.deepEqual(fiscaliteDividende('SN'), { pays: 'Sénégal', taux: 0.1 });
   assert.deepEqual(fiscaliteDividende('ML'), { pays: 'Mali', taux: 0.07 });
   // Pays connu au taux non vérifié, ou pays absent : AUCUN chiffre.
-  assert.deepEqual(fiscaliteDividende('NE'), { pays: 'Niger', taux: null });
+  assert.deepEqual(fiscaliteDividende('NE'), { pays: 'Niger', taux: 0.07 });
+  assert.deepEqual(fiscaliteDividende('GW'), { pays: 'Guinée-Bissau', taux: null });
   assert.deepEqual(fiscaliteDividende(null), { pays: null, taux: null });
 });
 

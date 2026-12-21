@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: 'Analyses BRVM — rendement, fiscalité, comparatifs',
   description:
     "Analyses BRVM sourcées et datées : classement du rendement du dividende, coût réel des SGI, que faire avec un budget donné. Données vérifiées, méthode reproductible.",
+  alternates: { canonical: '/analyses' },
 };
 
 const fmtDate = (iso: string | null) =>

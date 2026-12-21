@@ -14,6 +14,9 @@ import { analyserAllocation, simulerScenario } from './allocation';
 import {
   calculerBanque,
   calculerChange,
+  calculerBudget,
+  calculerCoutCredit,
+  calculerRendementPromis,
   calculerCroissance,
   calculerEndettement,
   calculerRoeMoyen,
@@ -103,6 +106,12 @@ export function calculerSimulation(sim: Simulation, serie: PointSerie[] = []): {
       return calculerEndettement(sim);
     case 'roe_moyen':
       return calculerRoeMoyen(sim);
+    case 'budget':
+      return calculerBudget(sim);
+    case 'cout_credit':
+      return calculerCoutCredit(sim);
+    case 'rendement_promis':
+      return calculerRendementPromis(sim);
     case 'technique':
       if (sim.indicateur === 'variation') return lectureVariation(serie);
       if (sim.indicateur === 'moyennes') return lectureMoyennes(serie, sim.courte, sim.longue, sim.methode);

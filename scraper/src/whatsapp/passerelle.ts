@@ -44,6 +44,41 @@ export function envoyerTexteWaha(chatId: string, texte: string): Promise<Resulta
   return appeler('sendText', { chatId, text: texte.slice(0, 4096), linkPreview: true }, 15_000);
 }
 
+export function envoyerTexteWahaSansApercu(chatId: string, texte: string): Promise<ResultatWaha> {
+  return appeler('sendText', { chatId, text: texte.slice(0, 4096), linkPreview: false }, 20_000);
+}
+
+export function envoyerImageUrlWaha(
+  chatId: string,
+  urlImage: string,
+  legende: string,
+  nomFichier = 'westbourse-post.jpg',
+): Promise<ResultatWaha> {
+  return appeler(
+    'sendImage',
+    { chatId, file: { mimetype: 'image/jpeg', filename: nomFichier, url: urlImage }, caption: legende.slice(0, 1024) },
+    60_000,
+  );
+}
+
+export function envoyerVideoUrlWaha(
+  chatId: string,
+  urlVideo: string,
+  legende: string,
+  nomFichier = 'westbourse-tiktok.mp4',
+): Promise<ResultatWaha> {
+  return appeler(
+    'sendVideo',
+    {
+      chatId,
+      file: { mimetype: 'video/mp4', filename: nomFichier, url: urlVideo },
+      caption: legende.slice(0, 1024),
+      convert: false,
+    },
+    180_000,
+  );
+}
+
 /** Document (PDF) envoyé en base64 : le bucket des dossiers est privé, la passerelle ne peut pas le télécharger. */
 export function envoyerDocumentWaha(
   chatId: string,

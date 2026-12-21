@@ -1,0 +1,55 @@
+name: Purge — archives du stockage Supabase
+
+# Le 2026-12-05, le projet Supabase a été restreint (402) pour dépassement du
+# stockage de fichiers : 3,3 Go, dont l'essentiel en archives que rien ne lit
+# (PDF datés des dossiers, vidéos de séance et audios du brief des jours
+# passés). Chaque dimanche, on supprime les archives datées de plus de
+# 8 jours. Règles et exclusions : video/purgeRegles.mjs (testé).
+# Lancement manuel : lecture à blanc par défaut, cocher « ecrire » pour
+# supprimer. Run ROUGE si une liste ou une suppression échoue.
+on:
+  schedule:
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+    inputs:
+      ecrire:
+        description: 'Supprimer réellement (sinon lecture à blanc)'
+        type: boolean
+        default: false
+      jours:
+        description: 'Jours gardés (minimum 3)'
+        type: number
+        default: 8
+
+concurrency:
+  group: purge-stockage
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: video
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Tester les règles
+        run: node --test purgeRegles.test.mjs
+      # Aucune dépendance npm : fetch natif.
+      - name: Purger
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Planifié = suppression ; manuel = selon la case.
+          ECRIRE: ${{ github.event_name == 'schedule' || inputs.ecrire }}
+          JOURS: ${{ inputs.jours || 8 }}
+        run: |
+          if [ "$ECRIRE" = "true" ]; then node purgeStockage.mjs --jours "$JOURS" --ecrire
+          else node purgeStockage.mjs --jours "$JOURS"; fi

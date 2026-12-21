@@ -148,6 +148,17 @@ export async function GET() {
         .order('created_at', { ascending: false })
     ).data ?? [];
 
+  // Bilans hebdomadaires Academy (0299) : table sans policy, lecture service_role
+  // FILTRÉE sur le compte. Jamais exportés : jeton d'arrêt, resend_id.
+  const academyBilans =
+    (
+      await getServiceClient()
+        .from('academy_bilans')
+        .select('semaine, mode, statut, nb_lecons, created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+    ).data ?? [];
+
   // Sécurité des comptes (0273) : tables sans policy, lecture service_role
   // FILTRÉE sur le compte. Les signaux et décisions vous concernant relèvent du
   // droit d'accès ; le motif interne d'une décision et son auteur n'en sont pas.
@@ -235,6 +246,8 @@ export async function GET() {
     crm_opposition: crmOpposition,
     // Rappels de progression Academy envoyés (ou simulés) à votre adresse.
     academy_rappels: academyRappels,
+    // Bilans hebdomadaires Academy envoyés (ou simulés) : semaine, statut, nombre de leçons.
+    academy_bilans: academyBilans,
     // Sécurité des comptes : sessions observées, fermetures, signaux, décisions.
     securite: {
       sessions: secSessions.data ?? [],

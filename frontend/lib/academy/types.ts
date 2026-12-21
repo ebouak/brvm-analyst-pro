@@ -310,6 +310,35 @@ export const simulationSchema = z.discriminatedUnion('type', [
     actif_fin: z.number().positive().max(1e16).optional(),
     unite: z.string().min(1).max(20).optional().default('Md FCFA'),
   }),
+  // ── Cours « fondations » (2026-12-03) : budget, crédit, promesse de rendement ──
+  /** Budget du mois : parts 50/30/20, capacité d'épargne, délai pour l'épargne de précaution. */
+  z.object({
+    type: z.literal('budget'),
+    consigne: consigneSchema,
+    revenu: z.number().positive().max(1e10),
+    besoins: z.number().min(0).max(1e10),
+    envies: z.number().min(0).max(1e10),
+    remboursements: z.number().min(0).max(1e10).optional().default(0),
+    deja_epargne: z.number().min(0).max(1e11).optional().default(0),
+    mois_precaution: z.number().int().min(1).max(24).optional().default(6),
+  }),
+  /** Crédit amortissable : mensualité, coût total, comparaison aux taux d'usure UMOA. */
+  z.object({
+    type: z.literal('cout_credit'),
+    consigne: consigneSchema,
+    capital: z.number().positive().max(1e11),
+    taux_annuel_pct: z.number().min(0).max(100),
+    duree_mois: z.number().int().min(1).max(360),
+    frais: z.number().min(0).max(1e10).optional().default(0),
+  }),
+  /** Promesse de rendement mensuel « garanti » : ce qu'elle implique vraiment. */
+  z.object({
+    type: z.literal('rendement_promis'),
+    consigne: consigneSchema,
+    montant: z.number().positive().max(1e11),
+    taux_mensuel_pct: z.number().min(0).max(100),
+    mois: z.number().int().min(1).max(120),
+  }),
   /** Indicateur technique sur une SÉRIE RÉELLE (/api/academy/serie). */
   z.object({
     type: z.literal('technique'),

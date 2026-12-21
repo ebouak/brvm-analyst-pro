@@ -16,6 +16,7 @@ import { readFileSync, existsSync, appendFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { entetesSupabase } from './supabaseEntetes.mjs';
+import { configR2, envoyerR2, urlR2 } from './r2.mjs';
 import { sujet, texte, html, esc as echappe } from './brief.mjs';
 import { marqueurBucket, publierChaine } from './chaineWhatsapp.mjs';
 import { cheminDestination, cheminTermine } from './cloture.mjs';
@@ -130,6 +131,20 @@ const lire = (...cles) => {
 const URL_SB = lire('SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL');
 const SERVICE = lire('SUPABASE_SERVICE_ROLE_KEY');
 const BUCKET = 'seance-video';
+/* Depuis le 2026-12-05, la vidéo, l'affiche et derniere.json vont sur
+   Cloudflare R2 (clé `seance-video/<chemin>`, servie par R2_PUBLIC_URL) : le
+   projet Supabase avait été restreint pour dépassement du stockage et du
+   trafic sortant, que les vidéos consommaient. Sans configuration R2, ancien
+   chemin Supabase. Les marqueurs de verrou restent chez Supabase. */
+const R2 = configR2({
+  R2_ACCOUNT_ID: lire('R2_ACCOUNT_ID'),
+  R2_ACCESS_KEY_ID: lire('R2_ACCESS_KEY_ID'),
+  R2_SECRET_ACCESS_KEY: lire('R2_SECRET_ACCESS_KEY'),
+  R2_BUCKET: lire('R2_BUCKET'),
+  R2_PUBLIC_URL: lire('R2_PUBLIC_URL'),
+});
+const publiqueSeance = (chemin) =>
+  R2 ? urlR2(R2, `${BUCKET}/${chemin}`) : `${URL_SB}/storage/v1/object/public/${BUCKET}/${chemin}`;
 
 /* VERROUS PAR DESTINATION. Depuis que la vidéo part à la fin de chaque
    `bdfin.yml` (déclenché plusieurs fois par séance), deux exécutions peuvent
@@ -170,12 +185,13 @@ if (etatSite === 'illisible') {
 } else if (etatSite === 'fait') {
   /* Déjà hébergée pour cette séance : on ne réécrit pas (une relance aurait
      pu tirer un autre modèle). L'URL reste connue pour la Chaîne. */
-  urlVideoPublique = `${URL_SB}/storage/v1/object/public/${BUCKET}/seance/${m.seance}.mp4`;
+  urlVideoPublique = publiqueSeance(`seance/${m.seance}.mp4`);
   console.log('Landing : deja hebergee pour cette seance — rien reecrit');
   journal.push('Site : déjà en ligne (relance ignorée)');
 } else if (etatSite === 'libre') {
   try {
     const envoyer = async (chemin, corps, type, cache) => {
+      if (R2) return envoyerR2(R2, `${BUCKET}/${chemin}`, corps, type, cache);
       const r = await fetch(`${URL_SB}/storage/v1/object/${BUCKET}/${chemin}`, {
         method: 'POST',
         headers: {
@@ -195,7 +211,7 @@ if (etatSite === 'illisible') {
       });
       if (!r.ok) throw new Error(`${chemin} → ${r.status} ${(await r.text()).slice(0, 200)}`);
     };
-    const publique = (chemin) => `${URL_SB}/storage/v1/object/public/${BUCKET}/${chemin}`;
+    const publique = publiqueSeance;
 
     const cheminVideo = `seance/${m.seance}.mp4`;
     await envoyer(cheminVideo, octets, 'video/mp4', 31536000);
@@ -246,7 +262,7 @@ if (etatSite === 'illisible') {
       'application/json',
       60,
     );
-    console.log(`Landing : hebergee (${url})`);
+    console.log(`Landing : hebergee sur ${R2 ? 'R2' : 'Supabase'} (${url})`);
     journal.push(`Site : en ligne sur westbourse.com`);
     envois++;
   } catch (e) {
@@ -515,6 +531,7 @@ let TT_TOKEN = null;
 let ttParTable = false;
 let ttDecide = false;
 let ttDepose = false;
+let ttCoupe = false;
 try {
   const j = reseaux ? await reseaux.jeton('tiktok') : { ok: false, table: false };
   if (j.ok) {
@@ -524,6 +541,7 @@ try {
     TT_TOKEN = await rafraichirTikTok();
   } else {
     ttDecide = true;
+    ttCoupe = Boolean(j.coupe);
     console.log(`TikTok : ignore (${j.raison})`);
     if (j.alerter) {
       journal.push(`TikTok : ECHEC — ${j.raison}`);
@@ -649,6 +667,124 @@ if (TT_TOKEN) {
   }
 } else if (!echecs.includes('tiktok') && !ttDecide) {
   console.log('TikTok : ignore (ni TIKTOK_REFRESH_TOKEN ni TIKTOK_ACCESS_TOKEN)');
+}
+
+/* ------------------------------------------- 5b. Relais WhatsApp exploitant */
+
+/**
+ * DUPLICATION ASSUMÉE ENTRE 3 PAQUETS :
+ *   1. `frontend/lib/server/whatsappExploitant.ts`
+ *   2. `scraper/src/social/relaisWhatsapp.ts`
+ *   3. `video/publie.mjs` (ici)
+ * Règles identiques : `auto` vaut `false` par défaut ; clé `""` présente dans
+ * `ops_settings` = désactivation explicite (sans repli env) ; destinataire
+ * limité aux conversations privées (`@c.us`, `@s.whatsapp.net`, `@lid`) ;
+ * « couper, c'est couper » si `ttCoupe` ; cadence 2–4 s entre vidéo et texte ;
+ * si la vidéo part et seul le texte échoue, le verrou reste posé.
+ */
+const estConversationPriveeWa = (chatId) => /^[0-9]+@(c\.us|s\.whatsapp\.net|lid)$/.test(chatId);
+const pauseCadenceWa = () => new Promise((r) => setTimeout(r, 2000 + Math.floor(Math.random() * 2000)));
+
+const lireRelaisWhatsappExploitant = async () => {
+  const envChat = lire('WHATSAPP_EXPLOITANT_CHAT_ID') || null;
+  let destPresente = false;
+  let destReglage = null;
+  let auto = false;
+  if (URL_SB && SERVICE) {
+    try {
+      const r = await fetch(
+        `${URL_SB}/rest/v1/ops_settings?cle=in.(tiktok_whatsapp_destinataire,tiktok_whatsapp_auto)&select=cle,valeur`,
+        { headers: entetesSupabase(SERVICE), signal: AbortSignal.timeout(10_000) },
+      );
+      if (r.ok) {
+        const rows = await r.json();
+        for (const row of rows) {
+          if (row.cle === 'tiktok_whatsapp_destinataire') {
+            destPresente = true;
+            if (typeof row.valeur === 'string') {
+              const s = row.valeur.trim();
+              destReglage = s && estConversationPriveeWa(s) ? s : null;
+            }
+          }
+          if (row.cle === 'tiktok_whatsapp_auto' && typeof row.valeur === 'boolean') {
+            auto = row.valeur;
+          }
+        }
+      }
+    } catch {
+      /* meilleur effort : fallback env si pas de clé lue */
+    }
+  }
+  if (destPresente) {
+    return { dest: destReglage, auto: destReglage ? auto : false };
+  }
+  const destEnv = envChat && estConversationPriveeWa(envChat) ? envChat : null;
+  return { dest: destEnv, auto };
+};
+
+const relaisWa = ttCoupe ? { dest: null, auto: false } : await lireRelaisWhatsappExploitant();
+if (!ttCoupe && relaisWa.dest && reseaux && !ttParTable && !ttDepose && urlVideoPublique) {
+  const site = (lire('SITE_URL') || 'https://www.westbourse.com').replace(/\/+$/, '');
+  await reseaux
+    .proposer(m.seance, 'tiktok', {
+      type: 'video',
+      titre: LEGENDE.slice(0, 2200),
+      media: [`${site}/api/seance/${m.seance}/video.mp4`],
+      duree_s: m.duree_s ?? null,
+    })
+    .catch(() => {});
+}
+
+if (!ttCoupe && relaisWa.auto && relaisWa.dest && WAHA_URL && WAHA_CLE && urlVideoPublique) {
+  const verrouWaExpl = verrou('whatsapp-exploitant');
+  const etatWaExpl = await prendre(verrouWaExpl, 'Relais WhatsApp exploitant');
+  if (etatWaExpl === 'fait') {
+    console.log('WhatsApp exploitant (relais TikTok) : déjà envoyé pour cette séance');
+    journal.push('WhatsApp exploitant : déjà envoyé (relance ignorée)');
+  } else if (etatWaExpl === 'libre') {
+    let videoEnvoyee = false;
+    try {
+      const baseWaha = WAHA_URL.replace(/\/+$/, '');
+      const headersWaha = { 'X-Api-Key': WAHA_CLE, 'Content-Type': 'application/json' };
+      const rVid = await fetch(`${baseWaha}/api/sendVideo`, {
+        method: 'POST',
+        headers: headersWaha,
+        body: JSON.stringify({
+          session: process.env.WAHA_SESSION || 'default',
+          chatId: relaisWa.dest,
+          file: { url: urlVideoPublique, mimetype: 'video/mp4', filename: `westbourse-seance-${m.seance}.mp4` },
+          caption: `🎬 Vidéo TikTok prête · séance du ${m.date_fr}\n⬇️ Enregistrez la vidéo puis copiez le message suivant.`,
+          convert: false,
+        }),
+        signal: AbortSignal.timeout(180_000),
+      });
+      if (!rVid.ok) throw new Error(`sendVideo HTTP ${rVid.status}`);
+      videoEnvoyee = true;
+
+      await pauseCadenceWa();
+
+      const rTxt = await fetch(`${baseWaha}/api/sendText`, {
+        method: 'POST',
+        headers: headersWaha,
+        body: JSON.stringify({
+          session: process.env.WAHA_SESSION || 'default',
+          chatId: relaisWa.dest,
+          text: LEGENDE.slice(0, 4096),
+          linkPreview: false,
+        }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!rTxt.ok) throw new Error(`sendText HTTP ${rTxt.status}`);
+
+      console.log('WhatsApp exploitant (relais TikTok) : vidéo + hashtags envoyés');
+      journal.push('WhatsApp exploitant (relais TikTok) : envoyé');
+    } catch (e) {
+      console.error(`WhatsApp exploitant : ECHEC — ${e.message}`);
+      journal.push(`WhatsApp exploitant : ${videoEnvoyee ? 'vidéo partie, texte en échec' : 'non envoyé'} (${e.message})`);
+      // Ne retirer le verrou que si la vidéo n'est PAS partie : évite tout doublon vidéo sur relance.
+      if (!videoEnvoyee) await verrouWaExpl?.retirer().catch(() => {});
+    }
+  }
 }
 
 /* ------------------------------------------------- 6. notification du soir */

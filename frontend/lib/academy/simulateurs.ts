@@ -847,3 +847,163 @@ export function calculerRoeMoyen(p: ParamsRoeMoyen): ResultatRoeMoyen {
   if (roaMoyenPct != null) lecture += ` Rapporté à l’actif moyen, le résultat donne un ROA de ${fmtPct(roaMoyenPct, 2)}.`;
   return { roeClotPct, roeMoyenPct, roaMoyenPct, lecture, alertes };
 }
+
+// ── Cours « fondations » (2026-12-03) : budget, coût d'un crédit, promesse de rendement ──
+
+export interface ParamsBudget {
+  /** Revenu net mensuel (ce qui arrive réellement sur le compte). */
+  revenu: number;
+  /** Dépenses essentielles : logement, nourriture, transport, école, santé, factures. */
+  besoins: number;
+  /** Dépenses de confort : sorties, vêtements non nécessaires, abonnements, cadeaux. */
+  envies: number;
+  /** Remboursements de crédits et de dettes. */
+  remboursements: number;
+  /** Épargne de précaution déjà disponible. */
+  deja_epargne: number;
+  /** Nombre de mois de dépenses visé pour l'épargne de précaution. */
+  mois_precaution: number;
+}
+
+export interface ResultatBudget extends Lecture {
+  /** Revenu − besoins − envies − remboursements (négatif = déficit). */
+  epargneMensuelle: number;
+  besoinsPct: number;
+  enviesPct: number;
+  remboursementsPct: number;
+  epargnePct: number;
+  /** Dépenses incompressibles d'un mois : besoins + remboursements. */
+  depensesEssentielles: number;
+  objectifPrecaution: number;
+  /** Mois pour atteindre l'objectif ; 0 si atteint, null si l'épargne mensuelle est nulle ou négative. */
+  moisPourAtteindre: number | null;
+}
+
+export function calculerBudget(p: ParamsBudget): ResultatBudget {
+  exiger(positif(p.revenu), 'Le revenu mensuel doit être supérieur à zéro.');
+  exiger(
+    [p.besoins, p.envies, p.remboursements, p.deja_epargne].every(finiPositifOuNul),
+    'Les dépenses et l’épargne déjà constituée ne peuvent pas être négatives.',
+  );
+  exiger(Number.isInteger(p.mois_precaution) && p.mois_precaution >= 1 && p.mois_precaution <= 24, 'Le nombre de mois visé doit être un entier entre 1 et 24.');
+  const epargneMensuelle = p.revenu - p.besoins - p.envies - p.remboursements;
+  const part = (x: number) => (x / p.revenu) * 100;
+  const besoinsPct = part(p.besoins);
+  const enviesPct = part(p.envies);
+  const remboursementsPct = part(p.remboursements);
+  const epargnePct = part(epargneMensuelle);
+  const depensesEssentielles = p.besoins + p.remboursements;
+  const objectifPrecaution = depensesEssentielles * p.mois_precaution;
+  const reste = Math.max(0, objectifPrecaution - p.deja_epargne);
+  const moisPourAtteindre = reste === 0 ? 0 : epargneMensuelle > 0 ? Math.ceil(reste / epargneMensuelle) : null;
+
+  const alertes: string[] = [];
+  if (epargneMensuelle < 0) {
+    alertes.push(`Les sorties dépassent le revenu de ${fmtFcfa(-epargneMensuelle)} par mois : ce déficit se comble par de la dette ou par l’épargne existante.`);
+  }
+  if (besoinsPct > 50) alertes.push(`Les besoins prennent ${fmtPct(besoinsPct)} du revenu, au-delà du repère de 50 % de la règle 50/30/20.`);
+  if (enviesPct > 30) alertes.push(`Les envies prennent ${fmtPct(enviesPct)} du revenu, au-delà du repère de 30 %.`);
+
+  let lecture: string;
+  if (epargneMensuelle <= 0) {
+    lecture = epargneMensuelle === 0
+      ? 'Tout le revenu est dépensé : il ne reste rien pour constituer une épargne. La première marge se trouve dans les envies, puis dans les besoins renégociables.'
+      : 'Le budget est en déficit : avant toute épargne, il faut ramener les sorties sous le revenu.';
+  } else {
+    lecture = `Il reste ${fmtFcfa(epargneMensuelle)} par mois, soit ${fmtPct(epargnePct)} du revenu (repère de la règle 50/30/20 : au moins 20 % pour l’épargne et le remboursement accéléré des dettes).`;
+  }
+  lecture += ` Un mois de dépenses essentielles coûte ${fmtFcfa(depensesEssentielles)} : ${nb(p.mois_precaution)} mois représentent ${fmtFcfa(objectifPrecaution)}.`;
+  if (moisPourAtteindre === 0) lecture += ' Cette épargne de précaution est déjà constituée.';
+  else if (moisPourAtteindre != null) lecture += ` À ce rythme, il faut environ ${nb(moisPourAtteindre)} mois pour la constituer.`;
+  return {
+    epargneMensuelle, besoinsPct, enviesPct, remboursementsPct, epargnePct,
+    depensesEssentielles, objectifPrecaution, moisPourAtteindre, lecture, alertes,
+  };
+}
+
+/** Taux d'usure UMOA (décision du 29/12/2025, en vigueur le 01/06/2026), en % par an. */
+export const TAUX_USURE_BANQUES_PCT = 14;
+export const TAUX_USURE_SFD_PCT = 24;
+
+export interface ParamsCoutCredit {
+  capital: number;
+  /** Taux nominal annuel, en %. */
+  taux_annuel_pct: number;
+  duree_mois: number;
+  /** Frais de dossier et d'assurance payés en plus des intérêts. */
+  frais: number;
+}
+
+export interface ResultatCoutCredit extends Lecture {
+  mensualite: number;
+  totalRembourse: number;
+  interets: number;
+  /** Intérêts + frais. */
+  coutTotal: number;
+  /** Coût total rapporté au capital emprunté, en %. */
+  coutPct: number;
+}
+
+export function calculerCoutCredit(p: ParamsCoutCredit): ResultatCoutCredit {
+  exiger(positif(p.capital), 'Le montant emprunté doit être supérieur à zéro.');
+  exiger(Number.isFinite(p.taux_annuel_pct) && p.taux_annuel_pct >= 0 && p.taux_annuel_pct <= 100, 'Le taux doit être compris entre 0 et 100 % par an.');
+  exiger(Number.isInteger(p.duree_mois) && p.duree_mois >= 1 && p.duree_mois <= 360, 'La durée doit être un nombre entier de mois, entre 1 et 360.');
+  exiger(finiPositifOuNul(p.frais), 'Les frais ne peuvent pas être négatifs.');
+  const r = p.taux_annuel_pct / 100 / 12;
+  const n = p.duree_mois;
+  const mensualite = r === 0 ? p.capital / n : (p.capital * r) / (1 - Math.pow(1 + r, -n));
+  const totalRembourse = mensualite * n;
+  const interets = totalRembourse - p.capital;
+  const coutTotal = interets + p.frais;
+  const coutPct = (coutTotal / p.capital) * 100;
+
+  const alertes: string[] = [];
+  if (p.taux_annuel_pct > TAUX_USURE_SFD_PCT) {
+    alertes.push(`Un taux de ${fmtPct(p.taux_annuel_pct)} dépasse les deux taux d’usure de l’UMOA (${TAUX_USURE_BANQUES_PCT} % pour les banques, ${TAUX_USURE_SFD_PCT} % pour la microfinance) : un prêteur agréé ne peut pas le pratiquer.`);
+  } else if (p.taux_annuel_pct > TAUX_USURE_BANQUES_PCT) {
+    alertes.push(`Un taux de ${fmtPct(p.taux_annuel_pct)} dépasse le taux d’usure des banques (${TAUX_USURE_BANQUES_PCT} %) : seul un établissement de microfinance peut aller jusqu’à ${TAUX_USURE_SFD_PCT} %.`);
+  }
+  if (p.frais > 0) alertes.push('Le taux d’usure s’apprécie sur le taux effectif global, frais compris : le taux nominal seul le sous-estime.');
+  const lecture = `Pour ${fmtFcfa(p.capital)} sur ${nb(n)} mois à ${fmtPct(p.taux_annuel_pct)} par an, la mensualité est de ${fmtFcfa(mensualite)}. Vous rembourserez ${fmtFcfa(totalRembourse)} : le crédit coûte ${fmtFcfa(coutTotal)}${p.frais > 0 ? ' frais compris' : ''}, soit ${fmtPct(coutPct)} de la somme empruntée. Rembourser plus tôt une dette à ${fmtPct(p.taux_annuel_pct)} rapporte l’équivalent d’un placement sans risque à ce taux.`;
+  return { mensualite, totalRembourse, interets, coutTotal, coutPct, lecture, alertes };
+}
+
+export interface ParamsRendementPromis {
+  montant: number;
+  /** Rendement « garanti » annoncé, en % par mois. */
+  taux_mensuel_pct: number;
+  mois: number;
+}
+
+export interface ResultatRendementPromis extends Lecture {
+  valeurPromise: number;
+  multiplicateur: number;
+  /** Taux annuel équivalent, intérêts composés. */
+  tauxAnnuelPct: number;
+  /** Taux annuel « simple » souvent affiché par les vendeurs (mensuel × 12). */
+  tauxAnnuelSimplePct: number;
+  /** Mois pour doubler la mise au taux promis ; null si le taux est nul. */
+  moisPourDoubler: number | null;
+}
+
+export function calculerRendementPromis(p: ParamsRendementPromis): ResultatRendementPromis {
+  exiger(positif(p.montant), 'Le montant doit être supérieur à zéro.');
+  exiger(Number.isFinite(p.taux_mensuel_pct) && p.taux_mensuel_pct >= 0 && p.taux_mensuel_pct <= 100, 'Le taux mensuel doit être compris entre 0 et 100 %.');
+  exiger(Number.isInteger(p.mois) && p.mois >= 1 && p.mois <= 120, 'La durée doit être un nombre entier de mois, entre 1 et 120.');
+  const t = p.taux_mensuel_pct / 100;
+  const multiplicateur = Math.pow(1 + t, p.mois);
+  const valeurPromise = p.montant * multiplicateur;
+  const tauxAnnuelPct = (Math.pow(1 + t, 12) - 1) * 100;
+  const tauxAnnuelSimplePct = p.taux_mensuel_pct * 12;
+  const moisPourDoubler = t === 0 ? null : Math.log(2) / Math.log(1 + t);
+
+  const alertes: string[] = [];
+  if (tauxAnnuelPct > 20) {
+    alertes.push('Un rendement GARANTI de ce niveau est la signature des montages frauduleux : aucune activité réelle ne verse cela régulièrement, et un placement réglementé ne garantit jamais un tel taux.');
+  }
+  let lecture = `${fmtPct(p.taux_mensuel_pct)} par mois, ce n’est pas ${fmtPct(tauxAnnuelSimplePct, 0)} par an mais ${fmtPct(tauxAnnuelPct)} une fois les gains réinvestis. `;
+  lecture += `En ${nb(p.mois)} mois, ${fmtFcfa(p.montant)} devraient devenir ${fmtFcfa(valeurPromise)}, soit ${nb(multiplicateur, 2)} fois la mise.`;
+  if (moisPourDoubler != null) lecture += ` La mise doublerait tous les ${nb(moisPourDoubler, 1)} mois.`;
+  lecture += ' Si rien n’est réellement investi, chaque franc versé aux anciens déposants doit venir de nouveaux déposants : le montage exige un afflux qui grandit sans fin, puis s’effondre.';
+  return { valeurPromise, multiplicateur, tauxAnnuelPct, tauxAnnuelSimplePct, moisPourDoubler, lecture, alertes };
+}

@@ -47,6 +47,32 @@ export const TEXTE_PLAFOND_INCONNU = [
 export const PIED_PREMIER =
   '\n\n_Réponse générée par IA à partir des données WESTBOURSE, pas un conseil en investissement. Tapez *EFFACER* pour effacer cet échange. Confidentialité : westbourse.com/confidentialite_';
 
+/**
+ * Offre faite à un PREMIER CONTACT sans compte lié (choix de l'exploitant,
+ * 2026-11-30 : « pour les premiers contacts, chercher toujours à vendre une
+ * formation et à faire s'inscrire »). Texte FIXE : ni prix, ni urgence, ni
+ * promesse de gain — l'IA ne l'écrit pas, elle reste sur la question posée.
+ * Une fois par conversation : la mémoire (72 h) garde le lien de la Leçon 0,
+ * qui sert de marqueur.
+ */
+export const MARQUEUR_OFFRE = '/formations/academy/lecon-0';
+export const BLOC_OFFRE_PREMIER_CONTACT = [
+  '',
+  '',
+  '🎓 *Apprendre à investir à la BRVM, pas à pas* : la WESTBOURSE Academy (leçons vidéo, simulateurs, cas réels, certificat). Commencez par la Leçon 0, gratuite :',
+  `${SITE}${MARQUEUR_OFFRE}`,
+  '',
+  '✍️ *Créez votre compte gratuit* pour suivre vos valeurs et recevoir vos alertes :',
+  `${SITE}/signup`,
+].join('\n');
+
+/** L'offre, si la personne n'a pas de compte lié et ne l'a pas encore reçue dans cette conversation. */
+export function offrePremierContact(palier: Palier, historique: readonly { role: string; content: string }[]): string {
+  if (palier !== 'inconnu') return '';
+  const dejaFaite = historique.some((h) => h.role === 'assistant' && h.content.includes(MARQUEUR_OFFRE));
+  return dejaFaite ? '' : BLOC_OFFRE_PREMIER_CONTACT;
+}
+
 /** Avertissement court, sous toute réponse qui parle de marché ou de sociétés. */
 export const PIED_AVERTISSEMENT = '\n\n_Information, pas un conseil en investissement._';
 

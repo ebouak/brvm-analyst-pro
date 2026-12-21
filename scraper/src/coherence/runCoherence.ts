@@ -19,12 +19,14 @@ import { getConfig } from '../config.js';
 import { logger } from '../logger.js';
 import {
   collecterAnomalies,
+  lirePeriodeStockee,
   type Anomalie,
   type EntreeAnomalies,
   type Publication,
   type RefSociete,
   type RegleCode,
 } from './pure/regles.js';
+import { PREUVES_CONTENU } from '../publications/emetteur.js';
 
 /* ───────────────────────── Lignes brutes (telles que lues en base) ───────────────────────── */
 
@@ -37,6 +39,7 @@ export interface InstrumentRow {
 /** Une ligne de `publications`, avec son code — `Publication` (pure/regles.ts) ne l'a pas. */
 export interface PublicationRow extends Publication {
   code: string;
+  source_url?: string | null;
 }
 
 export interface SignalRow {
@@ -170,6 +173,28 @@ export function resumerAnomalies(lignes: { regle: RegleCode; gravite: Anomalie['
 /* ───────────────────────── 4. Garde du succès silencieux (PUR) ───────────────────────── */
 
 /**
+ * Anomalies ouvertes que ce balayage ne retrouve plus : à fermer.
+ *
+ * Correction du 2026-12-05 : seules les lignes d'un JOUR ANTÉRIEUR étaient
+ * fermées (`detectee_le < today`). Un second balayage le même jour — après une
+ * correction, par exemple — ne fermait donc rien : les 60 alertes inscrites à
+ * 06:00 sont restées ouvertes à côté des 13 encore vraies à 18:16.
+ * Désormais : une ligne ouverte est fermée si sa clé (code, règle, message)
+ * n'est pas dans ce balayage, ou si elle date d'un jour antérieur (elle vient
+ * alors d'être réinscrite datée du jour).
+ */
+export function anomaliesAFermer(
+  ouvertes: { id: string; code: string; regle: string; message: string; detectee_le: string }[],
+  lignes: { code: string; regle: string; message: string }[],
+  today: string,
+): string[] {
+  const vues = new Set(lignes.map((l) => `${l.code}\u0000${l.regle}\u0000${l.message}`));
+  return ouvertes
+    .filter((o) => o.detectee_le < today || !vues.has(`${o.code}\u0000${o.regle}\u0000${o.message}`))
+    .map((o) => o.id);
+}
+
+/**
  * Refuse le silence : lire ZÉRO instrument n'est jamais un succès, que la
  * table soit vraiment vide ou (bien plus probable) inaccessible. PURE — ne
  * lit rien elle-même, elle ne fait que trancher sur un compte déjà obtenu.
@@ -218,6 +243,7 @@ function collecterToutesLesAnomalies(
   signauxParCode: Map<string, SignalRow>,
   exerciceParCode: Map<string, number>,
   autresSocietes: RefSociete[],
+  periodeParCode: Map<string, string> = new Map(),
 ): LigneAnomalie[] {
   const lignes: LigneAnomalie[] = [];
   for (const instrument of instruments) {
@@ -228,6 +254,7 @@ function collecterToutesLesAnomalies(
       exerciceParCode.get(instrument.code) ?? null,
       autresSocietes,
     );
+    entree.dernierePeriode = periodeParCode.get(instrument.code) ?? null;
     for (const a of collecterAnomalies(entree)) {
       lignes.push({ code: instrument.code, regle: a.regle, gravite: a.gravite, message: a.message, preuve: a.preuve });
     }
@@ -244,7 +271,7 @@ function runMock(): CoherenceRunResult {
   ];
   const autresSocietes: RefSociete[] = instruments.map((i) => ({ code: i.code, designation: i.designation ?? '' }));
   const publicationsParCode = new Map<string, Publication[]>([
-    ['AAAA', [{ date_publication: today, libelle: 'Notation Financière - AAAA CI' }]],
+    ['AAAA', [{ date_publication: today, libelle: 'Notation Financière - AAAA CI', date_reference: today }]],
     ['BBBB', []],
   ]);
 
@@ -315,15 +342,32 @@ export async function runCoherence(opts: { mock?: boolean } = {}): Promise<Coher
   const publications = await fetchPaginated<PublicationRow>(async (offset, limit) => {
     const { data, error } = await sb
       .from('publications')
-      .select('code, date_publication, libelle')
+      .select('code, date_publication, libelle, source_url')
       .order('code', { ascending: true })
       .range(offset, offset + limit - 1);
     if (error) throw new Error(`lecture publications : ${error.message}`);
     return (data ?? []) as PublicationRow[];
   });
+  // 2b) Date que chaque notice de notation PORTE (lue dans le PDF, table
+  //     notations_publiees, migration 0291) : c'est elle que la règle compare
+  //     à la notation affichée — jamais la date de mise en ligne.
+  const references = new Map<string, string>();
+  {
+    const { data, error } = await sb.from('notations_publiees')
+      .select('source_url, date_reference').eq('statut', 'lue');
+    if (error) throw new Error(`lecture notations_publiees (migration 0291 appliquée ?) : ${error.message}`);
+    for (const n of (data ?? []) as { source_url: string; date_reference: string | null }[]) {
+      if (n.date_reference) references.set(n.source_url, n.date_reference);
+    }
+  }
   const publicationsParCode = new Map<string, Publication[]>();
   for (const p of publications) {
-    const ligne: Publication = { date_publication: p.date_publication, libelle: p.libelle };
+    const ligne: Publication = {
+      date_publication: p.date_publication,
+      libelle: p.libelle,
+      date_reference: p.source_url ? references.get(p.source_url) ?? null : null,
+      code_prouve: p.source_url ? PREUVES_CONTENU[p.source_url]?.code ?? null : null,
+    };
     const liste = publicationsParCode.get(p.code);
     if (liste) liste.push(ligne);
     else publicationsParCode.set(p.code, [ligne]);
@@ -373,9 +417,30 @@ export async function runCoherence(opts: { mock?: boolean } = {}): Promise<Coher
     if (actuel == null || f.year > actuel) exerciceParCode.set(f.code, f.year);
   }
 
+  // 4 bis) Dernière période INTERMÉDIAIRE par code (« 2026-S1 », « 2026-T3 ») :
+  // un semestre publié se compare à elle, pas à l'exercice annuel.
+  const intermediaires = await fetchPaginated<{ code: string; periode: string | null }>(async (offset, limit) => {
+    const { data, error } = await sb
+      .from('income_statements')
+      .select('code, periode')
+      .in('type_periode', ['semestriel', 'trimestre'])
+      .range(offset, offset + limit - 1);
+    if (error) throw new Error(`lecture income_statements : ${error.message}`);
+    return (data ?? []) as { code: string; periode: string | null }[];
+  });
+  const periodeParCode = new Map<string, string>();
+  for (const l of intermediaires) {
+    const lue = lirePeriodeStockee(l.periode);
+    if (!lue) continue;
+    const actuelle = lirePeriodeStockee(periodeParCode.get(l.code));
+    if (!actuelle || lue.annee > actuelle.annee || (lue.annee === actuelle.annee && lue.mois > actuelle.mois)) {
+      periodeParCode.set(l.code, l.periode!);
+    }
+  }
+
   // 5) Construction des entrées + exécution des 4 règles, pour chaque valeur.
   const lignes = collecterToutesLesAnomalies(
-    instruments, publicationsParCode, signauxParCode, exerciceParCode, toutesLesSocietes,
+    instruments, publicationsParCode, signauxParCode, exerciceParCode, toutesLesSocietes, periodeParCode,
   );
   const resume = resumerAnomalies(lignes);
   logger.info(
@@ -420,6 +485,34 @@ export async function runCoherence(opts: { mock?: boolean } = {}): Promise<Coher
           '0141_coherence_et_flag_lecture_seance.sql est-elle appliquée ?',
         { cause: error },
       );
+    }
+  }
+
+  // 7) Fermer ce qui n'est plus vrai — CORRECTION DU 2026-11-30.
+  //    Chaque passage réinscrit, datées du jour, les anomalies encore vraies ;
+  //    rien ne fermait les anciennes. Le tableau montrait donc une ligne par
+  //    semaine et par valeur (177 lignes pour 20 valeurs), et une anomalie
+  //    disparue restait ouverte (SNTS, plus détectée depuis le 2026-10-11).
+  //    Le balayage étant COMPLET (il lève plutôt que de lire à moitié), toute
+  //    anomalie ouverte antérieure au jour est soit réinscrite aujourd'hui,
+  //    soit résolue : on la ferme. Rien n'est supprimé — `resolue_le` se remet
+  //    à null pour annuler.
+  {
+    const { data: ouvertes, error: eLecture } = await sb.from('coherence_anomalies')
+      .select('id, code, regle, message, detectee_le')
+      .is('resolue_le', null)
+      .in('regle', TOUTES_REGLES);
+    if (eLecture) throw new Error(`Lecture des anomalies ouvertes impossible : ${eLecture.message}`, { cause: eLecture });
+    const ids = anomaliesAFermer(
+      (ouvertes ?? []) as { id: string; code: string; regle: string; message: string; detectee_le: string }[],
+      lignes,
+      today,
+    );
+    for (let k = 0; k < ids.length; k += 200) {
+      const { error } = await sb.from('coherence_anomalies')
+        .update({ resolue_le: today })
+        .in('id', ids.slice(k, k + 200));
+      if (error) throw new Error(`Fermeture des anomalies périmées impossible : ${error.message}`, { cause: error });
     }
   }
 

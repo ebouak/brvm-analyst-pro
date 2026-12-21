@@ -37,13 +37,28 @@ export const PUBLIC_EXACT = new Set<string>([
   // il répondait 307 vers /login et aucun navigateur ne pouvait le lire
   // (constaté le 2026-09-28). /manifest.webmanifest reste pour compatibilité.
   '/robots.txt', '/sitemap.xml', '/news-sitemap.xml', '/rss.xml',
+  // Plan du site pour les assistants IA (llmstxt.org). Sans cette entrée il
+  // répondait 307 vers /login (constaté le 2026-12-03).
+  '/llms.txt',
+  // Spécification OpenAPI publique de l'API BRVM (/api/public/v1/*).
+  '/openapi.json',
   '/manifest.webmanifest', '/manifest.json',
   // Contact de signalement de failles (RFC 9116), à renouveler avant son
   // champ Expires. Sans cette entrée, il répondrait 307 vers /login.
   '/.well-known/security.txt',
+  // Clé IndexNow (Bing, Yandex…) : PUBLIQUE par nature, le moteur vient la lire
+  // pour prouver qu'un envoi d'URL vient du propriétaire du site. Sans cette
+  // entrée, elle répondrait 307 vers /login et chaque envoi serait refusé (403).
+  // Même valeur que scraper/src/indexnow/cle.ts (un test vérifie l'accord).
+  '/7efd7359fc1a19fb7ca85c6c6ae49ab3.txt',
 ]);
 export const PUBLIC_PREFIXES = [
   '/formations', // hub, Academy publique et sessions en direct (SEO)
+  // Plan SEO du 2026-12-04 : pilier, guides, lexique et pages pays.
+  // « /formations » ne les couvre pas (préfixe différent).
+  '/formation-bourse-brvm',
+  '/lexique-bourse-brvm',
+  '/investir-bourse',
   '/societes',   // fiches sociétés (SEO)
   '/analyses',   // pages citables (GEO)
   '/analyse',    // Westbourse Combined Alpha & co (quant vitrine, publique)

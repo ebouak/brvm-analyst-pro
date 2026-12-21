@@ -9,6 +9,7 @@ import { NextResponse } from 'next/server';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { peutSuivreNiveau } from '@/lib/server/academyAccess';
 import { BUCKET_VIDEOS, FICHIER_VALIDE, SLUG_VALIDE } from '@/lib/academy/videos';
+import { urlPriveeR2 } from '@/lib/server/r2';
 import { accesOffert, leconOuverte } from '@/lib/academy/leconsOffertes';
 import { dureeUrlSignee, verifierRequeteVideo } from '@/lib/academy/videoProtection';
 
@@ -54,14 +55,20 @@ export async function GET(
     return NextResponse.json({ error: 'Accès réservé.' }, { status: 403, headers: NO_STORE });
   }
 
-  const { data, error } = await admin.storage
-    .from(BUCKET_VIDEOS)
-    .createSignedUrl(`${slug}/${fichier}`, dureeUrlSignee(fichier), { download: false });
-  if (error || !data?.signedUrl) {
+  // Bucket R2 PRIVÉ d'abord (lib/server/r2.ts), puis l'ancien bucket privé
+  // Supabase pour un fichier pas encore transféré. Même durée courte des deux côtés.
+  let urlSignee = await urlPriveeR2(`${BUCKET_VIDEOS}/${slug}/${fichier}`, dureeUrlSignee(fichier));
+  if (!urlSignee) {
+    const { data, error } = await admin.storage
+      .from(BUCKET_VIDEOS)
+      .createSignedUrl(`${slug}/${fichier}`, dureeUrlSignee(fichier), { download: false });
+    urlSignee = error ? null : (data?.signedUrl ?? null);
+  }
+  if (!urlSignee) {
     return NextResponse.json({ error: 'Aucune vidéo pour cette leçon.' }, { status: 404, headers: NO_STORE });
   }
 
-  return NextResponse.redirect(data.signedUrl, {
+  return NextResponse.redirect(urlSignee, {
     status: 302,
     headers: {
       'Cache-Control': 'private, no-store, no-cache, must-revalidate',

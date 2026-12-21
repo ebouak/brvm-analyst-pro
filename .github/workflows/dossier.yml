@@ -183,11 +183,7 @@ jobs:
           WAHA_API_KEY: ${{ secrets.WAHA_API_KEY }}
         run: npm ci && npm run dossiers:envoi -- --rectificatif
 
-      - name: Conserver les PDF produits
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: dossiers-${{ github.run_id }}
-          path: video/out/dossiers/*.pdf
-          retention-days: 14
-          if-no-files-found: ignore
+      # Pas d'artefact GitHub : le dépôt est PUBLIC, et les artefacts d'un
+      # dépôt public se téléchargent par n'importe quel compte GitHub. Les PDF
+      # (contenu Premium) restent dans le bucket privé `dossiers`, servis
+      # après contrôle d'accès par /api/dossier/[code]/pdf (audit 2026-12-05).

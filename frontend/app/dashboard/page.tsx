@@ -10,16 +10,20 @@ import { computeFreshness, estEnSeance } from '@/lib/freshness';
 import PoulsSeance from '@/components/dashboard/surface/PoulsSeance';
 import { loadFreshnessInputs } from '@/lib/freshness/queries';
 import FavoriteSectors from '@/components/dashboard/FavoriteSectors';
+import BoutonActualiser from '@/components/dashboard/BoutonActualiser';
 import { chargerProfil } from '@/lib/dashboard/profil';
 import { resolveLayout, grouperEnRangees, classeRangee, classeCellule, type WidgetKey, type DashboardLayout, type Profil } from '@/lib/dashboard/widgets';
 import type { PortfolioState } from '@/lib/portfolio/derive';
 import { construireAgenda, plusJours, HORIZON_JOURS } from '@/lib/dashboard/agenda';
 import { performanceJour } from '@/lib/dashboard/performanceJour';
+import { calculerSantePortefeuille } from '@/lib/dashboard/santePortefeuille';
+import { calculerScannerSeance } from '@/lib/dashboard/scannerSeance';
+import type { TitreModeleInput } from '@/lib/dashboard/bacASable';
 import { metriquesDepuisSeance, estSeanceClose, INDICES_SECTORIELS } from '@/lib/dashboard/metriquesSeance';
 import { preparerPublications } from '@/lib/dashboard/publications';
 import { detaillerAlertes, depuisAlertesRecentes, ALERTES_RECENTES_JOURS, type AlerteDeclenchee } from '@/lib/dashboard/alertes';
 import { lignesPerfDepuis, variationsDuJour } from '@/lib/dashboard/portefeuilleBloc';
-import { chargerPortefeuille, chargerDividendes, chargerFermetures, chargerAssemblees, chargerPublications, chargerLiquidite, chargerTrajectoires, chargerCompteSignaux, chargerActualites, chargerAfrique, chargerCompteMotifs } from '@/lib/dashboard/chargement';
+import { chargerPortefeuille, chargerWatchlist, chargerRepriseAcademy, chargerBrvmcHistorique, chargerDerniersDividendes, chargerDividendes, chargerFermetures, chargerAssemblees, chargerPublications, chargerLiquidite, chargerTrajectoires, chargerCompteSignaux, chargerActualites, chargerAfrique, chargerCompteMotifs, type WatchlistChargee, type DividendeConnu } from '@/lib/dashboard/chargement';
 import { titreSeance, chapoSeance } from '@/lib/dashboard/recit';
 import Ouverture, { fmtIndice, fmtMd, type Chiffre } from '@/components/dashboard/surface/Ouverture';
 import { GrilleInterne, Cellule, Bloc, TeteBloc } from '@/components/dashboard/surface/Grille';
@@ -43,7 +47,13 @@ import BlocAgenda from '@/components/dashboard/blocs/BlocAgenda';
 import BlocPublications from '@/components/dashboard/blocs/BlocPublications';
 import BlocLiquidite from '@/components/dashboard/blocs/BlocLiquidite';
 import BlocPortefeuille from '@/components/dashboard/blocs/BlocPortefeuille';
+import BlocSantePortefeuille from '@/components/dashboard/blocs/BlocSantePortefeuille';
+import BlocWatchlist, { type WatchlistItemView } from '@/components/dashboard/blocs/BlocWatchlist';
+import BlocCarteUemoa from '@/components/dashboard/blocs/BlocCarteUemoa';
+import BlocRente12Mois, { type TopRendementItem } from '@/components/dashboard/blocs/BlocRente12Mois';
+import BlocScannerSeance from '@/components/dashboard/blocs/BlocScannerSeance';
 import BlocMarcheDuJour from '@/components/dashboard/blocs/BlocMarcheDuJour';
+import BoutonAcquitterAlertes from '@/components/dashboard/BoutonAcquitterAlertes';
 import BlocLectureSeance from '@/components/dashboard/lecture/BlocLectureSeance';
 import { lectureSeance } from '@/lib/dashboard/lectureSeance';
 import { chargerMarcheDuJour } from '@/lib/marche/chargement';
@@ -121,11 +131,11 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
       .limit(1),
   ]);
   const lastDate = lastRow?.[0]?.date_marche ?? null;
-  if (!lastDate) return { lastDate: null, actions: [], indices: [], signals: [], notesHold: [] as NoteSeance[], sparklines: {} as Record<string, number[]>, summary: null as MarketSummaryRow | null, summaryPrev: null as MarketSummaryRow | null };
+  if (!lastDate) return { lastDate: null, actions: [], indices: [], signals: [], notesHold: [] as NoteSeance[], sparklines: {} as Record<string, number[]>, secteursParCode: {} as Record<string, string | null>, paysParCode: {} as Record<string, string | null>, summary: null as MarketSummaryRow | null, summaryPrev: null as MarketSummaryRow | null };
   const lastIdxDate = lastIdxRow?.[0]?.date_marche ?? lastDate;
 
   // 2) Tout ce qui ne dépend que des dates.
-  const [{ data: prevDateRow }, { data: actions }, { data: indices }, { data: signals }, { data: notesHold }] =
+  const [{ data: prevDateRow }, { data: actions }, { data: indices }, { data: signals }, { data: notesHold }, { data: instrumentsRows }] =
     await Promise.all([
       // Date précédente pour le delta volume
       supabase
@@ -146,6 +156,7 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
       // Notes « conserver » de la séance (48 lignes au plus) : le bloc signaux
       // montre les plus proches du seuil quand le moteur s'abstient.
       supabase.from('signals_daily').select('code, score_total').eq('date_marche', lastDate).eq('signal', 'HOLD'),
+      supabase.from('brvm_instruments').select('code, secteur, pays'),
     ]);
   const prevDate = prevDateRow?.[0]?.date_marche ?? null;
 
@@ -234,6 +245,13 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
   for (const k of Object.keys(sparklines)) sparklines[k]!.reverse();
 
 
+  const secteursParCode: Record<string, string | null> = {};
+  const paysParCode: Record<string, string | null> = {};
+  for (const row of (instrumentsRows ?? []) as { code: string; secteur: string | null; pays: string | null }[]) {
+    secteursParCode[row.code] = row.secteur;
+    paysParCode[row.code] = row.pays;
+  }
+
   return {
     vedette,
     lastDate,
@@ -242,6 +260,8 @@ async function chargerMarche(supabase: ReturnType<typeof createPublicClient>) {
     signals: typedSignals,
     notesHold: (notesHold ?? []) as NoteSeance[],
     sparklines,
+    secteursParCode,
+    paysParCode,
     summary,
     summaryPrev,
   };
@@ -297,7 +317,7 @@ export default async function Dashboard() {
     canAccess('lecture_seance'),
     chargerUtilisateur(supa),
   ]);
-  const { lastDate, actions, indices, signals, notesHold, sparklines, summary, summaryPrev, vedette } = donnees;
+  const { lastDate, actions, indices, signals, notesHold, sparklines, secteursParCode, paysParCode, summary, summaryPrev, vedette } = donnees;
   const { user, favoriteSectors, dashboardLayout, isPremium, triggeredAlerts, alertesBrutes, profil } = utilisateur;
 
   // Fraîcheur des cours, affichée dans l’en-tête du tableau de bord.
@@ -317,7 +337,7 @@ export default async function Dashboard() {
             icon="◈"
             title="Aucune donnée de séance"
             hint="Lancez le scraper pour alimenter la base de données de marché."
-            action={{ href: '/actions', label: 'Actualiser' }}
+            action={{ href: '/dashboard', label: 'Actualiser' }}
           />
         </div>
       </div>
@@ -333,19 +353,33 @@ export default async function Dashboard() {
   // ── Blocs adaptatifs : on ne lit que ce que le layout affiche ──────────────
   const aujourdhui = new Date().toISOString().slice(0, 10); // Abidjan = UTC+0
   const veut = (k: WidgetKey) => layout.includes(k);
-  const besoinPortefeuille = veut('portefeuille') || veut('agenda') || veut('publications') || veut('liquidite');
+  const besoinPortefeuille = veut('portefeuille') || veut('sante') || veut('rente') || veut('uemoa') || veut('agenda') || veut('publications') || veut('liquidite');
+  const besoinWatchlist = veut('watchlist') || veut('publications') || veut('scanner');
   const finAgenda = plusJours(aujourdhui, HORIZON_JOURS);
   const depuisPublications = plusJours(aujourdhui, -7);
-  const [resultatPortefeuille, dividendes, fermetures, assembleesBoc, publicationsBrutes, liquidite, trajectoires, compteSignaux, actualites, afrique, compteMotifs, marcheDuJour, nervosite, badgeNervosite] = await Promise.all([
+  const depuisBench = plusJours(aujourdhui, -366);
+  const [resultatPortefeuille, watchlist, repriseAcademy, brvmcBench, derniersDividendes, dividendes, fermetures, assembleesBoc, publicationsBrutes, liquidite, trajectoires, compteSignaux, actualites, afrique, compteMotifs, marcheDuJour, nervosite, badgeNervosite] = await Promise.all([
     user && besoinPortefeuille
       ? chargerPortefeuille(supa, user.id, aujourdhui)
       : Promise.resolve<{ etat: PortfolioState; depuis: string } | null | undefined>(undefined),
-    veut('agenda') ? chargerDividendes(supa, aujourdhui, finAgenda) : Promise.resolve([]),
+    user && besoinWatchlist
+      ? chargerWatchlist(supa, user.id)
+      : Promise.resolve<WatchlistChargee | null | undefined>(undefined),
+    user && profil === 'debutant'
+      ? chargerRepriseAcademy(supa, user.id)
+      : Promise.resolve(null),
+    user && veut('portefeuille')
+      ? chargerBrvmcHistorique(supa, depuisBench, aujourdhui)
+      : Promise.resolve<{ date: string; valeur: number }[]>([]),
+    veut('rente') || veut('sante') || veut('scanner') || veut('portefeuille')
+      ? chargerDerniersDividendes(supa)
+      : Promise.resolve<Record<string, DividendeConnu>>({}),
+    veut('agenda') || veut('scanner') ? chargerDividendes(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerFermetures(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('agenda') ? chargerAssemblees(supa, aujourdhui, finAgenda) : Promise.resolve([]),
     veut('publications') ? chargerPublications(supa, depuisPublications) : Promise.resolve([]),
-    veut('liquidite') ? chargerLiquidite(supa) : Promise.resolve(null),
-    veut('seance') ? chargerTrajectoires(supa, indices[0]?.date_marche ?? lastDate) : Promise.resolve(null),
+    veut('liquidite') || veut('sante') || veut('scanner') ? chargerLiquidite(supa) : Promise.resolve(null),
+    veut('seance') || veut('scanner') ? chargerTrajectoires(supa, indices[0]?.date_marche ?? lastDate) : Promise.resolve(null),
     veut('seance') ? chargerCompteSignaux(supa, lastDate) : Promise.resolve(null),
     veut('actus') ? chargerActualites(supa, aujourdhui) : Promise.resolve(null),
     veut('actus') ? chargerAfrique(supa) : Promise.resolve(null),
@@ -379,7 +413,8 @@ export default async function Dashboard() {
         fermetures,
         positions: titresDetenus.map((p) => ({ code: p.code, quantite: p.quantite })),
       });
-  const publications = publicationsBrutes === null ? null : preparerPublications(publicationsBrutes, new Set(quantites.keys()));
+  const codesSuivis = new Set<string>([...quantites.keys(), ...(watchlist?.codes ?? [])]);
+  const publications = publicationsBrutes === null ? null : preparerPublications(publicationsBrutes, codesSuivis);
   const coursSeance = actions.map((a) => ({ code: a.code, cours_jour: a.cours_jour, variation_pct: a.variation_pct, date_marche: a.date_marche }));
   const variationsJour = variationsDuJour(coursSeance, lastDate);
   const detailAlertes = detaillerAlertes(alertesBrutes);
@@ -459,7 +494,7 @@ export default async function Dashboard() {
     secteurs: user ? (
       <Bloc id="t-favoris">
         <TeteBloc id="t-favoris" titre="Vos secteurs" droite={<Link href="/profil" className="text-xs text-accent-ink hover:underline">Choisir</Link>} />
-        <FavoriteSectors favorites={favoriteSectors} />
+        <FavoriteSectors favorites={favoriteSectors} actions={actions} secteursParCode={secteursParCode} />
       </Bloc>
     ) : null,
     etat: (
@@ -542,8 +577,136 @@ export default async function Dashboard() {
         </GrilleInterne>
       );
     })(),
-    portefeuille: (
-      <BlocPortefeuille etat={etatPortefeuille} debutCourbe={debutCourbe} perf={perf} variations={variationsJour} />
+    portefeuille: (() => {
+      const titresModele: TitreModeleInput[] = actions
+        .filter((a) => a.cours_jour != null && Number(a.cours_jour) > 0)
+        .map((a) => ({
+          code: a.code,
+          designation: a.designation,
+          cours: Number(a.cours_jour),
+          variationPct: a.variation_pct != null ? Number(a.variation_pct) : null,
+          secteur: secteursParCode[a.code] ?? null,
+          pays: paysParCode[a.code] ?? null,
+          valeurEchangee: a.valeur_echangee != null ? Number(a.valeur_echangee) : null,
+          dividende: derniersDividendes[a.code]?.montant ?? null,
+        }));
+      return (
+        <BlocPortefeuille
+          etat={etatPortefeuille}
+          debutCourbe={debutCourbe}
+          perf={perf}
+          variations={variationsJour}
+          brvmc={brvmcBench}
+          bacASable={{ titres: titresModele, dateSeance: lastDate }}
+        />
+      );
+    })(),
+    scanner: (() => {
+      const resultat = calculerScannerSeance({
+        aujourdhui,
+        actions: actions.map((a) => ({
+          code: a.code,
+          designation: a.designation,
+          cours_jour: a.cours_jour,
+          variation_pct: a.variation_pct,
+          volume: a.volume,
+          valeur_echangee: a.valeur_echangee,
+        })),
+        secteursParCode,
+        sparklines,
+        liquidite: liquidite?.lignes ?? [],
+        dividendes30j: dividendes ?? [],
+        derniersDividendes,
+        brvmcValeur: brvmcJour?.valeur ?? null,
+        brvmcVariation: brvmcJour?.variation_pct ?? null,
+        brvmcSerie: (trajectoires?.BRVMC ?? []).map((p) => p.valeur),
+        valeurTransactions: summary?.valeur_transactions ?? null,
+        valeurTransactionsVeille: summaryPrev?.valeur_transactions ?? null,
+      });
+      return (
+        <BlocScannerSeance
+          resultat={resultat}
+          dateSeance={lastDate}
+          codesSuivis={watchlist?.codes ?? []}
+          connecte={Boolean(user)}
+        />
+      );
+    })(),
+    sante: user ? (() => {
+      const sante = etatPortefeuille
+        ? calculerSantePortefeuille({
+            positions: etatPortefeuille.positions.map((p) => ({
+              code: p.code,
+              secteur: p.secteur,
+              valeur: p.valeur,
+              quantite: p.quantite,
+              isLiquidites: p.isLiquidites,
+            })),
+            liquidite: liquidite?.lignes ?? [],
+            dividendes: derniersDividendes,
+            paysParCode,
+          })
+        : null;
+      return <BlocSantePortefeuille sante={sante} dateSeance={lastDate} />;
+    })() : null,
+    watchlist: user ? (() => {
+      const parCode = new Map(actions.map((a) => [a.code, a]));
+      const sigParCode = new Map(signals.map((s) => [s.code, s.signal]));
+      const items: WatchlistItemView[] | null | undefined =
+        watchlist === null
+          ? null
+          : watchlist === undefined
+            ? undefined
+            : watchlist.codes.map((c) => {
+                const a = parCode.get(c);
+                return {
+                  code: c,
+                  designation: a?.designation ?? null,
+                  cours: a?.cours_jour ?? null,
+                  variation: a?.variation_pct ?? null,
+                  volume: a?.volume ?? null,
+                  signal: isPremium ? (sigParCode.get(c) ?? null) : null,
+                };
+              });
+      return <BlocWatchlist nom={watchlist?.nom ?? null} items={items} dateSeance={lastDate} isPremium={isPremium} />;
+    })() : null,
+    rente: (() => {
+      const topRendements: TopRendementItem[] = actions
+        .map((a) => {
+          const d = derniersDividendes[a.code];
+          if (!d || !a.cours_jour || a.cours_jour <= 0) return null;
+          return {
+            code: a.code,
+            cours: a.cours_jour,
+            montant: d.montant,
+            mois: d.mois,
+            rendementPct: (d.montant / a.cours_jour) * 100,
+          };
+        })
+        .filter((x): x is TopRendementItem => x != null && x.rendementPct > 0 && x.rendementPct < 35)
+        .sort((a, b) => b.rendementPct - a.rendementPct)
+        .slice(0, 5);
+      return (
+        <BlocRente12Mois
+          dateSeance={lastDate}
+          positions={titresDetenus.map((p) => ({ code: p.code, quantite: p.quantite, pru: p.pru, valeur: p.valeur }))}
+          dividendes={derniersDividendes}
+          topRendements={topRendements}
+        />
+      );
+    })(),
+    uemoa: (
+      <BlocCarteUemoa
+        dateSeance={lastDate}
+        actions={actions.map((a) => ({
+          code: a.code,
+          designation: a.designation,
+          cours_jour: a.cours_jour,
+          variation_pct: a.variation_pct,
+          pays: paysParCode[a.code] ?? null,
+        }))}
+        positions={titresDetenus.map((p) => ({ code: p.code, valeur: p.valeur }))}
+      />
     ),
     comprendre: <BlocComprendre metriques={metriques} close={seanceClose} />,
     lecture: <BlocLectureSeance lecture={lecture} dateMarche={lastDate} miennes={titresDetenus.map((p) => p.code)} />,
@@ -602,10 +765,7 @@ export default async function Dashboard() {
 
         {/* ── Bandeau alertes déclenchées ──────────────────────────────────── */}
         {triggeredAlerts > 0 && (
-          <Link
-            href="/parametres/alertes"
-            className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-down/30 bg-down/5 px-4 py-2 text-sm text-down transition-colors hover:bg-down/20"
-          >
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-down/30 bg-down/5 px-4 py-2 text-sm text-down">
             <span aria-hidden>●</span>
             <span className="font-semibold">
               {triggeredAlerts} alerte{triggeredAlerts > 1 ? 's' : ''} déclenchée{triggeredAlerts > 1 ? 's' : ''} ces {ALERTES_RECENTES_JOURS} derniers jours
@@ -623,14 +783,31 @@ export default async function Dashboard() {
                 · + {triggeredAlerts - detailAlertes.length} autre{triggeredAlerts - detailAlertes.length > 1 ? 's' : ''}
               </span>
             )}
-            <span className="ml-auto whitespace-nowrap">Voir les alertes →</span>
-          </Link>
+            <div className="ml-auto flex items-center gap-2">
+              <BoutonAcquitterAlertes />
+              <Link href="/parametres/alertes" className="whitespace-nowrap hover:underline">Voir les alertes →</Link>
+            </div>
+          </div>
         )}
 
         {/* « La séance est ouverte » : une fois par jour, en séance seulement. */}
         <BandeauOuverture />
 
         <MacroBanner />
+
+        {repriseAcademy && (
+          <Link
+            href={`/formations/academy/${repriseAcademy.slug}`}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent/30 bg-accent/[0.06] px-4 py-2.5 text-sm transition-colors hover:bg-accent/15"
+          >
+            <span className="text-ivory">
+              <span className="font-semibold text-accent-ink">Reprendre votre parcours Academy</span>
+              {' · '}
+              {repriseAcademy.titre} (leçon {repriseAcademy.lessonIdx + 1} · {repriseAcademy.pct} %)
+            </span>
+            <span className="text-xs font-semibold text-accent-ink">Continuer →</span>
+          </Link>
+        )}
 
         {/* Rejeu de la séance : tout widget qui lit les cours en direct
             (mouvements, cote) rejoue les vrais relevés de la journée. */}
@@ -682,12 +859,7 @@ export default async function Dashboard() {
             <span className="tabular text-muted">{dateLabel}</span>
           </p>
           <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="text-xs text-faint hover:text-gold transition-colors duration-200"
-            >
-              Actualiser
-            </Link>
+            <BoutonActualiser className="text-xs text-faint hover:text-gold transition-colors duration-200 disabled:opacity-50" />
             <Link
               href="/parametres/compte"
               className="text-xs text-faint hover:text-gold transition-colors duration-200"

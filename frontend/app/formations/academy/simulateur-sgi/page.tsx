@@ -4,42 +4,46 @@ import { SectionHeader } from '@/components/ui/premium';
 import ProtectedVideo from '@/components/academy/ProtectedVideo';
 import { jsonLdScript } from '@/lib/jsonLd';
 import { FISCALITE_SGI, GUIDE_SGI, SCENARIOS_SGI, TRANSCRIPTION_SGI } from '@/lib/academy/guideSgi';
+import { guideSgiJsonLd } from '@/lib/academy/guideSgiSeo';
+import { NavLeconsGratuites } from '@/components/academy/NavLeconsGratuites';
 
 /**
  * Cours vidéo gratuit — « Maîtriser le Simulateur & Comparateur SGI WESTBOURSE ».
  * Ouvert à tous sans compte pour apprendre à comparer les frais SGI et la fiscalité BRVM.
  */
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.westbourse.com').replace(/\/$/, '');
+
+// Angle propre (ne pas cannibaliser la Leçon 0, qui vise « formation gratuite
+// BRVM ») : choisir sa SGI, comparer ses frais, ouvrir un compte-titres.
+// Les mots-clés sont aussi VISIBLES sur la page (bandeau sous la vidéo).
+const TITRE_SEO = 'Choisir sa SGI à la BRVM : cours vidéo gratuit sur les frais et le comparateur';
+const DESCRIPTION_SEO =
+  `Cours gratuit, sans compte : en ${GUIDE_SGI.duree}, comparer les frais des SGI de la BRVM (courtage, tenue de compte, ` +
+  'droits de garde), lire le score sur 100 et intégrer TVA, TAF et IRVM avant d’ouvrir un compte-titres. Transcription incluse.';
+
 export const metadata: Metadata = {
-  title: `${GUIDE_SGI.titre} — Cours gratuit WestBourse Academy`,
-  description: GUIDE_SGI.resume,
+  title: TITRE_SEO,
+  description: DESCRIPTION_SEO,
   alternates: { canonical: GUIDE_SGI.chemin },
   openGraph: {
-    title: GUIDE_SGI.titre,
-    description: GUIDE_SGI.resume,
+    title: TITRE_SEO,
+    description: DESCRIPTION_SEO,
+    url: GUIDE_SGI.chemin,
+    locale: 'fr_FR',
     images: [{ url: GUIDE_SGI.vignette }],
+    ...(GUIDE_SGI.video.startsWith('https://') ? { videos: [{ url: GUIDE_SGI.video, type: 'video/mp4' }] } : {}),
     type: 'video.other',
   },
+  twitter: { card: 'summary_large_image', title: TITRE_SEO, description: DESCRIPTION_SEO, images: [GUIDE_SGI.vignette] },
 };
 
-const videoLd = {
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: GUIDE_SGI.titre,
-  description: GUIDE_SGI.resume,
-  thumbnailUrl: [GUIDE_SGI.vignette],
-  embedUrl: `https://www.westbourse.com${GUIDE_SGI.chemin}`,
-  uploadDate: '2026-11-27',
-  duration: 'PT4M15S',
-  inLanguage: 'fr',
-  transcript: TRANSCRIPTION_SGI.join(' '),
-  isAccessibleForFree: true,
-};
+const ld = guideSgiJsonLd(SITE_URL);
 
 export default function SimulateurSgiCoursPage() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(videoLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(ld) }} />
       <Link href="/formations" className="mb-4 inline-block text-sm text-muted transition hover:text-accent">
         ← Formations
       </Link>
@@ -59,7 +63,7 @@ export default function SimulateurSgiCoursPage() {
             watermark="WESTBOURSE Academy"
           />
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 bg-surface/80 px-4 py-3 text-xs text-muted">
-            <span>Cours vidéo gratuit · {GUIDE_SGI.duree} · Voix Amadou · 40 SGI · 34 barèmes homologués AMF-UMOA</span>
+            <span>Cours vidéo gratuit, sans compte : choisir sa SGI à la BRVM · {GUIDE_SGI.duree} · Voix Amadou · 40 SGI · 34 barèmes homologués AMF-UMOA</span>
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/comparateur-sgi/simuler"
@@ -122,6 +126,8 @@ export default function SimulateurSgiCoursPage() {
             {TRANSCRIPTION_SGI.map((p) => <p key={p}>{p}</p>)}
           </div>
         </section>
+
+        <NavLeconsGratuites cle="simulateur-sgi" />
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-surface/60 p-4">
           <p className="text-xs text-muted">

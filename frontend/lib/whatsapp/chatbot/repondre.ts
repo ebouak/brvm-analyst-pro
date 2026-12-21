@@ -10,6 +10,7 @@ import {
   TEXTE_PLAFOND_INCONNU,
   texteSansChiffre,
   versWhatsapp,
+  offrePremierContact,
   type Palier,
 } from './textes';
 
@@ -144,10 +145,12 @@ export async function repondreChatbot(texte: string, deps: DepsChatbot, o: Optio
   }
 
   finale = versWhatsapp(finale);
+  // L'offre est gardée en mémoire avec la réponse : c'est ce qui évite de la répéter.
+  const offre = offrePremierContact(id.palier, historique);
   await deps
     .enregistrer(id, [
       { role: 'user', content: question },
-      { role: 'assistant', content: finale },
+      { role: 'assistant', content: `${finale}${offre}` },
     ])
     .catch(() => deps.journal('memoire_non_ecrite'));
 
@@ -157,7 +160,7 @@ export async function repondreChatbot(texte: string, deps: DepsChatbot, o: Optio
   const echangeRecent = historique.some((h) => h.at !== undefined && maintenant - h.at < FENETRE_AVERTISSEMENT_MS);
   const pied = piedPour({ texte: finale, sources: sourcesFinales, premierEchange: historique.length === 0, echangeRecent });
 
-  const envoye = await deps.envoyer(`${finale}${pied}`).catch(() => false);
+  const envoye = await deps.envoyer(`${finale}${pied}${offre}`).catch(() => false);
   if (!envoye) {
     deps.journal('envoi_echec');
     renoncer('envoi_echec');

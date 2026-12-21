@@ -10,6 +10,8 @@ import { TitreMots } from './mouvement/TitreMots';
 import { Apparition } from './mouvement/Apparition';
 import { Bandeau } from './mouvement/Bandeau';
 import { BarreQuiPousse } from './mouvement/BarreQuiPousse';
+import { GrillePoints } from './mouvement/GrillePoints';
+import type { TonGrille } from '@/lib/vitrine/grillePoints';
 import { InscriptionAccueil } from './InscriptionAccueil';
 import { SceneIndice } from './SceneIndice';
 import { Mosaique } from './Mosaique';
@@ -28,6 +30,8 @@ export interface DonneesOuverture {
   enSeance: boolean;
   membres: number | null;
   nbValeurs: number;
+  /** Teinte de la grille de fond, tirée de la variation du Composite (absent = accent). */
+  ton?: TonGrille;
 }
 
 const IcoTelegram = () => (
@@ -40,6 +44,7 @@ const rang = (n: number) => ({ '--vh-rang': n }) as CSSProperties;
 export function Ouverture({ o }: { o: DonneesOuverture }) {
   return (
     <section className="bande-sombre v-ouverture-bloc">
+      <GrillePoints variante="lueur" ton={o.ton ?? 'accent'} />
       <span className="vh-lumiere" aria-hidden />
       <div className="v-colonne v-centre vh-scene">
         {o.dateLongue && (

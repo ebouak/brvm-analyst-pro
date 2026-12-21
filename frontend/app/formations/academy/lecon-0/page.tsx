@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SectionHeader } from '@/components/ui/premium';
-import ProtectedVideo from '@/components/academy/ProtectedVideo';
+import PorteEmailVideo from '@/components/academy/PorteEmailVideo';
 import { jsonLdScript } from '@/lib/jsonLd';
 import { FAMILLES, LECON0, TRANSCRIPTION } from '@/lib/academy/lecon0';
+import { lecon0JsonLd } from '@/lib/academy/lecon0Seo';
+import { NavLeconsGratuites } from '@/components/academy/NavLeconsGratuites';
 
 /**
  * Leçon 0 — gratuite, ouverte à tous, sans compte (décision du 2026-09-29).
@@ -15,42 +17,47 @@ import { FAMILLES, LECON0, TRANSCRIPTION } from '@/lib/academy/lecon0';
  * /formations/academy/[slug], et /formations est déjà public dans le
  * middleware.
  *
- * `<video controls preload="metadata">` servi depuis notre stockage : aucun
- * script, aucun lecteur tiers, rien à gérer pour prefers-reduced-motion.
+ * `<video controls preload="metadata">` servi depuis notre stockage, sans
+ * lecteur tiers. Porte e-mail (lib/academy/porteEmail.ts) : après 45 s de
+ * lecture, un visiteur sans session donne son adresse pour continuer ; le
+ * texte de la page (carte des acteurs, transcription) reste rendu au serveur
+ * et lisible, donc indexable.
  * La transcription est affichée en clair : seul accès pour qui ne peut pas
  * écouter, et contenu indexable.
  */
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.westbourse.com').replace(/\/$/, '');
+
+// Requêtes visées : « formation gratuite BRVM », « cours bourse BRVM gratuit »,
+// « apprendre la bourse UEMOA ». Les mots-clés sont aussi VISIBLES sur la page
+// (encadré vidéo) : un titre qui promet ce que la page ne dit pas ne tient pas.
+const TITRE_SEO = `Formation BRVM gratuite — Leçon 0 : ${LECON0.titre}`;
+const DESCRIPTION_SEO =
+  `Cours de bourse BRVM gratuit, sans compte : une vidéo de ${LECON0.duree} pour apprendre la bourse UEMOA en sachant qui fait quoi — ` +
+  'AMF-UMOA, BRVM, DC/BR, SGI, émetteurs et investisseurs. Transcription incluse.';
+
 export const metadata: Metadata = {
-  title: `Leçon 0 · ${LECON0.titre} — WestBourse Academy`,
-  description: LECON0.resume,
+  title: TITRE_SEO,
+  description: DESCRIPTION_SEO,
   alternates: { canonical: LECON0.chemin },
   openGraph: {
-    title: `Leçon 0 · ${LECON0.titre}`,
-    description: LECON0.resume,
+    title: TITRE_SEO,
+    description: DESCRIPTION_SEO,
+    url: LECON0.chemin,
+    locale: 'fr_FR',
     images: [{ url: LECON0.vignette }],
+    ...(LECON0.video.startsWith('https://') ? { videos: [{ url: LECON0.video, type: 'video/mp4' }] } : {}),
     type: 'video.other',
   },
+  twitter: { card: 'summary_large_image', title: TITRE_SEO, description: DESCRIPTION_SEO, images: [LECON0.vignette] },
 };
 
-const videoLd = {
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: `Leçon 0 · ${LECON0.titre}`,
-  description: LECON0.resume,
-  thumbnailUrl: [LECON0.vignette],
-  embedUrl: `https://www.westbourse.com${LECON0.chemin}`,
-  uploadDate: '2026-09-29',
-  duration: 'PT1M42S',
-  inLanguage: 'fr',
-  transcript: TRANSCRIPTION.join(' '),
-  isAccessibleForFree: true,
-};
+const ld = lecon0JsonLd(SITE_URL);
 
 export default function Lecon0Page() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(videoLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(ld) }} />
       <Link href="/formations" className="mb-4 inline-block text-sm text-muted transition hover:text-accent">
         ← Formations
       </Link>
@@ -60,7 +67,10 @@ export default function Lecon0Page() {
       />
 
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-        <ProtectedVideo
+        <PorteEmailVideo
+          active
+          lecon="lecon-0"
+          conteneurClassName="mx-auto w-full max-w-[340px]"
           src={LECON0.video}
           poster={LECON0.affiche}
           preload="metadata"
@@ -72,7 +82,7 @@ export default function Lecon0Page() {
 
         <div className="flex flex-col gap-5">
           <div className="rounded-xl border border-border/60 bg-surface/60 p-5">
-            <p className="text-sm text-muted">Vidéo · {LECON0.duree} · voix off</p>
+            <p className="text-sm text-muted">Formation BRVM gratuite, sans compte · vidéo de {LECON0.duree} · voix off</p>
             <p className="mt-2 leading-relaxed text-ivory">
               Avant d’investir à la BRVM, savoir qui fait quoi : qui surveille, qui organise la cotation, qui
               conserve vos titres, par qui passer pour acheter une action.
@@ -115,6 +125,8 @@ export default function Lecon0Page() {
           {TRANSCRIPTION.map((p) => <p key={p}>{p}</p>)}
         </div>
       </section>
+
+      <NavLeconsGratuites cle="lecon-0" className="mt-8" />
 
       <p className="mt-6 text-xs text-muted">
         Contenu pédagogique — pas un conseil en investissement. La suite de la WestBourse Academy (cours par niveau,

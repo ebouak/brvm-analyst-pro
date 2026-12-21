@@ -20,20 +20,9 @@ export function verifierSignatureWaha(corpsBrut: string, entete: string | null, 
   return recu.length === attendu.length && timingSafeEqual(recu, attendu);
 }
 
-/**
- * Conversation privée avec une personne : numéro (`@c.us`, `@s.whatsapp.net`)
- * ou identifiant anonyme (`@lid`), que WhatsApp substitue parfois au numéro.
- * Groupes, statuts et Chaînes sont ignorés : on ne répond jamais à un groupe.
- */
-export function estConversationPrivee(chatId: string): boolean {
-  return /^[0-9]+@(c\.us|s\.whatsapp\.net|lid)$/.test(chatId);
-}
-
-/** « +33 7 43 65 72 71 » ou « 0033743657271 » → « 33743657271@c.us » ; null si illisible. */
-export function chatIdDepuisTelephone(telephone: string): string | null {
-  const chiffres = telephone.replace(/[^\d]/g, '').replace(/^00/, '');
-  return chiffres.length >= 8 && chiffres.length <= 15 ? `${chiffres}@c.us` : null;
-}
+// Fonctions pures déplacées dans ./chatId (importables côté client sans
+// tirer node:crypto) ; réexportées ici pour les appelants existants.
+export { estConversationPrivee, chatIdDepuisTelephone } from './chatId';
 
 export type LivraisonWaha = 'envoye' | 'remis' | 'rejete';
 

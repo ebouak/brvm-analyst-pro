@@ -14,9 +14,9 @@
  */
 import { getSupabase } from '../persistence/supabase.js';
 import { logger } from '../logger.js';
-import { INDICATEURS_AGREGATS } from './indicateurs.js';
+import { INDICATEURS_AGREGATS, defDe } from './indicateurs.js';
 import { periodeDeDate } from './dates.js';
-import { planifierEcritures, type LigneComptes, type ObsLue, type PlanEcritures } from './ecritures.js';
+import { periodeDeLigne, planifierEcritures, type LigneComptes, type ObsLue, type PlanEcritures } from './ecritures.js';
 import { AVERTISSEMENT_SANS_0245, colonneAbsente } from './runExtraction.js';
 
 const log = logger.child({ module: 'agregats-selection' });
@@ -94,14 +94,37 @@ export async function selectionnerAgregats(opts: { dryRun: boolean; codes: strin
     ecrites += m.traces.length;
   }
 
-  // Relecture : n'ouvre que ce qui n'est pas déjà ouvert (index unique partiel).
-  const { data: ouvertes, error: e3 } = await sb.from('indicateur_relecture').select('code,indicateur,date_arrete,perimetre').eq('statut', 'ouverte').in('code', opts.codes);
+  // Relecture : n'ouvre que ce qui n'est pas déjà ouvert (index unique partiel),
+  // et clôt les éléments ouverts de lignes couvertes qui n'ont plus de blocage.
+  const { data: ouvertes, error: e3 } = await sb.from('indicateur_relecture').select('id,code,indicateur,date_arrete,perimetre').eq('statut', 'ouverte').in('code', opts.codes);
   if (e3) throw new Error(`indicateur_relecture : ${e3.message}`);
   const deja = new Set((ouvertes ?? []).map((x) => `${x.code}|${x.indicateur}|${x.date_arrete}|${x.perimetre}`));
+  const planCles = new Set(plan.relectures.map((x) => `${x.code}|${x.indicateur}|${x.date_arrete}|${x.perimetre}`));
+  const datesCouvertes = new Set(
+    lignes
+      .map((l) => {
+        const p = periodeDeLigne(l.periode);
+        return p ? `${l.code}|${l.table}|${p.dateArrete}` : null;
+      })
+      .filter((k): k is string => k !== null),
+  );
+  const aClore = (ouvertes ?? []).filter((x) => {
+    const def = defDe(x.indicateur as string);
+    return def && datesCouvertes.has(`${x.code}|${def.table}|${x.date_arrete}`) && !planCles.has(`${x.code}|${x.indicateur}|${x.date_arrete}|${x.perimetre}`);
+  });
+  if (aClore.length) {
+    const { error: eClose } = await sb
+      .from('indicateur_relecture')
+      .update({ statut: 'corrigee', traite_le: new Date().toISOString() })
+      .in('id', aClore.map((x) => x.id as string))
+      .eq('statut', 'ouverte');
+    if (eClose) throw new Error(`indicateur_relecture (clôture) : ${eClose.message}`);
+    log.info({ closes: aClore.length, codes: opts.codes }, 'relectures résolues closes automatiquement');
+  }
   const nouvelles = plan.relectures.filter((x) => !deja.has(`${x.code}|${x.indicateur}|${x.date_arrete}|${x.perimetre}`));
   if (nouvelles.length) {
     const { error: e4 } = await sb.from('indicateur_relecture').insert(nouvelles);
     if (e4) throw new Error(`indicateur_relecture (insertion) : ${e4.message}`);
   }
-  return { ...plan, ecrites, relecturesOuvertes: deja.size + nouvelles.length, avertissements };
+  return { ...plan, ecrites, relecturesOuvertes: deja.size - aClore.length + nouvelles.length, avertissements };
 }

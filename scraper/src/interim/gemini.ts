@@ -193,7 +193,7 @@ export async function jsonDepuisPdf(
   return { brut: jsonTolerant(texte), modele: j.modelVersion ?? modele };
 }
 
-function jsonTolerant(texte: string): unknown {
+export function jsonTolerant(texte: string): unknown {
   try {
     return JSON.parse(texte);
   } catch {

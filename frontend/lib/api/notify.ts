@@ -51,7 +51,10 @@ export async function notifyRequestReceived(email: string, nom: string): Promise
       'Demande reçue',
       `<p>Bonjour ${escapeHtml(nom)},</p>
        <p>Nous avons bien reçu votre demande d’accès à l’API de données BRVM.
-          Elle est en cours d’examen — vous recevrez une réponse sous 48 h ouvrées.</p>
+          Aucune clé n’est délivrée pour le moment : rediffuser nos données de marché suppose
+          l’accord de nos fournisseurs de données, qui ne nous a pas encore été donné.</p>
+       <p>Votre demande reste enregistrée. Si l’API ouvre, vous serez prévenu avant toute annonce
+          publique et votre demande sera examinée en priorité. Nous ne pouvons pas encore annoncer de date.</p>
        <p style="color:#666;font-size:14px">Aucune clé n’est active à ce stade.</p>`,
     ),
     'received',

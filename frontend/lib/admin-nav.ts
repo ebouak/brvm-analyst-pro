@@ -40,6 +40,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: 'Données & Marché',
     items: [
       { href: '/admin/agregats', label: 'Agrégats bancaires à relire', permission: 'scraping.read' },
+      { href: '/admin/data-historique', label: 'Historique & Audit Data', permission: 'scraping.read' },
       { href: '/admin/calendrier', label: 'Calendrier fériés BRVM', permission: 'scraping.read' },
       { href: '/admin/import-fondamentaux', label: 'Import fondamentaux (IA)', permission: 'content.write' },
       { href: '/admin/import-sgi-tarifs', label: 'Import tarifs SGI', permission: 'content.write' },

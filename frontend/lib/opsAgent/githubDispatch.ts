@@ -115,7 +115,45 @@ export const WORKFLOWS_AUTORISES: readonly WorkflowAutorise[] = [
     libelle: 'Séquences CRM',
     description: 'Exécute les relances CRM planifiées.',
   },
+  {
+    alias: 'audit-quotidien',
+    fichier: 'audit-quotidien.yml',
+    libelle: 'Agent Audit Claude',
+    description: 'Lance l’agent IA d’audit en lecture seule sur les notations et anomalies.',
+  },
+  {
+    alias: 'securite',
+    fichier: 'securite.yml',
+    libelle: 'Contrôle sécurité comptes',
+    description: 'Vérifie le plafond d’appareils et les signaux de sécurité comptes.',
+  },
+  {
+    alias: 'publication-veille',
+    fichier: 'publication-veille.yml',
+    libelle: 'Veille publication',
+    description: 'Vérifie qu’une séance confirmée a bien été publiée sur la Chaîne.',
+  },
+  {
+    alias: 'purge-stockage',
+    fichier: 'purge-stockage.yml',
+    libelle: 'Purge stockage (essai)',
+    description: 'Lance la purge des archives Supabase Storage (mode essai par défaut).',
+  },
+  {
+    alias: 'stress',
+    fichier: 'stress.yml',
+    libelle: 'Stress Monitor BRVM',
+    description: 'Recalcule l’indice de tension 0–100 et le scanner de résilience.',
+  },
 ];
+
+/** Pack d'agents de contrôle lançables en un clic depuis Telegram (/controles). */
+export const PACK_CONTROLES_ALIASES = [
+  'controle-boc',
+  'coherence',
+  'audit-quotidien',
+  'ops-controle',
+] as const;
 
 export function resoudreWorkflow(entree: string): WorkflowAutorise | null {
   const norm = entree.trim().toLowerCase().replace(/^\/+/, '');

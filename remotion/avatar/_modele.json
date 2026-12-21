@@ -1,0 +1,65 @@
+{
+  "id": "_modele",
+  "slug": "academy-niveau-1-initiation",
+  "numero": 2,
+  "titreCours": "WESTBOURSE ACADEMY · MODÈLE AVATAR REMOTION",
+  "bandeau": "WESTBOURSE ACADEMY · AVATAR STUDIO",
+  "presentateur": {
+    "nom": "Amina · Journaliste",
+    "role": "Studio WESTBOURSE Academy"
+  },
+  "avatarImage": "avatars/amina-sm7b.png",
+  "voice": {
+    "voiceId": "O31r762Gb3WFygrEOGh0",
+    "fallbackVoiceId": "EXAVITQu4vr4xnSDxMaL"
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "mode": "avatar_full",
+      "badge": "OUVERTURE · STUDIO",
+      "titre": "Comprendre la BRVM avec des données réelles",
+      "voix": "Bienvenue dans ce nouveau format studio WestBourse Academy ! Aujourd'hui, voyons en trois minutes comment lire les chiffres officiels sans tomber dans les pièges."
+    },
+    {
+      "id": "chiffres",
+      "mode": "avatar_split",
+      "badge": "ÉTAPE 01 · REPÈRES",
+      "titre": "Les trois indicateurs à vérifier",
+      "voix": "Avant d'acheter une action à la BRVM, regardez toujours trois éléments simples : la capitalisation, la liquidité des échanges et le dividende net d'IRVM.",
+      "contenu": {
+        "type": "kpis",
+        "titre": "Trois repères avant d’investir à la BRVM",
+        "sousTitre": "Exemple de mise en page structurée à côté de l’avatar vidéo",
+        "items": [
+          { "valeur": "48", "label": "Sociétés cotées", "detail": "8 pays de l’UEMOA réunis sur une seule cote", "accent": "#56D7FD" },
+          { "valeur": "±7,5 %", "label": "Plafond par séance", "detail": "Variation journalière maximale encadrée", "accent": "#F3CF56" },
+          { "valeur": "J+3", "label": "Règlement DC/BR", "detail": "Dénouement titres contre espèces", "accent": "#3fe18b" }
+        ],
+        "note": "Données de structure BRVM · Exemple de gabarit Remotion + OmniHuman 1.5."
+      }
+    },
+    {
+      "id": "duel",
+      "mode": "avatar_split",
+      "badge": "ÉTAPE 02 · COMPARAISON",
+      "titre": "Prix unitaire contre valorisation",
+      "voix": "Retenez ceci : le prix affiché d'une action ne mesure jamais sa cherté ! Il faut toujours le rapporter au bénéfice par action.",
+      "contenu": {
+        "type": "duel",
+        "titre": "Deux notions à ne jamais confondre",
+        "gauche": {
+          "badge": "COURS UNITAIRE",
+          "valeur": "Prix d’1 action",
+          "detail": "Dépend du découpage du capital. Une action à 5 000 FCFA n’est pas forcément bon marché."
+        },
+        "droite": {
+          "badge": "PER (MULTIPLE)",
+          "valeur": "Cours ÷ Bénéfice",
+          "detail": "Mesure combien d’années de bénéfices le marché paie pour chaque action."
+        },
+        "conclusion": "Toujours comparer le PER au secteur, jamais le prix unitaire brut."
+      }
+    }
+  ]
+}

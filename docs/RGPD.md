@@ -119,6 +119,20 @@ explicitement (Supabase SQL editor / `supabase db push`). Sans pg_cron, appeler
 - Droits : désabonnement = suppression de la ligne ; couvert par l'effacement compte (par email).
 - Sécurité : pas d'autre donnée perso ; pas de partage tiers.
 
+**Porte e-mail des vidéos offertes de l'Academy (2026-11-30, aucune migration)**
+- Données : adresse e-mail (compte Supabase Auth créé par `signInWithOtp`) ; si la case
+  marketing est cochée, la même adresse dans `newsletter_subscribers` (`source = 'academy_video'`).
+  Drapeau `wb_academy_porte_email` en localStorage (aucune donnée personnelle, fonctionnel).
+  Événements PostHog `porte_email_vue/envoye/ferme` : identifiant de leçon et booléen
+  `marketing` seulement, jamais l'adresse ; soumis au bandeau cookies.
+- Finalité : accès au cours (compte gratuit, progression) ; newsletter séparément.
+- Base légale : **contrat** (accès au service demandé) pour le compte ; **consentement**
+  (case décochée par défaut, puis double opt-in) pour la newsletter.
+- Conservation : celle du compte ; newsletter comme ci-dessus.
+- Droits : export et suppression du compte existants ; désabonnement newsletter par lien.
+- Sécurité : clé publique côté navigateur, Turnstile exigé par Supabase, inscription
+  newsletter par la route serveur existante (service_role, limitée en débit).
+
 **Formulaire de contact — messages conservés et réponses (2026-10-21, migration 0158)**
 - ⚠️ **Remplace le « non persisté » ci-dessous** : 4 visiteurs sur 7 n'avaient jamais
   reçu la réponse promise, faute de trace. Les messages sont désormais conservés dans
@@ -324,6 +338,45 @@ explicitement (Supabase SQL editor / `supabase db push`). Sans pg_cron, appeler
 - Conservation : 6 mois (`purge_rgpd_retention`) ; suppression du compte par cascade.
 - Accès : service_role seul (RLS sans policy). Export : `academy_rappels` dans
   `/api/account/export` (sans jeton ni identifiant Resend).
+
+### E-mails d'accueil et remerciement formation (`emails_bienvenue`, migrations 0145/0298)
+
+- Données : identifiant utilisateur, motif (`inscription`, `abonnement`, `formation`), statut
+  (`envoi`, `envoye`, `echec`), nombre de tentatives, erreur technique, horodatages. L'adresse
+  e-mail n'est PAS stockée : elle est lue dans `auth.users` au moment de l'envoi.
+- Finalité : envoyer une seule fois l'e-mail lié à l'ouverture du compte, à un abonnement
+  payant ou à l'achat de la formation complète (ce que comprend l'achat, vidéo de présentation).
+- Base légale : exécution du contrat (e-mail transactionnel, aucune offre commerciale, donc
+  sans lien d'opposition). Comptes d'administration et de test exclus.
+- Conservation : durée de vie du compte (suppression en cascade).
+- Accès : lecture par le titulaire (RLS), écriture service_role seul.
+
+### Bilan hebdomadaire Academy (`academy_bilans`, `academy_progress.completed_at`, migration 0299)
+
+- Données : identifiant utilisateur, semaine ISO rapportée, mode (simulation/réel), statut
+  d'envoi, nombre de leçons terminées, identifiant Resend, jeton d'arrêt, erreur technique,
+  horodatage. Nouvelle colonne `academy_progress.completed_at` : date de fin d'une leçon, posée
+  par un déclencheur (le client ne peut pas la choisir) ; les lignes antérieures restent NULL.
+  L'adresse e-mail n'est PAS stockée : elle est lue dans `auth.users` au moment de l'envoi.
+- Personnes concernées : les seuls ACHETEURS de la formation complète (`academy:integrale`,
+  Chariow, droit actif, transaction payée), hors comptes d'administration et de test.
+- Finalité : chaque lundi, pour la semaine écoulée et SEULEMENT si au moins une leçon y a été
+  terminée, un e-mail liste les leçons terminées, l'avancement par cours et la leçon suivante.
+  Aucune offre, aucun prix, aucune donnée de marché. Une semaine sans leçon = aucun e-mail.
+- Base légale : exécution du contrat (suivi d'une formation payée) et intérêt légitime
+  (accompagnement pédagogique).
+- Fréquence : au plus un e-mail par semaine ; pas de bilan dans les 3 jours qui suivent un
+  rappel J+5, pas de rappel J+5 dans les 5 jours qui suivent un bilan.
+- Opposition : `notification_prefs.academy_bilan` (vrai par défaut, DISTINCTE de
+  `academy_relances`), décochable dans /parametres/alertes ou depuis chaque e-mail — lien
+  d'arrêt `/academy/rappels/arret` et désabonnement « un clic » RFC 8058
+  (`POST /api/academy/rappels/arret`, qui reconnaît le jeton du bilan). Une opposition CRM
+  (`crm_oppositions`) l'emporte aussi.
+- Conservation : 6 mois (`purge_rgpd_retention`) ; suppression du compte par cascade.
+- Accès : service_role seul (RLS sans policy). Export : `academy_bilans` dans
+  `/api/account/export` (sans jeton ni identifiant Resend) ; `completed_at` est exporté avec
+  `academy_progress`.
+- Mode piloté par `ACADEMY_BILAN_MODE` (off par défaut, puis simulation, puis actif).
 
 ### Sécurité des comptes : plafond d'appareils et détection du partage (migration 0273)
 

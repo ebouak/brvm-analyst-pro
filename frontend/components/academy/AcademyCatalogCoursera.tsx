@@ -31,6 +31,7 @@ import {
 import { NIVEAUX, NIVEAU_LABEL } from '@/lib/academy/types';
 import { EMPTY_ACTIVITY_SNAPSHOT, evaluerMissions, type ResumeMissions } from '@/lib/academy/missions';
 import { LECONS_OFFERTES, lienOffre, offreDuCours } from '@/lib/academy/leconsOffertes';
+import { aUnAccesPayant, accesCoursGratuit, coursGratuitsPublics } from '@/lib/academy/coursGratuits';
 import { Lecon0Carte, SimulateurSgiCarte } from './Lecon0Carte';
 import MissionsPratiques from './MissionsPratiques';
 import QuizPlacement from './QuizPlacement';
@@ -115,7 +116,8 @@ export default function AcademyCatalogCoursera({
     () => new Set(accessibleSlugs ?? courses.map((c) => c.slug)),
     [accessibleSlugs, courses],
   );
-  const hasAnyAccess = accessSet.size > 0;
+  // Accès ACQUIS seulement : un cours gratuit est accessible à tout visiteur (cf. aUnAccesPayant).
+  const hasAnyAccess = aUnAccesPayant(accessSet);
   // « Commencer ici » : compte connecté avec accès, qui n'a encore ouvert aucune
   // leçon. Calculé sur les données du serveur (pas de localStorage) : aucun
   // changement de mise en page après l'hydratation.
@@ -434,7 +436,7 @@ export default function AcademyCatalogCoursera({
                 href="/formations/academy/lecon-0"
                 className="rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ivory transition hover:border-accent/40"
               >
-                Vidéo Leçon 0
+                Leçon 0 gratuite (vidéo)
               </Link>
               <Link
                 href="/formations/academy/simulateur-sgi"
@@ -650,7 +652,7 @@ export default function AcademyCatalogCoursera({
                     href="/formations/academy/lecon-0"
                     className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:underline"
                   >
-                    Regarder la Leçon 0 →
+                    Formation BRVM gratuite : leçon 0 →
                   </Link>
                   <Link
                     href="/formations/academy/simulateur-sgi"
@@ -665,6 +667,15 @@ export default function AcademyCatalogCoursera({
                       className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:underline"
                     >
                       {o.niveau}, {o.acces === 'public' ? 'Leçon 1 offerte' : 'cas Sonatel (compte gratuit)'} →
+                    </Link>
+                  ))}
+                  {coursGratuitsPublics().map((c) => (
+                    <Link
+                      key={c.slug}
+                      href={`/formations/academy/${c.slug}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:underline"
+                    >
+                      Cours gratuit : {c.titre} →
                     </Link>
                   ))}
                 </div>
@@ -925,6 +936,7 @@ function CourseraCourseCard({
 
   const capsules: { id: string; label: string; ton: 'up' | 'accent' | 'purple' | 'neutre' }[] = [
     ...(offre ? [{ id: 'offre', label: offre.badge, ton: 'up' as const }] : []),
+    ...(accesCoursGratuit(course.slug) ? [{ id: 'gratuit', label: 'Cours gratuit', ton: 'up' as const }] : []),
     ...(recommended ? [{ id: 'rec', label: 'Recommandé pour vous', ton: 'purple' as const }] : []),
     ...course.capsules,
   ].slice(0, 3);

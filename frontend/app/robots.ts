@@ -7,7 +7,11 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        // Images de partage déclarées dans le JSON-LD (NewsArticle.image, og:image) :
+        // servies sous /api/, elles étaient interdites au robot par la règle
+        // ci-dessous, donc inexploitables pour Google Actualités et Discover.
+        // La règle la plus longue l'emporte : ces trois préfixes restent ouverts.
+        allow: ['/', '/api/og/', '/api/articles/', '/api/hebdo/'],
         // Ajouts du 2026-11-18 (quota CPU Vercel) : chemins rendus à chaque
         // visite et sans valeur de référencement. `/apercu` est déjà en noindex,
         // `/embed/` se lit dans l'iframe d'un site tiers, `/rapports/` et

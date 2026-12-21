@@ -10,6 +10,7 @@ import CopyPostButton from '@/components/hebdo/CopyPostButton';
 import { EnTeteCote } from '@/components/marche/EnTeteCote';
 import { LigneSource } from '@/components/marche/LigneSource';
 import type { HebdoMetrics } from '@/lib/hebdo/types';
+import { jsonLdScript } from '@/lib/jsonLd';
 
 // ISR (2026-11-18, quota CPU Vercel) : une édition datée ne change plus après
 // publication, sauf dépublication (visible au plus une heure après).
@@ -48,6 +49,30 @@ export async function generateMetadata(props: { params: Promise<{ date: string }
   return {
     title: `Analyse hebdo BRVM du ${e.date} — ${codes}`,
     description: `Les valeurs en vue de la semaine sur la BRVM : ${codes}. Cours face au marché et au secteur, valorisation, liquidité, lecture technique.`,
+    alternates: { canonical: `/analyses/hebdo/${e.date}` },
+  };
+}
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.westbourse.com';
+
+/** Article daté et sourcé : ce que les moteurs et les assistants IA citent. */
+function articleLd(e: { date: string; items: Item[] }) {
+  const codes = e.items.map((i) => i.code);
+  const url = `${SITE}/analyses/hebdo/${e.date}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `Analyse hebdo BRVM du ${e.date} — ${codes.join(', ')}`,
+    datePublished: e.date,
+    dateModified: e.date,
+    inLanguage: 'fr',
+    articleSection: 'Analyse hebdomadaire BRVM',
+    author: { '@id': `${SITE}/#organization` },
+    publisher: { '@id': `${SITE}/#organization` },
+    mainEntityOfPage: url,
+    url,
+    isBasedOn: 'https://www.brvm.org',
+    about: codes.map((c) => ({ '@type': 'Corporation', tickerSymbol: c, url: `${SITE}/societes/${c}` })),
   };
 }
 
@@ -60,6 +85,7 @@ export default async function HebdoEditionPage(props: { params: Promise<{ date: 
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 md:px-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(articleLd(e)) }} />
       <FilAriane variante="public" className="mb-2" />
       <Link
         href="/analyses/hebdo"

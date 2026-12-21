@@ -130,8 +130,14 @@ const jsonLd = {
         'https://www.facebook.com/profile.php?id=61593099424531',
         // TikTok, compte de publication des vidéos de séance.
         'https://www.tiktok.com/@westbourse7',
-        // À AJOUTER dès sa création :
-        // 'https://x.com/westbourse',
+        // Chaîne YouTube de la marque — vérifiée publique le 2026-12-07.
+        // Adresse /channel/ (identifiant stable), pas un @pseudo modifiable.
+        'https://www.youtube.com/channel/UCdcGq6mbhPpq7bgGSnFNIWQ',
+        // Compte X de la marque — vérifié public le 2026-12-08.
+        'https://x.com/westbourse',
+        // Fiche Crunchbase (base d'entités reprise par les moteurs et les LLM) —
+        // créée et vérifiée le 2026-12-08.
+        'https://www.crunchbase.com/organization/westbourse',
       ],
       areaServed: [
         { '@type': 'Country', name: "Côte d'Ivoire" },
@@ -197,45 +203,11 @@ const jsonLd = {
       },
       provider: { '@id': `${SITE_URL}/#organization` },
     },
-    {
-      // FAQ — doit refléter la FAQ VISIBLE de la landing (components/landing/LandingFaq).
-      '@type': 'FAQPage',
-      '@id': `${SITE_URL}/#faq`,
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'Est-ce vraiment gratuit ?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: "Oui. Les cours, la note A–F et les fondamentaux sont accessibles gratuitement après création d'un compte, sans carte bancaire. L'abonnement Premium (Dossier d’analyse) est optionnel.",
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Les données sont-elles fiables ?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Les cours proviennent du portail public de la BRVM (actualisés ~15 min en séance) et les fondamentaux sont extraits des états financiers publiés par les sociétés. Aucune donnée n’est inventée.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Qu’est-ce que la note A–F ?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: "Une note quantitative calculée à partir de critères objectifs (tendance, momentum, volume, fondamentaux). Elle synthétise l'analyse, mais ne constitue pas un conseil d'investissement.",
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Comment passer à Premium ?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Depuis votre compte, via la page Tarifs. Le Premium débloque le Dossier d’analyse (analyse détaillée par société), sans engagement.',
-          },
-        },
-      ],
-    },
+    // FAQPage RETIRÉE (2026-12-03) : elle était émise sur TOUTES les pages par ce
+    // layout, alors que la FAQ qu'elle décrivait n'est plus affichée nulle part
+    // (components/landing/LandingFaq est du code mort). Un balisage sans contenu
+    // visible correspondant enfreint les règles de Google sur les données
+    // structurées. À remettre seulement DANS la page qui affiche la FAQ.
   ],
 };
 

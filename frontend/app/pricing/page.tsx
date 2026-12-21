@@ -5,8 +5,10 @@ import { PricingClient, type PricingPlan } from '@/components/pricing/PricingCli
 import SignalOffre from '@/components/crm/SignalOffre';
 
 export const metadata: Metadata = {
-  title: 'Tarifs',
-  description: 'Formules Gratuit et Premium de WESTBOURSE : cours, signaux, dossiers valeur et alertes sur la BRVM.',
+  title: 'Tarifs : formules Gratuit et Premium',
+  description:
+    'Formules Gratuit et Premium de WESTBOURSE : cours BRVM en séance, note A–F, dossiers valeur et alertes. Ce que chaque formule comprend, sans engagement.',
+  alternates: { canonical: '/pricing' },
 };
 export const revalidate = 300;
 

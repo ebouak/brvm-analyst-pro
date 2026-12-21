@@ -9,7 +9,12 @@ import { AccessGate } from '@/components/premium/AccessGate';
 import AcademyShell from '@/components/academy/AcademyShell';
 import ApercuCours, { type LeconApercu } from '@/components/academy/ApercuCours';
 import type { Nouveaute } from '@/lib/academy/nouveaute';
-import { accesOffert, leconOuverte } from '@/lib/academy/leconsOffertes';
+import { accesOffert, leconOuverte, LECONS_OFFERTES } from '@/lib/academy/leconsOffertes';
+import { accesCoursGratuit, coursOuvert } from '@/lib/academy/coursGratuits';
+import Link from 'next/link';
+import { minutesIso, noeudsCoursGratuit } from '@/lib/academy/seoGratuit';
+import { cleOffre } from '@/lib/academy/parcoursGratuit';
+import { NavLeconsGratuites } from '@/components/academy/NavLeconsGratuites';
 import { filigraneUtilisateur } from '@/lib/academy/videoProtection';
 import { produitsActifs } from '@/lib/billing/chariow/catalogue';
 import { jsonLdScript } from '@/lib/jsonLd';
@@ -74,13 +79,49 @@ async function getContenuApercu(slug: string): Promise<{ intro: string | null; l
   return { intro: texte(c.intro), lessons };
 }
 
+/**
+ * Leçon offerte À TOUS affichée par défaut sur la page du cours (sans `?lecon=`) :
+ * l'URL canonique du cours EST alors celle de cette leçon gratuite pour un
+ * visiteur. C'est le cas de la Leçon 1 du Niveau 1.
+ */
+function offrePubliqueParDefaut(slug: string) {
+  return LECONS_OFFERTES.find((o) => o.slug === slug && o.acces === 'public' && o.numero === 1) ?? null;
+}
+
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
   const card = await getCard(params.slug);
+  const canonical = `${SITE_URL}/formations/academy/${params.slug}`;
+  // Cours offert en entier, ouvert sans compte (lib/academy/coursGratuits.ts).
+  if (card && accesCoursGratuit(params.slug) === 'public') {
+    const title = `Cours gratuit — ${card.titre}`;
+    const description = `Cours gratuit, sans compte, de la WestBourse Academy. ${card.resume ?? ''}`.trim();
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: { title, description, url: canonical, locale: 'fr_FR', type: 'website' },
+    };
+  }
+  const offre = card ? offrePubliqueParDefaut(params.slug) : null;
+  if (card && offre) {
+    // Angle propre (la Leçon 0 vise « formation gratuite BRVM ») : comprendre la
+    // BRVM et le fonctionnement de la bourse, cours gratuit pour débutant.
+    const title = `Cours BRVM gratuit — ${offre.debutTitre.replace(/\s*—.*$/, '').trim()} : ${offre.titre}`;
+    const description =
+      `Cours de bourse gratuit, sans compte, pour débutant : ${offre.resume} ` +
+      `Première leçon du parcours « ${card.titre} » de la WestBourse Academy.`;
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: { title, description, url: canonical, locale: 'fr_FR', type: 'website' },
+    };
+  }
   return {
     title: card ? `${card.titre} · WestBourse Academy` : 'Cours — WestBourse Academy',
     description: card?.resume ?? undefined,
-    alternates: { canonical: `${SITE_URL}/formations/academy/${params.slug}` },
+    alternates: { canonical },
   };
 }
 
@@ -103,25 +144,63 @@ export default async function AcademyCoursePage(
   const n = Number.parseInt(searchParams.lecon ?? '1', 10);
   const requestedIdx = Number.isFinite(n) ? Math.max(0, n - 1) : 0;
 
-  const courseLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Course',
-    name: card.titre,
-    description: card.resume ?? card.titre,
-    url: `${SITE_URL}/formations/academy/${params.slug}`,
-    inLanguage: 'fr',
-    provider: { '@type': 'Organization', name: 'WESTBOURSE', url: SITE_URL },
-  };
-
   // Abonnement premium OU niveau du cours acheté à l'unité (Chariow) OU leçon offerte
   // (lib/academy/leconsOffertes.ts : reconnue à son titre, ouverte à tous ou avec un compte).
+  // Cours offert EN ENTIER (lib/academy/coursGratuits.ts) : toutes les leçons
+  // s'ouvrent, comme pour un acheteur ; seule la progression exige un compte.
   const gate = await peutSuivreNiveau(card.niveau);
   const connecte = Boolean(gate.acces.userId);
-  const apercu = gate.allowed ? null : await getContenuApercu(params.slug);
+  const coursLibre = !gate.allowed && coursOuvert(params.slug, connecte);
+  const allowed = gate.allowed || coursLibre;
+  const apercu = allowed ? null : await getContenuApercu(params.slug);
   const offre = apercu ? accesOffert(params.slug, apercu.lessons[requestedIdx]?.titre) : null;
-  const freeTrial = !gate.allowed && leconOuverte(offre, connecte);
+  const freeTrial = !allowed && leconOuverte(offre, connecte);
 
-  if (!gate.allowed && !freeTrial) {
+  const chemin = `/formations/academy/${params.slug}`;
+  const parcoursLd: Record<string, unknown> = {
+    '@type': 'Course',
+    '@id': `${SITE_URL}${chemin}#parcours`,
+    name: card.titre,
+    description: card.resume ?? card.titre,
+    url: `${SITE_URL}${chemin}`,
+    inLanguage: 'fr',
+    provider: { '@id': `${SITE_URL.replace(/\/$/, '')}/#organization` },
+  };
+  const graphe: Record<string, unknown>[] = [parcoursLd];
+  // La leçon gratuite par défaut (Leçon 1 du Niveau 1) : nœud `Course` gratuit,
+  // durée lue en base (duree_min, affichée dans l'aperçu), jamais saisie.
+  const gratuite = offrePubliqueParDefaut(params.slug);
+  if (gratuite) {
+    const [noeud] = noeudsCoursGratuit({
+      site: SITE_URL,
+      chemin,
+      nom: `Cours BRVM gratuit — ${gratuite.titre}`,
+      description: gratuite.resume,
+      duree: minutesIso(apercu?.lessons[gratuite.numero - 1]?.duree_min),
+    });
+    graphe.push(noeud);
+    parcoursLd.hasPart = { '@id': noeud['@id'] };
+  }
+  if (accesCoursGratuit(params.slug) === 'public') {
+    const [noeud] = noeudsCoursGratuit({
+      site: SITE_URL,
+      chemin,
+      nom: `Cours gratuit — ${card.titre}`,
+      description: card.resume ?? card.titre,
+    });
+    graphe.push(noeud);
+    parcoursLd.hasPart = { '@id': noeud['@id'] };
+  }
+  const courseLd = { '@context': 'https://schema.org', '@graph': graphe };
+  // Précédent / suivant entre leçons gratuites, sous une leçon offerte seulement.
+  const cle = cleOffre(params.slug, requestedIdx + 1);
+  const navGratuite = cle && (freeTrial || offre === 'compte') ? (
+    <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-6 sm:px-6">
+      <NavLeconsGratuites cle={cle} />
+    </div>
+  ) : null;
+
+  if (!allowed && !freeTrial) {
     const required = gate.acces.abonnement.required;
     const [formations, modules] = await Promise.all([produitsActifs('formation'), produitsActifs('module')]);
     const offreAchat = formations.length + modules.length > 0;
@@ -139,6 +218,7 @@ export default async function AcademyCoursePage(
           offertes={offertes}
           invitationCompte={offre === 'compte' ? `/formations/academy/${params.slug}?lecon=${requestedIdx + 1}` : null}
         />
+        {navGratuite}
         {offreAchat ? (
           <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-6 sm:px-6">
             <OffresNiveaux userId={gate.acces.userId} possedes={gate.acces.niveaux} retour={`/formations/academy/${params.slug}`} />
@@ -172,7 +252,25 @@ export default async function AcademyCoursePage(
         freeTrial={freeTrial}
         essaiAvecCompte={freeTrial && offre === 'compte'}
         watermark={filigraneUtilisateur(gate.acces.userId)}
+        porteEmail={freeTrial && !connecte}
       />
+      {navGratuite}
+      {coursLibre && !connecte && (
+        <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-6 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-5 py-4">
+            <p className="text-sm text-muted">
+              <span className="font-semibold text-ivory">Ce cours est gratuit, en entier.</span> Créez un compte gratuit
+              pour enregistrer votre progression et vos réponses aux quiz.
+            </p>
+            <Link
+              href={`/signup?next=${encodeURIComponent(chemin)}`}
+              className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-bg hover:bg-gold-2"
+            >
+              Créer un compte gratuit
+            </Link>
+          </div>
+        </div>
+      )}
     </>
   );
 }

@@ -72,6 +72,11 @@ async function callProvider(cfg: ProviderCfg, mode: 'text' | 'vision', text?: st
   return parseLlmJson(content);
 }
 
+/** Bornes de l'analyse, alignées sur le client (pdfClient.ts) avec une marge. */
+const MAX_TEXTE = 60_000;
+const MAX_IMAGES = 4;
+const MAX_IMAGE_OCTETS = 2_000_000;
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -110,7 +115,25 @@ export async function POST(request: Request) {
   if (body.mode !== 'text' && body.mode !== 'vision') {
     return NextResponse.json({ error: 'Requête invalide (mode requis)' }, { status: 400 });
   }
+  // Bornes serveur (audit 2026-12-05) : elles n'existaient que dans le
+  // navigateur (lib/import/pdfClient.ts), un appel direct pouvait envoyer un
+  // texte ou des images sans limite aux fournisseurs payants.
+  if (body.mode === 'text' && (typeof body.text !== 'string' || body.text.length === 0 || body.text.length > MAX_TEXTE)) {
+    return NextResponse.json({ error: 'Texte absent ou trop long' }, { status: 413 });
+  }
+  if (body.mode === 'vision') {
+    const imgs = body.images;
+    if (!Array.isArray(imgs) || imgs.length === 0 || imgs.length > MAX_IMAGES
+      || !imgs.every((i) => typeof i === 'string' && i.startsWith('data:image/') && i.length <= MAX_IMAGE_OCTETS)) {
+      return NextResponse.json({ error: 'Images absentes, trop nombreuses ou trop lourdes' }, { status: 413 });
+    }
+  }
   const ip = getClientIp(request);
+  // Quota par compte en plus de la limite par IP (l'IP seule se contourne).
+  const parCompte = await checkRateLimit({ route: 'import-releve-compte', ip: `user:${user.id}`, maxHits: 10, windowSeconds: 3600, failClosed: true });
+  if (!parCompte.allowed) {
+    return NextResponse.json({ error: 'Trop d’analyses — réessayez dans une heure' }, { status: 429 });
+  }
   const { allowed } = await checkRateLimit({ route: 'import-releve', ip, maxHits: 10, windowSeconds: 3600, failClosed: true });
   if (!allowed) {
     return NextResponse.json({ error: 'Trop d’analyses — réessayez dans une heure' }, { status: 429 });

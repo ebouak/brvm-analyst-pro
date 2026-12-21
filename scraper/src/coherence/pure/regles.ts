@@ -62,6 +62,20 @@ export interface Anomalie {
 export interface Publication {
   date_publication: string;
   libelle: string;
+  /**
+   * Pour une notice de NOTATION lue (table `notations_publiees`) : la date que
+   * la notice porte — début de validité (Bloomfield) ou date de l'acte (GCR).
+   * C'est elle, et non la date de mise en ligne, qui se compare à la notation
+   * affichée (correction du 2026-11-30, voir `verifierNotation`).
+   */
+  date_reference?: string | null;
+  /**
+   * Société établie par LECTURE du PDF (`PREUVES_CONTENU`, scraper/src/
+   * publications/emetteur.ts). Elle prime sur le libellé : BDFIN se trompe
+   * souvent de titre (« … UNIWAX CI » sur un bilan de la BICICI). Une
+   * publication prouvée pour la fiche n'est jamais accusée.
+   */
+  code_prouve?: string | null;
 }
 
 /** Une société cotée, pour la comparaison de la règle d'attribution. */
@@ -81,6 +95,8 @@ export interface EntreeAnomalies {
   explication: string | null;
   sousScores: Partial<Record<FacteurNom, number | null>>;
   dernierExercice: number | null;
+  /** Dernière période intermédiaire en base (« 2026-S1 », « 2026-T3 »), ou null. */
+  dernierePeriode?: string | null;
   /**
    * TOUTES les publications rattachées à cette fiche (notation, états
    * financiers, rapports d'activité…). Une seule liste : chaque règle qui en
@@ -220,16 +236,27 @@ export function verifierNotation({ dateNotation, publications }: {
   const dateAffichee = dateValide(dateNotation);
   if (!dateAffichee) return null;
 
-  let plusRecente: { date: Date; date_publication: string; libelle: string } | null = null;
+  // CORRECTION DU 2026-11-30. La règle comparait le MOIS DE NOTATION affiché à
+  // la DATE DE MISE EN LIGNE de la notice : une même notation, publiée un à
+  // six mois après son début de validité, passait pour une notation plus
+  // récente (SPHC, NSBC, BOAS, BNBC, NEIC, SAFC, SIBC, ORAC, SDSC). On compare
+  // désormais la date que la notice PORTE (`date_reference`, lue dans le PDF)
+  // au mois près. Une notice pas encore lue n'accuse rien : l'ingestion
+  // `notations:officielles` signale elle-même, en rouge, celles qu'elle ne lit pas.
+  const moisAffiche = dateNotation.slice(0, 7);
+  let plusRecente: { date: Date; date_publication: string; libelle: string; reference: string } | null = null;
   for (const p of publications) {
     if (!normaliser(p.libelle).includes('NOTATION')) continue;
+    const reference = typeof p.date_reference === 'string' ? p.date_reference : null;
+    if (!reference || !dateValide(reference)) continue;
     const date = dateValide(p.date_publication);
     if (!date) continue;
-    if (!plusRecente || date.getTime() > plusRecente.date.getTime()) {
-      plusRecente = { date, date_publication: p.date_publication, libelle: p.libelle };
+    if (reference.slice(0, 7) <= moisAffiche) continue;
+    if (!plusRecente || reference > plusRecente.reference) {
+      plusRecente = { date, date_publication: p.date_publication, libelle: p.libelle, reference };
     }
   }
-  if (!plusRecente || plusRecente.date.getTime() <= dateAffichee.getTime()) return null;
+  if (!plusRecente) return null;
 
   return {
     regle: 'notation_perimee',
@@ -237,10 +264,11 @@ export function verifierNotation({ dateNotation, publications }: {
     // Le document est CITÉ. Une accusation dont on peut lire la pièce se
     // vérifie ; sans son titre, le lecteur doit nous croire sur parole — et
     // n'aurait aucun moyen de voir qu'elle s'appuie sur le mauvais document.
-    message: `La notation affichée date de ${moisAnnee(dateAffichee)} ; une notation plus récente a été publiée le ${jourMoisAnnee(plusRecente.date)} (« ${plusRecente.libelle} ») et n'est pas encore reprise.`,
+    message: `La notation affichée date de ${moisAnnee(dateAffichee)} ; la notice officielle publiée le ${jourMoisAnnee(plusRecente.date)} (« ${plusRecente.libelle} ») porte une notation de ${moisAnnee(dateValide(plusRecente.reference)!)}, qui n'est pas encore reprise.`,
     preuve: {
       date_notation: dateNotation,
       date_publication: plusRecente.date_publication,
+      date_reference: plusRecente.reference,
       libelle_publication: plusRecente.libelle,
     },
   };
@@ -381,34 +409,91 @@ function phrasePeriode({ motCle, annee, ordinal }: { motCle: string; annee: numb
   return `le ${ordinal ? `${ordinal} ` : ''}${mot} ${annee}`;
 }
 
+/** Fin d'une période en mois : T1 → 3, S1 → 6, T3 → 9, exercice → 12 ; null si l'ordinal manque. */
+function moisDeFin(motCle: string, ordinal: string | null): number | null {
+  const mot = motCle.toLowerCase();
+  if (mot === 'exercice') return 12;
+  const n = ordinal ? Number.parseInt(ordinal, 10) : Number.NaN;
+  if (!Number.isInteger(n)) return null;
+  if (mot === 'semestre' && n >= 1 && n <= 2) return n * 6;
+  if (mot === 'trimestre' && n >= 1 && n <= 4) return n * 3;
+  return null;
+}
+
+/** Période intermédiaire stockée (`income_statements.periode`) : « 2026-S1 », « 2026-T3 ». */
+export function lirePeriodeStockee(periode: string | null | undefined): { annee: number; mois: number } | null {
+  const m = /^(20\d{2})-([ST])([1-4])$/.exec(periode ?? '');
+  if (!m) return null;
+  const n = Number(m[3]);
+  if (m[2] === 'S' && n > 2) return null;
+  return { annee: Number(m[1]), mois: m[2] === 'S' ? n * 6 : n * 3 };
+}
+
+/** « à l'exercice 2025 », « au 1er semestre 2026 », « au 3e trimestre 2026 ». */
+function phraseStock(fin: { annee: number; mois: number }, intermediaire: boolean): string {
+  if (!intermediaire) return `à l'exercice ${fin.annee}`;
+  if (fin.mois % 6 === 0 && fin.mois < 12) return `au 1er semestre ${fin.annee}`;
+  const t = fin.mois / 3;
+  return `au ${t === 1 ? '1er' : `${t}e`} trimestre ${fin.annee}`;
+}
+
+/** Un bilan de contrat de liquidité porte sur l'animation du titre, pas sur les comptes. */
+const HORS_COMPTES = /contrat\s+de\s+liquidit/i;
+
 /**
  * Les comptes en base sont-ils démentis par une publication portant sur une
  * période plus récente ? L'année se lit avec `/(?:exercice|semestre|trimestre)\s+(20\d{2})/i` ;
  * une publication dont le libellé ne contient aucune de ces trois formes est
  * IGNORÉE, jamais devinée — elle ne compte ni pour, ni contre.
+ *
+ * Correction du 2026-12-05 : un exercice publié se compare aux comptes
+ * ANNUELS, un semestre ou un trimestre à la dernière période INTERMÉDIAIRE en
+ * base (`dernierePeriode`). Avant, tout se comparait à l'exercice annuel :
+ * 39 des 40 alertes ouvertes accusaient « l'exercice 2025 » d'être dépassé
+ * par un semestre 2026… déjà en base.
  */
-export function verifierFraicheurComptes({ dernierExercice, publicationsEtatsFinanciers }: {
+export function verifierFraicheurComptes({ dernierExercice, dernierePeriode = null, publicationsEtatsFinanciers }: {
   dernierExercice: number | null;
+  dernierePeriode?: string | null;
   publicationsEtatsFinanciers: Publication[];
 }): Anomalie | null {
   if (dernierExercice == null) return null;
 
-  let plusRecente: { annee: number; motCle: string; ordinal: string | null; date_publication: string; libelle: string } | null = null;
+  const apres = (a: { annee: number; mois: number }, b: { annee: number; mois: number }) =>
+    a.annee !== b.annee ? a.annee > b.annee : a.mois > b.mois;
+  const finAnnuelle = { annee: dernierExercice, mois: 12 };
+  const stockee = lirePeriodeStockee(dernierePeriode);
+  const intermediaireDevant = stockee != null && apres(stockee, finAnnuelle);
+  const finIntermediaire = intermediaireDevant ? stockee! : finAnnuelle;
+
+  let plusRecente: {
+    annee: number; mois: number; motCle: string; ordinal: string | null;
+    date_publication: string; libelle: string; annuelle: boolean;
+  } | null = null;
   for (const p of publicationsEtatsFinanciers) {
+    if (texteUtilisable(p.libelle) && HORS_COMPTES.test(p.libelle)) continue;
     const periode = extrairePeriode(p.libelle);
-    if (!periode || periode.annee <= dernierExercice) continue;
-    if (!plusRecente || periode.annee > plusRecente.annee) {
-      plusRecente = { ...periode, date_publication: p.date_publication, libelle: p.libelle };
+    if (!periode) continue;
+    const annuelle = periode.motCle.toLowerCase() === 'exercice';
+    // Sans ordinal (« semestre 2026 »), seule l'année compte : mois 1.
+    const point = { annee: periode.annee, mois: moisDeFin(periode.motCle, periode.ordinal) ?? 1 };
+    if (!apres(point, annuelle ? finAnnuelle : finIntermediaire)) continue;
+    if (!plusRecente || apres(point, plusRecente)) {
+      plusRecente = { ...periode, ...point, date_publication: p.date_publication, libelle: p.libelle, annuelle };
     }
   }
   if (!plusRecente) return null;
 
+  const enBase = plusRecente.annuelle || !intermediaireDevant
+    ? phraseStock(finAnnuelle, false)
+    : phraseStock(finIntermediaire, true);
   return {
     regle: 'comptes_perimes',
     gravite: 'a_surveiller',
-    message: `Les comptes en base s'arrêtent à l'exercice ${dernierExercice}, alors qu'une publication porte sur ${phrasePeriode(plusRecente)}.`,
+    message: `Les comptes en base s'arrêtent ${enBase}, alors qu'une publication porte sur ${phrasePeriode(plusRecente)}.`,
     preuve: {
       dernier_exercice: dernierExercice,
+      derniere_periode_intermediaire: dernierePeriode ?? null,
       annee_publication: plusRecente.annee,
       libelle_publication: plusRecente.libelle,
       date_publication: plusRecente.date_publication,
@@ -451,6 +536,9 @@ export function collecterAnomalies(entree: EntreeAnomalies): Anomalie[] {
   const messagesVus = new Set<string>();
   const publicationsRecusees = new Set<Publication>();
   for (const pub of entree.publications) {
+    // Le contenu lu fait foi sur le titre (balayage du 2026-12-05 : 9 des 12
+    // documents accusés étaient bien rangés, sous un titre BDFIN faux).
+    if (pub.code_prouve === entree.code) continue;
     const attribution = verifierAttribution({
       code: entree.code,
       designation: entree.designation,
@@ -474,6 +562,7 @@ export function collecterAnomalies(entree: EntreeAnomalies): Anomalie[] {
 
   const comptes = verifierFraicheurComptes({
     dernierExercice: entree.dernierExercice,
+    dernierePeriode: entree.dernierePeriode ?? null,
     publicationsEtatsFinanciers: publicationsRetenues,
   });
   if (comptes) anomalies.push(comptes);

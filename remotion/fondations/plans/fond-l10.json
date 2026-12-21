@@ -1,0 +1,105 @@
+{
+  "_": "Fondations de l'investisseur · Module 3 · Leçon 10 « Vos droits en tant qu'investisseur ». Chiffres et intitulés strictement issus de frontend/lib/academy/contenus/autres/fondations-de-l-investisseur.json (leçon 10). Repères généraux : ne remplace ni les textes officiels ni l'avis d'un avocat.",
+  "id": "fond-l10",
+  "slug": "fondations-de-l-investisseur",
+  "numero": 10,
+  "bandeau": "MODULE 3 · SÉCURITÉ & ARNAQUES · LEÇON 10",
+  "titre": "Vos droits en tant qu’investisseur",
+  "scenes": [
+    {
+      "id": "gendarme",
+      "gabarit": "regulateur",
+      "titre": "L’AMF-UMOA, le gendarme du marché",
+      "pays": 8,
+      "avant": "CREPMF",
+      "apres": "AMF-UMOA",
+      "date": "1er octobre 2022",
+      "mission": "Protéger l’épargne investie en valeurs mobilières",
+      "missions": [
+        { "verbe": "Agréer", "detail": "Agréer et contrôler les intervenants" },
+        { "verbe": "Viser", "detail": "Viser les opérations faisant appel public à l’épargne" },
+        { "verbe": "Informer", "detail": "Informer et protéger le public" },
+        { "verbe": "Sanctionner", "detail": "Sanctions disciplinaires et pécuniaires" }
+      ],
+      "voix": "L'AMF-UMOA est le régulateur du marché financier régional, pour les huit pays de l'UEMOA. Elle a succédé au CREPMF le premier octobre deux mille vingt-deux. Sa mission : protéger l'épargne. Elle agrée et contrôle les intervenants. Elle vise chaque note d'information d'une offre au public. Elle informe les épargnants. Et elle sanctionne ceux qui ne respectent pas les règles."
+    },
+    {
+      "id": "six_droits",
+      "gabarit": "radar_checklist",
+      "titre": "Vos droits fondamentaux",
+      "regles": [
+        { "titre": "Le droit à l’information", "detail": "" },
+        { "titre": "La transparence des frais", "detail": "" },
+        { "titre": "L’exécution fidèle de vos ordres", "detail": "" },
+        { "titre": "La conservation séparée de vos titres", "detail": "" },
+        { "titre": "Les droits de l’actionnaire", "detail": "" },
+        { "titre": "Le droit au recours", "detail": "" }
+      ],
+      "fin": "Quel que soit le montant investi",
+      "voix": "Six droits vous protègent. Le droit à l'information, publiée pour tous en même temps. La transparence des frais : la grille tarifaire avant toute opération. L'exécution fidèle de vos ordres, avec un avis d'opéré. La conservation séparée de vos titres. Les droits de l'actionnaire : dividendes, vote, souscription prioritaire. Et le droit au recours. Tous valent quel que soit le montant investi."
+    },
+    {
+      "id": "conservation",
+      "gabarit": "separation",
+      "titre": "Vos titres ne sont pas chez votre SGI",
+      "sgi": "Patrimoine de la SGI",
+      "dcbr": "Vos titres au DC/BR",
+      "defaut": "Défaillance de la SGI",
+      "restent": "Ils restent votre propriété",
+      "transfert": "Transférés vers une autre SGI agréée",
+      "voix": "Un droit mérite qu'on s'y arrête : la conservation séparée. Vos titres ne sont pas mêlés aux biens de votre SGI. Ils sont inscrits au Dépositaire central, séparés de son patrimoine. Si la SGI fait défaut, ils restent votre propriété, et peuvent être transférés vers une autre SGI agréée."
+    },
+    {
+      "id": "litige",
+      "gabarit": "escalier",
+      "titre": "En cas de litige : la marche à suivre",
+      "exemple": "Exemple : votre relevé ne mentionne pas un achat payé il y a dix jours.",
+      "etapes": [
+        { "titre": "Écrire à votre SGI", "detail": "Les faits, les dates, votre demande" },
+        { "titre": "Joindre les pièces", "detail": "Avis d’opéré, relevés, preuve du versement" },
+        { "titre": "Relancer par écrit la direction", "detail": "Sans réponse claire" },
+        { "titre": "Saisir l’AMF-UMOA", "detail": "Avec le dossier complet" },
+        { "titre": "Consulter un avocat", "detail": "Si l’enjeu est important" }
+      ],
+      "trace": "Un appel téléphonique ne laisse pas de trace",
+      "regle": "La plupart des différends se règlent dès les deux premières étapes",
+      "voix": "Exemple : votre relevé ne mentionne pas un achat payé il y a dix jours. D'abord, écrire à votre SGI : les faits, les dates, votre demande. Un appel ne laisse pas de trace. Joindre les pièces : avis d'opéré, relevés, preuve du versement. Sans réponse claire, relancer par écrit sa direction. Puis saisir l'AMF-UMOA, avec le dossier complet. Et si l'enjeu est important, consulter un avocat. La plupart des différends se règlent dès les deux premières étapes."
+    },
+    {
+      "id": "recuperer",
+      "gabarit": "recouvrement",
+      "titre": "Ce que récupèrent les victimes, et en combien de temps",
+      "icc": {
+        "label": "ICC Services (Bénin)",
+        "collecte_md": 150,
+        "collecte": "plus de 150 Md collectés",
+        "rendu_md": 8.3,
+        "deposants": 68000
+      },
+      "madoff": {
+        "label": "Madoff",
+        "recupere": "≈ 15,5 Md $",
+        "taux_pct": 72.8,
+        "detail": "Au 24 novembre 2026, près de dix-huit ans après l’arrestation"
+      },
+      "conclusion": "La protection la plus efficace reste en amont",
+      "source": "Banque mondiale (2019) ; SIPA Trustee Irving H. Picard, état au 24 novembre 2026",
+      "voix": "Récupérer l'argent d'une escroquerie est long, et presque toujours partiel. Au Bénin, après ICC Services, soixante-huit mille déposants ont reçu au total huit virgule trois milliards de francs, pour plus de cent cinquante milliards collectés. Même l'affaire Madoff, le meilleur cas possible : environ quinze virgule cinq milliards de dollars récupérés en près de dix-huit ans, et au moins soixante-douze virgule huit pour cent rendus à chaque victime. La protection la plus efficace reste en amont."
+    },
+    {
+      "id": "sources",
+      "gabarit": "sources",
+      "titre": "S’informer aux bonnes sources",
+      "sources": [
+        { "nom": "BRVM", "quoi": "Bulletin officiel de la cote, annuaire des SGI agréées" },
+        { "nom": "AMF-UMOA", "quoi": "Réglementation, visas, intervenants agréés" },
+        { "nom": "Rapports des sociétés", "quoi": "États financiers, résolutions d’assemblée" },
+        { "nom": "Notes des SGI", "quoi": "À lire avec recul" },
+        { "nom": "WESTBOURSE", "quoi": "Données collectées aux sources officielles, datées et sourcées" }
+      ],
+      "rumeur": "Une information qui ne figure dans aucune source officielle n’est pas une information : c’est une rumeur.",
+      "fin": "Un investisseur informé est un investisseur protégé.",
+      "voix": "Une information fiable a une source et une date. La BRVM publie le Bulletin officiel de la cote et l'annuaire des SGI. L'AMF-UMOA, la réglementation, les visas et les intervenants agréés. Les sociétés, leurs rapports. Les notes des SGI se lisent avec recul. Et Westbourse rassemble ces données, datées et sourcées. Ce qui ne figure dans aucune source officielle n'est pas une information : c'est une rumeur. Un investisseur informé est un investisseur protégé."
+    }
+  ]
+}

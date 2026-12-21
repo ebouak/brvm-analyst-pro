@@ -174,7 +174,7 @@ describe('rendement net d’IRVM', () => {
     expect(r.choisie.netEuros).toBeCloseTo(880 / PARITE_EUR_FCFA, 6);
   });
   it('un pays non vérifié n’a aucun montant net', () => {
-    const r = calculerRendementNet({ dividende_brut: 1_000, cours: 16_000, pays: 'NE' });
+    const r = calculerRendementNet({ dividende_brut: 1_000, cours: 16_000, pays: 'GW' });
     expect(r.choisie.net).toBeNull();
     expect(r.lecture).toMatch(/pas vérifié/);
     expect(r.lignes).toHaveLength(8);

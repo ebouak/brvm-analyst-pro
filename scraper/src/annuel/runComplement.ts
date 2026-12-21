@@ -9,8 +9,7 @@
  */
 import { getSupabase } from '../persistence/supabase.js';
 import { logger } from '../logger.js';
-import { resolveApiKeyForScraper } from '../hebdo/apiKey.js';
-import { jsonDepuisPdf } from '../interim/gemini.js';
+import { aUnLecteurPdf, lirePdfJson, resoudreClesPdf } from '../interim/lecturePdf.js';
 import {
   champsManquants,
   construirePatches,
@@ -37,8 +36,8 @@ const TABLES: Table[] = ['income_statements', 'balance_sheets', 'cash_flow_state
 
 export async function runComplement({ mock = false, dryRun = false, codes = [] as string[] } = {}): Promise<ComplementResult> {
   const sb = getSupabase();
-  const cle = mock ? null : await resolveApiKeyForScraper('gemini');
-  if (!mock && !cle) throw new Error('Clé Gemini absente (GEMINI_API_KEY ou api_keys provider gemini).');
+  const cles = mock ? null : await resoudreClesPdf();
+  if (!mock && !(cles && aUnLecteurPdf(cles))) throw new Error('Aucune clé de lecture PDF (ANTHROPIC_API_KEY ou GEMINI_API_KEY).');
 
   let q = sb.from('brvm_instruments').select('code, famille_comptable').eq('type', 'action');
   if (codes.length) q = q.in('code', codes);
@@ -130,7 +129,7 @@ export async function runComplement({ mock = false, dryRun = false, codes = [] a
       const visees = doc.nature === 'notation' ? manquants.filter((m) => PRUDENTIELS.has(m.champ)) : manquants;
       if (visees.length === 0) continue;
       try {
-        const r = await jsonDepuisPdf(doc.source_url, promptComplement(famille, exercice, doc.nature), `Société BRVM : ${code}. Document : ${doc.libelle}.`, cle!);
+        const r = await lirePdfJson(doc.source_url, promptComplement(famille, exercice, doc.nature), `Société BRVM : ${code}. Document : ${doc.libelle}.`, cles!);
         const parse = schemaComplement.safeParse(r?.brut);
         if (!r || !parse.success) {
           rejetes++;
@@ -186,7 +185,7 @@ export async function runComplement({ mock = false, dryRun = false, codes = [] a
               valeur_apres: t.v,
               motif: `Complément d'un champ vide, relu dans le PDF (ancrage : ${verdict.ancres} chiffre(s) existant(s) relu(s) à ±2 %).`,
               source_externe: doc.libelle,
-              corrige_par: `gemini:${r.modele}`,
+              corrige_par: r.modele,
             })),
           );
           if (e2) log.error({ code, err: e2.message }, 'trace correction_champ non écrite');

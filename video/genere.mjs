@@ -28,7 +28,18 @@ import { chromium } from 'playwright';
 import { composerRecit, chiffresAutorises, chiffresEtrangers } from './recit.mjs';
 import { evaluerCloture, lireRunsDaily } from './cloture.mjs';
 import { entetesSupabase } from './supabaseEntetes.mjs';
-import { nettoyerResume, coursSeance, pointsIntraday, construireAgenda } from './briefDonnees.mjs';
+import {
+  nettoyerResume,
+  coursSeance,
+  pointsIntraday,
+  construireAgenda,
+  construireIndicesPhares,
+  construireCompartiments,
+  construireTopCapitaux,
+  construireDividendesAVenir,
+  construirePublicationsOfficielles,
+  construireClimatMarche,
+} from './briefDonnees.mjs';
 
 /* Chemins deduits du fichier lui-meme : le script doit tourner aussi bien sur
    le poste de l'auteur que sur un runner GitHub, ou aucun chemin Windows
@@ -125,14 +136,48 @@ const relevesIndice = await api(
   `brvm_indices_snapshots?select=captured_at,valeur&code=eq.BRVMC&date_marche=eq.${seance}&order=captured_at.asc`,
 ).catch(() => []);
 const finAgenda = new Date(new Date(`${seance}T12:00:00Z`).getTime() + 7 * 86400000).toISOString().slice(0, 10);
-const [divAgenda, agAgenda, dernierBoc] = await Promise.all([
+const finDividendes = new Date(new Date(`${seance}T12:00:00Z`).getTime() + 45 * 86400000).toISOString().slice(0, 10);
+const debutAnnee = `${seance.slice(0, 4)}-01-01`;
+const finJanvier = `${seance.slice(0, 4)}-01-20`;
+const [
+  divCalendrier,
+  agAgenda,
+  dernierBoc,
+  indicesDebutAnnee,
+  obligationsJour,
+  instrumentsActions,
+  publicationsRecentes,
+  avisBocRecents,
+  stressRows,
+] = await Promise.all([
   api(
-    'dividends?select=code,exercice,ex_date,payment_date,montant' +
-      `&or=(and(ex_date.gt.${seance},ex_date.lte.${finAgenda}),and(payment_date.gt.${seance},payment_date.lte.${finAgenda}))`,
+    'dividends?select=code,exercice,ex_date,payment_date,montant,avis_brvm' +
+      `&or=(and(ex_date.gt.${seance},ex_date.lte.${finDividendes}),and(payment_date.gt.${seance},payment_date.lte.${finDividendes}))`,
   ).catch(() => []),
   api(`boc_assemblees?select=code,nature_cle,date_ag,dernier_bulletin&date_ag=gt.${seance}&date_ag=lte.${finAgenda}`).catch(() => []),
   api('boc_assemblees?select=dernier_bulletin&order=dernier_bulletin.desc&limit=1').catch(() => []),
+  api(
+    `brvm_indices_daily?select=code,date_marche,valeur&code=in.(BRVMC,BRVM30,BRVMPRES)` +
+      `&date_marche=gte.${debutAnnee}&date_marche=lte.${finJanvier}&order=date_marche.asc`,
+  ).catch(() => []),
+  api(
+    `brvm_obligations_daily?select=code,cours_jour,volume,valeur_echangee&date_marche=eq.${seance}`,
+  ).catch(() => []),
+  api('brvm_instruments?select=code,shares&type=eq.action').catch(() => []),
+  api(
+    `publications?select=code,date_publication,libelle,type_publication,source_url` +
+      `&date_publication=gte.${veille}&date_publication=lte.${seance}&order=date_publication.desc&limit=6`,
+  ).catch(() => []),
+  api(
+    `boc_avis?select=categorie,entite,code,numero,nature,objet,date_bulletin` +
+      `&date_bulletin=gte.${veille}&date_bulletin=lte.${seance}&order=date_bulletin.desc&limit=6`,
+  ).catch(() => []),
+  api(
+    `stress_daily_index?select=date_marche,stress_index,regime,composantes,observables_marche,variation_5j_pts` +
+      `&date_marche=lte.${seance}&order=date_marche.desc&limit=1`,
+  ).catch(() => []),
 ]);
+const divAgenda = divCalendrier;
 
 /* La valeur echangee n'est pas toujours publiee par la source intraday. On
    estime alors par cours x volume - comme le fait le produit ailleurs - et on
@@ -678,6 +723,31 @@ writeFileSync(
         assemblees: agAgenda,
         dernierBulletin: dernierBoc?.[0]?.dernier_bulletin ?? null,
       }),
+      /* Brief v3 : trio d'indices + YTD, compartiments Actions/Obligations,
+         top 3 liquidité, dividendes à venir J+45 avec rendement net au cours
+         du jour, avis/publications officiels et climat de marché 0-100. */
+      indices_phares: construireIndicesPhares(indices, indicesDebutAnnee, seance),
+      compartiments: construireCompartiments({
+        actions,
+        obligations: obligationsJour,
+        instruments: instrumentsActions,
+      }),
+      top_capitaux: construireTopCapitaux(actions, 3),
+      dividendes_a_venir: construireDividendesAVenir({
+        seance,
+        dividendes: divCalendrier,
+        cours: coursSeance(actions),
+        jours: 45,
+        max: 6,
+      }),
+      publications_officielles: construirePublicationsOfficielles({
+        seance,
+        publications: publicationsRecentes,
+        avisBoc: avisBocRecents,
+        jours: 4,
+        max: 3,
+      }),
+      climat_marche: construireClimatMarche(stressRows?.[0] ?? null, seance),
       duree_s: dureeVoix,
       /* Quelle voix a parlé, et pourquoi pas celle de l'auteur le cas échéant. */
       voix_moteur: voixMoteur,

@@ -60,7 +60,10 @@ export default async function Page() {
                   <td className="px-4 py-2.5 text-muted">{u.onboarding_done ? 'Oui' : 'Non'}</td>
                   <td className="px-4 py-2.5 text-muted tabular">{fmtDate(u.created_at)}</td>
                   <td className="px-4 py-2.5">
-                    <Link href={`/admin/users/${u.id}`} className="text-accent hover:underline">Gérer</Link>
+                    <div className="flex items-center gap-3">
+                      <Link href={`/admin/users/${u.id}/apercu`} className="text-ivory hover:text-accent">Aperçu</Link>
+                      <Link href={`/admin/users/${u.id}`} className="text-accent hover:underline">Gérer</Link>
+                    </div>
                   </td>
                 </tr>
               ))}

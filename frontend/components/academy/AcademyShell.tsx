@@ -34,6 +34,7 @@ export default function AcademyShell({
   freeTrial = false,
   essaiAvecCompte = false,
   watermark = null,
+  porteEmail = false,
 }: {
   data: LearnData;
   initialLesson: number;
@@ -43,6 +44,8 @@ export default function AcademyShell({
   /** Leçon offerte aux comptes gratuits (et non à tous). */
   essaiAvecCompte?: boolean;
   watermark?: string | null;
+  /** Leçon offerte vue sans session : porte e-mail sur la vidéo. */
+  porteEmail?: boolean;
 }) {
   const lessons = data.content.lessons;
   const clamp = useCallback(
@@ -322,7 +325,13 @@ export default function AcademyShell({
           )}
 
           {videos.includes(idx + 1) && (
-            <LessonVideo key={`video-${idx}`} slug={data.slug} numero={idx + 1} watermark={watermark} />
+            <LessonVideo
+              key={`video-${idx}`}
+              slug={data.slug}
+              numero={idx + 1}
+              watermark={watermark}
+              porteEmail={porteEmail && idx === ouverte}
+            />
           )}
           <LessonContent
             key={idx}

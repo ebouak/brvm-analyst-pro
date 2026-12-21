@@ -1,0 +1,62 @@
+{
+  "_": "Chorégraphie de la leçon 6 (même format que fond-l8.json). Temps fort unique : +162,1 % pour effacer la chute de 61,85 % du Composite.",
+  "plan": "fond-l6",
+  "tonalite": "mineur",
+  "scenes": {
+    "raccourci": [
+      { "id": "raccourci", "quand": "un raccourci de pensee", "son": "pose" },
+      { "id": "sens", "quand": "le meme sens", "son": "mot" },
+      { "id": "kt", "quand": "daniel kahneman", "son": "carte" },
+      { "id": "ref", "quand": "point de reference", "son": "mot" },
+      { "id": "pertes", "quand": "les pertes nous pesent", "son": "mot" },
+      { "id": "nobel", "quand": "prix nobel", "son": "pose_leger" },
+      { "id": "regles", "quand": "par des regles", "son": "pose" }
+    ],
+    "aversion_pertes": [
+      { "id": "titre", "quand": "l'aversion aux pertes", "son": "pose" },
+      { "id": "rapport", "quand": "deux virgule vingt-cinq", "son": "mot" },
+      { "id": "perdre", "quand": "perdre dix mille", "son": "glisse", "duree": 0.8 },
+      { "id": "gagner", "quand": "vingt-deux mille", "son": "glisse", "duree": 1.0 },
+      { "id": "math", "quand": "les mathematiques", "son": "pose" },
+      { "id": "b50", "quand": "cinquante pour cent", "son": "carte" },
+      { "id": "h100", "quand": "cent pour cent de hausse", "son": "glisse", "duree": 0.9 },
+      { "id": "chute", "quand": "soixante et un", "son": "carte" },
+      { "id": "h162", "quand": "cent soixante-deux", "son": "compteur", "duree": 1.6, "impact": true }
+    ],
+    "disposition_confiance": [
+      { "id": "titre", "quand": "deux autres biais", "son": "pose" },
+      { "id": "disposition", "quand": "l'effet de disposition", "son": "carte" },
+      { "id": "demie", "quand": "une fois et demie", "son": "mot" },
+      { "id": "suite", "quand": "les titres vendus", "son": "mot" },
+      { "id": "exces", "quand": "l'exces de confiance", "son": "carte" },
+      { "id": "actifs", "quand": "onze virgule quatre", "son": "glisse", "duree": 0.9 },
+      { "id": "marche", "quand": "dix-sept virgule neuf", "son": "glisse", "duree": 0.9 }
+    ],
+    "recence": [
+      { "id": "titre", "quand": "le biais de recence", "son": "pose" },
+      { "id": "p0", "quand": "dix-huit virgule neuf", "son": "glisse", "duree": 1.0 },
+      { "id": "p1", "quand": "d'un virgule trois", "son": "glisse", "duree": 0.7 },
+      { "id": "p2", "quand": "trois virgule un", "son": "glisse", "duree": 0.7 },
+      { "id": "histoires", "quand": "trois histoires", "son": "pose_leger" },
+      { "id": "lecon", "quand": "la plus longue", "son": "pose" }
+    ],
+    "ltcm": [
+      { "id": "titre", "quand": "les meilleurs", "son": "pose" },
+      { "id": "nobel", "quand": "deux laureats", "son": "mot" },
+      { "id": "russie", "quand": "defaut de la russie", "son": "mot" },
+      { "id": "s0", "quand": "quatre-vingt-dix pour cent", "son": "glisse", "duree": 1.4 },
+      { "id": "s1", "quand": "un virgule huit", "son": "carte" },
+      { "id": "s2", "quand": "quatorze banques", "son": "carte" },
+      { "id": "lecon", "quand": "l'exces de confiance", "son": "pose" }
+    ],
+    "dejouer": [
+      { "id": "titre", "quand": "pour dejouer", "son": "pose" },
+      { "id": "i0", "quand": "decidez a froid", "son": "carte" },
+      { "id": "i1", "quand": "ecrivez la raison", "son": "carte" },
+      { "id": "i2", "quand": "cherchez l'argument", "son": "carte" },
+      { "id": "i3", "quand": "oubliez votre prix", "son": "carte" },
+      { "id": "i4", "quand": "comptez vos frais", "son": "carte" },
+      { "id": "fin", "quand": "on ne se debarrasse", "son": "pose_leger" }
+    ]
+  }
+}

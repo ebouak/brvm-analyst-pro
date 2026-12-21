@@ -14,7 +14,15 @@ interface Message {
 const NO_ARG_IDS = new Set(['screener', 'rapport-hebdo', 'anomalies', 'backtesting-div']);
 
 /** Ouvre un écran HTML propre et imprimable à partir du message déjà rendu. */
-function printAnalyse(index: number, symbole?: string) {
+/** Échappe un texte avant de l'insérer dans le HTML de la fenêtre d'impression. */
+export function echapperHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}
+
+function printAnalyse(index: number, symboleBrut?: string) {
+  // Audit 2026-12-05 : `symbole` vient de l'URL (/assistant?symbole=) et était
+  // inséré tel quel dans document.write, d'où une XSS dans l'origine du site.
+  const symbole = symboleBrut ? echapperHtml(symboleBrut) : undefined;
   const src = document.getElementById(`assistant-msg-${index}`);
   if (!src) return;
   const node = src.cloneNode(true) as HTMLElement;

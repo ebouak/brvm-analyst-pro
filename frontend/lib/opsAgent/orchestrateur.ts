@@ -12,6 +12,7 @@ import {
   type CommandParsed,
 } from './auth';
 import {
+  PACK_CONTROLES_ALIASES,
   WORKFLOWS_AUTORISES,
   declencherWorkflowGithub,
   resoudreWorkflow,
@@ -71,7 +72,8 @@ const MENU_AIDE = [
   '/incidents — Incidents critiques ouverts',
   '',
   '<b>Actions &amp; Remédiation</b>',
-  '/relancer nom — Déclenche un workflow GitHub (ex. <code>/relancer daily-brvm</code>)',
+  '/controles — Lancer directement les agents de contrôle (BOC, Cohérence, Audit Claude, Sécurité, Purge…)',
+  '/relancer nom — Déclenche un workflow GitHub (ex. <code>/relancer audit-quotidien</code>)',
   '/paiements — Valider un paiement en attente',
   '/agregats — Relire les agrégats bancaires',
   '/contact — Répondre aux messages support (brouillon IA)',
@@ -122,6 +124,7 @@ async function executerCommande(
           { text: '📊 Pulse PNG', callback_data: 'cmd:pulse' },
         ],
         [
+          { text: '🛡️ Agents de contrôle', callback_data: 'cmd:controles' },
           { text: '💳 Paiements', callback_data: 'cmd:paiements' },
           { text: '🩺 Santé canaux', callback_data: 'cmd:llm' },
         ],
@@ -188,9 +191,45 @@ async function executerCommande(
       await repondre(formaterCoherenceHtml(tab), [
         [
           { text: '⚡ Relancer coherence', callback_data: 'wf:coherence' },
+          { text: '🤖 Agent Audit Claude', callback_data: 'wf:audit-quotidien' },
           { text: '🛰️ Tour', callback_data: 'cmd:tour' },
         ],
       ]);
+      return;
+    }
+
+    case 'controles': {
+      await repondre(
+        [
+          '🛡️ <b>Agents de contrôle — Pilotage direct</b>',
+          'Choisissez un agent à lancer immédiatement sur GitHub Actions, ou déclenchez le pack complet (BOC + Cohérence + Audit Claude + Tour).',
+          '',
+          '<i>Chaque lancement est tracé dans admin_audit_logs (garde anti-doublon 10 min).</i>',
+        ].join('\n'),
+        [
+          [{ text: '🚀 Lancer le pack contrôles (4 agents)', callback_data: 'pack:controles' }],
+          [
+            { text: '🤖 Agent Audit Claude', callback_data: 'wf:audit-quotidien' },
+            { text: '📊 Contrôle BOC', callback_data: 'wf:controle-boc' },
+          ],
+          [
+            { text: '🔍 Cohérence fiches', callback_data: 'wf:coherence' },
+            { text: '🛰️ Tour workflows', callback_data: 'wf:ops-controle' },
+          ],
+          [
+            { text: '🔐 Sécurité comptes', callback_data: 'wf:securite' },
+            { text: '🩺 Santé LLM', callback_data: 'wf:sante-llm' },
+          ],
+          [
+            { text: '💬 Santé WhatsApp', callback_data: 'wf:whatsapp-sante' },
+            { text: '📈 Stress Monitor', callback_data: 'wf:stress' },
+          ],
+          [
+            { text: '🧹 Purge stockage (essai)', callback_data: 'wf:purge-stockage' },
+            { text: '📺 Veille publication', callback_data: 'wf:publication-veille' },
+          ],
+        ],
+      );
       return;
     }
 
@@ -417,6 +456,30 @@ async function traiterCallback(
           ? `🚀 Workflow <code>${echapperHtml(res.workflow?.fichier ?? parsed.alias)}</code> déclenché. Retour automatique en fin d’exécution.`
           : `⚠️ ${echapperHtml(res.erreur ?? 'Échec lancement')}`,
       );
+      return;
+    }
+
+    case 'pack': {
+      if (parsed.nom !== 'controles') {
+        await repondreCallbackOps(callbackId, 'Pack inconnu');
+        return;
+      }
+      await repondreCallbackOps(callbackId, 'Lancement du pack contrôles…');
+      const lignes: string[] = ['🚀 <b>Pack agents de contrôle déclenché</b>', ''];
+      for (const alias of PACK_CONTROLES_ALIASES) {
+        const res = await declencherWorkflowGithub(db, {
+          aliasOuFichier: alias,
+          chatId,
+          source: 'telegram',
+          messageId,
+        });
+        if (res.ok) {
+          lignes.push(`✅ <code>${echapperHtml(res.workflow?.fichier ?? alias)}</code> — lancé`);
+        } else {
+          lignes.push(`⚠️ <code>${echapperHtml(alias)}</code> — ${echapperHtml(res.erreur ?? 'échec')}`);
+        }
+      }
+      await envoyerMessageOps(chatId, lignes.join('\n'));
       return;
     }
 

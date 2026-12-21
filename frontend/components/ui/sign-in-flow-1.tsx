@@ -39,6 +39,8 @@ interface SignInPageProps {
   onResend?: (email: string) => void | Promise<void>;
   /** Adresse déjà saisie ailleurs (champ de l'accueil) : préremplit le formulaire, rien de plus. */
   emailInitial?: string;
+  /** Contenu discret sous le formulaire d'e-mail (ex. lien vers la leçon gratuite sur /signup). */
+  apresFormulaire?: React.ReactNode;
 }
       
 const AnimatedNavLink = ({ href, children }: { href: string; children: React.ReactNode }) => {
@@ -188,6 +190,7 @@ export const SignInPage = ({
   onResend,
   showNewsletterOptIn = false,
   emailInitial,
+  apresFormulaire,
 }: SignInPageProps) => {
   const emptyCode = useMemo(
     () => Array.from({ length: codeLength }, () => ""),
@@ -450,6 +453,8 @@ export const SignInPage = ({
                     {error && (
                       <p className="text-sm text-down" role="alert">{error}</p>
                     )}
+
+                    {apresFormulaire}
 
                     <p className="text-xs text-white/40 pt-10">
                       En continuant, vous acceptez nos <Link href="/cgu" className="underline text-white/40 hover:text-white/60 transition-colors">Conditions</Link> et notre <Link href="/confidentialite" className="underline text-white/40 hover:text-white/60 transition-colors">Politique de confidentialité</Link>.

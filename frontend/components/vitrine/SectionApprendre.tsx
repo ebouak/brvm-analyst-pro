@@ -30,7 +30,7 @@ export function SectionApprendre({ parcours }: { parcours: NiveauParcours[] | nu
               <source src={LECON0.video} type="video/mp4" />
             </video>
             <figcaption className="v-note">
-              Leçon 0 · {LECON0.titre} · {LECON0.duree}
+              <Link href={LECON0.chemin} className="v-lien-discret">Formation BRVM gratuite : leçon 0</Link> · {LECON0.titre} · {LECON0.duree}
             </figcaption>
           </figure>
           <div className="v-apprendre-entrees">

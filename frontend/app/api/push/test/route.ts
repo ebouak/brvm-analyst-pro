@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import webpush from 'web-push';
+import { endpointPushValide, MAX_ENVOIS_TEST } from '@/lib/pushEndpoint';
 
 // Configure VAPID à la première requête (singleton lazy)
 let vapidConfigured = false;
@@ -58,8 +59,15 @@ export async function POST() {
     tag: 'brvm-test',
   });
 
+  // Lignes antérieures à la validation de l'endpoint : on n'envoie qu'aux
+  // services de push connus, et au plus MAX_ENVOIS_TEST abonnements.
+  const cibles = subs.filter((s) => endpointPushValide(s.endpoint)).slice(0, MAX_ENVOIS_TEST);
+  if (cibles.length === 0) {
+    return NextResponse.json({ error: 'Aucune souscription valide pour cet utilisateur' }, { status: 404 });
+  }
+
   const results = await Promise.allSettled(
-    subs.map((sub) =>
+    cibles.map((sub) =>
       webpush.sendNotification(
         {
           endpoint: sub.endpoint,

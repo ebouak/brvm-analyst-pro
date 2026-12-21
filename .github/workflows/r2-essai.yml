@@ -1,0 +1,33 @@
+name: R2 — essai
+
+# Prouve en réel la chaîne Cloudflare R2 utilisée par la vidéo de séance :
+# écriture avec les clés du dépôt, lecture par le domaine public
+# (R2_PUBLIC_URL), suppression. Rouge au moindre écart. Lancement manuel.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: video
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Tester la signature
+        run: node --test sigv4.test.mjs
+      - name: Écrire, relire, supprimer
+        env:
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: node r2-essai.mjs

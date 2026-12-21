@@ -87,51 +87,33 @@ export async function POST(req: Request, props: { params: Promise<RouteParams> }
     );
   }
 
-  // Upsert interaction (award)
-  const { error: interactionError } = await sb
-    .from('post_interactions')
-    .upsert(
-      {
-        post_id: postId,
-        user_id: user.id,
-        interaction_type: 'award',
-        award_type,
-      },
-      {
-        onConflict: 'post_id,user_id',
-      }
-    );
-
-  if (interactionError) {
-    console.error('Error upserting award:', interactionError);
+  // Pas de récompense sur son propre message : elle créditerait sa propre
+  // réputation. La base le refuse aussi (migration 0297), quel que soit le
+  // chemin d'écriture.
+  if (authorId === user.id) {
     return NextResponse.json(
-      { error: 'Erreur lors du prix.' },
-      { status: 500 }
+      { error: 'Impossible de récompenser son propre message.' },
+      { status: 403 }
     );
   }
 
-  // Increment author reputation score
-  const { data: profile } = await sb
-    .from('author_profiles')
-    .select('reputation_score')
-    .eq('user_id', authorId)
-    .single();
+  // Insertion simple : l'index unique (post_id, user_id, award_type) empêche
+  // de décerner deux fois le même badge. La réputation de l'auteur est
+  // créditée par le déclencheur update_reputation_on_award (0077), seul
+  // habilité à écrire reputation_score (garde de colonnes 0295).
+  const { error: interactionError } = await sb
+    .from('post_interactions')
+    .insert({
+      post_id: postId,
+      user_id: user.id,
+      interaction_type: 'award',
+      award_type,
+    });
 
-  const currentScore = profile?.reputation_score ?? 0;
-  const reputationIncrement = 10; // Standard reputation gain per award
-
-  const { error: updateError } = await sb
-    .from('author_profiles')
-    .update({
-      reputation_score: currentScore + reputationIncrement,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('user_id', authorId);
-
-  if (updateError) {
-    console.error('Error updating reputation:', updateError);
+  if (interactionError && interactionError.code !== '23505') {
+    console.error('Error inserting award:', interactionError);
     return NextResponse.json(
-      { error: 'Erreur lors de la mise à jour de la réputation.' },
+      { error: 'Erreur lors du prix.' },
       { status: 500 }
     );
   }
@@ -144,10 +126,18 @@ export async function POST(req: Request, props: { params: Promise<RouteParams> }
     .eq('interaction_type', 'award')
     .eq('award_type', award_type);
 
+  // Réputation relue après le crédit du déclencheur (author_profiles est en
+  // lecture publique).
+  const { data: profile } = await sb
+    .from('author_profiles')
+    .select('reputation_score')
+    .eq('user_id', authorId)
+    .maybeSingle();
+
   return NextResponse.json({
     awarded: true,
     award_type,
     award_count: count ?? 0,
-    author_reputation: currentScore + reputationIncrement,
+    author_reputation: profile?.reputation_score ?? 0,
   });
 }

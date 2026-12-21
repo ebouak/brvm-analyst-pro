@@ -1,0 +1,587 @@
+{
+  "id": "n1-l10",
+  "slug": "academy-niveau-1-initiation",
+  "numero": 10,
+  "titreCours": "NIVEAU 1 · LEÇON 10 · INVESTIR DEPUIS L'ÉTRANGER",
+  "bandeau": "WESTBOURSE ACADEMY · NIVEAU 1",
+  "presentateur": {
+    "nom": "Amina · Journaliste",
+    "role": "Studio WESTBOURSE Academy"
+  },
+  "avatarImage": "avatars/amina-westbourse-wide.jpg",
+  "voice": {
+    "voiceId": "O31r762Gb3WFygrEOGh0",
+    "fallbackVoiceId": "EXAVITQu4vr4xnSDxMaL"
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "mode": "split_top_bottom",
+      "badge": "LEÇON 10 · DIASPORA",
+      "titre": "Investir à la BRVM depuis l'étranger",
+      "voix": "Bienvenue dans la dixième leçon, consacrée à la diaspora. Vous vivez en France, en Belgique, au Canada ou aux États-Unis, et vous voulez investir à la BRVM ?",
+      "contenu": {
+        "type": "browser_hero",
+        "prompt": "Investir au pays, depuis l'étranger ?",
+        "url": "westbourse.com/formations/academy",
+        "badgeCard": "LEÇON 10",
+        "titre": "Diaspora & BRVM",
+        "chips": [
+          "Compte à distance",
+          "Change €/FCFA",
+          "Dividendes"
+        ],
+        "stat": {
+          "label": "SGI agréées",
+          "valeur": "40"
+        }
+      }
+    },
+    {
+      "id": "intro_b",
+      "mode": "split_top_bottom",
+      "badge": "LEÇON 10 · DIASPORA",
+      "titre": "Investir à la BRVM depuis l'étranger",
+      "voix": "C'est possible, sans résidence dans l'UEMOA. Voyons ensemble le parcours, le change, et les précautions à prendre.",
+      "contenu": {
+        "type": "browser_hero",
+        "prompt": "Investir au pays, depuis l'étranger ?",
+        "url": "westbourse.com/formations/academy",
+        "badgeCard": "LEÇON 10",
+        "titre": "Diaspora & BRVM",
+        "chips": [
+          "Compte à distance",
+          "Change €/FCFA",
+          "Dividendes"
+        ],
+        "stat": {
+          "label": "SGI agréées",
+          "valeur": "40"
+        }
+      }
+    },
+    {
+      "id": "parcours",
+      "mode": "split_top_bottom",
+      "badge": "LE PARCOURS À DISTANCE",
+      "titre": "De votre banque à vos actions",
+      "voix": "Le parcours tient en cinq étapes. Depuis votre banque à l'étranger, vous faites un virement international vers le compte de votre S G I.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "5 étapes, à distance",
+        "sousTitre": "Un compte-titres à votre nom, chez une SGI agréée",
+        "items": [
+          {
+            "tag": "01",
+            "titre": "Banque à l'étranger",
+            "texte": "Votre compte de résidence"
+          },
+          {
+            "tag": "02",
+            "titre": "Virement international",
+            "texte": "Vers le compte de la SGI"
+          },
+          {
+            "tag": "03",
+            "titre": "Compte chez une SGI",
+            "texte": "Agréée par l'AMF-UMOA"
+          },
+          {
+            "tag": "04",
+            "titre": "Achat d'actions",
+            "texte": "En ligne, si la SGI le propose"
+          },
+          {
+            "tag": "05",
+            "titre": "Dividendes",
+            "texte": "En FCFA ou rapatriés"
+          }
+        ]
+      }
+    },
+    {
+      "id": "parcours_b",
+      "mode": "split_top_bottom",
+      "badge": "LE PARCOURS À DISTANCE",
+      "titre": "De votre banque à vos actions",
+      "voix": "Cette S G I doit être agréée par l'AMF-UMOA, le régulateur de la zone. Vous achetez ensuite vos actions, souvent en ligne. Et vos dividendes restent en francs CFA, ou sont virés vers votre banque.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "5 étapes, à distance",
+        "sousTitre": "Un compte-titres à votre nom, chez une SGI agréée",
+        "items": [
+          {
+            "tag": "01",
+            "titre": "Banque à l'étranger",
+            "texte": "Votre compte de résidence"
+          },
+          {
+            "tag": "02",
+            "titre": "Virement international",
+            "texte": "Vers le compte de la SGI"
+          },
+          {
+            "tag": "03",
+            "titre": "Compte chez une SGI",
+            "texte": "Agréée par l'AMF-UMOA"
+          },
+          {
+            "tag": "04",
+            "titre": "Achat d'actions",
+            "texte": "En ligne, si la SGI le propose"
+          },
+          {
+            "tag": "05",
+            "titre": "Dividendes",
+            "texte": "En FCFA ou rapatriés"
+          }
+        ]
+      }
+    },
+    {
+      "id": "change",
+      "mode": "split_top_bottom",
+      "badge": "LE CHANGE",
+      "titre": "1 € = 655,957 FCFA",
+      "voix": "Le change, maintenant. Depuis la zone euro, la parité est fixe et garantie : un euro vaut six cent cinquante-cinq virgule neuf cent cinquante-sept francs CFA.",
+      "contenu": {
+        "type": "calculator_kpis",
+        "titre": "Montant en FCFA = euros × 655,957",
+        "sousTitre": "Parité fixe garantie (zone euro)",
+        "items": [
+          {
+            "cible": 500,
+            "suffixe": " €",
+            "label": "Virement",
+            "detail": "Depuis la zone euro",
+            "accent": "#16B6A4"
+          },
+          {
+            "cible": 655.957,
+            "prefixe": "× ",
+            "suffixe": "",
+            "label": "Parité fixe",
+            "detail": "1 € = 655,957 FCFA",
+            "accent": "#D97706"
+          },
+          {
+            "cible": 327979,
+            "prefixe": "≈ ",
+            "suffixe": " F",
+            "label": "Montant en FCFA",
+            "detail": "Avant frais bancaires",
+            "accent": "#2563EB"
+          }
+        ]
+      }
+    },
+    {
+      "id": "change_b",
+      "mode": "split_top_bottom",
+      "badge": "LE CHANGE",
+      "titre": "1 € = 655,957 FCFA",
+      "voix": "Cinq cents euros font donc environ trois cent vingt-sept mille neuf cent soixante-dix-neuf francs. En revanche, depuis le dollar ou la livre sterling, le taux varie chaque jour.",
+      "contenu": {
+        "type": "calculator_kpis",
+        "titre": "Montant en FCFA = euros × 655,957",
+        "sousTitre": "Parité fixe garantie (zone euro)",
+        "items": [
+          {
+            "cible": 500,
+            "suffixe": " €",
+            "label": "Virement",
+            "detail": "Depuis la zone euro",
+            "accent": "#16B6A4"
+          },
+          {
+            "cible": 655.957,
+            "prefixe": "× ",
+            "suffixe": "",
+            "label": "Parité fixe",
+            "detail": "1 € = 655,957 FCFA",
+            "accent": "#D97706"
+          },
+          {
+            "cible": 327979,
+            "prefixe": "≈ ",
+            "suffixe": " F",
+            "label": "Montant en FCFA",
+            "detail": "Avant frais bancaires",
+            "accent": "#2563EB"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sgi",
+      "mode": "split_top_bottom",
+      "badge": "CHOISIR SA SGI",
+      "titre": "40 SGI dans 7 pays",
+      "voix": "Quarante S G I agréées opèrent dans sept pays de l'UEMOA, dont vingt en Côte d'Ivoire. Plusieurs ouvrent des comptes à distance, avec des pièces certifiées.",
+      "contenu": {
+        "type": "checklist_app",
+        "url": "westbourse.com/comparateur-sgi",
+        "badgeCard": "3 VÉRIFICATIONS",
+        "titre": "Avant le premier virement",
+        "items": [
+          {
+            "tag": "AGRÉMENT AMF-UMOA",
+            "texte": "Liste officielle",
+            "couleur": "#16B6A4"
+          },
+          {
+            "tag": "FRAIS DE VIREMENT",
+            "texte": "Entrée et sortie",
+            "couleur": "#2563EB"
+          },
+          {
+            "tag": "RAPATRIEMENT",
+            "texte": "Délai des dividendes",
+            "couleur": "#7C3AED"
+          },
+          {
+            "tag": "OUVERTURE À DISTANCE",
+            "texte": "Pièces certifiées",
+            "couleur": "#D97706"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sgi_b",
+      "mode": "split_top_bottom",
+      "badge": "CHOISIR SA SGI",
+      "titre": "40 SGI dans 7 pays",
+      "voix": "Avant d'envoyer vos fonds, vérifiez trois points : l'agrément AMF-UMOA, les frais de virement à l'entrée comme à la sortie, et le délai pour rapatrier vos dividendes.",
+      "contenu": {
+        "type": "checklist_app",
+        "url": "westbourse.com/comparateur-sgi",
+        "badgeCard": "3 VÉRIFICATIONS",
+        "titre": "Avant le premier virement",
+        "items": [
+          {
+            "tag": "AGRÉMENT AMF-UMOA",
+            "texte": "Liste officielle",
+            "couleur": "#16B6A4"
+          },
+          {
+            "tag": "FRAIS DE VIREMENT",
+            "texte": "Entrée et sortie",
+            "couleur": "#2563EB"
+          },
+          {
+            "tag": "RAPATRIEMENT",
+            "texte": "Délai des dividendes",
+            "couleur": "#7C3AED"
+          },
+          {
+            "tag": "OUVERTURE À DISTANCE",
+            "texte": "Pièces certifiées",
+            "couleur": "#D97706"
+          }
+        ]
+      }
+    },
+    {
+      "id": "documents",
+      "mode": "split_top_bottom",
+      "badge": "DOCUMENTS & DÉLAIS",
+      "titre": "Ce que la SGI vous demandera",
+      "voix": "Chaque S G I fixe sa liste de pièces. Les plus courantes : une pièce d'identité valide, parfois en copie certifiée, un justificatif de résidence récent dans votre pays d'accueil, et le formulaire d'ouverture signé.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "Le dossier d'ouverture",
+        "sousTitre": "Chaque SGI fixe sa liste : vérifiez-la",
+        "items": [
+          {
+            "tag": "01",
+            "titre": "Pièce d'identité",
+            "texte": "Parfois en copie certifiée"
+          },
+          {
+            "tag": "02",
+            "titre": "Justificatif de résidence",
+            "texte": "Récent, pays d'accueil"
+          },
+          {
+            "tag": "03",
+            "titre": "Formulaire signé",
+            "texte": "Souvent numérisé"
+          },
+          {
+            "tag": "04",
+            "titre": "Premier virement",
+            "texte": "Quelques jours à quelques semaines"
+          }
+        ]
+      }
+    },
+    {
+      "id": "documents_b",
+      "mode": "split_top_bottom",
+      "badge": "DOCUMENTS & DÉLAIS",
+      "titre": "Ce que la SGI vous demandera",
+      "voix": "Comptez de quelques jours à quelques semaines, selon votre banque et la S G I.",
+      "contenu": {
+        "type": "pipeline",
+        "titre": "Le dossier d'ouverture",
+        "sousTitre": "Chaque SGI fixe sa liste : vérifiez-la",
+        "items": [
+          {
+            "tag": "01",
+            "titre": "Pièce d'identité",
+            "texte": "Parfois en copie certifiée"
+          },
+          {
+            "tag": "02",
+            "titre": "Justificatif de résidence",
+            "texte": "Récent, pays d'accueil"
+          },
+          {
+            "tag": "03",
+            "titre": "Formulaire signé",
+            "texte": "Souvent numérisé"
+          },
+          {
+            "tag": "04",
+            "titre": "Premier virement",
+            "texte": "Quelques jours à quelques semaines"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fiscalite",
+      "mode": "split_top_bottom",
+      "badge": "DIVIDENDES & FISCALITÉ",
+      "titre": "Retenue à la source, puis déclaration",
+      "voix": "Côté fiscalité, l'impôt sur les dividendes est retenu à la source : douze pour cent en Côte d'Ivoire.",
+      "contenu": {
+        "type": "alerts_grid",
+        "titre": "Trois réflexes fiscaux",
+        "items": [
+          {
+            "tag": "SOURCE",
+            "titre": "IRVM 12 %",
+            "texte": "Retenu avant versement (CI)"
+          },
+          {
+            "tag": "RÉSIDENCE",
+            "titre": "Déclarer localement",
+            "texte": "Selon convention fiscale"
+          },
+          {
+            "tag": "PREUVES",
+            "titre": "Garder les relevés",
+            "texte": "Avis d'opéré, relevé annuel"
+          }
+        ],
+        "note": "RENSEIGNEZ-VOUS AVANT LE PREMIER DIVIDENDE"
+      }
+    },
+    {
+      "id": "fiscalite_b",
+      "mode": "split_top_bottom",
+      "badge": "DIVIDENDES & FISCALITÉ",
+      "titre": "Retenue à la source, puis déclaration",
+      "voix": "Selon votre pays de résidence et les conventions fiscales, comme entre la France et la Côte d'Ivoire ou le Sénégal, ces revenus peuvent devoir être déclarés localement, avec un crédit d'impôt. Conservez chaque avis d'opéré et chaque relevé annuel.",
+      "contenu": {
+        "type": "alerts_grid",
+        "titre": "Trois réflexes fiscaux",
+        "items": [
+          {
+            "tag": "SOURCE",
+            "titre": "IRVM 12 %",
+            "texte": "Retenu avant versement (CI)"
+          },
+          {
+            "tag": "RÉSIDENCE",
+            "titre": "Déclarer localement",
+            "texte": "Selon convention fiscale"
+          },
+          {
+            "tag": "PREUVES",
+            "titre": "Garder les relevés",
+            "texte": "Avis d'opéré, relevé annuel"
+          }
+        ],
+        "note": "RENSEIGNEZ-VOUS AVANT LE PREMIER DIVIDENDE"
+      }
+    },
+    {
+      "id": "arnaques",
+      "mode": "split_top_bottom",
+      "badge": "LES PIÈGES",
+      "titre": "Aucun agrément, aucun dépôt",
+      "voix": "Attention aux pièges. Des sites hors UEMOA vendent des actions africaines par carte bancaire, sans compte-titres à votre nom : ce sont souvent des arnaques.",
+      "contenu": {
+        "type": "alerts_grid",
+        "titre": "3 erreurs qui coûtent cher",
+        "items": [
+          {
+            "tag": "PIÈGE 01",
+            "titre": "Plateforme non agréée",
+            "texte": "« Actions africaines » par carte"
+          },
+          {
+            "tag": "PIÈGE 02",
+            "titre": "Intermédiaire informel",
+            "texte": "Un proche, un « agent »"
+          },
+          {
+            "tag": "PIÈGE 03",
+            "titre": "Petits virements",
+            "texte": "Les frais absorbent le rendement"
+          }
+        ],
+        "note": "AUCUN AGRÉMENT = AUCUN DÉPÔT"
+      }
+    },
+    {
+      "id": "arnaques_b",
+      "mode": "split_top_bottom",
+      "badge": "LES PIÈGES",
+      "titre": "Aucun agrément, aucun dépôt",
+      "voix": "Un proche ou un agent qui investit à votre place n'offre aucune garantie. Règle absolue : vérifiez l'agrément, et ne virez jamais d'argent sur un compte personnel.",
+      "contenu": {
+        "type": "alerts_grid",
+        "titre": "3 erreurs qui coûtent cher",
+        "items": [
+          {
+            "tag": "PIÈGE 01",
+            "titre": "Plateforme non agréée",
+            "texte": "« Actions africaines » par carte"
+          },
+          {
+            "tag": "PIÈGE 02",
+            "titre": "Intermédiaire informel",
+            "texte": "Un proche, un « agent »"
+          },
+          {
+            "tag": "PIÈGE 03",
+            "titre": "Petits virements",
+            "texte": "Les frais absorbent le rendement"
+          }
+        ],
+        "note": "AUCUN AGRÉMENT = AUCUN DÉPÔT"
+      }
+    },
+    {
+      "id": "retenir",
+      "mode": "split_top_bottom",
+      "badge": "L'ESSENTIEL",
+      "titre": "À retenir",
+      "voix": "À retenir : on peut investir à la BRVM depuis l'étranger, par une S G I agréée qui ouvre des comptes à distance.",
+      "contenu": {
+        "type": "summary_deck",
+        "titre": "Les 4 réflexes",
+        "items": [
+          {
+            "tag": "01 · SGI AGRÉÉE",
+            "texte": "Ouverture à distance possible"
+          },
+          {
+            "tag": "02 · PARITÉ FIXE",
+            "texte": "1 € = 655,957 FCFA"
+          },
+          {
+            "tag": "03 · DIVIDENDES",
+            "texte": "En FCFA ou rapatriés"
+          },
+          {
+            "tag": "04 · FISCALITÉ",
+            "texte": "Celle du pays de résidence"
+          }
+        ],
+        "note": "Ceci n’est pas un conseil en investissement."
+      }
+    },
+    {
+      "id": "retenir_a2",
+      "mode": "split_top_bottom",
+      "badge": "L'ESSENTIEL",
+      "titre": "À retenir",
+      "voix": "Depuis la zone euro, la parité est fixe, même si une modification reste possible, comme en mille neuf cent quatre-vingt-quatorze.",
+      "contenu": {
+        "type": "summary_deck",
+        "titre": "Les 4 réflexes",
+        "items": [
+          {
+            "tag": "01 · SGI AGRÉÉE",
+            "texte": "Ouverture à distance possible"
+          },
+          {
+            "tag": "02 · PARITÉ FIXE",
+            "texte": "1 € = 655,957 FCFA"
+          },
+          {
+            "tag": "03 · DIVIDENDES",
+            "texte": "En FCFA ou rapatriés"
+          },
+          {
+            "tag": "04 · FISCALITÉ",
+            "texte": "Celle du pays de résidence"
+          }
+        ],
+        "note": "Ceci n’est pas un conseil en investissement."
+      }
+    },
+    {
+      "id": "retenir_b",
+      "mode": "split_top_bottom",
+      "badge": "L'ESSENTIEL",
+      "titre": "À retenir",
+      "voix": "Les dividendes peuvent rester en francs CFA ou être rapatriés. Et la fiscalité de votre pays de résidence compte.",
+      "contenu": {
+        "type": "summary_deck",
+        "titre": "Les 4 réflexes",
+        "items": [
+          {
+            "tag": "01 · SGI AGRÉÉE",
+            "texte": "Ouverture à distance possible"
+          },
+          {
+            "tag": "02 · PARITÉ FIXE",
+            "texte": "1 € = 655,957 FCFA"
+          },
+          {
+            "tag": "03 · DIVIDENDES",
+            "texte": "En FCFA ou rapatriés"
+          },
+          {
+            "tag": "04 · FISCALITÉ",
+            "texte": "Celle du pays de résidence"
+          }
+        ],
+        "note": "Ceci n’est pas un conseil en investissement."
+      }
+    },
+    {
+      "id": "outro",
+      "mode": "split_top_bottom",
+      "badge": "PASSEZ À LA PRATIQUE",
+      "titre": "Choisissez votre SGI",
+      "voix": "À vous de jouer : comparez les S G I et leurs frais sur le comparateur WestBourse, puis faites le quiz pour valider la leçon. À très vite.",
+      "contenu": {
+        "type": "cta_browser",
+        "badgeCard": "LEÇON 10 · PRATIQUE",
+        "url": "westbourse.com/comparateur-sgi",
+        "titre": "Passez à la pratique",
+        "cartes": [
+          {
+            "badge": "OUTIL",
+            "titre": "COMPARATEUR SGI",
+            "detail": "Frais et ouverture à distance"
+          },
+          {
+            "badge": "QUIZ",
+            "titre": "VALIDER LA LEÇON 10",
+            "detail": "Questions de la leçon"
+          }
+        ],
+        "bouton": "Ouvrir la Leçon 10",
+        "note": "Ceci n’est pas un conseil en investissement."
+      }
+    }
+  ]
+}

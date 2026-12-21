@@ -219,4 +219,6 @@
   .doc-feuille:last-child { break-after: auto; }
   .doc, .doc * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .doc-actions { display: none; }
+  .doc-ouverture-photo img { filter: none; }
+  .doc-ouverture-photo::after { background: linear-gradient(to bottom, rgba(16, 43, 53, 0.84), rgba(16, 43, 53, 0.98) 70%); }
 }

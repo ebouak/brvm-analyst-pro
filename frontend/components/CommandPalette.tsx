@@ -1,13 +1,87 @@
 'use client';
 
-import { CornerDownLeft, Loader2, MessageSquareText } from 'lucide-react';
+import { Calculator, CornerDownLeft, Loader2, MessageSquareText } from 'lucide-react';
 import { X as IconeFermer } from 'lucide-react';
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { type SearchItem, fuzzyFilter } from '@/lib/search-index';
 
+export interface QuoteCalc {
+  cours: number;
+  dividende?: number;
+}
+
 interface Props {
   items: SearchItem[];
+  quotesByCode?: Record<string, QuoteCalc>;
+}
+
+const FRAIS_SGI_ESTIMES = 0.011; // ~1,1 % (courtage + BRVM + DC/BR)
+
+function parseMontantToken(tok: string): number | null {
+  const s = tok.replace(/\s+/g, '').replace(',', '.').toLowerCase();
+  const m = /^(\d+(?:\.\d+)?)([km])?$/.exec(s);
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const mult = m[2] === 'm' ? 1_000_000 : m[2] === 'k' ? 1_000 : 1;
+  const total = Math.round(n * mult);
+  return total >= 500 ? total : null;
+}
+
+function parserCalculAchat(
+  query: string,
+  items: SearchItem[],
+  quotesByCode?: Record<string, QuoteCalc>,
+) {
+  if (!quotesByCode) return null;
+  const q = query.trim();
+  if (!q || !/\d/.test(q)) return null;
+  const compact = q.replace(/(\d)\s+(?=\d{3}\b)/g, '$1');
+  const tokens = compact.split(/\s+/).filter(Boolean);
+  if (tokens.length < 2) return null;
+
+  let budget: number | null = null;
+  const motsCles: string[] = [];
+  for (const t of tokens) {
+    const val = parseMontantToken(t);
+    if (val != null && budget == null) budget = val;
+    else motsCles.push(t.toUpperCase());
+  }
+  if (!budget || motsCles.length === 0) return null;
+
+  const actions = items.filter((i) => i.kind === 'action');
+  const terme = motsCles.join(' ');
+  const match =
+    actions.find((a) => a.label.toUpperCase() === motsCles[0]) ??
+    actions.find((a) => a.label.toUpperCase().startsWith(motsCles[0]!)) ??
+    actions.find((a) => (a.sublabel ?? '').toUpperCase().includes(terme));
+  if (!match) return null;
+
+  const code = match.label.toUpperCase();
+  const info = quotesByCode[code];
+  if (!info || info.cours <= 0) return null;
+
+  const coutUnitaireAvecFrais = info.cours * (1 + FRAIS_SGI_ESTIMES);
+  const qteMax = Math.floor(budget / coutUnitaireAvecFrais);
+  const coutActions = qteMax * info.cours;
+  const fraisSgi = Math.round(coutActions * FRAIS_SGI_ESTIMES);
+  const totalDebourse = coutActions + fraisSgi;
+  const reliquat = Math.max(0, budget - totalDebourse);
+  const dividendeEstime = info.dividende && qteMax > 0 ? Math.round(qteMax * info.dividende) : null;
+
+  return {
+    code,
+    nom: match.sublabel ?? code,
+    budget,
+    cours: info.cours,
+    qteMax,
+    coutActions,
+    fraisSgi,
+    totalDebourse,
+    reliquat,
+    dividendeEstime,
+  };
 }
 
 /** Événement global pour ouvrir la palette depuis un bouton (bottom nav mobile…). */
@@ -43,7 +117,7 @@ type CopilotAnswer =
   | { action: 'resultats'; titre: string; items: CopilotResultItem[] }
   | { action: 'assistant'; href: string };
 
-export default function CommandPalette({ items }: Props) {
+export default function CommandPalette({ items, quotesByCode }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -56,8 +130,12 @@ export default function CommandPalette({ items }: Props) {
   const filtered = fuzzyFilter(items, query, 60);
   const groups = groupByKind(filtered);
   const flatFiltered = groups.flatMap(([, groupItems]) => groupItems);
+  const calculAchat = useMemo(
+    () => parserCalculAchat(query, items, quotesByCode),
+    [query, items, quotesByCode],
+  );
   // Ligne « Copilote » : requêtes en langage naturel (phrase, filtre, question).
-  const showCopilotRow = !copilotResults && query.trim().length >= 4 && /\s/.test(query.trim());
+  const showCopilotRow = !copilotResults && !calculAchat && query.trim().length >= 4 && /\s/.test(query.trim());
 
   const openPalette = useCallback(() => {
     setOpen(true);
@@ -178,6 +256,10 @@ export default function CommandPalette({ items }: Props) {
         if (r) goTo(r.href);
         return;
       }
+      if (calculAchat && flatFiltered.length === 0) {
+        goTo(`/simulateur/${calculAchat.code}`);
+        return;
+      }
       if (selectedIndex >= flatFiltered.length) {
         void runCopilot();
         return;
@@ -223,7 +305,7 @@ export default function CommandPalette({ items }: Props) {
             value={query}
             onChange={handleQueryChange}
             onKeyDown={handleKeyDown}
-            placeholder="Rechercher action, secteur, page…"
+            placeholder="Rechercher action, page… ou calculer (ex. 1000000 SGBC)"
             className="w-full bg-transparent text-[#e6e9f0] placeholder-[#8b93a7] focus:outline-none"
             autoComplete="off"
             spellCheck={false}
@@ -240,7 +322,64 @@ export default function CommandPalette({ items }: Props) {
         </div>
 
         {/* Results */}
-        <div ref={listRef} className="max-h-80 overflow-y-auto py-1" role="listbox">
+        <div ref={listRef} className="max-h-96 overflow-y-auto py-1" role="listbox">
+          {calculAchat && (
+            <div className="mx-3 my-2 rounded-xl border border-[#d6b25e]/40 bg-[#d6b25e]/10 p-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 font-semibold text-[#d6b25e]">
+                  <Calculator size={14} aria-hidden />
+                  Calculatrice d&apos;achat · {calculAchat.code} ({calculAchat.nom})
+                </span>
+                <span className="tabular text-[#e6e9f0]">
+                  Cours : {calculAchat.cours.toLocaleString('fr-FR')} FCFA
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div>
+                  <span className="block text-[10px] text-[#8b93a7]">Actions achetables</span>
+                  <span className="tabular text-base font-bold text-[#00c853]">
+                    {calculAchat.qteMax.toLocaleString('fr-FR')}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-[#8b93a7]">Frais SGI (~1,1 %)</span>
+                  <span className="tabular font-medium text-[#e6e9f0]">
+                    {calculAchat.fraisSgi.toLocaleString('fr-FR')} FCFA
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-[#8b93a7]">Reliquat</span>
+                  <span className="tabular font-medium text-[#e6e9f0]">
+                    {calculAchat.reliquat.toLocaleString('fr-FR')} FCFA
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-[#8b93a7]">Dividende / an est.</span>
+                  <span className="tabular font-semibold text-[#d6b25e]">
+                    {calculAchat.dividendeEstime != null
+                      ? `${calculAchat.dividendeEstime.toLocaleString('fr-FR')} FCFA`
+                      : '—'}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-2.5 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => goTo(`/simulateur/${calculAchat.code}`)}
+                  className="rounded-lg bg-[#d6b25e] px-2.5 py-1 text-[11px] font-semibold text-[#0b0e14] hover:opacity-90"
+                >
+                  Ouvrir le simulateur →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goTo(`/actions/${calculAchat.code}`)}
+                  className="rounded-lg border border-[#232733] px-2.5 py-1 text-[11px] text-[#e6e9f0] hover:border-[#d6b25e]/40"
+                >
+                  Fiche {calculAchat.code}
+                </button>
+              </div>
+            </div>
+          )}
           {copilotResults ? (
             <div>
               <p className="px-4 pb-1 pt-3 text-xs font-semibold tracking-wider text-[#8b93a7]">
@@ -276,7 +415,7 @@ export default function CommandPalette({ items }: Props) {
                 );
               })}
             </div>
-          ) : flatFiltered.length === 0 && !showCopilotRow ? (
+          ) : flatFiltered.length === 0 && !showCopilotRow && !calculAchat ? (
             <p className="px-4 py-6 text-center text-sm text-[#8b93a7]">
               Aucun résultat pour «&nbsp;{query}&nbsp;»
             </p>

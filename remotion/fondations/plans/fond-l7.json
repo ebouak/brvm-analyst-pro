@@ -1,0 +1,98 @@
+{
+  "_": "Fondations de l'investisseur · Module 2 · Leçon 7 « Discipline et stratégie ». Chiffres strictement issus de frontend/lib/academy/contenus/autres/fondations-de-l-investisseur.json (leçon 7).",
+  "id": "fond-l7",
+  "slug": "fondations-de-l-investisseur",
+  "numero": 7,
+  "bandeau": "MODULE 2 · PSYCHOLOGIE DE L’INVESTISSEUR · LEÇON 7",
+  "titre": "Discipline et stratégie — investir avec méthode",
+  "scenes": [
+    {
+      "id": "plan_ecrit",
+      "gabarit": "plan",
+      "titre": "Un plan écrit décide à votre place",
+      "questions": [
+        { "q": "Pourquoi j’investis ?", "r": "Constituer un capital pour la retraite, dans 20 ans." },
+        { "q": "Combien chaque mois ?", "r": "40 000 FCFA, prélevés le jour de la paie, après la réserve de précaution." },
+        { "q": "Dans quoi ?", "r": "Actions de 5 à 8 sociétés de secteurs différents, plus une part d’obligations." },
+        { "q": "Quelles limites ?", "r": "Au plus 20 % du portefeuille par société et 35 % par secteur." },
+        { "q": "Quand je vends ?", "r": "Si la raison écrite à l’achat ne tient plus, ou pour rééquilibrer ; jamais à cause d’une seule séance." },
+        { "q": "Quand je fais le point ?", "r": "Une revue par trimestre, un rééquilibrage par an." }
+      ],
+      "note": "Exemple pédagogique.",
+      "voix": "Puisque les émotions ne disparaissent pas, la seule protection est une méthode décidée à l'avance. Un plan écrit, d'une page, qui répond à six questions : pourquoi j'investis, combien chaque mois, dans quoi, avec quelles limites, quand je vends, et quand je fais le point. Face à une séance rouge, la question n'est plus « que ressens-je ? », mais « que dit mon plan ? »."
+    },
+    {
+      "id": "prix_moyen",
+      "gabarit": "prix_moyen",
+      "titre": "Investir chaque mois : le prix moyen joue pour vous",
+      "versement": 40000,
+      "cours": [1000, 800, 500, 1000],
+      "actions": [40, 50, 80, 40],
+      "total_actions": 210,
+      "total_investi": 160000,
+      "prix_moyen": 761.9,
+      "cours_moyen": 825,
+      "valeur_finale": 210000,
+      "gain": 31.25,
+      "note": "Exemple fictif, hors frais.",
+      "voix": "Investir la même somme chaque mois fait jouer le prix moyen pour vous. Avec quarante mille francs par mois et un cours qui passe par mille, huit cents, cinq cents puis mille francs, vous achetez quarante, cinquante, quatre-vingts puis quarante actions. Votre prix de revient tombe à sept cent soixante et un virgule neuf francs, sous le cours moyen de huit cent vingt-cinq. Au retour à mille francs, vous êtes à plus trente et un virgule vingt-cinq pour cent."
+    },
+    {
+      "id": "depuis_2016",
+      "gabarit": "dca_reel",
+      "titre": "Investir chaque mois depuis le sommet de 2016",
+      "labels": ["déc. 2016", "déc. 2017", "déc. 2018", "déc. 2019", "déc. 2020", "déc. 2021", "déc. 2022", "déc. 2023", "déc. 2024", "août 2025"],
+      "verse": [90000, 210000, 330000, 450000, 570000, 690000, 810000, 930000, 1050000, 1130000],
+      "valeur": [84774, 172386, 221077, 296972, 391667, 735399, 828651, 1027374, 1478424, 1778952],
+      "versements": "113 × 10 000 FCFA, d’avril 2016 à août 2025",
+      "regulier": { "valeur": 1823326, "gain": "+61,4 %", "detail": "Épargnant régulier, le 26 août 2025" },
+      "unique": { "valeur": 1151091, "gain": "+1,9 %", "detail": "Tout placé en avril 2016, le 26 août 2025" },
+      "plus_dur": { "valeur": "−36,2 %", "detail": "Août 2020 : 338 286 FCFA pour 530 000 versés" },
+      "avertissement": "Départ choisi après coup, au pire moment : l’investissement régulier ne garantit aucun gain.",
+      "source": "Base WESTBOURSE, BRVM Composite à la première séance de chaque mois. Calcul hors frais et hors dividendes.",
+      "voix": "Testons le pire moment : commencer au sommet d'avril deux mille seize. Dix mille francs chaque mois jusqu'en août deux mille vingt-cinq, soit un million cent trente mille francs versés. Celui qui avait tout placé en une fois finit à plus un virgule neuf pour cent. L'épargnant régulier, lui, atteint un million huit cent vingt-trois mille francs : plus soixante et un virgule quatre pour cent. Mais en août deux mille vingt, il perdait trente-six pour cent. C'est là que la plupart abandonnent."
+    },
+    {
+      "id": "diversifier",
+      "gabarit": "allocation",
+      "titre": "Diversifier, puis rééquilibrer",
+      "plafond_societe": 20,
+      "plafond_secteur": 35,
+      "secteurs": [
+        { "nom": "Services financiers", "pct": 30 },
+        { "nom": "Télécommunications", "pct": 25 },
+        { "nom": "Consommation", "pct": 20 },
+        { "nom": "Industrie et énergie", "pct": 15 },
+        { "nom": "Services publics", "pct": 10 }
+      ],
+      "reequilibrage": "Une fois par an : vendre un peu de ce qui a monté, renforcer ce qui a baissé.",
+      "voix": "Deuxième règle : diversifier, puis rééquilibrer. Au plus vingt pour cent du portefeuille dans une même société, et trente-cinq pour cent dans un même secteur. Une fois par an, on ramène chaque secteur vers sa part cible : vendre un peu de ce qui a monté, renforcer ce qui a baissé. Une discipline à rebours de la cupidité et de la peur."
+    },
+    {
+      "id": "journal",
+      "gabarit": "journal",
+      "titre": "Le journal de décision",
+      "lignes": [
+        { "titre": "Date, valeur, montant", "exemple": "Les faits de l’ordre." },
+        { "titre": "La raison, en une phrase chiffrée", "exemple": "« rendement du dividende de 7 %, dette faible, résultat en hausse trois années de suite »" },
+        { "titre": "Ce qui invaliderait cette raison", "exemple": "« dividende supprimé, perte annuelle, endettement doublé »" },
+        { "titre": "Votre état d’esprit du moment", "exemple": "Calme, pressé, inquiet, euphorique" }
+      ],
+      "revue": { "tient": "La raison tient : une baisse de cours n’est pas un motif de vente", "tient_plus": "Elle ne tient plus : la vente se justifie, même en perte" },
+      "voix": "Troisième outil : le journal de décision. Pour chaque ordre, notez la date et le montant, la raison en une phrase chiffrée, ce qui invaliderait cette raison, et votre état d'esprit du moment. Chaque trimestre, relisez : si la raison tient, une baisse de cours n'est pas un motif de vente ; si elle ne tient plus, la vente se justifie, même en perte."
+    },
+    {
+      "id": "avant_ordre",
+      "gabarit": "radar_checklist",
+      "titre": "Avant chaque ordre : cinq questions, une minute",
+      "regles": [
+        { "titre": "Cet ordre est-il prévu par mon plan ?", "detail": "" },
+        { "titre": "Ai-je écrit ma raison et ce qui l’invaliderait ?", "detail": "" },
+        { "titre": "Est-ce que j’agis sous le coup d’une émotion ?", "detail": "" },
+        { "titre": "Ai-je cherché l’argument contraire ?", "detail": "" },
+        { "titre": "Les frais sont-ils raisonnables pour ce montant ?", "detail": "" }
+      ],
+      "voix": "Avant chaque ordre, cinq questions, une minute. Est-il prévu par mon plan ? Ai-je écrit ma raison ? Est-ce que j'agis sous le coup d'une émotion ? Ai-je cherché l'argument contraire ? Les frais sont-ils raisonnables ? Après une séance très rouge ou très verte, attendez quarante-huit heures : un bon ordre le sera encore. La méthode protège de soi-même."
+    }
+  ]
+}

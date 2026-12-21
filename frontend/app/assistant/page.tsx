@@ -13,7 +13,9 @@ interface Props {
 
 export default async function AssistantPage({ searchParams }: Props) {
   const { symbole, q } = await searchParams;
-  const sym = symbole?.toUpperCase();
+  // Un code BRVM, rien d'autre : toute autre valeur est ignorée (audit 2026-12-05).
+  const candidat = symbole?.toUpperCase();
+  const sym = candidat && /^[A-Z0-9]{2,8}$/.test(candidat) ? candidat : undefined;
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">

@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto';
 import { checkRateLimit } from '@/lib/server/rateLimit';
 import { alerterExploitant } from '@/lib/server/alerteExploitant';
 import { estAutoTest, estConversationPrivee, lireEvenementWaha, verifierSignatureWaha } from '@/lib/whatsapp/waha';
+import { estContenuRelais } from '@/lib/social/relaisWhatsapp';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { statutsRemplacables } from '@/lib/contact/livraison';
 import { recevoirMessageWhatsapp } from '@/lib/contact/whatsappEntrant';
@@ -99,7 +100,9 @@ export async function POST(req: Request) {
   // Message : ni nos propres envois, ni groupes, statuts ou Chaînes — SAUF le
   // test de l'exploitant, tapé à la main dans la conversation « Vous » du
   // numéro WESTBOURSE (estAutoTest : jamais nos réponses, source « api »).
-  const autoTest = estAutoTest(ev);
+  // Le relais TikTok écrit aussi dans cette conversation : son contenu n'est
+  // jamais un auto-test, même si WAHA se trompait d'étiquette (estContenuRelais).
+  const autoTest = estAutoTest(ev) && !estContenuRelais(ev.texte);
   if ((ev.deMoi && !autoTest) || !estConversationPrivee(ev.de)) return NextResponse.json({ ok: true, ignore: true });
   if (await dejaTraite(ev.id)) return NextResponse.json({ ok: true, doublon: true });
 

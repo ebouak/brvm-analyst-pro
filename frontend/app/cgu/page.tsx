@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LegalPage } from '@/components/legal/LegalPage';
-import { Placeholder } from '@/components/legal/Placeholder';
 import { FINANCIAL_DISCLAIMER } from '@/lib/legal/disclaimer';
 
 export const metadata: Metadata = { title: "Conditions générales d'utilisation" };
 
 export default function CguPage() {
   return (
-    <LegalPage title="Conditions générales d'utilisation" updatedAt="2026-06-15">
+    <LegalPage title="Conditions générales d'utilisation" updatedAt="2026-12-08">
       <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4">
         <p className="text-amber-200">
           <strong>Avertissement important.</strong> {FINANCIAL_DISCLAIMER}
@@ -48,15 +47,15 @@ export default function CguPage() {
         <h2>4. Abonnement premium</h2>
         <p>
           Le Service propose une offre payante « Premium » donnant accès à des
-          fonctionnalités avancées. Le prix applicable est de{' '}
-          <Placeholder>prix de l&apos;abonnement</Placeholder>, payable selon la périodicité
-          indiquée lors de la souscription.
+          fonctionnalités avancées. Le prix applicable est celui affiché sur la page{' '}
+          <Link href="/pricing">Tarifs</Link> au moment de la souscription, payable selon la
+          périodicité choisie.
         </p>
         <ul>
-          <li>Le paiement s&apos;effectue via le prestataire <Placeholder>prestataire de paiement</Placeholder>.</li>
+          <li>Le paiement s&apos;effectue via les prestataires Chariow ou CinetPay.</li>
           <li>L&apos;abonnement prend effet à la confirmation du paiement et reste actif jusqu&apos;à la fin de la période payée.</li>
           <li>À l&apos;issue de la période payée, l&apos;abonnement cesse sans démarche ni frais. Aucun prélèvement automatique n&apos;est effectué : le renouvellement se fait par un nouveau paiement, à votre initiative.</li>
-          <li>Les conditions de remboursement sont précisées au moment de l&apos;achat : <Placeholder>politique de remboursement</Placeholder>.</li>
+          <li>Une demande de remboursement peut être adressée à support@westbourse.com dans les 7 jours suivant le paiement. Elle est examinée au cas par cas ; un remboursement accordé met fin à l&apos;accès correspondant (abonnement ou niveau de l&apos;Academy).</li>
         </ul>
       </section>
 

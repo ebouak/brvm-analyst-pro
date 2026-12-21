@@ -8,7 +8,7 @@ const FR_MONTHS: Record<string, string> = {
 };
 
 // Parses "Juin 2025", "Août 2023", etc. → "2025-06-01"
-function parseFrMonthYear(raw: string): string {
+function parseFrMonthYear(raw: string): string | null {
   const parts = raw.trim().toLowerCase().split(/\s+/);
   if (parts.length === 2) {
     const month = FR_MONTHS[parts[0]!];
@@ -17,8 +17,10 @@ function parseFrMonthYear(raw: string): string {
       return `${year}-${month}-01`;
     }
   }
-  // fallback: today
-  return new Date().toISOString().slice(0, 10);
+  // Plus de repli sur la date du jour (2026-11-30) : il faisait afficher la
+  // date de COLLECTE comme date de notation (CIEC, ECOC, LNBB, SDSC). Une date
+  // illisible reste inconnue — l'entrée est écartée par l'appelant.
+  return null;
 }
 
 // Extract the short rating token (e.g. "AA+" from "AA+ perspective Stable")
@@ -70,12 +72,14 @@ export function parseNotationPage(html: string, sourceUrl: string): ParsedNotati
     const note = extractRating(primaryStr);
     if (!note) continue;
 
+    const dateNotation = parseFrMonthYear(dateRaw);
+    if (!dateNotation) continue; // date illisible : on n'invente rien
     history.push({
       note,
       court_terme: courtTermeStr || null,
       long_terme: longTermeStr || null,
       perspective: extractPerspective(primaryStr),
-      date_notation: parseFrMonthYear(dateRaw),
+      date_notation: dateNotation,
     });
   }
 
