@@ -14,6 +14,8 @@ import { PASS_THRESHOLD } from '../academy/exam';
 export interface EtapeParcours {
   cle: 'n1' | 'n2' | 'n3' | 'n4';
   niveau: string;
+  /** Cours publié du niveau (slug en base). */
+  href: string;
   titre: string;
   accroche: string;
   points: readonly string[];
@@ -23,6 +25,7 @@ export const ETAPES_PARCOURS: readonly EtapeParcours[] = [
   {
     cle: 'n1',
     niveau: 'Niveau 1 · Initiation',
+    href: '/formations/academy/academy-niveau-1-initiation',
     titre: 'Comprendre le chemin d’un ordre',
     accroche:
       'Qui fait quoi entre votre décision et la ligne qui apparaît sur votre compte-titres : la SGI, la Bourse, le dépositaire central.',
@@ -36,6 +39,7 @@ export const ETAPES_PARCOURS: readonly EtapeParcours[] = [
   {
     cle: 'n2',
     niveau: 'Niveau 2 · Analyse fondamentale',
+    href: '/formations/academy/academy-niveau-2-fondamental',
     titre: 'Lire les comptes d’une société',
     accroche:
       'Du rapport annuel aux ratios : ce que gagne une entreprise, ce qu’elle vaut, et comment comparer deux banques ou deux opérateurs.',
@@ -49,6 +53,7 @@ export const ETAPES_PARCOURS: readonly EtapeParcours[] = [
   {
     cle: 'n3',
     niveau: 'Niveau 3 · Analyse technique',
+    href: '/formations/academy/academy-niveau-3-technique',
     titre: 'Lire un graphique sans s’y laisser prendre',
     accroche:
       'Bougies, moyennes mobiles, RSI et MACD, mesurés sur l’historique de la BRVM : ce qu’ils montrent, et ce qu’ils ne prédisent pas.',
@@ -62,6 +67,7 @@ export const ETAPES_PARCOURS: readonly EtapeParcours[] = [
   {
     cle: 'n4',
     niveau: 'Niveau 4 · Expert',
+    href: '/formations/academy/academy-niveau-4-expert',
     titre: 'Connaître les rouages du marché régional',
     accroche:
       'Régulateur, infrastructures, compartiments et indices, puis la procédure d’une introduction en bourse, du visa à la première cotation.',

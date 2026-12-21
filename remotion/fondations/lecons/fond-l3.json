@@ -1,0 +1,64 @@
+{
+  "_": "Chorégraphie de la leçon 3 (même format que fond-l8.json). Temps fort unique : 115 197 F d'intérêts sur 36 mois, trois fois plus que sur 12 mois.",
+  "plan": "fond-l3",
+  "tonalite": "mineur",
+  "scenes": {
+    "bonne_mauvaise": [
+      { "id": "titre", "quand": "pas mauvaise en soi", "son": "pose" },
+      { "id": "utile", "quand": "elle est utile", "son": "pose_leger" },
+      { "id": "b0", "quand": "un logement", "son": "mot" },
+      { "id": "b1", "quand": "une formation", "son": "mot" },
+      { "id": "b2", "quand": "un outil de travail", "son": "mot" },
+      { "id": "cher", "quand": "elle coute cher", "son": "pose_leger" },
+      { "id": "m0", "quand": "un telephone", "son": "mot" },
+      { "id": "m1", "quand": "une ceremonie", "son": "mot" },
+      { "id": "m2", "quand": "un voyage", "son": "mot" },
+      { "id": "question", "quand": "dans un an", "son": "pose" }
+    ],
+    "taux_usure": [
+      { "id": "titre", "quand": "fixe un plafond", "son": "pose" },
+      { "id": "depuis", "quand": "premier juin", "son": "mot" },
+      { "id": "banques", "quand": "quatorze pour cent", "son": "glisse", "duree": 0.9 },
+      { "id": "micro", "quand": "vingt-quatre pour cent", "son": "glisse", "duree": 1.1 },
+      { "id": "teg", "quand": "le teg", "son": "pose_leger" },
+      { "id": "informels", "quand": "les preteurs informels", "son": "rature" }
+    ],
+    "cout_credit": [
+      { "id": "titre", "quand": "cinq cent mille francs", "son": "pose" },
+      { "id": "l0", "quand": "douze mois", "son": "carte" },
+      { "id": "i0", "quand": "trente-huit mille", "son": "glisse", "duree": 0.9 },
+      { "id": "l1", "quand": "vingt-quatre mois", "son": "carte" },
+      { "id": "i1", "quand": "soixante-seize mille", "son": "glisse", "duree": 0.9 },
+      { "id": "l2", "quand": "trente-six mois", "son": "carte" },
+      { "id": "i2", "quand": "cent quinze mille", "son": "compteur", "duree": 1.8, "impact": true },
+      { "id": "trois", "quand": "trois fois plus", "son": "mot" },
+      { "id": "conclusion", "quand": "plus la duree", "son": "pose_leger" }
+    ],
+    "rendement_garanti": [
+      { "id": "titre", "quand": "rembourser par anticipation", "son": "pose" },
+      { "id": "garanti", "quand": "sans aucun risque", "son": "pose_leger" },
+      { "id": "composite", "quand": "le brvm composite", "son": "carte" },
+      { "id": "moyenne", "quand": "trois virgule un", "son": "glisse", "duree": 0.8 },
+      { "id": "pire", "quand": "moins vingt-neuf", "son": "mot" },
+      { "id": "conclusion", "quand": "tant qu'une dette", "son": "pose" }
+    ],
+    "ordre_remboursement": [
+      { "id": "titre", "quand": "l'ordre conseille", "son": "pose" },
+      { "id": "e0", "quand": "le minimum", "son": "carte" },
+      { "id": "e1", "quand": "mini-reserve", "son": "carte" },
+      { "id": "e2", "quand": "les plus cheres", "son": "carte" },
+      { "id": "e3", "quand": "completer la reserve", "son": "carte" },
+      { "id": "e4", "quand": "et investir", "son": "carte" },
+      { "id": "avalanche", "quand": "l'avalanche", "son": "pose_leger" },
+      { "id": "boule", "quand": "la boule de neige", "son": "pose_leger" }
+    ],
+    "andhra_pradesh": [
+      { "id": "titre", "quand": "un cas reel", "son": "pose" },
+      { "id": "pct", "quand": "quatre-vingt-trois pour cent", "son": "glisse", "duree": 1.6 },
+      { "id": "prets", "quand": "quatre prets", "son": "mot" },
+      { "id": "octobre", "quand": "octobre deux mille dix", "son": "tampon" },
+      { "id": "lecon", "quand": "un credit pris", "son": "pose_leger" },
+      { "id": "fin", "quand": "la dette se pilote", "son": "pose_leger" }
+    ]
+  }
+}

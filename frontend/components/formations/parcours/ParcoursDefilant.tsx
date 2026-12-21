@@ -14,8 +14,9 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import type { PlayerRef } from '@remotion/player';
-import { Check } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import {
   ETAPES_PARCOURS,
   etapeDepuisPosition,
@@ -164,13 +165,26 @@ export default function ParcoursDefilant() {
             }}
             className="flex min-h-[60svh] flex-col justify-center py-6 lg:min-h-[78svh] lg:py-8"
           >
+            {/* Filet fin et grand chiffre, comme le reste de la page : pas de carte. */}
             <div
-              className={`rounded-2xl border p-5 transition-[opacity,border-color,background-color] duration-300 motion-reduce:transition-none sm:p-6 ${
-                i === active ? 'border-accent/40 bg-surface opacity-100' : 'border-transparent opacity-55'
+              className={`border-t pt-6 transition-[opacity,border-color] duration-300 motion-reduce:transition-none ${
+                i === active ? 'border-accent/60 opacity-100' : 'border-border opacity-55'
               }`}
             >
-              <p className="text-sm font-semibold text-accent-ink">{e.niveau}</p>
-              <h3 className="mt-2 font-display text-2xl leading-tight text-ivory [text-wrap:balance] sm:text-3xl">{e.titre}</h3>
+              <div className="flex items-end gap-4">
+                <span
+                  aria-hidden
+                  className={`tabular text-[56px] font-semibold leading-[0.85] tracking-[-0.06em] transition-colors duration-300 motion-reduce:transition-none lg:text-[72px] ${
+                    i === active ? 'text-accent-ink' : 'text-faint'
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <p className="pb-1 text-sm font-semibold text-accent-ink">{e.niveau}</p>
+              </div>
+              <h3 className="mt-5 font-display text-2xl font-semibold leading-tight tracking-tight text-ivory [text-wrap:balance] sm:text-3xl">
+                {e.titre}
+              </h3>
               <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-muted sm:text-base">{e.accroche}</p>
               <ul className="mt-5 space-y-2.5">
                 {e.points.map((p) => (
@@ -182,6 +196,13 @@ export default function ParcoursDefilant() {
                   </li>
                 ))}
               </ul>
+              <Link
+                href={e.href}
+                className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Voir le programme du niveau {i + 1}
+                <ArrowRight size={16} aria-hidden />
+              </Link>
             </div>
           </li>
         ))}

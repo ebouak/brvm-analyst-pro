@@ -1,0 +1,60 @@
+{
+  "_": "Chorégraphie de la leçon 4 (même format que fond-l8.json). Temps fort unique : sur dix ans, l'éventail des résultats se resserre (−8,6 % à +45,7 %).",
+  "plan": "fond-l4",
+  "tonalite": "majeur",
+  "scenes": {
+    "objectif": [
+      { "id": "vague", "quand": "epargner plus", "son": "mot" },
+      { "id": "barre", "quand": "n'est pas un objectif", "son": "rature" },
+      { "id": "c0", "quand": "reunir un million", "son": "carte" },
+      { "id": "c1", "quand": "dans vingt-quatre mois", "son": "carte" },
+      { "id": "c2", "quand": "l'apport d'un terrain", "son": "carte" },
+      { "id": "trio", "quand": "un montant", "son": "pose_leger" },
+      { "id": "division", "quand": "divise par vingt-quatre", "son": "pose" },
+      { "id": "resultat", "quand": "cinquante mille francs par mois", "son": "glisse", "duree": 1.4 },
+      { "id": "trajectoire", "quand": "la bonne trajectoire", "son": "mot" }
+    ],
+    "annees_brvm": [
+      { "id": "titre", "quand": "pourquoi l'horizon", "son": "pose" },
+      { "id": "annees", "quand": "chaque annee", "son": "glisse", "duree": 3.2 },
+      { "id": "pire", "quand": "moins vingt-neuf virgule un", "son": "mot" },
+      { "id": "meilleur", "quand": "plus trente-neuf", "son": "mot" },
+      { "id": "huit", "quand": "huit annees", "son": "pose" },
+      { "id": "tout", "quand": "tout est possible", "son": "pose_leger" }
+    ],
+    "eventail": [
+      { "id": "titre", "quand": "le tableau change", "son": "pose" },
+      { "id": "d0", "quand": "sur un an", "son": "glisse", "duree": 1.0 },
+      { "id": "d1", "quand": "sur cinq ans", "son": "glisse", "duree": 1.2 },
+      { "id": "d2", "quand": "se resserre", "son": "compteur", "duree": 1.6, "impact": true },
+      { "id": "conclusion", "quand": "ne le supprime pas", "son": "pose_leger" }
+    ],
+    "horizon_support": [
+      { "id": "regle", "quand": "une regle simple", "son": "pose" },
+      { "id": "h0", "quand": "moins de deux ans", "son": "carte" },
+      { "id": "h1", "quand": "de deux a cinq ans", "son": "carte" },
+      { "id": "h2", "quand": "au-dela de cinq ans", "son": "carte" },
+      { "id": "baisse", "quand": "trente pour cent", "son": "mot" }
+    ],
+    "pyramide": [
+      { "id": "titre", "quand": "chaque etage", "son": "pose" },
+      { "id": "n0", "quand": "un budget positif", "son": "carte" },
+      { "id": "n1", "quand": "la reserve de precaution", "son": "carte" },
+      { "id": "n2", "quand": "les dettes cheres", "son": "carte" },
+      { "id": "n3", "quand": "les projets finances", "son": "carte" },
+      { "id": "n4", "quand": "au sommet", "son": "pose" },
+      { "id": "sable", "quand": "sur du sable", "son": "chute" }
+    ],
+    "pret_a_investir": [
+      { "id": "titre", "quand": "six points", "son": "pose" },
+      { "id": "i0", "quand": "un budget positif", "son": "carte" },
+      { "id": "i1", "quand": "une reserve de precaution", "son": "carte" },
+      { "id": "i2", "quand": "plus aucune dette", "son": "carte" },
+      { "id": "i3", "quand": "pas besoin", "son": "carte" },
+      { "id": "i4", "quand": "accepter de le voir", "son": "carte" },
+      { "id": "baisse", "quand": "soixante et un", "son": "mot" },
+      { "id": "i5", "quand": "une sgi agreee", "son": "carte" },
+      { "id": "fin", "quand": "une case vide", "son": "pose" }
+    ]
+  }
+}

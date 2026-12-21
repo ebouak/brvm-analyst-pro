@@ -1,0 +1,84 @@
+{
+  "_": "Fondations de l'investisseur · Module 2 · Leçon 6 « Les biais cognitifs de l'investisseur ». Chiffres strictement issus de frontend/lib/academy/contenus/autres/fondations-de-l-investisseur.json (leçon 6).",
+  "id": "fond-l6",
+  "slug": "fondations-de-l-investisseur",
+  "numero": 6,
+  "bandeau": "MODULE 2 · PSYCHOLOGIE DE L’INVESTISSEUR · LEÇON 6",
+  "titre": "Les biais cognitifs de l’investisseur",
+  "scenes": [
+    {
+      "id": "raccourci",
+      "gabarit": "raccourci",
+      "definition": "Un raccourci de pensée qui nous fait mal juger, toujours dans le même sens.",
+      "fondateurs": { "noms": "Daniel Kahneman et Amos Tversky", "theorie": "Théorie des perspectives (1979)", "nobel": "Prix Nobel d’économie 2002" },
+      "idees": ["On raisonne par rapport à un point de référence", "Les pertes pèsent beaucoup plus que les gains"],
+      "parade": "Un biais ne se corrige pas par la volonté : il se contourne par des règles décidées à froid.",
+      "voix": "Un biais cognitif est un raccourci de pensée qui nous fait mal juger, toujours dans le même sens. Daniel Kahneman et Amos Tversky l'ont montré dès mille neuf cent soixante-dix-neuf : nous raisonnons par rapport à un point de référence, et les pertes nous pèsent beaucoup plus que les gains. Ces travaux ont valu le prix Nobel d'économie à Kahneman en deux mille deux. Un biais ne se corrige pas par la volonté : il se contourne par des règles."
+    },
+    {
+      "id": "aversion_pertes",
+      "gabarit": "aversion",
+      "titre": "Aversion aux pertes : une perte pèse deux fois plus",
+      "rapport": 2.25,
+      "perte": 10000,
+      "gain": 22500,
+      "lignes": [
+        { "baisse": -10, "hausse": 11.1 },
+        { "baisse": -20, "hausse": 25.0 },
+        { "baisse": -30, "hausse": 42.9 },
+        { "baisse": -50, "hausse": 100.0 },
+        { "baisse": -61.85, "hausse": 162.1, "note": "Composite 2016-2020" }
+      ],
+      "formule": "Hausse nécessaire = 1 ÷ (1 − baisse) − 1",
+      "source": "Tversky et Kahneman (1992) · base WESTBOURSE, Composite du 22/04/2016 au 26/10/2020",
+      "voix": "Le plus coûteux s'appelle l'aversion aux pertes. Selon Tversky et Kahneman, une perte pèse environ deux virgule vingt-cinq fois plus qu'un gain : perdre dix mille francs fait autant souffrir que gagner vingt-deux mille cinq cents francs fait plaisir. Et les mathématiques aggravent tout : après une baisse de cinquante pour cent, il faut cent pour cent de hausse pour revenir. Après la chute de soixante et un virgule quatre-vingt-cinq pour cent du Composite, il fallait cent soixante-deux virgule un pour cent."
+    },
+    {
+      "id": "disposition_confiance",
+      "gabarit": "deux_etudes",
+      "disposition": { "nom": "Effet de disposition", "etude": "Terrance Odean, 1998", "constat": "Les gains réalisés environ une fois et demie plus souvent que les pertes", "suite": "Les titres vendus font ensuite mieux que ceux que l’on garde" },
+      "confiance": { "nom": "Excès de confiance", "etude": "Barber et Odean, 2000 · période 1991-1996", "actifs": 11.4, "marche": 17.9, "ecart": "6,5 points" },
+      "voix": "Deux autres biais se mesurent. L'effet de disposition : Terrance Odean a observé que les particuliers réalisent leurs gains une fois et demie plus souvent que leurs pertes, alors que les titres vendus font ensuite mieux que ceux qu'ils gardent. Et l'excès de confiance : de mille neuf cent quatre-vingt-onze à mille neuf cent quatre-vingt-seize, les ménages les plus actifs ont obtenu onze virgule quatre pour cent par an après frais, contre dix-sept virgule neuf pour le marché."
+    },
+    {
+      "id": "recence",
+      "gabarit": "periodes",
+      "titre": "Biais de récence : le même indice, trois histoires",
+      "periodes": [
+        { "label": "2020-2025 (5 ans)", "valeur": 18.9 },
+        { "label": "2015-2025 (10 ans)", "valeur": 1.3 },
+        { "label": "2007-2025 (18 ans)", "valeur": 3.1 }
+      ],
+      "lecon": "Aucune ne dit l’avenir : regardez la période la plus longue.",
+      "source": "Base WESTBOURSE, clôtures de fin d’année du BRVM Composite, hors dividendes",
+      "voix": "Le biais de récence, lui, prolonge ce qui vient de se passer. Le même BRVM Composite a progressé de dix-huit virgule neuf pour cent par an de deux mille vingt à deux mille vingt-cinq, d'un virgule trois pour cent par an sur dix ans, et de trois virgule un pour cent depuis deux mille sept. Trois histoires opposées pour un seul indice. Aucune ne dit l'avenir : regardez toujours la période la plus longue."
+    },
+    {
+      "id": "ltcm",
+      "gabarit": "dossier",
+      "titre": "LTCM 1998 : l’excès de confiance des meilleurs",
+      "nobel": "Robert Merton et Myron Scholes, Nobel d’économie 1997",
+      "stats": [
+        { "valeur": "Près de 90 %", "nombre": 90, "label": "Capitaux perdus", "detail": "Entre janvier et septembre 1998 (GAO)" },
+        { "valeur": "1,8 Md $", "label": "Août 1998 seul", "detail": "De pertes en un mois" },
+        { "valeur": "≈ 3,6 Md $", "label": "Sauvetage privé", "detail": "Par 14 banques, le 23 septembre 1998" }
+      ],
+      "lecon": "Excès de confiance + endettement : un risque rare pris pour un risque impossible.",
+      "source": "GAO, rapport GGD-00-3 (1999) · Federal Reserve History",
+      "voix": "Même les meilleurs n'y échappent pas. Long-Term Capital Management réunissait deux lauréats du prix Nobel. En mille neuf cent quatre-vingt-dix-huit, après le défaut de la Russie, le fonds perd près de quatre-vingt-dix pour cent de ses capitaux, dont un virgule huit milliard de dollars au seul mois d'août. Quatorze banques doivent apporter trois virgule six milliards de dollars pour éviter une faillite désordonnée. L'excès de confiance, amplifié par l'endettement."
+    },
+    {
+      "id": "dejouer",
+      "gabarit": "radar_checklist",
+      "titre": "Comment déjouer ses propres biais",
+      "regles": [
+        { "titre": "Décider à froid, exécuter plus tard", "detail": "Les règles d’achat et de vente s’écrivent quand le marché est calme." },
+        { "titre": "Écrire la raison de chaque ordre", "detail": "Une phrase chiffrée résiste mieux aux émotions qu’une impression." },
+        { "titre": "Chercher l’argument contraire", "detail": "Avant chaque décision, notez la meilleure raison de ne pas la prendre." },
+        { "titre": "Oublier son prix d’achat", "detail": "Le marché ne le connaît pas ; seule compte la valeur de l’entreprise aujourd’hui." },
+        { "titre": "Compter ses frais", "detail": "Additionnez une fois par an les frais de courtage payés." }
+      ],
+      "voix": "Pour déjouer vos biais : décidez à froid et exécutez plus tard. Écrivez la raison de chaque ordre en une phrase chiffrée. Cherchez l'argument contraire avant de décider. Oubliez votre prix d'achat. Et comptez vos frais chaque année. On ne se débarrasse pas d'un biais : on l'empêche de décider à sa place."
+    }
+  ]
+}

@@ -16,12 +16,15 @@ import { Ouverture, Indice, BandeauSeance, SectionMosaique, SectionFilm } from '
 import type { DonneesFilm } from '@/components/vitrine/FilmSeance';
 import { casesMosaique, dateLongue, releve, sceneIndice, motsBandeau, plusFortesVariations, traceSerie, pctTexte, type ChiffresSeance } from '@/lib/vitrine/seance';
 import { estEnSeance } from '@/lib/freshness';
+import { tonSeance } from '@/lib/vitrine/grillePoints';
 import { RailDecouvrir, SectionOutils, SectionMethode, TuilesSeance, SectionPublicite } from '@/components/vitrine/SectionsDecouverte';
 import type { EtapeMethode } from '@/components/vitrine/MethodeEtapes';
 import { chargerDemosOutils, chargerDecouvrir } from '@/lib/vitrine/outils';
 import { OUTILS, accesOutil, rubriqueOutil, campagnesPub } from '@/lib/vitrine/outilsPur';
 import { CanauxFlottants } from '@/components/vitrine/CanauxFlottants';
-import { AvantPremiereCoris } from '@/components/vitrine/AvantPremiereCoris';
+import { BanniereUne } from '@/components/vitrine/BanniereUne';
+import { composerBanniere, VUE_CORIS } from '@/lib/vitrine/banniere';
+import { chargerArticlesBanniere } from '@/lib/vitrine/banniereServeur';
 import { SectionThermometre } from '@/components/vitrine/SectionThermometre';
 import { SectionApprendre } from '@/components/vitrine/SectionApprendre';
 import { chargerThermometre } from '@/lib/vitrine/thermometre';
@@ -61,7 +64,7 @@ const STEPS = [
 
 export default async function Landing() {
   const [d, membres, brief, quotaWa, communaute, thermometre, parcours] = await Promise.all([getLandingBisData(), getMemberCount().catch(() => null), chargerBrief(), quotaWhatsappGratuit(), chargerCommunaute(), chargerThermometre(), chargerParcours()]);
-  const [demos, decouvrir] = await Promise.all([chargerDemosOutils(d), chargerDecouvrir(d)]);
+  const [demos, decouvrir, articlesUne] = await Promise.all([chargerDemosOutils(d), chargerDecouvrir(d), chargerArticlesBanniere()]);
   const fraicheur = computeFreshness(d.derniereCollecte, d.dateMarche, new Date());
   const dateLabel = d.dateMarche ? fmtDateFR(d.dateMarche) : null;
   const prixGratuit = prixOffre(d.plans.find((p) => p.code === 'free'));
@@ -91,6 +94,13 @@ export default async function Landing() {
     return { titre: s.t, description: s.d, fait: f ? { libelle: f.libelle, valeur: f.valeur } : null };
   });
   const outils = OUTILS.map((o) => ({ ...o, acces: accesOutil(o.route), rubrique: rubriqueOutil(o.route) }));
+
+  // Bannière « À la une » : analyse Coris, actualités publiées, une publicité au plus.
+  // La publicité qu'elle montre n'est pas répétée dans l'encart publicitaire plus bas.
+  const campagnes = campagnesPub(d.slides, d.bandeaux);
+  const vuesUne = composerBanniere({ analyses: [VUE_CORIS], articles: articlesUne, publicites: campagnes }, new Date());
+  const pubsUne = new Set(vuesUne.filter((v) => v.type === 'publicite').map((v) => v.id));
+  const campagnesEncart = campagnes.filter((c) => !pubsUne.has(`pub-${c.id}`));
 
   const cases = casesMosaique(d.coursSeed);
   const releveTxt = releve(d.derniereCollecte);
@@ -143,8 +153,8 @@ export default async function Landing() {
     <div className={`vitrine ${classesPolices}`}>
 
       {/* Refonte « vitrine » (PR 1, spec 2026-11-12) : sections 3.2 à 3.6. */}
-      <Ouverture o={{ dateLongue: d.dateMarche ? dateLongue(d.dateMarche) : null, enSeance: estEnSeance(new Date()), membres, nbValeurs: d.nbActions || NB_SOCIETES_COTEES }} />
-      <AvantPremiereCoris />
+      <Ouverture o={{ dateLongue: d.dateMarche ? dateLongue(d.dateMarche) : null, enSeance: estEnSeance(new Date()), membres, nbValeurs: d.nbActions || NB_SOCIETES_COTEES, ton: tonSeance(d.brvmC?.variation) }} />
+      <BanniereUne vues={vuesUne} />
       <Indice d={sceneIndice(d.brvmC?.valeur ?? null, d.brvmC?.variation ?? null, d.brvmCSerie)} releve={releveTxt} hausses={d.hausses} stables={d.inchangees} baisses={d.baisses} />
       <SectionThermometre t={thermometre} />
       <BandeauSeance lignes={motsBandeau(chiffres)} />
@@ -157,7 +167,7 @@ export default async function Landing() {
       <SectionMethode etapes={etapesMethode} />
       <SectionApprendre parcours={parcours} />
       <TuilesSeance secteurs={d.secteurs} etat={d.etat} membres={membres} releve={releveTxt} />
-      <SectionPublicite campagnes={campagnesPub(d.slides, d.bandeaux)} />
+      <SectionPublicite campagnes={campagnesEncart} />
 
       {/* Refonte « vitrine » (PR 3) : sections 3.12 à 3.15. Le pied de page est celui
           du site (components/Footer, rendu par ConditionalShell) : pas de doublon ici. */}

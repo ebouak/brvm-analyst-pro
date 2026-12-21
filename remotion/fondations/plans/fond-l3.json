@@ -1,0 +1,86 @@
+{
+  "_": "Fondations de l'investisseur · Module 1 · Leçon 3 « Les dettes ». Chiffres strictement issus de frontend/lib/academy/contenus/autres/fondations-de-l-investisseur.json (leçon 3).",
+  "id": "fond-l3",
+  "slug": "fondations-de-l-investisseur",
+  "numero": 3,
+  "bandeau": "MODULE 1 · ÉPARGNE & BUDGET · LEÇON 3",
+  "titre": "Les dettes : les maîtriser avant d’investir",
+  "scenes": [
+    {
+      "id": "bonne_mauvaise",
+      "gabarit": "duo",
+      "titre": "Bonne dette, mauvaise dette",
+      "bonne": { "titre": "Finance un revenu ou un actif durable", "exemples": ["Logement", "Formation", "Outil de travail"], "pourquoi": "Ce qui est acquis rapporte ou dure au-delà du remboursement." },
+      "mauvaise": { "titre": "Finance une consommation", "exemples": ["Téléphone dernier cri", "Cérémonie", "Voyage"], "pourquoi": "La dépense est passée, la dette reste ; on paie l’objet plus cher que son prix." },
+      "question": "Dans un an, qu’est-ce que ce crédit m’aura apporté, et combien m’aura-t-il coûté ?",
+      "voix": "Une dette n'est pas mauvaise en soi. Elle est utile quand elle finance un revenu ou un bien durable : un logement, une formation, un outil de travail. Elle coûte cher quand elle finance une consommation déjà disparue avant la dernière mensualité : un téléphone dernier cri, une cérémonie, un voyage. Avant d'emprunter, posez-vous une question : dans un an, que m'aura apporté ce crédit, et combien m'aura-t-il coûté ?"
+    },
+    {
+      "id": "taux_usure",
+      "gabarit": "usure",
+      "titre": "Le taux d’usure : la limite légale dans l’UMOA",
+      "depuis": "Depuis le 1er juin 2026",
+      "taux": [
+        { "label": "Banques", "valeur": 14, "affiche": "14 %" },
+        { "label": "Microfinance (systèmes financiers décentralisés)", "valeur": 24, "affiche": "24 %" }
+      ],
+      "teg": "TEG : taux effectif global, frais compris",
+      "informel": "Prêteurs informels : aucun contrôle",
+      "voix": "Dans l'UMOA, la loi fixe un plafond : le taux d'usure. Depuis le premier juin deux mille vingt-six, il est de quatorze pour cent par an pour les banques, et de vingt-quatre pour cent pour la microfinance. Il se mesure sur le TEG, le taux effectif global, frais de dossier et d'assurance compris. Les prêteurs informels, eux, ne sont soumis à aucun contrôle : c'est là que se cachent les crédits les plus chers."
+    },
+    {
+      "id": "cout_credit",
+      "gabarit": "cout",
+      "titre": "Exemple pédagogique : 500 000 FCFA empruntés à 14 %",
+      "capital": 500000,
+      "taux": 14,
+      "lignes": [
+        { "duree": "12 mois", "mensualite": "44 894 FCFA", "interets": 38723 },
+        { "duree": "24 mois", "mensualite": "24 006 FCFA", "interets": 76155 },
+        { "duree": "36 mois", "mensualite": "17 089 FCFA", "interets": 115197 }
+      ],
+      "note": "Crédit amortissable à mensualités constantes, taux nominal 14 % par an, sans frais.",
+      "voix": "Prenons cinq cent mille francs empruntés à quatorze pour cent. Remboursés en douze mois, ils coûtent trente-huit mille sept cent vingt-trois francs d'intérêts. En vingt-quatre mois, soixante-seize mille cent cinquante-cinq. En trente-six mois, cent quinze mille cent quatre-vingt-dix-sept francs : trois fois plus. Plus la durée s'allonge, plus la mensualité baisse, et plus le crédit coûte cher."
+    },
+    {
+      "id": "rendement_garanti",
+      "gabarit": "garanti",
+      "titre": "Rembourser une dette chère : un rendement garanti",
+      "garanti": { "valeur": "14 %", "texte": "économisés chaque année, sans aucun risque" },
+      "bourse": { "moyenne": 3.1, "pire": -29.1, "pire_annee": "2018", "meilleur": 39.3, "meilleur_annee": "2013", "periode": "Fin 2007 → fin 2025, hors dividendes" },
+      "conclusion": "Investir avec une dette chère, c’est emprunter à 14 % pour placer à un rendement incertain.",
+      "voix": "Rembourser par anticipation un crédit à quatorze pour cent, c'est économiser quatorze pour cent par an d'intérêts, sans aucun risque. Aucune action n'offre cette garantie : de fin deux mille sept à fin deux mille vingt-cinq, le BRVM Composite a progressé de trois virgule un pour cent par an en moyenne, avec des années à moins vingt-neuf pour cent. Tant qu'une dette chère court, investir revient à emprunter à quatorze pour cent pour placer à un rendement incertain."
+    },
+    {
+      "id": "ordre_remboursement",
+      "gabarit": "ordre",
+      "titre": "L’ordre de remboursement",
+      "etapes": [
+        "Payer au moins le minimum de chaque dette",
+        "Constituer une mini-réserve d’un mois",
+        "Rembourser en priorité les dettes les plus chères",
+        "Compléter la réserve à 3-6 mois",
+        "Investir régulièrement"
+      ],
+      "methodes": [
+        { "nom": "Avalanche", "ordre": "Du taux le plus élevé au plus faible", "avantage": "Coûte le moins d’intérêts au total" },
+        { "nom": "Boule de neige", "ordre": "Du plus petit solde au plus grand", "avantage": "Premières victoires rapides, motivantes" }
+      ],
+      "voix": "L'ordre conseillé : payer au moins le minimum de chaque dette, constituer une mini-réserve d'un mois, puis rembourser en priorité les dettes les plus chères. Ensuite seulement, compléter la réserve et investir. Pour l'ordre des dettes, deux méthodes : l'avalanche, du taux le plus élevé au plus faible, coûte le moins d'intérêts ; la boule de neige, du plus petit solde au plus grand, motive par des victoires rapides."
+    },
+    {
+      "id": "andhra_pradesh",
+      "gabarit": "points",
+      "titre": "Andhra Pradesh 2010 : la spirale des crédits multiples",
+      "pct": 83,
+      "pct_texte": "des ménages enquêtés empruntaient à plus d’une source",
+      "prets": "Jusqu’à 4 prêts remboursés en même temps",
+      "date": "Octobre 2010",
+      "date_texte": "Ordonnance de l’État, après une vague de surendettement",
+      "lecon": "Un crédit pris pour en rembourser un autre ne règle rien.",
+      "conclusion": "La dette se pilote avant le portefeuille.",
+      "source": "Banque mondiale, note d’analyse sur la crise de la microfinance en Andhra Pradesh (2011)",
+      "voix": "Un cas réel montre le danger des crédits multiples. En Inde, dans l'Andhra Pradesh, quatre-vingt-trois pour cent des ménages enquêtés empruntaient à plusieurs sources, certains remboursant jusqu'à quatre prêts à la fois. En octobre deux mille dix, l'État a dû encadrer l'activité, et les remboursements se sont effondrés. Un crédit pris pour en rembourser un autre ne règle rien : il déplace la dette et y ajoute des intérêts. La dette se pilote avant le portefeuille."
+    }
+  ]
+}

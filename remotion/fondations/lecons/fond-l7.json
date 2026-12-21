@@ -1,0 +1,69 @@
+{
+  "_": "Chorégraphie de la leçon 7 (même format que fond-l8.json). Temps fort unique : 1 823 326 F pour l'épargnant régulier parti du sommet de 2016.",
+  "plan": "fond-l7",
+  "tonalite": "majeur",
+  "scenes": {
+    "plan_ecrit": [
+      { "id": "methode", "quand": "une methode", "son": "pose" },
+      { "id": "page", "quand": "d'une page", "son": "carte" },
+      { "id": "q0", "quand": "pourquoi j'investis", "son": "mot" },
+      { "id": "q1", "quand": "combien chaque mois", "son": "mot" },
+      { "id": "q2", "quand": "dans quoi", "son": "mot" },
+      { "id": "q3", "quand": "quelles limites", "son": "mot" },
+      { "id": "q4", "quand": "quand je vends", "son": "mot" },
+      { "id": "q5", "quand": "je fais le point", "son": "mot" },
+      { "id": "ressens", "quand": "que ressens-je", "son": "rature" },
+      { "id": "dit", "quand": "que dit mon plan", "son": "pose" }
+    ],
+    "prix_moyen": [
+      { "id": "titre", "quand": "la meme somme", "son": "pose" },
+      { "id": "versement", "quand": "quarante mille francs", "son": "mot" },
+      { "id": "cours", "quand": "passe par mille", "son": "glisse", "duree": 2.4 },
+      { "id": "actions", "quand": "vous achetez quarante", "son": "carte", "duree": 2.2 },
+      { "id": "pru", "quand": "sept cent soixante et un", "son": "pose" },
+      { "id": "moyen", "quand": "huit cent vingt-cinq", "son": "mot" },
+      { "id": "gain", "quand": "trente et un virgule", "son": "glisse", "duree": 1.0 }
+    ],
+    "depuis_2016": [
+      { "id": "titre", "quand": "le pire moment", "son": "pose" },
+      { "id": "sommet", "quand": "d'avril deux mille seize", "son": "mot" },
+      { "id": "verse", "quand": "un million cent trente mille", "son": "glisse", "duree": 2.4 },
+      { "id": "unique", "quand": "tout place en une fois", "son": "carte" },
+      { "id": "u19", "quand": "un virgule neuf", "son": "mot" },
+      { "id": "regulier", "quand": "l'epargnant regulier", "son": "carte" },
+      { "id": "r", "quand": "un million huit cent", "son": "compteur", "duree": 1.8, "impact": true },
+      { "id": "aout", "quand": "en aout deux mille vingt", "son": "pose" },
+      { "id": "m36", "quand": "trente-six pour cent", "son": "mot" },
+      { "id": "abandon", "quand": "la plupart abandonnent", "son": "pose_leger" }
+    ],
+    "diversifier": [
+      { "id": "titre", "quand": "diversifier puis", "son": "pose" },
+      { "id": "societe", "quand": "vingt pour cent", "son": "mot" },
+      { "id": "secteur", "quand": "trente-cinq pour cent", "son": "glisse", "duree": 1.4 },
+      { "id": "an", "quand": "une fois par an", "son": "pose_leger" },
+      { "id": "vendre", "quand": "vendre un peu", "son": "glisse", "duree": 0.8 },
+      { "id": "renforcer", "quand": "renforcer ce qui", "son": "glisse", "duree": 0.8 },
+      { "id": "rebours", "quand": "a rebours", "son": "mot" }
+    ],
+    "journal": [
+      { "id": "titre", "quand": "le journal de decision", "son": "pose" },
+      { "id": "l0", "quand": "la date et le montant", "son": "carte" },
+      { "id": "l1", "quand": "la raison en une phrase", "son": "carte" },
+      { "id": "l2", "quand": "ce qui invaliderait", "son": "carte" },
+      { "id": "l3", "quand": "votre etat d'esprit", "son": "carte" },
+      { "id": "trimestre", "quand": "chaque trimestre", "son": "pose" },
+      { "id": "tient", "quand": "si la raison tient", "son": "pose_leger" },
+      { "id": "plus", "quand": "si elle ne tient plus", "son": "pose_leger" }
+    ],
+    "avant_ordre": [
+      { "id": "titre", "quand": "cinq questions", "son": "pose" },
+      { "id": "i0", "quand": "prevu par mon plan", "son": "carte" },
+      { "id": "i1", "quand": "ecrit ma raison", "son": "carte" },
+      { "id": "i2", "quand": "sous le coup", "son": "carte" },
+      { "id": "i3", "quand": "l'argument contraire", "son": "carte" },
+      { "id": "i4", "quand": "les frais", "son": "carte" },
+      { "id": "h48", "quand": "quarante-huit heures", "son": "pose" },
+      { "id": "fin", "quand": "la methode protege", "son": "pose_leger" }
+    ]
+  }
+}

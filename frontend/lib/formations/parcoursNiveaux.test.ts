@@ -24,6 +24,12 @@ describe('parcours en quatre niveaux', () => {
     }
   });
 
+  it('chaque étape mène au cours de son niveau', () => {
+    ETAPES_PARCOURS.forEach((e, i) =>
+      expect(e.href).toMatch(new RegExp(`^/formations/academy/academy-niveau-${i + 1}-[a-z-]+$`)),
+    );
+  });
+
   it('le seuil d’examen vient du moteur d’examen', () => {
     expect(SEUIL_EXAMEN_POURCENT).toBe(PASS_THRESHOLD);
   });

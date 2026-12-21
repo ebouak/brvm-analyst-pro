@@ -1,0 +1,190 @@
+{
+  "_": "Fondations de l'investisseur · Module 1 · Leçon 1 « Faire le point : où va votre argent ? » — chiffres strictement issus de frontend/lib/academy/contenus/autres/fondations-de-l-investisseur.json.",
+  "id": "fond-l1",
+  "slug": "fondations-de-l-investisseur",
+  "numero": 1,
+  "bandeau": "MODULE 1 · ÉPARGNE & BUDGET · LEÇON 1",
+  "titre": "Faire le point : où va votre argent ?",
+  "scenes": [
+    {
+      "id": "fuite_invisible",
+      "gabarit": "hero_orbit",
+      "ton": "amber",
+      "icone": "wallet",
+      "legendeicone": "FUITE QUOTIDIENNE · 500 FCFA / JOUR",
+      "badge": "FONDATION N° 1 · LE BUDGET",
+      "compteur": {
+        "depart": 0,
+        "valeur": 182500,
+        "decimales": 0,
+        "suffixe": " FCFA",
+        "taille": 98
+      },
+      "titre": "Ce que coûtent 500 francs dépensés sans y penser chaque jour",
+      "texte": "Cinq cents francs par jour, c’est quinze mille francs par mois et cent quatre-vingt-deux mille cinq cents francs sur l’année. Selon l’OCDE, tenir un budget est la toute première compétence financière, avant même d’épargner ou d’investir.",
+      "encadre": {
+        "titre": "Un plan, jamais une privation",
+        "texte": "Un budget décide à l’avance où va chaque franc gagné : l’argent sans destination finit presque toujours dépensé."
+      },
+      "voix": "Où passe réellement votre argent chaque mois ? Cinq cents francs dépensés chaque jour sans y prêter attention représentent cent quatre-vingt-deux mille cinq cents francs CFA au bout d'un an. Ce n'est pas un hasard si l'OCDE place le budget en tête des compétences financières : un budget n'est pas une privation, c'est le plan qui décide à l'avance de la mission de chaque franc."
+    },
+    {
+      "id": "ordre_fondations",
+      "gabarit": "bento_cards",
+      "ton": "emerald",
+      "badge": "ARCHITECTURE PATRIMONIALE",
+      "titre": "Les 4 marches obligatoires avant d’acheter une action BRVM",
+      "source": "WestBourse Academy · Module 1",
+      "cartes": [
+        {
+          "tag": "MARCHE 01",
+          "chiffre": "30 jours",
+          "ton": "amber",
+          "titre": "Dégager un budget positif",
+          "texte": "Relever toutes ses sorties pendant un mois complet — banque, mobile money et espèces — pour créer un reste positif."
+        },
+        {
+          "tag": "MARCHE 02",
+          "chiffre": "3 à 6 mois",
+          "ton": "emerald",
+          "titre": "Bâtir l’épargne de précaution",
+          "texte": "Protéger le foyer contre la maladie, une panne ou une baisse de revenu sans jamais brader ses futurs titres."
+        },
+        {
+          "tag": "MARCHE 03",
+          "chiffre": "Dettes chères",
+          "ton": "crimson",
+          "titre": "Solder les crédits coûteux",
+          "texte": "Une dette coûte un taux certain ; la bourse offre un rendement incertain. On éteint d’abord les taux élevés."
+        },
+        {
+          "tag": "MARCHE 04",
+          "chiffre": "Long terme",
+          "ton": "cobalt",
+          "titre": "Investir enfin à la BRVM",
+          "texte": "Seul l’argent dont vous n’avez pas besoin à court terme peut travailler sereinement sur le marché régional."
+        }
+      ],
+      "voix": "Avant d'acheter votre première action à la BRVM, quatre marches se gravissent dans l'ordre : d'abord relever vos dépenses réelles sur trente jours pour dégager un budget positif, ensuite constituer votre épargne de précaution, puis rembourser vos dettes coûteuses, et enfin investir. Sauter une marche oblige souvent à revendre ses titres au pire moment."
+    },
+    {
+      "id": "cascade_awa",
+      "gabarit": "waterfall_flow",
+      "ton": "amber",
+      "badge": "CAS PRATIQUE · ABIDJAN",
+      "titre": "Le budget mensuel d’Awa : du revenu net au reste à épargner",
+      "formule": "Revenu net − Besoins − Envies − Dettes = Reste",
+      "etapes": [
+        { "label": "Revenu net", "detail": "Salaire mensuel", "valeur": 350000, "affiche": "350 000 F", "ton": "cobalt" },
+        { "label": "Loyer & nourriture", "detail": "90 000 + 70 000 F", "valeur": -160000, "affiche": "−160 000 F" },
+        { "label": "Transport & école", "detail": "30 000 + 25 000 F", "valeur": -55000, "affiche": "−55 000 F" },
+        { "label": "Envies & sorties", "detail": "Confort & cadeaux", "valeur": -60000, "affiche": "−60 000 F" },
+        { "label": "Crédit en cours", "detail": "Mensualité fixe", "valeur": -25000, "affiche": "−25 000 F" },
+        { "label": "Reste à épargner", "detail": "14,3 % du revenu", "valeur": 50000, "affiche": "+50 000 F", "ton": "emerald" }
+      ],
+      "conclusion": "Ses besoins pèsent 215 000 FCFA (61,4 %) : mesurer sans juger révèle exactement où dégager sa marge de manœuvre.",
+      "source": "Exemple pédagogique · Leçon 1",
+      "voix": "Prenons l'exemple pédagogique d'Awa, salariée à Abidjan avec trois cent cinquante mille francs CFA nets. Une fois déduits deux cent quinze mille francs de besoins essentiels, soixante mille francs d'envies et vingt-cinq mille francs de crédit, il lui reste cinquante mille francs par mois, soit quatorze virgule trois pour cent pour bâtir son avenir."
+    },
+    {
+      "id": "trois_methodes",
+      "gabarit": "duel_bars",
+      "ton": "cobalt",
+      "badge": "MÉTHODES ÉPROUVÉES",
+      "titre": "La règle 50 / 30 / 20 et l’automatisme « Se payer en premier »",
+      "sousTitre": "Combiner un repère simple de répartition avec un prélèvement dès le jour de paie.",
+      "barres": [
+        {
+          "label": "Besoins essentiels",
+          "detail": "Logement, alimentation, transport, école, santé, factures",
+          "valeur": 50,
+          "affiche": "50 %",
+          "ton": "cobalt"
+        },
+        {
+          "label": "Envies & confort",
+          "detail": "Sorties, loisirs, équipement — plafonnés par enveloppes",
+          "valeur": 30,
+          "affiche": "30 %",
+          "ton": "amber"
+        },
+        {
+          "label": "Épargne & désendettement",
+          "detail": "Prélevés dès l’arrivée du revenu (« Se payer en premier », Clason 1926)",
+          "valeur": 20,
+          "affiche": "20 %",
+          "ton": "emerald"
+        }
+      ],
+      "note": "Repère popularisé par Elizabeth Warren (2005) sur le revenu net : à adapter selon votre loyer et vos charges familiales.",
+      "source": "All Your Worth (2005) · Clason (1926)",
+      "voix": "Trois méthodes ont fait leurs preuves : la règle cinquante, trente, vingt pour répartir besoins, envies et épargne ; les enveloppes pour plafonner les dépenses en espèces ; et surtout le réflexe de se payer en premier, en virant votre épargne dès l'arrivée du revenu avant toute autre dépense."
+    },
+    {
+      "id": "realites_uemoa",
+      "gabarit": "bento_cards",
+      "ton": "amber",
+      "badge": "TERRAIN UEMOA",
+      "titre": "Quatre réglages indispensables aux réalités ouest-africaines",
+      "source": "Pratique budgétaire UEMOA",
+      "cartes": [
+        {
+          "tag": "REVENUS VARIABLES",
+          "chiffre": "Mois faible",
+          "ton": "cobalt",
+          "titre": "Caler ses charges sur un mois bas",
+          "texte": "Commerçant ou indépendant : alignez vos dépenses fixes sur votre mois le plus modeste ; le surplus des bons mois va en réserve."
+        },
+        {
+          "tag": "SOLIDARITÉ",
+          "chiffre": "Ligne dédiée",
+          "ton": "emerald",
+          "titre": "Budgéter l’entraide familiale",
+          "texte": "Parents, santé d’un proche, cérémonies : inscrivez une enveloppe mensuelle claire plutôt que de subir chaque demande comme un choc."
+        },
+        {
+          "tag": "MOBILE MONEY",
+          "chiffre": "Frais & flux",
+          "ton": "amber",
+          "titre": "Traquer les micro-retraits",
+          "texte": "Relisez l’historique de vos portefeuilles mobiles : transferts répétés et frais de retrait grignotent l’épargne en silence."
+        },
+        {
+          "tag": "TONTINE & ANNUEL",
+          "chiffre": "÷ 12 mois",
+          "ton": "crimson",
+          "titre": "Lisser rentrée scolaire et fêtes",
+          "texte": "Divisez les grosses charges annuelles par douze et affectez la cagnotte de tontine à un objectif écrit à l’avance."
+        }
+      ],
+      "voix": "Dans l'espace UEMOA, quatre ajustements rendent le budget durable : caler vos dépenses sur un mois faible si vos revenus varient, inscrire la solidarité familiale comme une vraie ligne mensuelle, contrôler vos historiques et frais mobile money, et lisser sur douze mois la rentrée scolaire ou les fêtes."
+    },
+    {
+      "id": "synthese_l1",
+      "gabarit": "radar_checklist",
+      "ton": "emerald",
+      "icone": "shield",
+      "badge": "À RETENIR · LEÇON 1",
+      "titre": "Même un gain au loto s’évapore sans budget",
+      "regles": [
+        {
+          "titre": "Étude loto de Floride (1993–2002)",
+          "detail": "Même avec 50 000 à 150 000 dollars gagnés, les faillites remontent dès les années 3 à 5 sans discipline."
+        },
+        {
+          "titre": "30 jours de relevé réel",
+          "detail": "Notez chaque franc sorti en espèces, carte et mobile money avant de fixer vos plafonds."
+        },
+        {
+          "titre": "Se payer en premier",
+          "detail": "Automatisez l’épargne dès la réception du revenu, même sur un petit montant régulier."
+        },
+        {
+          "titre": "Lisser les charges annuelles",
+          "detail": "Un douzième chaque mois pour éviter le crédit d’urgence à la rentrée."
+        }
+      ],
+      "voix": "L'étude des gagnants de la loterie en Floride le prouve : même après un gain de cinquante à cent cinquante mille dollars, les faillites repartent à la hausse entre la troisième et la cinquième année quand le budget ne suit pas. Relevez vos dépenses sur trente jours, payez-vous en premier, et passez au simulateur de la leçon pour calculer votre reste à épargner."
+    }
+  ]
+}
