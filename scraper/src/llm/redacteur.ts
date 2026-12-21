@@ -14,7 +14,7 @@
 
 export type FournisseurRedaction = 'deepseek' | 'gemini' | 'xai';
 
-export const CASCADE_REDACTION: readonly FournisseurRedaction[] = ['deepseek', 'gemini', 'xai'];
+export const CASCADE_REDACTION: readonly FournisseurRedaction[] = ['gemini', 'deepseek', 'xai'];
 
 export const MODELE_REDACTION: Record<FournisseurRedaction, string> = {
   deepseek: 'deepseek-chat',

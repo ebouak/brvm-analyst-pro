@@ -27,11 +27,11 @@ import { redigerClaudeEnFlux } from '@/lib/server/redacteurClaude';
  */
 export type FournisseurRedaction = 'codecraft' | 'deepseek' | 'anthropic' | 'gemini' | 'xai' | 'openai';
 
-/** Cascade par défaut : CodeCraft n'y figure pas (diagnostic seulement). */
-export const CASCADE_REDACTION: readonly FournisseurRedaction[] = ['deepseek', 'anthropic', 'gemini', 'xai', 'openai'];
+/** Cascade par défaut : Claude → Gemini → DeepSeek → OpenAI → xAI (les clés actives en tête). */
+export const CASCADE_REDACTION: readonly FournisseurRedaction[] = ['anthropic', 'gemini', 'deepseek', 'openai', 'xai'];
 
-/** Réponses aux e-mails : Claude d'abord, pour des réponses très structurées. */
-export const CASCADE_EMAIL: readonly FournisseurRedaction[] = ['anthropic', 'deepseek', 'gemini', 'xai', 'openai'];
+/** Réponses aux e-mails : Claude → Gemini → DeepSeek → OpenAI → xAI. */
+export const CASCADE_EMAIL: readonly FournisseurRedaction[] = ['anthropic', 'gemini', 'deepseek', 'openai', 'xai'];
 
 /**
  * Peut-il appeler des outils par Chat Completions ? Pas OpenAI : sur ses
