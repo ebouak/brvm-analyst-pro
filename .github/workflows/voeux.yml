@@ -1,0 +1,84 @@
+name: Cartes de vœux
+
+# Cartes de vœux Noël 2026 et Nouvel An 2027 — route /api/cron/voeux (0304).
+#
+# Passages : 24/12 et 01/01 à 08:00, 10:00 et 13:00 UTC. Le premier envoie ;
+# les suivants rattrapent un cron retardé ou un budget de temps atteint (une
+# adresse déjà traitée n'est jamais reprise). Hors de ces deux jours, rien.
+#
+# La variable GitHub VOEUX_MODE décide :
+#   absente / autre que « actif » : lecture à blanc (liste calculée, rien d'envoyé)
+#   actif                         : envoi réel
+#
+# Lancement manuel : aperçu (la carte au seul ALERTS_EMAIL_TO) ou lecture à blanc.
+
+on:
+  schedule:
+    - cron: '0 8,10,13 24 12 *'
+    - cron: '0 8,10,13 1 1 *'
+  workflow_dispatch:
+    inputs:
+      campagne:
+        description: "Campagne"
+        type: choice
+        options: [noel-2026, nouvel-an-2027]
+        default: noel-2026
+      apercu:
+        description: "Aperçu : envoie la carte à ALERTS_EMAIL_TO seulement"
+        type: boolean
+        default: true
+
+concurrency:
+  group: voeux
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  voeux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE: https://www.westbourse.com
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      MODE: ${{ vars.VOEUX_MODE || 'a_blanc' }}
+      MANUEL: ${{ github.event_name == 'workflow_dispatch' && 'oui' || '' }}
+      CAMPAGNE_MANUELLE: ${{ inputs.campagne || '' }}
+      APERCU: ${{ inputs.apercu && 'oui' || '' }}
+    steps:
+      - name: Envoyer les cartes du jour
+        run: |
+          set -u
+          if [ -z "$CRON_SECRET" ]; then echo "::error::CRON_SECRET absent : cartes NON envoyées."; exit 1; fi
+
+          if [ -n "$MANUEL" ]; then
+            campagne="$CAMPAGNE_MANUELLE"
+            if [ -n "$APERCU" ]; then q="campagne=$campagne&apercu=1"; else q="campagne=$campagne"; fi
+          else
+            case "$(date -u +%F)" in
+              2026-12-24) campagne=noel-2026 ;;
+              2027-01-01) campagne=nouvel-an-2027 ;;
+              *) echo "Aucune carte prévue aujourd'hui."; exit 0 ;;
+            esac
+            if [ "$MODE" = "actif" ]; then q="campagne=$campagne&mode=actif"; else q="campagne=$campagne"; fi
+          fi
+          echo "Campagne $campagne — requête ?$q"
+
+          # Un passage dure au plus ~4 min ; on relance tant qu'il en reste.
+          for passe in 1 2 3 4 5 6; do
+            r=$(curl -sS -X POST --max-time 320 -H "Authorization: Bearer $CRON_SECRET" -w '\n%{http_code}' "$SITE/api/cron/voeux?$q")
+            code=$(echo "$r" | tail -1); corps=$(echo "$r" | head -n -1)
+            echo "Passe $passe — HTTP $code"; echo "$corps"
+            # Un 200 seul ne prouve rien : seul `ok: true` vaut succès.
+            [ "$(echo "$corps" | jq -r '.ok // false')" = "true" ] || { echo "::error::Cartes de vœux : passage en échec (voir la réponse ci-dessus)."; exit 1; }
+            restant=$(echo "$corps" | jq -r '.restant // 0')
+            [ "$restant" = "0" ] && break
+            echo "Il reste $restant carte(s) : nouveau passage."
+          done
+
+          mode=$(echo "$corps" | jq -r '.mode // "apercu"')
+          if [ "$mode" = "a_blanc" ]; then
+            echo "::warning::Lecture à blanc : $(echo "$corps" | jq -r '.destinataires') destinataire(s), AUCUNE carte envoyée (VOEUX_MODE ≠ actif)."
+          fi
+          [ "$(echo "$corps" | jq -r '.restant // 0')" = "0" ] || { echo "::error::Des cartes restent à envoyer après 6 passages."; exit 1; }
