@@ -8,13 +8,18 @@
  *
  * Deux différences assumées : l'hebdo est une feuille CONTINUE (sa longueur
  * dépend de la semaine, on ne force pas des A4 à hauteur fixe) et son HTML
- * vient du générateur Python, qui n'écrit QUE des classes `wk-*` et aucun
- * style en ligne hors les positions calculées (repères de fourchette).
+ * vient du générateur Python (`commodity_weekly_rendu.py`), qui n'écrit QUE
+ * des classes `wk-*` et aucun style en ligne hors les grandeurs calculées
+ * (repère de fourchette, répartition hausses / baisses).
  *
  * Ce fichier est AUSSI lu par `commodity_weekly_generator.py`, qui l'embarque
  * dans le fichier HTML autonome : une seule source pour le site et l'export.
- * Les classes ajoutées (`.wk-hero`, `.wk-cards`, `.wk-duo`, `.wk-pill`, etc.)
- * sont strictement additives et rétrocompatibles avec les éditions antérieures.
+ * Toute classe ajoutée ici doit être émise par le générateur, sinon elle ne
+ * sert qu'à un fichier retouché à la main, que la semaine suivante efface.
+ *
+ * Tailles : aucun texte sous 8,5 pt (11 px), aucun texte courant sous 9 pt
+ * (12 px). La polarité (hausse / baisse) est portée par la couleur du CHIFFRE,
+ * jamais par une barre d'accent sur le bord d'une boîte.
  */
 
 .wk {
@@ -28,13 +33,13 @@
   --wk-trame-forte: #cfd5dc;
   --wk-accent: #0b5d73;
   --wk-accent-clair: #e8f1f4;
+  --wk-accent-trame: #cce0e6;
   --wk-or: #b9851c;
   --wk-hausse: #0f7644;
-  --wk-hausse-fond: #e8f5ee;
   --wk-baisse: #b42318;
-  --wk-baisse-fond: #fdecec;
-  --wk-alerte: #9a5b08;
+  --wk-alerte: #8a5207;
   --wk-alerte-fond: #fef4e6;
+  --wk-alerte-trame: #f0d7b0;
 
   background: var(--wk-fond);
   color: var(--wk-encre);
@@ -63,6 +68,8 @@
 
 /* ── Feuille ─────────────────────────────────────────────────────────────── */
 
+/* Une feuille de papier a des angles droits : le filet d'accent du haut
+   reste, l'arrondi part. */
 .wk-feuille {
   width: 210mm;
   max-width: 100%;
@@ -70,7 +77,6 @@
   padding: 13mm 14mm 12mm;
   background: var(--wk-papier);
   border-top: 3px solid var(--wk-accent);
-  border-radius: 2px;
   box-shadow:
     0 1px 2px rgba(20, 25, 31, 0.06),
     0 12px 32px rgba(20, 25, 31, 0.07);
@@ -86,7 +92,7 @@
   gap: 6mm;
   border-bottom: 1px solid var(--wk-trame);
   padding-bottom: 3mm;
-  font-size: 8.5pt;
+  font-size: 9pt;
   color: var(--wk-faible);
 }
 .wk-marque {
@@ -105,7 +111,6 @@
   width: 6px;
   height: 6px;
   background: var(--wk-or);
-  border-radius: 1px;
 }
 .wk-courant-meta {
   display: inline-flex;
@@ -116,26 +121,18 @@
 }
 .wk-edition-tag {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 7.5pt;
+  font-size: 8.5pt;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--wk-accent);
   background: var(--wk-accent-clair);
-  border: 1px solid #cce0e6;
+  border: 1px solid var(--wk-accent-trame);
   border-radius: 3px;
-  padding: 0.6mm 2mm;
+  padding: 0.5mm 2mm;
   white-space: nowrap;
 }
 
 .wk-entete { display: flex; flex-direction: column; gap: 2.8mm; }
-.wk-surtitre {
-  margin: 0;
-  font-size: 8pt;
-  color: var(--wk-accent);
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
 .wk-h1 {
   margin: 0;
   font-family: var(--font-display), Georgia, 'Times New Roman', serif;
@@ -158,12 +155,8 @@
   margin: 0.5mm 0 0;
   padding-top: 2mm;
   border-top: 1px dotted var(--wk-trame-forte);
-  font-size: 8.5pt;
+  font-size: 9pt;
   color: var(--wk-faible);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5mm 2.5mm;
-  align-items: center;
 }
 .wk-valeurs { display: flex; flex-wrap: wrap; gap: 2mm; margin: 0; padding: 0; list-style: none; }
 .wk-valeurs a {
@@ -177,7 +170,7 @@
 }
 .wk-valeurs a:hover { border-color: var(--wk-accent); }
 
-/* ── Illustration / Synthèse visuelle de tête ────────────────────────────── */
+/* ── Illustration de tête ────────────────────────────────────────────────── */
 
 .wk-illustration { margin: 0; break-inside: avoid; }
 .wk-illustration svg {
@@ -185,15 +178,10 @@
   width: 100%;
   height: auto;
   border-radius: 4px;
-  border: 1px solid var(--wk-trame);
-}
-.wk-hero svg {
-  border-color: #15313e;
-  box-shadow: 0 4px 16px rgba(14, 36, 48, 0.14);
 }
 .wk-illustration figcaption {
   margin-top: 1.8mm;
-  font-size: 8pt;
+  font-size: 9pt;
   color: var(--wk-faible);
   line-height: 1.4;
 }
@@ -206,17 +194,17 @@
   gap: 3mm;
   padding-top: 4mm;
   border-top: 2px solid var(--wk-encre);
-  font-size: 9pt;
+  font-size: 9.5pt;
   color: var(--wk-encre-douce);
   break-after: avoid;
 }
 .wk-badge {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 7.5pt;
+  font-size: 8.5pt;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 0.9mm 2.4mm;
+  padding: 0.8mm 2.4mm;
   border-radius: 2px;
   background: var(--wk-encre);
   color: var(--wk-papier);
@@ -246,7 +234,7 @@
 }
 .wk-numero {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 8.5pt;
+  font-size: 9pt;
   font-weight: 700;
   color: var(--wk-accent);
   background: var(--wk-accent-clair);
@@ -255,10 +243,9 @@
   flex-shrink: 0;
 }
 .wk-chapo { margin: 0; font-size: 9.5pt; color: var(--wk-encre-douce); max-width: 68ch; }
-.wk-prose { margin: 0; font-size: 10pt; line-height: 1.55; max-width: 68ch; text-wrap: pretty; }
 .wk-note {
   margin: 0;
-  font-size: 8pt;
+  font-size: 9pt;
   line-height: 1.45;
   color: var(--wk-faible);
   max-width: 74ch;
@@ -275,28 +262,19 @@
 .wk-mesure {
   background: var(--wk-surface);
   border: 1px solid var(--wk-trame);
-  border-top: 3px solid var(--wk-trame-forte);
   border-radius: 3px;
-  padding: 3mm 3.2mm 2.8mm;
+  padding: 3.2mm 3.4mm 3mm;
   display: flex;
   flex-direction: column;
   gap: 1.2mm;
   min-width: 0;
   break-inside: avoid;
 }
-.wk-mesure--baisse { border-top-color: var(--wk-baisse); }
-.wk-mesure--hausse { border-top-color: var(--wk-hausse); }
-.wk-mesure--accent { border-top-color: var(--wk-accent); }
-.wk-mesure--neutre { border-top-color: var(--wk-encre); }
 .wk-mesure dt {
-  font-size: 7.2pt;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--wk-faible);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .wk-mesure dd {
   margin: 0;
@@ -308,19 +286,20 @@
 }
 .wk-mesure dd + dd {
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 8pt;
+  font-size: 9pt;
   font-weight: 400;
   line-height: 1.35;
   color: var(--wk-encre-douce);
 }
 
+/* Hausses / baisses / stables : largeurs calculées par le générateur. */
 .wk-repartition {
   display: flex;
-  height: 4px;
+  height: 5px;
   border-radius: 2px;
   overflow: hidden;
   background: var(--wk-trame);
-  margin: 0.6mm 0 0.2mm;
+  margin: 0.4mm 0 0.6mm;
   gap: 1px;
 }
 .wk-repartition span { display: block; height: 100%; }
@@ -334,24 +313,25 @@
 
 /* ── Encadrés et listes ──────────────────────────────────────────────────── */
 
+/* Un encadré se distingue par son fond et son titre, pas par une barre
+   latérale. */
 .wk-encadre {
-  border: 1px solid var(--wk-trame);
-  border-left: 3px solid var(--wk-accent);
+  border: 1px solid var(--wk-accent-trame);
   border-radius: 3px;
-  padding: 3.4mm 4.2mm;
-  background: var(--wk-surface);
+  padding: 3.6mm 4.2mm;
+  background: var(--wk-accent-clair);
   break-inside: avoid;
 }
+/* h2 depuis la version propre ; h3 dans les éditions publiées avant. */
+.wk-encadre h2,
 .wk-encadre h3 {
-  margin: 0 0 2mm;
-  font-size: 8pt;
+  margin: 0 0 2.4mm;
+  font-size: 9.5pt;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--wk-accent);
 }
 
-.wk-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.8mm; }
+.wk-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3mm; }
 .wk-liste li {
   display: grid;
   grid-template-columns: 3px 1fr;
@@ -359,11 +339,15 @@
   align-items: start;
   font-size: 9.5pt;
   line-height: 1.48;
-  padding-bottom: 1.8mm;
-  border-bottom: 1px solid var(--wk-trame);
 }
-.wk-liste li:last-child { border-bottom: 0; padding-bottom: 0; }
-/* Le filet porte la polarité ; le texte reste en encre. */
+/* Filet ENTRE deux lignes, porté par la seconde : aucune ligne n'a de bord
+   sans marge intérieure. */
+.wk-liste li + li {
+  padding-top: 3mm;
+  border-top: 1px solid var(--wk-trame);
+}
+.wk-encadre .wk-liste li + li { border-top-color: var(--wk-accent-trame); }
+/* Repère de ligne ; le bilan des seuils y porte « franchi » / « tenu ». */
 .wk-liste li::before {
   content: '';
   display: block;
@@ -383,10 +367,10 @@
   border: 1px solid var(--wk-trame);
   border-radius: 3px;
 }
-.wk-tableau { width: 100%; border-collapse: collapse; font-size: 9pt; }
+.wk-tableau { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
 .wk-tableau th,
 .wk-tableau td {
-  padding: 2.2mm 2.4mm;
+  padding: 2.4mm 3mm;
   text-align: right;
   border-bottom: 1px solid var(--wk-trame);
   vertical-align: middle;
@@ -396,9 +380,8 @@
 .wk-tableau th:first-child,
 .wk-tableau td:first-child { text-align: left; }
 .wk-tableau thead th {
-  font-size: 7.4pt;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 9pt;
+  letter-spacing: 0.02em;
   color: var(--wk-faible);
   font-weight: 700;
   background: var(--wk-surface);
@@ -412,13 +395,13 @@
 }
 .wk-tableau td.wk-texte {
   text-align: left;
-  font-size: 8.6pt;
+  font-size: 9pt;
   line-height: 1.4;
   color: var(--wk-encre-douce);
 }
 .wk-tableau .wk-code {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 7.3pt;
+  font-size: 8.5pt;
   font-weight: 600;
   color: var(--wk-accent);
   background: var(--wk-accent-clair);
@@ -451,26 +434,22 @@
   box-shadow: 0 0 0 1px var(--wk-accent);
 }
 
-/* ── Badges sémantiques (Lecture BRVM) ───────────────────────────────────── */
-
+/* Nature de l'effet sur une société (« Effet ambigu », « Effet limité »…).
+   Jamais vert ni rouge : ce n'est pas un sens de cours pour l'action. */
 .wk-pill {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 7pt;
+  display: inline-block;
+  font-size: 9pt;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 0.5mm 1.8mm;
+  padding: 0.3mm 1.8mm;
   border-radius: 2px;
-  margin-bottom: 1mm;
+  margin: 0 0 1mm;
   white-space: nowrap;
+  background: var(--wk-accent-clair);
+  color: var(--wk-accent);
+  border: 1px solid var(--wk-accent-trame);
 }
-.wk-pill--ambigu { background: var(--wk-alerte-fond); color: var(--wk-alerte); border: 1px solid #f0d7b0; }
-.wk-pill--limite { background: var(--wk-accent-clair); color: var(--wk-accent); border: 1px solid #c6dde4; }
-.wk-pill--baisse { background: var(--wk-baisse-fond); color: var(--wk-baisse); border: 1px solid #f3c6c3; }
-.wk-pill--hausse { background: var(--wk-hausse-fond); color: var(--wk-hausse); border: 1px solid #b9e2cb; }
-.wk-pill-detail { display: block; font-size: 8.2pt; color: var(--wk-encre-douce); line-height: 1.35; }
+.wk-pill--ambigu { background: var(--wk-alerte-fond); color: var(--wk-alerte); border-color: var(--wk-alerte-trame); }
+.wk-pill-detail { display: block; }
 
 /* ── Graphique ───────────────────────────────────────────────────────────── */
 
@@ -490,8 +469,7 @@
   dominant-baseline: middle;
 }
 .wk-figure .wk-g-fin { text-anchor: end; }
-.wk-figure .wk-g-val { font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; }
-.wk-figure .wk-g-faible { fill: var(--wk-faible); font-size: 10px; }
+.wk-figure .wk-g-val { font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace; font-size: 12px; font-weight: 600; }
 .wk-figure .wk-g-hausse { fill: var(--wk-hausse); }
 .wk-figure .wk-g-baisse { fill: var(--wk-baisse); }
 .wk-figure .wk-g-neutre { fill: var(--wk-faible); }
@@ -499,129 +477,59 @@
   margin-top: 2mm;
   padding-top: 1.6mm;
   border-top: 1px solid var(--wk-trame);
-  font-size: 8pt;
+  font-size: 9pt;
   color: var(--wk-faible);
 }
 
 /* ── Analyse par matière (texte vérifié) ─────────────────────────────────── */
 
-.wk-legende-preuve { margin: 0; font-size: 8.5pt; color: var(--wk-encre-douce); }
+.wk-legende-preuve { margin: 0; font-size: 9pt; color: var(--wk-encre-douce); }
 .wk-legende-preuve strong { color: var(--wk-encre); }
 
-/* Version historique en pile verticale (rétrocompatible) */
-.wk-blocs { display: flex; flex-direction: column; }
-.wk-blocs > div { border-top: 1px solid var(--wk-trame); padding: 4mm 0 1mm; break-inside: avoid; }
-.wk-blocs > div:first-child { border-top: 0; padding-top: 1mm; }
-.wk-blocs h4 { margin: 0 0 1mm; font-size: 8pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wk-accent); }
-.wk-blocs h3 { margin: 0 0 2mm; font-family: var(--font-display), Georgia, serif; font-size: 12.5pt; font-weight: 500; line-height: 1.25; }
-.wk-blocs p { margin: 0 0 2mm; font-size: 10pt; line-height: 1.5; max-width: 68ch; text-wrap: pretty; }
-.wk-blocs p > strong:first-child {
-  font-size: 8pt;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--wk-encre-douce);
-  margin-right: 1.5mm;
-}
-
-/* Nouvelle grille 2 colonnes en cartes éditoriales */
-.wk-cards {
+/* Un bloc par matière, en cartes sur deux colonnes. Le générateur écrit
+   `<div class="wk-blocs"><div><h4/><h3/><p/>…</div>…</div>` : la mise en
+   cartes est purement visuelle, le texte vérifié n'est pas touché. */
+.wk-blocs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 3.2mm;
 }
-.wk-card {
+.wk-blocs > * { grid-column: 1 / -1; }
+.wk-blocs > div {
+  grid-column: auto;
   border: 1px solid var(--wk-trame);
   border-radius: 3px;
-  padding: 3.4mm 3.8mm;
+  padding: 3.6mm 4mm;
   background: var(--wk-papier);
-  display: flex;
-  flex-direction: column;
-  gap: 2mm;
   break-inside: avoid;
 }
-.wk-card--hausse { border-left: 3px solid var(--wk-hausse); }
-.wk-card--baisse { border-left: 3px solid var(--wk-baisse); }
-.wk-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 2mm;
-}
-.wk-card-cat {
-  font-size: 7.2pt;
+/* Famille du bloc (« Énergie ») : étiquette, pas titre. <h4> dans les
+   éditions publiées avant la version propre. */
+.wk-blocs h4,
+.wk-blocs .wk-famille {
+  margin: 0 0 1mm;
+  font-size: 8.5pt;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--wk-faible);
+  color: var(--wk-accent);
 }
-.wk-card-var {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 8pt;
-  font-weight: 700;
-  padding: 0.5mm 1.8mm;
-  border-radius: 2px;
-  white-space: nowrap;
-}
-.wk-card-var--hausse { background: var(--wk-hausse-fond); color: var(--wk-hausse); }
-.wk-card-var--baisse { background: var(--wk-baisse-fond); color: var(--wk-baisse); }
-.wk-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 2mm;
-}
-.wk-card-head h3 {
-  margin: 0;
+.wk-blocs h3 {
+  margin: 0 0 2mm;
   font-family: var(--font-display), Georgia, serif;
   font-size: 12pt;
   font-weight: 600;
+  line-height: 1.25;
+}
+.wk-blocs p { margin: 0 0 2mm; font-size: 9.5pt; line-height: 1.5; text-wrap: pretty; }
+.wk-blocs p:last-child { margin-bottom: 0; }
+.wk-blocs p > strong:first-child {
+  font-weight: 700;
   color: var(--wk-encre);
-}
-.wk-card-prix {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 9pt;
-  font-weight: 600;
-  color: var(--wk-encre-douce);
-  white-space: nowrap;
-}
-.wk-card p {
-  margin: 0;
-  font-size: 8.8pt;
-  line-height: 1.45;
-  color: var(--wk-encre-douce);
-}
-.wk-card-meta {
-  margin-top: auto;
-  padding-top: 2mm;
-  border-top: 1px dotted var(--wk-trame-forte);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.2mm;
-  font-size: 7.8pt;
-  color: var(--wk-faible);
-}
-.wk-card-meta strong {
-  font-size: 7pt;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--wk-encre-douce);
-  margin-right: 0.8mm;
-}
-.wk-chip {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 7.2pt;
-  font-weight: 600;
-  color: var(--wk-accent);
-  background: var(--wk-accent-clair);
-  border: 1px solid #d1e3e8;
-  border-radius: 2px;
-  padding: 0.3mm 1.4mm;
-  white-space: nowrap;
+  margin-right: 1mm;
 }
 
-/* ── Paire de panneaux (05 Scénarios + 06 Seuils) ────────────────────────── */
+/* ── Paire de panneaux (scénarios et seuils, quand ils se suivent) ───────── */
 
 .wk-duo {
   display: grid;
@@ -634,18 +542,18 @@
 
 .wk-sources {
   margin: 0;
-  padding-left: 4.5mm;
+  padding-left: 5mm;
   display: flex;
   flex-direction: column;
-  gap: 1.2mm;
-  font-size: 8pt;
+  gap: 1.4mm;
+  font-size: 9pt;
   line-height: 1.4;
   color: var(--wk-encre-douce);
 }
 .wk-sources--deux {
   display: block;
   columns: 2;
-  column-gap: 7mm;
+  column-gap: 8mm;
 }
 .wk-sources--deux li {
   margin-bottom: 1.6mm;
@@ -663,7 +571,7 @@
   margin-top: 1mm;
   padding-top: 4mm;
   border-top: 2px solid var(--wk-trame);
-  font-size: 7.9pt;
+  font-size: 9pt;
   line-height: 1.48;
   color: var(--wk-faible);
   display: flex;
@@ -687,11 +595,11 @@
     padding: 0 12mm;
     gap: 5.5mm;
   }
-  .wk-panneau, .wk-card, .wk-tableau tr { break-inside: avoid; }
+  .wk-panneau, .wk-blocs > div, .wk-tableau tr { break-inside: avoid; }
   .wk-titre, .wk-niveau { break-after: avoid; }
   .wk-badge, .wk-numero, .wk-liste li::before, .wk-encadre, .wk-figure,
-  .wk-illustration, .wk-position span, .wk-mesure, .wk-pill, .wk-chip,
-  .wk-card-var, .wk-repartition span, .wk-edition-tag {
+  .wk-illustration, .wk-position span, .wk-mesure, .wk-pill,
+  .wk-repartition span, .wk-edition-tag {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -705,10 +613,28 @@
   .wk-h1 { font-size: 17.5pt; }
   .wk-chapeau { font-size: 10.5pt; }
   .wk-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wk-cards { grid-template-columns: 1fr; }
+  .wk-blocs { grid-template-columns: 1fr; }
   .wk-duo { grid-template-columns: 1fr; gap: 6mm; }
   .wk-sources--deux { columns: 1; }
   .wk-position { width: 16mm; }
+}
+
+/* Le graphique garde sa géométrie (viewBox de 640) et se réduit avec l'écran.
+   Sa taille de texte est en unités du viewBox : rendue, elle vaut taille ×
+   échelle du SVG. Une seule valeur ne tient pas sur toute la plage (texte plus
+   gros que le titre sur tablette, illisible sur téléphone) : des paliers la
+   gardent entre 11 et 15 px environ de 390 à 869 px de large. 22 au plus : au
+   delà, les libellés longs débordent à gauche et, dans les éditions
+   antérieures, les valeurs des barres longues sortent du cadre. */
+@media screen and (max-width: 699px) {
+  .wk-figure text, .wk-figure .wk-g-val { font-size: 15px; }
+}
+@media screen and (max-width: 559px) {
+  .wk-figure text, .wk-figure .wk-g-val { font-size: 19px; }
+}
+@media screen and (max-width: 459px) {
+  .wk-figure { padding-left: 1.5mm; padding-right: 1.5mm; }
+  .wk-figure text, .wk-figure .wk-g-val { font-size: 22px; }
 }
 
 /* Corps injecté (HTML du générateur) : même rythme vertical que la feuille. */

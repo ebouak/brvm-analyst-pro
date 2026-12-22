@@ -83,7 +83,12 @@ export default async function WeeklyArticlePage(props: { params: Promise<{ slug:
         <article className="wk-feuille">
           <div className="wk-courant">
             <span className="wk-marque">WESTBOURSE</span>
-            <span>Hebdo matières premières{semaine ? ` · ${semaine}` : ''}</span>
+            <span className="wk-courant-meta">
+              <span>Hebdo matières premières</span>
+              {week && year ? (
+                <span className="wk-edition-tag">{`S${String(week).padStart(2, '0')} · ${year}`}</span>
+              ) : null}
+            </span>
           </div>
           <header className="wk-entete">
             <h1 className="wk-h1">{article.titre}</h1>

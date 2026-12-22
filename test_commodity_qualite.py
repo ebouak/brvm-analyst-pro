@@ -328,3 +328,131 @@ def test_transmission_par_une_correlation_refusee():
         "</section>",
         "<div><h3>Sucre</h3><p><strong>Transmission à la BRVM.</strong> La corrélation de Sucrivoire (SCRC) est r = 0,00 sur 59 mois.</p></div></section>")
     assert any("corrélation" in r for r in q.verrous(faux, S46, REF, autorises))
+
+
+# ── Mise en page « version propre » (rendu ↔ weekly.css) ──────────────────────
+
+import commodity_weekly_rendu as r
+
+
+def test_le_chapo_du_tableau_de_bord_compte_les_contrats_de_la_semaine():
+    six = _prix()[:6]
+    html = g.assemble_content_html(q.squelette_editorial(six, REF), six, _ctx())
+    assert "Six contrats à terme de référence" in html and "Huit" not in html
+    huit = g.assemble_content_html(q.squelette_editorial(_prix(), REF), _prix(), _ctx())
+    assert "Huit contrats à terme de référence" in huit
+    assert r.nombre_contrats(1).startswith("1 contrat à terme")
+    assert r.nombre_contrats(14).startswith("14 contrats")
+
+
+def test_la_repartition_hausses_baisses_somme_a_cent_sans_segment_vide():
+    import re
+    html = r.sens_du_marche(3, 3, 0)
+    largeurs = [float(x) for x in re.findall(r"width:([\d.]+)%", html)]
+    assert largeurs == [50.0, 50.0] and "wk-rep-stable" not in html
+    largeurs = [float(x) for x in re.findall(r"width:([\d.]+)%", r.sens_du_marche(2, 5, 1))]
+    assert abs(sum(largeurs) - 100) < 0.2
+    assert "wk-repartition" not in r.sens_du_marche(0, 0, 0)
+
+
+def test_la_lecture_d_une_valeur_n_est_jamais_coloree_comme_un_sens_de_cours():
+    ambigu = r.lecture_cellule("Effet ambigu : stocks revalorisés, besoin de trésorerie accru.")
+    assert 'class="wk-pill wk-pill--ambigu">Effet ambigu<' in ambigu and "Stocks revalorisés" in ambigu
+    assert r.lecture_cellule("Prix de vente orienté à la baisse.") == "Prix de vente orienté à la baisse."
+    sogb = "Huile de palme : prix de vente orienté à la baisse. Caoutchouc : prix de vente orienté à la hausse."
+    assert "wk-pill" not in r.lecture_cellule(sogb)
+    lignes = q.lignes_exposition({"petrole": (6.19, "Brent"), "sucre": (1.02, "s"), "huile_palme": (-3.47, "m"),
+                                  "caoutchouc": (-5.10, "m")}, REF)
+    html = r.valeurs_exposees(lignes)
+    assert "wk-pill--baisse" not in html and "wk-pill--hausse" not in html
+
+
+def test_scenarios_et_seuils_cote_a_cote_seulement_quand_ils_se_suivent():
+    sq = q.squelette_editorial(_prix(), REF)
+    note = g.assemble_content_html(sq, _prix(), _ctx("note"))
+    assert note.count('class="wk-duo"') == 1
+    assert note.index('class="wk-duo"') < note.index("Scénarios") < note.index("Seuils à surveiller")
+    dossier = g.assemble_content_html(sq, _prix(), _ctx("dossier"))
+    assert 'class="wk-duo"' not in dossier
+    assert note.count("<div") == note.count("</div>")
+
+
+def test_chaque_classe_de_weekly_css_est_emise_et_reciproquement():
+    """Une classe émise sans style s'affiche brute ; un style qu'aucun générateur
+    n'émet ne sert qu'à un fichier retouché à la main (cas de S51, effacé par S52)."""
+    import re
+    from pathlib import Path
+    racine = Path(__file__).parent
+    css = (racine / "frontend/app/weekly/[slug]/weekly.css").read_text(encoding="utf-8")
+    page = (racine / "frontend/app/weekly/[slug]/page.tsx").read_text(encoding="utf-8")
+    sources = [{"titre": f"t{i}", "url": "https://x.fr", "date": "d"} for i in range(9)]
+    ctx = {**_ctx(), "sources": sources, "bilan": [{"franchi": True, "texte": "x"}, {"franchi": False, "texte": "y"}],
+           "expositions": q.lignes_exposition({"petrole": (6.19, "Brent"), "sucre": (1.02, "s"),
+                                               "huile_palme": (-3.47, "m"), "caoutchouc": (-5.10, "m")}, REF),
+           "correlations": [{"matiere": "Sucre", "codes": ["SCRC"], "coefficient": 0.08, "available": True, "n_months": 59}]}
+    prices = _prix()
+    prices[-1] = g.CommodityPrice("Coton", "CT=F", 79.0, "USc/lb", 0.0, 78.0, 80.0)  # une stable
+    corps = g.assemble_content_html(q.squelette_editorial(prices, REF), prices, ctx)
+    autonome = r.page_autonome(corps, "t", "c", "s", css="", etiquette="S46 · 2026")  # sans la feuille embarquée
+    emis = set(re.findall(r"wk-[a-z0-9-]+", autonome + page))
+    emis.discard("wk-niveau--")  # préfixe littéral du gabarit Python
+    styles = set(re.findall(r"\.(wk-[a-z0-9-]+)", css))
+    sans_style = emis - styles
+    assert not sans_style, sans_style
+    morts = styles - emis
+    assert not morts, morts
+
+
+def test_les_titres_ne_sautent_aucun_niveau():
+    import re
+    html = g.assemble_content_html(q.squelette_editorial(_prix(), REF), _prix(),
+                                   {**_ctx(), "bilan": [{"franchi": True, "texte": "x"}]})
+    page = r.page_autonome(html, "t", "c", "s", css="")
+    niveaux = [int(n) for n in re.findall(r"<h([1-6])[\s>]", page)]
+    assert niveaux[0] == 1
+    assert all(b <= a + 1 for a, b in zip(niveaux, niveaux[1:])), niveaux
+    assert "<h4>" not in html and 'class="wk-famille">Énergie<' in html
+    assert re.search(r'<span class="wk-numero">01</span> Tableau de bord', html)
+
+
+def test_les_barres_du_graphique_laissent_la_place_aux_libelles_grossis_sur_mobile():
+    import re
+    svg = r.graphique(_prix())
+    for x, w in re.findall(r'<rect class="wk-g-[a-z]+" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"', svg):
+        assert 195 - 0.1 <= float(x) and float(x) + float(w) <= 495 + 0.1
+    assert all(x == "150" for x in re.findall(r'<text class="wk-g-fin" x="(\d+)"', svg))
+
+
+def test_un_h4_non_referme_ne_happe_pas_le_bloc_suivant():
+    casse = "<div><h4>Métaux<h3>Argent</h3><p>a</p></div><div><h4>Métaux</h4><h3>Or</h3><p>b</p></div>"
+    sortie = r.famille_sans_titre(casse)
+    assert '<p class="wk-famille">Métaux</p><h3>Or</h3>' in sortie
+    assert "<h4>Métaux<h3>Argent</h3>" in sortie  # laissé tel quel, rien n'est enfermé
+    texte = _texte_valide().replace("</h4>", "", 1)
+    autorises = q.nombres_autorises(S46, week=46, year=2026)
+    assert any("<h4>" in raison for raison in q.verrous(texte, S46, REF, autorises))
+
+
+def test_un_texte_nu_dans_la_section_devient_un_paragraphe_pleine_largeur():
+    corps = r.analyse("<section>Introduction <strong>vérifiée</strong>.<div><h3>Or</h3><p>x</p></div>"
+                      "<p>déjà balisé</p> fin<br>de section</section>")
+    assert '<div class="wk-blocs"><p>Introduction <strong>vérifiée</strong>.</p><div><h3>Or</h3>' in corps
+    assert "<p>déjà balisé</p><p>fin<br>de section</p></div>" in corps
+    # une section déjà propre ressort inchangée
+    propre = "<section><div><h3>Or</h3><p>x</p></div>\n<div><h3>Cacao</h3><p>y</p></div></section>"
+    assert r.analyse(propre).endswith('<div class="wk-blocs"><div><h3>Or</h3><p>x</p></div>\n'
+                                      '<div><h3>Cacao</h3><p>y</p></div></div>')
+
+
+def test_la_taille_du_texte_du_graphique_suit_l_echelle_du_svg_par_paliers():
+    import re
+    from pathlib import Path
+    css = (Path(__file__).parent / "frontend/app/weekly/[slug]/weekly.css").read_text(encoding="utf-8")
+    paliers = {int(l): int(t) for l, t in re.findall(
+        r"max-width: (\d+)px\) \{[^@]*?\.wk-figure text, \.wk-figure \.wk-g-val \{ font-size: (\d+)px", css, re.S)}
+    assert paliers == {699: 15, 559: 19, 459: 22}
+    assert max(paliers.values()) <= 22  # au-delà, les libellés longs débordent
+    # rendu ≈ taille × (largeur − marges) / 640 : entre 11 et 15 px aux bornes de chaque palier
+    for bas, haut, taille, marges in ((700, 869, 12, 82), (560, 699, 15, 82), (460, 559, 19, 82), (390, 459, 22, 63)):
+        for vw in (bas, haut):
+            assert 11 <= taille * (vw - marges) / 640 <= 15.5, (vw, taille)

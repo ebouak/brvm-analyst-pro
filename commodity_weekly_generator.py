@@ -993,9 +993,10 @@ def assemble_content_html(editorial_html: str, prices: list, ctx: dict) -> str:
 CSS_FEUILLE = Path(__file__).resolve().parent / "frontend" / "app" / "weekly" / "[slug]" / "weekly.css"
 
 
-def build_full_html(article_html: str, title: str, description: str, signature: str = "") -> str:
+def build_full_html(article_html: str, title: str, description: str, signature: str = "",
+                    etiquette: str = "") -> str:
     css = CSS_FEUILLE.read_text(encoding="utf-8") if CSS_FEUILLE.exists() else ""
-    return _r.page_autonome(article_html, title, description, signature, css)
+    return _r.page_autonome(article_html, title, description, signature, css, etiquette)
 
 
 def rediger_editorial(prompt_pour, prices: list, autorises: set[float], appel=None) -> tuple[str, dict]:
@@ -1262,7 +1263,7 @@ def main():
     description = _q.chapo_article(prices)
     signature = (f"Rédaction WESTBOURSE · semaine {week:02d}/{year} · clôtures du vendredi · "
                  f"édition « {_q.NOM_EDITION[edition]} »")
-    full_html = build_full_html(article_html, title, description, signature)
+    full_html = build_full_html(article_html, title, description, signature, f"S{week:02d} · {year}")
 
     # Étape 7 : Sauvegarde fichier
     log.info("6/7 Sauvegarde + publication...")
