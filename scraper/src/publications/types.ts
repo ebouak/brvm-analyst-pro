@@ -6,6 +6,7 @@ export interface Publication {
   libelle: string;
   type_publication: PublicationType;
   source_url: string | null;
-  source: 'bdfin';
+  /** Collecteur : BDFIN (bfin.brvm.org) ou les pages « rapports des sociétés cotées » de www.brvm.org. */
+  source: 'bdfin' | 'brvm.org';
   dedupe_hash: string;
 }
