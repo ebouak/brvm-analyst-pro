@@ -16,7 +16,13 @@
  *   - Une période marquée 'verifie' dans provenance_exercice n'est jamais réécrite.
  *   - IDEMPOTENCE : une publication déjà tracée dans provenance_exercice est
  *     sautée ; relancer le job ne rappelle pas le LLM. Une extraction REJETÉE
- *     n'est pas tracée : elle sera retentée au passage suivant.
+ *     est mémorisée dans interim_rejets (migration 0300) sous la version des
+ *     contrôles (VERSION_CONTROLES) et l'URL lue : elle n'est relue que si les
+ *     contrôles changent, si l'URL est corrigée, ou avec `--relire`. Avant le
+ *     2026-12-22, les mêmes rejets étaient relus et payés à chaque passage.
+ *   - Une publication dont le NOM DE FICHIER désigne une autre période que son
+ *     libellé est écartée et nommée (SAPH : « 1er semestre 2026 » pointant vers
+ *     le rapport au 30 septembre, écrit à tort en S1 le 2026-10-19).
  *
  * `--mock` : n'appelle ni PDF ni LLM, n'écrit rien ; liste ce qui serait traité.
  */
@@ -25,7 +31,7 @@ import { logger } from '../logger.js';
 import { resolveApiKeyForScraper } from '../hebdo/apiKey.js';
 import { FOURNISSEURS_LLM } from '../sante/runSanteLlm.js';
 import { codePeriode, typePeriode, type PeriodeInterim } from './periode.js';
-import { choisirPublications, lignesInterim, type PubInterim } from './selection.js';
+import { choisirPublications, fichierContredit, lignesInterim, type PubInterim } from './selection.js';
 import { aUnLecteurPdf, lirePdfJson, resoudreClesPdf } from './lecturePdf.js';
 import { construireAlias, documentEtranger } from '../publications/emetteur.js';
 
@@ -34,6 +40,7 @@ import {
   promptUtilisateur,
   schemaExtraction,
   verifierExtraction,
+  VERSION_CONTROLES,
   type Extraction,
   type Famille,
 } from './extraction.js';
@@ -45,6 +52,10 @@ export interface InterimResult {
   ecrits: number;
   rejetes: number;
   echecs: number;
+  /** Publications sautées : déjà rejetées sous la version courante des contrôles, même URL. */
+  dejaRejetes: number;
+  /** Publications écartées : le nom du fichier contredit la période du libellé. */
+  ecartees: number;
 }
 
 /** Texte extrait par pdfjs (vide pour un PDF scanné). */
@@ -140,7 +151,7 @@ async function appelerLlm(systeme: string, utilisateur: string): Promise<{ extra
   return null;
 }
 
-export async function runInterim({ mock = false, codes = [] as string[] } = {}): Promise<InterimResult> {
+export async function runInterim({ mock = false, codes = [] as string[], relire = false } = {}): Promise<InterimResult> {
   const sb = getSupabase();
   const anneeMin = new Date().getUTCFullYear() - 1;
 
@@ -158,11 +169,24 @@ export async function runInterim({ mock = false, codes = [] as string[] } = {}):
   const { data: insAlias } = await sb.from('brvm_instruments').select('code, designation').eq('type', 'action');
   const alias = construireAlias((insAlias ?? []) as { code: string; designation: string | null }[]);
   const codesConnus = new Set((insAlias ?? []).map((i) => i.code as string));
+  let ecartees = 0;
   const lisibles = ((pubs ?? []) as PubInterim[]).filter((p) => {
     // Titre OU fichier : un PDF lié par erreur à la mauvaise annonce reste étranger.
     const autre = documentEtranger(p.code, p.libelle, p.source_url, alias, codesConnus);
     if (autre) log.warn({ code: p.code, emetteur: autre, libelle: p.libelle }, "publication d'une autre société — écartée");
-    return !autre;
+    if (autre) return false;
+    // Même société, mais le fichier désigne une autre période que le libellé :
+    // le lire écrirait ses chiffres sous la mauvaise étiquette.
+    const contredit = fichierContredit(p.libelle, p.source_url);
+    if (contredit) {
+      ecartees++;
+      log.warn(
+        { code: p.code, publication: p.id, libelle: p.libelle, periode_libelle: contredit.libelle, periode_fichier: contredit.fichier },
+        'fichier d’une autre période que le libellé — écartée',
+      );
+      return false;
+    }
+    return true;
   });
   const cibles = choisirPublications(lisibles, anneeMin);
 
@@ -173,7 +197,27 @@ export async function runInterim({ mock = false, codes = [] as string[] } = {}):
     if (e) throw new Error(`lecture provenance_exercice : ${e.message}`);
     for (const r of data ?? []) deja.add(r.publication_id as string);
   }
+  // Déjà rejetées sous la version courante des contrôles, pour la même URL :
+  // relire redonnerait le même rejet, payé au LLM. Table illisible (migration
+  // 0300 absente, panne) → on relit tout, comme avant : jamais de saut à l'aveugle.
+  // La clé compte aussi l'annuel de référence lu au moment du rejet : s'il est
+  // corrigé depuis (erreur d'unité, devise), la borne d'ordre de grandeur peut
+  // changer d'avis, donc on relit.
+  const rejetees = new Map<string, { url: string; ref: number | null }>();
+  if (cibles.length && !relire) {
+    const { data, error: e } = await sb
+      .from('interim_rejets')
+      .select('publication_id, source_url, ref_revenu_total')
+      .eq('version_controles', VERSION_CONTROLES)
+      .in('publication_id', cibles.map((c) => c.id));
+    if (e) log.warn({ err: e.message }, 'interim_rejets illisible — les rejets connus seront relus');
+    for (const r of data ?? []) {
+      const ref = r.ref_revenu_total == null ? null : Number(r.ref_revenu_total);
+      rejetees.set(r.publication_id as string, { url: r.source_url as string, ref });
+    }
+  }
   const aTraiter = cibles.filter((c) => !deja.has(c.id));
+  let dejaRejetes = 0;
 
   const { data: instr } = await sb.from('brvm_instruments').select('code, famille_comptable').eq('type', 'action');
   const famille = new Map((instr ?? []).map((i) => [i.code as string, ((i.famille_comptable as string) ?? 'general') as Famille]));
@@ -198,6 +242,16 @@ export async function runInterim({ mock = false, codes = [] as string[] } = {}):
         .eq('periode', String(pub.periode.annee - 1))
         .maybeSingle();
       const reference = (ref as { revenu_total: number | null; resultat_net: number | null } | null) ?? null;
+      const refRevenu = reference?.revenu_total == null ? null : Number(reference.revenu_total);
+
+      // Déjà rejetée sous ces contrôles, pour la même URL et le même annuel de
+      // référence : relire redonnerait le même rejet, payé au LLM.
+      const connu = rejetees.get(pub.id);
+      if (connu && connu.url === pub.source_url && connu.ref === refRevenu) {
+        dejaRejetes++;
+        log.info({ etiquette, publication: pub.id }, 'déjà rejetée avec ces contrôles — non relue');
+        continue;
+      }
 
       // 1) Claude, puis Gemini, lisent le PDF TEL QUEL (texte + images des
       //    pages) : scans et tableaux en image compris. 2) Repli : texte
@@ -245,11 +299,39 @@ export async function runInterim({ mock = false, codes = [] as string[] } = {}):
       const verdict = verifierExtraction(r.extraction, pub.periode, reference);
       if (!verdict.ok) {
         rejetes++;
-        log.warn({ etiquette, motifs: verdict.motifs }, 'extraction REJETÉE');
+        log.warn({ etiquette, motifs: verdict.motifs, modele: r.modele }, 'extraction REJETÉE');
+        // Mémorisé pour ne pas repayer la même lecture au passage suivant —
+        // SEULEMENT si un lecteur PDF principal (Claude, Gemini) a lu le
+        // document tel quel. Un rejet de la chaîne de secours (texte pdfjs →
+        // DeepSeek…, ou OCR) peut venir d'une lecture dégradée un soir de
+        // panne : il reste relu, sinon le document serait perdu même après le
+        // retour des lecteurs (constat de la relecture du 2026-12-22).
+        const lecteurPrincipal = /^(claude|gemini):/.test(r.modele) && !ocr;
+        if (lecteurPrincipal) {
+          const m = await sb.from('interim_rejets').upsert(
+            {
+              publication_id: pub.id,
+              version_controles: VERSION_CONTROLES,
+              source_url: pub.source_url,
+              ref_revenu_total: refRevenu,
+              motifs: verdict.motifs,
+              extracteur: r.modele,
+              rejete_le: new Date().toISOString(),
+            },
+            { onConflict: 'publication_id,version_controles' },
+          );
+          if (m.error) log.error({ etiquette, err: m.error.message }, 'rejet non mémorisé — sera relu au prochain passage');
+        }
         continue;
       }
 
       for (const col of r.extraction.periodes) {
+        // Année comparative rendue en plusieurs colonnes (l'une est sans doute
+        // l'exercice annuel) : on n'écrit aucune d'elles.
+        if (verdict.anneesEcartees.includes(col.annee)) {
+          log.warn({ etiquette, annee: col.annee }, 'colonnes comparatives en double — non écrites');
+          continue;
+        }
         const periode: PeriodeInterim = { annee: col.annee, code: pub.periode.code };
         const cp = codePeriode(periode);
         const comparatif = col.annee !== pub.periode.annee;
@@ -297,6 +379,8 @@ export async function runInterim({ mock = false, codes = [] as string[] } = {}):
     }
   }
 
-  log.info({ candidats: aTraiter.length, ecrits, rejetes, echecs, mock }, 'comptes intermédiaires');
-  return { candidats: aTraiter.length, ecrits, rejetes, echecs };
+  // `candidats` = publications réellement lues ; les rejets connus sautés sont comptés à part.
+  const candidats = aTraiter.length - dejaRejetes;
+  log.info({ candidats, ecrits, rejetes, echecs, dejaRejetes, ecartees, version_controles: VERSION_CONTROLES, mock }, 'comptes intermédiaires');
+  return { candidats, ecrits, rejetes, echecs, dejaRejetes, ecartees };
 }

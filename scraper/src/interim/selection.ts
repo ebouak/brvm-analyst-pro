@@ -55,6 +55,39 @@ export function choisirPublications(rows: PubInterim[], anneeMin: number): PubPe
   return [...parCle.values()].sort((a, b) => codePeriode(a.periode).localeCompare(codePeriode(b.periode)));
 }
 
+/**
+ * Période lisible dans le NOM DU FICHIER d'une publication (même règle que le
+ * libellé), ou null si le nom n'en dit rien (« rapport.pdf », attestation…).
+ *   « …/20261030%20-%20Rapport%20d'activit%C3%A9s%20-%201er%20semestre%202026%20-%20NEI-CEDA%20CI.pdf » → 2026-S1
+ *   « …/20261030_-_rapport_dactivites_-_3e_trimestre_2026_-_nei-ceda_ci.pdf »                          → 2026-T3
+ */
+export function periodeDuFichier(url: string | null | undefined): PeriodeInterim | null {
+  if (!url) return null;
+  let nom = url.split(/[?#]/)[0]!.split('/').pop() ?? '';
+  try {
+    nom = decodeURIComponent(nom);
+  } catch {
+    // nom mal encodé : on le lit tel quel
+  }
+  return periodeDuLibelle(nom.replace(/[_+]+/g, ' ').replace(/\.pdf$/i, ''));
+}
+
+/**
+ * Le fichier contredit-il le libellé ? Vrai seulement si les DEUX périodes se
+ * lisent et diffèrent : un fichier muet ne prouve rien.
+ *
+ * Constat du 2026-12-22 : en base, « Rapport d'activités - 3e trimestre 2026 -
+ * NEI-CEDA CI » pointait vers le PDF du 1er semestre 2026 ; le LLM relisait
+ * donc le semestre pour une cible T3. Une telle publication est écartée et
+ * nommée au lieu d'être lue — la bonne période, elle, a sa propre ligne.
+ */
+export function fichierContredit(libelle: string, url: string | null | undefined): { libelle: string; fichier: string } | null {
+  const pl = periodeDuLibelle(libelle);
+  const pf = periodeDuFichier(url);
+  if (!pl || !pf || codePeriode(pl) === codePeriode(pf)) return null;
+  return { libelle: codePeriode(pl), fichier: codePeriode(pf) };
+}
+
 const entier = (v: number | null) => (v == null ? null : Math.round(v));
 
 /** Lignes income / balance d'une colonne extraite (colonnes bigint : entiers). */

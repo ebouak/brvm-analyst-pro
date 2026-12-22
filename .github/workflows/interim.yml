@@ -6,9 +6,12 @@ name: Comptes intermédiaires (trimestres, semestres)
 # type_periode 'trimestre' | 'semestriel'. Voir scraper/src/interim/.
 #
 # IDEMPOTENT : une publication déjà tracée dans provenance_exercice est sautée.
-# Une extraction REJETÉE par les garde-fous n'est pas tracée : elle est
-# retentée la semaine suivante (l'OCR Mistral, en palier gratuit, répond
-# souvent 429).
+# Une extraction REJETÉE après lecture par Claude ou Gemini est mémorisée dans
+# interim_rejets (migration 0300) et n'est plus relue tant que les contrôles
+# (VERSION_CONTROLES), l'URL du document et l'annuel de référence ne changent
+# pas ; la case « relire » d'un lancement manuel passe outre. Un rejet venu de
+# la chaîne de secours (texte → DeepSeek, OCR Mistral) n'est PAS mémorisé : il
+# est retenté la semaine suivante. Un 429 de l'OCR compte comme un échec.
 #
 # N'écrit JAMAIS un exercice annuel ni la table fundamentals : un
 # intermédiaire ne sert que tant que l'exercice n'est pas publié
@@ -35,6 +38,11 @@ on:
         description: 'Limiter à ces sociétés (ex. « SGBC SNTS »), vide = toutes'
         required: false
         default: ''
+      relire:
+        description: 'Relire aussi les publications déjà rejetées sous les contrôles actuels (appels LLM payants)'
+        type: boolean
+        required: false
+        default: false
 
 env:
   SCRAPER_TRIGGER: ${{ github.event_name == 'schedule' && 'cron' || 'manual' }}
@@ -66,7 +74,8 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           LOG_LEVEL: info
           CODES: ${{ github.event.inputs.codes }}
-        run: npx tsx src/index.ts interim $CODES
+          RELIRE: ${{ github.event.inputs.relire == 'true' && '--relire' || '' }}
+        run: npx tsx src/index.ts interim $CODES $RELIRE
       - name: Extraire les agrégats bancaires
         # Même si l'étape précédente a échoué : ce sont deux lectures distinctes.
         if: ${{ !cancelled() }}

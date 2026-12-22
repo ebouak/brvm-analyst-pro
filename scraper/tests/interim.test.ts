@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { periodeDuLibelle, lireCodePeriode, typePeriode } from '../src/interim/periode.js';
-import { verifierExtraction, bornesCumul, schemaExtraction } from '../src/interim/extraction.js';
-import { attestationSeule, choisirPublications, lignesInterim } from '../src/interim/selection.js';
+import { verifierExtraction, bornesCumul, schemaExtraction, controleDateArrete } from '../src/interim/extraction.js';
+import { attestationSeule, choisirPublications, fichierContredit, lignesInterim, periodeDuFichier } from '../src/interim/selection.js';
 
 describe('periodeDuLibelle — libellés réels de la base', () => {
   it.each([
@@ -82,10 +82,133 @@ describe('verifierExtraction', () => {
     expect(verifierExtraction(ex([{ annee: 2026 }]), cible, null).ok).toBe(false);
   });
 
+  // ── Date d'arrêté (2026-12-22) : chiffres réels lus dans les PDF officiels ──
+  // SAPH : le rapport « au 30 septembre 2026 » (CA 232 474 M, RN 9 703 M) avait
+  // été écrit en S1 2026 le 2026-10-19 ; le vrai S1 vaut 138 173 M / 2 206 M.
+  const saphAnnuel2025 = { revenu_total: 340_831e6, resultat_net: 24_972e6 };
+  const saphT3 = ex(
+    [
+      { annee: 2026, revenu_total: 232_474e6, resultat_net: 9_703e6 },
+      { annee: 2025, revenu_total: 253_723e6, resultat_net: 23_154e6 },
+    ],
+    { date_arrete: '2026-09-30' },
+  );
+
+  it('REJETTE un document arrêté au 30 septembre lu pour un S1 (SAPH 2026)', () => {
+    const v = verifierExtraction(saphT3, { annee: 2026, code: 'S1' }, saphAnnuel2025);
+    expect(v.ok).toBe(false);
+    expect(v.motifs.join()).toMatch(/arrêté au 2026-09-30/);
+  });
+
+  it('accepte ce même document pour sa vraie période (T3 2026)', () => {
+    expect(verifierExtraction(saphT3, { annee: 2026, code: 'T3' }, saphAnnuel2025).ok).toBe(true);
+  });
+
+  it('accepte le vrai S1 2026 de SAPH, arrêté au 30 juin', () => {
+    const s1 = ex(
+      [
+        { annee: 2026, revenu_total: 138_173e6, resultat_net: 2_206e6 },
+        { annee: 2025, revenu_total: 171_364e6, resultat_net: 18_125e6 },
+      ],
+      { date_arrete: '2026-06-30' },
+    );
+    expect(verifierExtraction(s1, { annee: 2026, code: 'S1' }, saphAnnuel2025).ok).toBe(true);
+  });
+
+  it('comparatif en double (« Décembre 2025 » rendu comme période) : la colonne courante passe, 2025 n’est pas écrite', () => {
+    const s1 = ex(
+      [
+        { annee: 2026, revenu_total: 138_173e6, resultat_net: 2_206e6 },
+        { annee: 2025, revenu_total: 171_364e6, resultat_net: 18_125e6 },
+        { annee: 2025, revenu_total: 340_831e6, resultat_net: 24_972e6 },
+      ],
+      { date_arrete: '2026-06-30' },
+    );
+    const v = verifierExtraction(s1, { annee: 2026, code: 'S1' }, saphAnnuel2025);
+    expect(v.ok).toBe(true);
+    expect(v.anneesEcartees).toEqual([2025]);
+  });
+
+  it('REJETTE deux colonnes de l’année COURANTE : on ne sait plus laquelle est la période', () => {
+    const s1 = ex(
+      [
+        { annee: 2026, revenu_total: 138_173e6, resultat_net: 2_206e6 },
+        { annee: 2026, revenu_total: 232_474e6, resultat_net: 9_703e6 },
+      ],
+      { date_arrete: '2026-06-30' },
+    );
+    const v = verifierExtraction(s1, { annee: 2026, code: 'S1' }, saphAnnuel2025);
+    expect(v.ok).toBe(false);
+    expect(v.motifs.join()).toMatch(/deux colonnes pour 2026/);
+  });
+
+  it('aucune année écartée quand chaque année n’a qu’une colonne', () => {
+    expect(verifierExtraction(sgbc, cible, null).anneesEcartees).toEqual([]);
+  });
+
+  it('REJETTE le PDF du S1 lu pour un T3, par sa date (NEIC 2026, rattachement fautif)', () => {
+    const neicS1 = ex(
+      [
+        { annee: 2026, revenu_total: 258_691_309, resultat_net: -864_392_420 },
+        { annee: 2025, revenu_total: 1_174_537_800, resultat_net: 1_088_044_006 },
+      ],
+      { date_arrete: '2026-06-30' },
+    );
+    const v = verifierExtraction(neicS1, { annee: 2026, code: 'T3' }, null);
+    expect(v.ok).toBe(false);
+    expect(v.motifs.join()).toMatch(/arrêté au 2026-06-30/);
+  });
+
   it('bornes larges : un T1 saisonnier à 40 % de l’annuel passe', () => {
     const [bas, haut] = bornesCumul('T1');
     expect(bas).toBeLessThan(0.1);
     expect(haut).toBeGreaterThan(0.4);
+  });
+});
+
+describe('controleDateArrete', () => {
+  const s1 = { annee: 2026, code: 'S1' as const };
+  it('accepte la fin de la période visée', () => {
+    expect(controleDateArrete('2026-06-30', s1)).toBeNull();
+    expect(controleDateArrete('2026-06', s1)).toBeNull();
+    expect(controleDateArrete('2026-03-31', { annee: 2026, code: 'T1' })).toBeNull();
+    expect(controleDateArrete('2026-09-30', { annee: 2026, code: 'T3' })).toBeNull();
+  });
+  it('ne rejette pas une date absente ou illisible', () => {
+    expect(controleDateArrete(null, s1)).toBeNull();
+    expect(controleDateArrete(undefined, s1)).toBeNull();
+    expect(controleDateArrete('30 juin 2026', s1)).toBeNull();
+    expect(controleDateArrete('2026-13-01', s1)).toBeNull();
+  });
+  it('rejette un autre mois ou une autre année', () => {
+    expect(controleDateArrete('2026-09-30', s1)).toMatch(/pas à la fin de S1 2026/);
+    expect(controleDateArrete('2025-06-30', s1)).toMatch(/arrêté au 2025-06-30/);
+    expect(controleDateArrete('2026-10-30', s1)).not.toBeNull(); // date de publication rendue par erreur
+  });
+});
+
+describe('période du nom de fichier', () => {
+  const bfinNeicS1 =
+    "https://bfin.brvm.org/0/Communiques_emetteurs/20261030%20-%20Rapport%20d'activit%C3%A9s%20-%201er%20semestre%202026%20-%20NEI-CEDA%20CI.pdf";
+  const brvmNeicT3 = 'https://www.brvm.org/sites/default/files/20261030_-_rapport_dactivites_-_3e_trimestre_2026_-_nei-ceda_ci.pdf';
+  const bfinSaphT3 =
+    "https://bfin.brvm.org/0/Communiques_emetteurs/20261013%20-%20Rapport%20d'activit%C3%A9s%20-%203e%20trimestre%202026%20-%20SAPH%20CI.pdf";
+
+  it('lit la période dans une URL encodée ou à tirets bas', () => {
+    expect(periodeDuFichier(bfinNeicS1)).toEqual({ annee: 2026, code: 'S1' });
+    expect(periodeDuFichier(brvmNeicT3)).toEqual({ annee: 2026, code: 'T3' });
+    expect(periodeDuFichier('https://x/rapport.pdf')).toBeNull();
+    expect(periodeDuFichier(null)).toBeNull();
+  });
+
+  it('signale un fichier d’une autre période que le libellé (cas réels SAPH et NEIC)', () => {
+    expect(fichierContredit("Rapport d'activités - 1er semestre 2026 - SAPH CI", bfinSaphT3)).toEqual({ libelle: '2026-S1', fichier: '2026-T3' });
+    expect(fichierContredit("Rapport d'activités - 3e trimestre 2026 - NEI-CEDA CI", bfinNeicS1)).toEqual({ libelle: '2026-T3', fichier: '2026-S1' });
+  });
+
+  it('ne dit rien quand les périodes concordent ou quand le fichier est muet', () => {
+    expect(fichierContredit("Rapport d'activités - 3e trimestre 2026 - NEI-CEDA CI", brvmNeicT3)).toBeNull();
+    expect(fichierContredit("Rapport d'activités - 1er semestre 2026 - X", 'https://x/abc123.pdf')).toBeNull();
   });
 });
 
