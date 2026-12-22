@@ -1,0 +1,48 @@
+name: Brief portefeuille quotidien
+
+# Brief du soir personnalisé — route /api/cron/portfolio-digest.
+# Du lundi au vendredi à 16:30 UTC (après clôture BRVM).
+#
+# Le mode est piloté par la variable Vercel PORTFOLIO_DIGEST_MODE :
+#   off         : ne fait rien (défaut)
+#   simulation  : calcule les digests et renvoie un aperçu sans envoyer
+#   actif       : envoie les digests par e-mail (Resend, clé d'idempotence)
+
+on:
+  schedule:
+    - cron: '30 16 * * 1-5'
+  workflow_dispatch:
+
+concurrency:
+  group: portfolio-digest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://www.westbourse.com
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      ATTENDU: ${{ vars.PORTFOLIO_DIGEST_MODE_ATTENDU || 'off' }}
+    steps:
+      - name: Déclencher le brief portefeuille quotidien
+        run: |
+          set -u
+          if [ -z "$CRON_SECRET" ]; then echo "::error::CRON_SECRET absent : brief NON exécuté."; exit 1; fi
+          r=$(curl -sS -X POST -H "Authorization: Bearer $CRON_SECRET" -w '\n%{http_code}' "$SITE/api/cron/portfolio-digest")
+          code=$(echo "$r" | tail -1); corps=$(echo "$r" | head -n -1)
+          echo "HTTP $code"; echo "$corps"
+          ok=$(echo "$corps" | jq -r '.ok' 2>/dev/null || echo "illisible")
+          [ "$code" = "200" ] && [ "$ok" = "true" ] || {
+            echo "::error::Brief portefeuille : HTTP $code, ok=$ok"
+            exit 1
+          }
+          mode=$(echo "$corps" | jq -r '.mode')
+          [ "$mode" = "$ATTENDU" ] || {
+            echo "::error::Brief portefeuille : mode « $mode » renvoyé, « $ATTENDU » attendu."
+            exit 1
+          }

@@ -2,12 +2,15 @@
 
 import { useEffect, useId, useMemo, useState } from 'react';
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
+  AreaChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
 } from 'recharts';
+import { createClient } from '@/lib/supabase/client';
 import type { PortfolioState } from '@/lib/portfolio/derive';
+import { buildBenchmarkComparison, type SeriesPoint } from '@/lib/portfolio/benchmark';
 import { fmtFcfa } from '@/lib/format';
 import { AnimatedValue } from '@/components/AnimatedValue';
 import { chartTheme } from '@/lib/chartTheme';
+import PortfolioDigestCard from './PortfolioDigestCard';
 import type { ReactNode } from 'react';
 
 function pct(v: number | null): string {
@@ -31,6 +34,7 @@ interface Props {
 export default function PortfolioOverview({ state, isLoading = false }: Props) {
   const uid = useId().replace(/:/g, '');
   const [theme, setTheme] = useState(() => chartTheme());
+  const [brvmcSeries, setBrvmcSeries] = useState<SeriesPoint[]>([]);
 
   useEffect(() => {
     const refresh = () => setTheme(chartTheme());
@@ -40,15 +44,36 @@ export default function PortfolioOverview({ state, isLoading = false }: Props) {
     return () => obs.disconnect();
   }, []);
 
-  const curve = useMemo(() => {
-    if (!state || state.equityCurve.length === 0) return [];
-    const base = state.equityCurve[0]!.invested || state.equityCurve[0]!.value || 1;
-    return state.equityCurve.map((p) => ({
-      date: p.date,
-      label: new Date(p.date).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }),
-      indice: +((p.value / base) * 100).toFixed(2),
-    }));
-  }, [state]);
+  useEffect(() => {
+    if (!state?.firstDate) { setBrvmcSeries([]); return; }
+    const sb = createClient();
+    let cancelled = false;
+    (async () => {
+      const { data } = await sb
+        .from('brvm_indices_daily')
+        .select('date_marche, valeur')
+        .eq('code', 'BRVMC')
+        .gte('date_marche', state.firstDate!)
+        .not('valeur', 'is', null)
+        .order('date_marche', { ascending: true })
+        .limit(1000);
+      if (!cancelled) {
+        setBrvmcSeries(
+          ((data ?? []) as Array<{ date_marche: string; valeur: number }>).map((r) => ({
+            date: r.date_marche,
+            value: r.valeur,
+          })),
+        );
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [state?.firstDate]);
+
+  const benchmark = useMemo(
+    () => buildBenchmarkComparison(state?.equityCurve ?? [], brvmcSeries, 6.0),
+    [state?.equityCurve, brvmcSeries],
+  );
+  const curve = benchmark.series;
 
   if (isLoading) {
     return <div className="h-64 bg-elevated rounded-xl animate-pulse" />;
@@ -78,13 +103,32 @@ export default function PortfolioOverview({ state, isLoading = false }: Props) {
           value={<AnimatedValue value={-state.maxDrawdown * 100} format={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }} suffix="%" />} />
       </div>
 
-      {/* Courbe d'équité (base 100) — auto-dérivée */}
+      {/* Courbe d'équité (base 100) vs BRVM Composite & taux sans risque */}
       <div className="rounded-2xl border border-border bg-surface p-5 shadow-card space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-base font-semibold tracking-tight text-ivory">Évolution du portefeuille (base 100)</h3>
-          {state.annualizedReturn != null && (
-            <span className={`tabular text-sm font-semibold ${pnlClass(state.annualizedReturn)}`}>{pct(state.annualizedReturn)}/an</span>
-          )}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-display text-base font-semibold tracking-tight text-ivory">
+              Évolution vs BRVM Composite (base 100)
+            </h3>
+            <p className="text-[11px] text-muted">
+              Comparaison à un taux obligataire sans risque de {benchmark.tauxSansRisqueAnnuelPct.toFixed(1)} % / an.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs tabular">
+            {benchmark.perfBrvmcPct != null && (
+              <span className="text-muted">
+                BRVMC : <strong className={pnlClass(benchmark.perfBrvmcPct)}>{benchmark.perfBrvmcPct >= 0 ? '+' : ''}{benchmark.perfBrvmcPct.toFixed(1)} %</strong>
+              </span>
+            )}
+            {benchmark.alphaVsBrvmcPct != null && (
+              <span className="rounded-full border border-border bg-bg px-2.5 py-0.5">
+                Alpha : <strong className={pnlClass(benchmark.alphaVsBrvmcPct)}>{benchmark.alphaVsBrvmcPct >= 0 ? '+' : ''}{benchmark.alphaVsBrvmcPct.toFixed(1)} pts</strong>
+              </span>
+            )}
+            {state.annualizedReturn != null && (
+              <span className={`font-semibold ${pnlClass(state.annualizedReturn)}`}>{pct(state.annualizedReturn)}/an</span>
+            )}
+          </div>
         </div>
         {curve.length < 2 ? (
           <div className="h-56 flex items-center justify-center text-muted text-sm">
@@ -105,15 +149,23 @@ export default function PortfolioOverview({ state, isLoading = false }: Props) {
                 <YAxis tick={{ fill: theme.muted, fontSize: 11, fontFamily: 'var(--font-mono)' }} axisLine={false} tickLine={false} domain={['dataMin - 5', 'dataMax + 5']} />
                 <Tooltip
                   contentStyle={{ backgroundColor: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, color: theme.ivory, fontSize: 12 }}
-                  formatter={(v: number) => [v.toFixed(2), 'Base 100']}
+                  formatter={(v: number, name: string) => [
+                    v.toFixed(2),
+                    name === 'portefeuille' ? 'Portefeuille' : name === 'brvmc' ? 'BRVM Composite' : 'Sans risque (6 %)',
+                  ]}
                 />
                 <ReferenceLine y={100} stroke={theme.muted} strokeDasharray="5 5" />
-                <Area type="monotone" dataKey="indice" stroke={theme.up} strokeWidth={2.25} fill={`url(#po-eq-${uid})`} isAnimationActive={false} />
+                <Area type="monotone" dataKey="portefeuille" stroke={theme.up} strokeWidth={2.25} fill={`url(#po-eq-${uid})`} isAnimationActive={false} />
+                <Line type="monotone" dataKey="brvmc" stroke={theme.accent} strokeWidth={1.75} dot={false} connectNulls isAnimationActive={false} />
+                <Line type="monotone" dataKey="sansRisque" stroke={theme.muted} strokeWidth={1.25} strokeDasharray="4 4" dot={false} isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         )}
       </div>
+
+      {/* Brief du soir personnalisé */}
+      <PortfolioDigestCard />
 
       {/* Répartition sectorielle + positions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
