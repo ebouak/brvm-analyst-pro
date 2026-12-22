@@ -7,8 +7,12 @@
  *
  * Relevé du 2026-11-10. Titres recopiés tels que brvm.org les affiche ; date =
  * préfixe AAAAMMJJ du nom de fichier (la page n'en affiche pas d'autre).
- * SICC : le PDF « …exercice_2025… » est titré « Exercice 2024 » sur brvm.org et
- * contient les comptes 2024 (import 2025 rejeté le même jour) — on garde le titre.
+ * SICC : les trois rapports SICOR relevés ici existaient déjà sous BDFIN. Ce
+ * sont des copies, consignées dans publication_copies puis retirées (0303 et
+ * nettoyage du 2026-12-22) : ils ne figurent plus dans le relevé. Le rapport
+ * « …exercice_2025… » titré « Exercice 2024 » ne serait même pas arrêté par la
+ * porte anti-jumeaux, son titre et son fichier se contredisant (lecture
+ * « contestée ») : une relance l'aurait réinséré.
  * IFRS de CABC volontairement absent : il relève de comptes_ifrs, pas des
  * tables SYSCOHADA.
  * Idempotent : upsert sur dedupe_hash, doublons ignorés.
@@ -23,9 +27,6 @@ const RELEVE: { code: string; libelle: string; fichier: string }[] = [
   { code: 'SOGC', libelle: 'SOGB CI : Etats financiers SYSCOHADA - Exercice 2025', fichier: '20260422_-_etats_financiers_syscohada_-_exercice_2025_-_sogb_ci.pdf' },
   { code: 'CABC', libelle: 'SICABLE CI : Etats financiers SYSCOHADA - Exercice 2025', fichier: '20260310_-_etats_financiers_syscohada_-_exercice_2025_-_sicable_ci.pdf' },
   { code: 'CABC', libelle: "SICABLE CÔTE D'IVOIRE : Etats financiers - Exercice 2024", fichier: '20250903_-_etats_financiers_-_exercice_2024_-_sicable_ci.pdf' },
-  { code: 'SICC', libelle: "SICOR CI : Rapport d'activités annuel et Etats Financiers - Exercice 2024", fichier: '20260612_-_rapport_dactivites_annuel_et_etats_financiers_-_exercice_2025_-_sicor_ci.pdf' },
-  { code: 'SICC', libelle: 'SICOR CI : Rapport annuel - Exercice 2023', fichier: '20241205_-_rapport_annuel_-_exercice_2023_-_sicor_ci.pdf' },
-  { code: 'SICC', libelle: 'SICOR CI : Rapport annuel - Exercice 2022', fichier: '20241205_-_rapport_annuel_-_exercice_2022_-_sicor_ci.pdf' },
   { code: 'BBGC', libelle: "BRIDGE BANK GROUP CI : Rapport d'activités - 1er semestre 2026", fichier: '20260924_-_rapport_dactivites_-_1er_semestre_2026_-_bridge_bank_group_ci.pdf' },
 ];
 
