@@ -75,6 +75,31 @@ export default function PortfolioDividends({ state, isLoading = false }: Props) 
     return projectPortfolioDividends(state.positions, dividends, { tauxIrvmPct });
   }, [state, dividends, tauxIrvmPct]);
 
+  const exportCsvFiscal = () => {
+    if (!projection) return;
+    const header = ['Code', 'Quantite', 'Exercice', 'Dividende_Unitaire_FCFA', 'Base_Fiscale', 'Brut_Annuel_FCFA', 'IRVM_Retenu_FCFA', 'Net_Annuel_FCFA', 'Yield_PRU_Pct', 'Yield_Actuel_Pct'];
+    const rows = projection.lignes.map((l) => [
+      l.code,
+      l.quantite,
+      l.exerciceRef ?? '',
+      Math.round(l.montantUnitaire),
+      l.baseFiscale,
+      Math.round(l.annuelBrut),
+      Math.round(l.annuelBrut - l.annuelNet),
+      Math.round(l.annuelNet),
+      l.yieldOnCostPct != null ? l.yieldOnCostPct.toFixed(2) : '',
+      l.yieldActuelPct != null ? l.yieldActuelPct.toFixed(2) : '',
+    ]);
+    const csv = '\uFEFF' + [header, ...rows].map((r) => r.join(';')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bilan-fiscal-dividendes-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const updateObjectif = (val: string) => {
     const n = Math.max(0, Number(val) || 0);
     setObjectifMensuel(n);
@@ -209,7 +234,16 @@ export default function PortfolioDividends({ state, isLoading = false }: Props) 
 
       {/* Détail par ligne */}
       <div className="overflow-x-auto">
-        <h3 className="font-display text-xl font-medium text-ivory mb-3">Détail par ligne</h3>
+        <div className="flex flex-wrap items-baseline justify-between gap-3 mb-3">
+          <h3 className="font-display text-xl font-medium text-ivory">Détail par ligne</h3>
+          <button
+            type="button"
+            onClick={exportCsvFiscal}
+            className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ivory hover:border-accent transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            Exporter le bilan fiscal (CSV)
+          </button>
+        </div>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border text-left text-xs text-muted font-medium">

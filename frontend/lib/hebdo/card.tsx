@@ -25,21 +25,21 @@ export function HebdoCard({ d, scale }: { d: CardData; scale: number }): ReactEl
   const up = (d.variation ?? 0) >= 0;
   return (
     <div style={{ width: w, height: h, display: 'flex', flexDirection: 'column', justifyContent: 'center', background: '#030303', color: '#FCFCFC', padding: 64 * scale }}>
-      <div style={{ color: '#56D7FD', fontSize: 24 * scale, letterSpacing: 4 }}>WESTBOURSE · ANALYSE HEBDO</div>
-      <div style={{ fontSize: 84 * scale, fontWeight: 700, marginTop: 16 * scale }}>{d.code}</div>
+      <div style={{ display: 'flex', color: '#56D7FD', fontSize: 24 * scale, letterSpacing: 4 }}>WESTBOURSE · ANALYSE HEBDO</div>
+      <div style={{ display: 'flex', fontSize: 84 * scale, fontWeight: 700, marginTop: 16 * scale }}>{d.code}</div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 24 * scale, marginTop: 8 * scale }}>
-        <span style={{ fontSize: 52 * scale }}>{d.dernier} FCFA</span>
+        <span style={{ fontSize: 52 * scale }}>{`${d.dernier} FCFA`}</span>
         {d.variation != null && (
           <span style={{ fontSize: 40 * scale, color: up ? '#3fe18b' : '#ff6b6b' }}>
-            {up ? '+' : ''}{d.variation.toFixed(2)} %
+            {`${up ? '+' : ''}${d.variation.toFixed(2)} %`}
           </span>
         )}
       </div>
-      {d.rsi != null && <div style={{ fontSize: 28 * scale, color: '#7a9ea8', marginTop: 8 * scale }}>RSI(14) : {d.rsi.toFixed(1)}</div>}
+      {d.rsi != null && <div style={{ display: 'flex', fontSize: 28 * scale, color: '#7a9ea8', marginTop: 8 * scale }}>{`RSI(14) : ${d.rsi.toFixed(1)}`}</div>}
       <svg width={1000 * scale} height={160 * scale} style={{ marginTop: 24 * scale }}>
         <path d={sparkPath(d.closes, 1000 * scale, 160 * scale)} fill="none" stroke="#56D7FD" strokeWidth={4 * scale} />
       </svg>
-      <div style={{ fontSize: 22 * scale, color: '#7a9ea8', marginTop: 16 * scale }}>Semaine du {d.date} · données réelles BRVM</div>
+      <div style={{ display: 'flex', fontSize: 22 * scale, color: '#7a9ea8', marginTop: 16 * scale }}>{`Semaine du ${d.date} · données réelles BRVM`}</div>
     </div>
   );
 }

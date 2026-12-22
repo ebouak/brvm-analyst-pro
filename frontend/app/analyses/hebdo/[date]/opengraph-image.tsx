@@ -6,7 +6,8 @@ export const runtime = 'edge';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-export default async function Image({ params }: { params: { date: string } }) {
+export default async function Image(props: { params: Promise<{ date: string }> }) {
+  const params = await props.params;
   const db = createPublicClient();
   const { data: ed } = await db.from('hebdo_editions').select('id').eq('date_edition', params.date).maybeSingle();
   const { data: items } = ed

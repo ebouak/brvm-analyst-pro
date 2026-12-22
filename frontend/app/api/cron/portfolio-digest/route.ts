@@ -207,9 +207,27 @@ export async function POST(req: Request) {
   let envoyes = 0;
   let echecs = 0;
   let ignoresVides = 0;
+  let optOuts = 0;
   const apercus: Array<{ userId: string; texte: string }> = [];
 
+  // Lecture opt-out (colonne 0306_portfolio_digest_optout.sql) — tolérante si
+  // la migration n'est pas encore appliquée en base.
+  const optedOutIds = new Set<string>();
+  const { data: prefRows, error: prefErr } = await sb
+    .from('notification_prefs')
+    .select('user_id, portfolio_digest')
+    .eq('portfolio_digest', false);
+  if (!prefErr && prefRows) {
+    for (const p of prefRows as Array<{ user_id: string }>) {
+      if (p.user_id) optedOutIds.add(p.user_id);
+    }
+  }
+
   for (const userId of allUserIds) {
+    if (optedOutIds.has(userId)) {
+      optOuts += 1;
+      continue;
+    }
     const rawPos = byUserPos.get(userId) ?? [];
     const watchSet = byUserWatch.get(userId) ?? new Set<string>();
     const userCodes = [...new Set([...rawPos.map((p) => p.code), ...watchSet])];
@@ -264,6 +282,7 @@ export async function POST(req: Request) {
     envoyes,
     echecs,
     ignores_vides: ignoresVides,
+    opt_outs: optOuts,
     ...(mode === 'simulation' ? { apercus } : {}),
   });
 }

@@ -1,15 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { AnimatedLogo } from './AnimatedLogo';
 
 const KEY = 'ws_splash_seen';
 
 export default function SplashScreen() {
+  const pathname = usePathname();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    // Jamais sur l'accueil vitrine ni sur les pages SEO publiques : évite
+    // de masquer un rendu déjà très rapide (0,16 s TTFB).
+    if (pathname === '/') return;
     if (sessionStorage.getItem(KEY)) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     sessionStorage.setItem(KEY, '1');
@@ -19,7 +24,7 @@ export default function SplashScreen() {
     // se pose à 0,78 s, reste lisible 0,2 s, puis l'écran s'efface (fin à 1,18 s).
     const t = setTimeout(() => setShow(false), 1250);
     return () => clearTimeout(t);
-  }, []);
+  }, [pathname]);
 
   if (!show) return null;
 

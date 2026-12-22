@@ -20,4 +20,18 @@ describe('buildPortfolioDailyDigest', () => {
     expect(digest.texteWhatsapp).toContain('Brief portefeuille');
     expect(digest.texteWhatsapp).toContain('SNTS');
   });
+
+  it('utilise "Ligne du jour" quand il n’y a qu’une seule position', () => {
+    const digest = buildPortfolioDailyDigest({
+      dateSeance: '2026-12-22',
+      positions: [
+        { code: 'ETIT', quantite: 10, coursJour: 14, coursPrecedent: 15, variationPct: -2.04 },
+      ],
+      signaux: [],
+      evenements: [],
+    });
+
+    expect(digest.texteWhatsapp).toContain('Ligne du jour : *ETIT*');
+    expect(digest.texteWhatsapp).not.toContain('Meilleure ligne');
+  });
 });
