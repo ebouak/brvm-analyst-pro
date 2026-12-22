@@ -235,14 +235,23 @@ async function main(): Promise<number> {
       const res = await monitored(
         { code: 'interim', label: 'Comptes intermédiaires (trimestres, semestres)' },
         async () => {
-          const r = await runInterim({ mock, codes: positional.map((c) => c.toUpperCase()) });
+          // `--relire` : relit aussi les publications déjà rejetées sous la
+          // version courante des contrôles (interim_rejets).
+          const r = await runInterim({ mock, codes: positional.map((c) => c.toUpperCase()), relire: rest.includes('--relire') });
           return {
             value: r,
             outcome: {
               status: r.echecs > 0 ? ('partial' as const) : ('success' as const),
               rows_extracted: r.candidats,
               rows_upserted: r.ecrits,
-              metadata: { candidats: r.candidats, ecrits: r.ecrits, rejetes: r.rejetes, echecs: r.echecs },
+              metadata: {
+                candidats: r.candidats,
+                ecrits: r.ecrits,
+                rejetes: r.rejetes,
+                echecs: r.echecs,
+                deja_rejetes: r.dejaRejetes,
+                ecartees: r.ecartees,
+              },
             },
           };
         },
