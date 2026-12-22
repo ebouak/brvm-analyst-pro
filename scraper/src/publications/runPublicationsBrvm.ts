@@ -32,7 +32,7 @@ import {
   INDEX_RAPPORTS, PAGE_SOCIETE, PAGES_IGNOREES, PAGES_SOCIETES,
   lireIndex, lirePageSociete, preparer, trierCandidats, type Candidat, type Preparation,
 } from './brvmOrg.js';
-import { lirePublicationsExistantes, upsertPublicationsDetail } from './repository.js';
+import { lireCopiesConsignees, lirePublicationsExistantes, upsertPublicationsDetail } from './repository.js';
 import { cleTexte, lirePublication } from './sens.js';
 
 const UA = 'WESTBOURSE-veille/1.0 (+https://www.westbourse.com)';
@@ -172,7 +172,8 @@ export async function runPublicationsBrvm(opts: {
   // 4. Tri contre la base : déjà en base, jumeaux, doutes, nouveaux.
   const codesVus = [...new Set(cibles.map(([, c]) => c))];
   const existants = codesVus.length ? await lirePublicationsExistantes(codesVus) : [];
-  const tri = trierCandidats(candidats, existants);
+  const consignees = codesVus.length ? await lireCopiesConsignees(codesVus) : new Set<string>();
+  const tri = trierCandidats(candidats, existants, consignees);
   const nouveaux = tri.nouveaux.map((n) => n.candidat);
   const dejaEnBase = tri.dejaEnBase;
   const aVerifier: ResultatBrvm['aVerifier'] = tri.aVerifier.map((a) => ({

@@ -38,6 +38,36 @@ export async function lirePublicationsExistantes(codes: string[]): Promise<Ligne
   return lignes;
 }
 
+/**
+ * URL des copies déjà consignées dans `publication_copies` pour ces sociétés,
+ * sous la forme `CODE|url` (le code est celui de la publication conservée).
+ * Paginé pour la même raison que `lirePublicationsExistantes`. Une lecture
+ * impossible fait échouer l'appel : sans elle, des copies tranchées
+ * reviendraient en « à vérifier » sans que rien ne le signale.
+ */
+export async function lireCopiesConsignees(codes: string[]): Promise<Set<string>> {
+  const sb = getSupabase();
+  const cles = new Set<string>();
+  const PAGE = 1000;
+  for (let de = 0; ; de += PAGE) {
+    const { data, error } = await sb
+      .from('publication_copies')
+      .select('source_url, publications!inner(code)')
+      .in('publications.code', codes)
+      .order('publication_id')
+      .order('source_url')
+      .range(de, de + PAGE - 1);
+    if (error) throw new Error(`lecture des copies consignées : ${error.message}`);
+    const lignes = (data ?? []) as unknown as { source_url: string; publications: { code: string } | { code: string }[] }[];
+    for (const l of lignes) {
+      const pub = Array.isArray(l.publications) ? l.publications[0] : l.publications;
+      if (pub?.code) cles.add(`${pub.code}|${l.source_url}`);
+    }
+    if (lignes.length < PAGE) break;
+  }
+  return cles;
+}
+
 export interface ResultatUpsert {
   /** Lignes envoyées à l'upsert (les empreintes déjà présentes y sont ignorées). */
   envoyees: number;

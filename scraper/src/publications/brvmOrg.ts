@@ -259,13 +259,20 @@ export interface TriCandidats {
  *   1. même fichier déjà en base, quelle que soit la source — la porte laisse
  *      passer une même URL du même collecteur (BDFIN retitre ses dépôts), mais
  *      ici un titre saisi à la main (scripts/ajout-publications-brvm.ts)
- *      différent du titre affiché ferait entrer le même PDF une seconde fois ;
+ *      différent du titre affiché ferait entrer le même PDF une seconde fois.
+ *      Une URL déjà CONSIGNÉE comme copie (`urlsConsignees`, lues dans
+ *      publication_copies) compte aussi comme connue : la copie a été tranchée,
+ *      la signaler « à vérifier » chaque semaine noierait les vrais doutes ;
  *   2. jumeau établi par `trierJumeaux` (sens.ts) ;
  *   3. doute (`douteJumeau`) : voisin illisible, ou de MÊME clé sans être
  *      jumelable — un mot distinctif d'un côté (« approuvés », « consolidés »,
  *      attestation jointe). Peut-être le même document, peut-être un autre.
  */
-export function trierCandidats(candidats: Candidat[], existants: Existant[]): TriCandidats {
+export function trierCandidats(
+  candidats: Candidat[],
+  existants: Existant[],
+  urlsConsignees: ReadonlySet<string> = new Set(),
+): TriCandidats {
   const parUrl = new Map(candidats.map((c) => [`${c.code}|${c.source_url}`, c]));
   const pubs: Publication[] = [...parUrl.values()].map((c) => ({
     code: c.code,
@@ -278,11 +285,16 @@ export function trierCandidats(candidats: Candidat[], existants: Existant[]): Tr
   }));
   const empreintes = new Set(existants.map((x) => x.dedupe_hash).filter((h): h is string => !!h));
   const urlsEnBase = new Set(existants.filter((x) => x.source_url).map((x) => `${x.code}|${x.source_url}`));
-  const tri = trierJumeaux(pubs, existants);
+  // Une copie déjà consignée est écartée AVANT la porte anti-jumeaux : sinon,
+  // reconnue jumelle, elle ressortirait chaque semaine dans `jumeaux` (et serait
+  // réécrite, voire rattachée à un autre original si l'appariement changeait).
+  const consignee = (p: Publication) => urlsConsignees.has(`${p.code}|${p.source_url}`);
+  const dejaConsignees = pubs.filter(consignee).length;
+  const tri = trierJumeaux(pubs.filter((p) => !consignee(p)), existants);
 
   const res: TriCandidats = {
     nouveaux: [],
-    dejaEnBase: 0,
+    dejaEnBase: dejaConsignees,
     jumeaux: tri.jumeaux.map((j) => ({ pub: j.entrant, existant: j.existant, motif: j.motif })),
     aVerifier: [],
   };
