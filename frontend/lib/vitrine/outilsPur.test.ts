@@ -17,7 +17,8 @@ describe('accès des outils', () => {
     expect(accesOutil('/simulateur')).toBe('libre');
     expect(accesOutil('/analyse/combined-alpha')).toBe('premium'); // 0216
     expect(accesOutil('/screener')).toBe('premium'); // 0216
-    expect(accesOutil('/dividendes')).toBe('compte');
+    expect(accesOutil('/dividendes')).toBe('libre');
+    expect(accesOutil('/obligations')).toBe('compte');
     expect(accesOutil('/premium/inconnu')).toBe('premium'); // gardé par le middleware
   });
   it('quatorze outils, chacun déclaré au registre', () => {
