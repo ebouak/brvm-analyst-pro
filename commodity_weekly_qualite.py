@@ -491,7 +491,7 @@ def verrous(editorial_html: str, prices: list, referentiel: set[str], autorises:
     visible = texte_visible(txt)
     if not txt.endswith("</section>"):
         raisons.append("texte tronqué : la section n'est pas refermée")
-    for balise in ("div", "p", "h3", "ul"):
+    for balise in ("div", "p", "h3", "h4", "ul"):
         if len(re.findall(rf"<{balise}[\s>]", txt)) != txt.count(f"</{balise}>"):
             raisons.append(f"balises <{balise}> non équilibrées")
     bas = f" {visible.lower()} "

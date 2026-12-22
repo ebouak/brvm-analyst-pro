@@ -3,8 +3,11 @@ Rendu HTML de l'hebdo matières premières — fonctions PURES.
 
 Grammaire du dossier valeur A4 : panneaux numérotés, mesures encadrées,
 tableaux à filets. Ce module n'écrit QUE des classes `wk-*` (styles dans
-frontend/app/weekly/[slug]/weekly.css) ; aucun style en ligne, sauf la
-position calculée d'un repère. Les balises et attributs employés sont tous
+frontend/app/weekly/[slug]/weekly.css) ; aucun style en ligne, sauf les
+grandeurs calculées (repère de fourchette, répartition hausses / baisses).
+Toute classe que ce module émet doit exister dans weekly.css, et
+réciproquement : un style qu'aucun générateur n'émet ne sert qu'à un
+fichier retouché à la main, que l'édition suivante efface. Les balises et attributs employés sont tous
 admis par `sanitizeReportHtml` (frontend/lib/sanitizeHtml.ts) : une balise
 refusée y disparaîtrait en silence.
 """
@@ -56,13 +59,64 @@ def niveau(cle: str) -> str:
 
 
 def panneau(n: int, titre: str, corps: str, chapo: str = "") -> str:
-    return (f'<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">{n:02d}</span>'
+    # L'espace après le numéro ne se voit pas (conteneur flex) mais sépare
+    # « 02 » du titre pour un lecteur d'écran (« 02Analyse » sinon).
+    return (f'<div class="wk-panneau"><h2 class="wk-titre"><span class="wk-numero">{n:02d}</span> '
             f'{E(titre)}</h2>' + (f'<p class="wk-chapo">{E(chapo)}</p>' if chapo else "") + corps + "</div>")
 
 
 def mesure(libelle: str, valeur: str, note: str = "", classe: str = "") -> str:
     return (f'<div class="wk-mesure"><dt>{E(libelle)}</dt>'
             f'<dd class="{classe}">{E(valeur)}</dd>' + (f"<dd>{E(note)}</dd>" if note else "") + "</div>")
+
+
+def sens_du_marche(h: int, b: int, s: int) -> str:
+    """Hausses / baisses / stables, avec une barre de répartition calculée.
+
+    Les largeurs sont les seules grandeurs en style en ligne : elles viennent
+    des comptes, jamais d'un réglage à la main. Une part nulle n'a pas de
+    segment (une barre de 0 % resterait visible par son interstice)."""
+    n = h + b + s
+    barre = ""
+    if n:
+        segments = "".join(
+            f'<span class="{cls}" style="width:{k / n * 100:.1f}%"></span>'
+            for k, cls in ((h, "wk-rep-hausse"), (b, "wk-rep-baisse"), (s, "wk-rep-stable")) if k)
+        # Segments vides de texte : un lecteur d'écran les ignore. Pas
+        # d'aria-hidden, que sanitizeReportHtml retirerait en silence.
+        barre = f'<span class="wk-repartition">{segments}</span>'
+    return (f'<div class="wk-mesure"><dt>Sens du marché</dt><dd>{h} / {b} / {s}</dd>'
+            f"<dd>{barre}hausses / baisses / stables</dd></div>")
+
+
+_NATURES = {"Effet ambigu": "wk-pill--ambigu", "Effet limité": "", "Neutre": ""}
+
+
+def lecture_cellule(lecture: str) -> str:
+    """« Effet ambigu : stocks revalorisés… » devient une étiquette et son détail.
+
+    Seules les natures d'effet connues reçoivent une étiquette, et aucune n'est
+    verte ni rouge : un sens de cours de MATIÈRE affiché en couleur à côté
+    d'une action se lirait comme un sens de cours pour l'action. Le reste
+    (« Prix de vente orienté à la baisse », lecture par matière de SOGB) reste
+    du texte."""
+    nature, sep, detail = lecture.partition(" : ")
+    if not sep or nature not in _NATURES:
+        return E(lecture)
+    cls = f"wk-pill {_NATURES[nature]}".strip()
+    return (f'<span class="{cls}">{E(nature)}</span>'
+            f'<span class="wk-pill-detail">{E(detail[:1].upper() + detail[1:])}</span>')
+
+
+_LETTRES = {2: "deux", 3: "trois", 4: "quatre", 5: "cinq", 6: "six", 7: "sept", 8: "huit",
+            9: "neuf", 10: "dix", 11: "onze", 12: "douze"}
+
+
+def nombre_contrats(n: int) -> str:
+    """« Six contrats à terme… » : le nombre vient des données de la semaine.
+    L'ancien titre disait « Huit » en dur, faux dès qu'un contrat manquait (S51 : six)."""
+    mot = _LETTRES.get(n, str(n))
+    return f"{mot[:1].upper()}{mot[1:]} contrat{'s' if n > 1 else ''} à terme de référence, clôtures du vendredi."
 
 
 def tableau(entetes: list[str], lignes: list[str]) -> str:
@@ -146,7 +200,7 @@ def essentiel(prices: list, fcfa: list[dict]) -> str:
     if brent:
         cases.append(mesure("Brent en francs CFA", f"{q.fr(brent['prix_fcfa'], 0)} F",
                             f"par baril · {q.pct(brent['var_fcfa'])} sur la semaine", ton(brent["var_fcfa"])))
-    cases.append(mesure("Sens du marché", f"{h} / {b} / {s}", "hausses / baisses / stables"))
+    cases.append(sens_du_marche(h, b, s))
     top = max(prices, key=lambda p: abs(p.weekly_change_pct))
     nom = q.ARTICLE.get(top.label, top.label.lower())
     phrases = [
@@ -166,7 +220,8 @@ def bilan(lignes: list[dict]) -> str:
         f'<li class="{"wk-cede" if b["franchi"] else "wk-tient"}"><span><strong>'
         f'{"Seuil franchi." if b["franchi"] else "Seuil tenu."}</strong> {E(b["texte"])}</span></li>'
         for b in lignes)
-    return (f'<div class="wk-encadre"><h3>Depuis la dernière édition : les seuils que nous surveillions</h3>'
+    # h2 : l'encadré suit directement le h1 de la feuille (un h3 sauterait un niveau).
+    return (f'<div class="wk-encadre"><h2>Depuis la dernière édition : les seuils que nous surveillions</h2>'
             f'<ul class="wk-liste">{items}</ul></div>')
 
 
@@ -180,7 +235,9 @@ def graphique(prices: list) -> str:
         return ""
     pas = 26
     haut = pas * len(lignes) + 24
-    zero, demi = 360, 180
+    # Barres entre 195 et 495 : de quoi loger, sur mobile, des libellés et des
+    # valeurs grossis (weekly.css) sans qu'ils mordent sur une barre.
+    zero, demi = 345, 150
     maxi = max(abs(p.weekly_change_pct) for p in lignes) or 1
     rangs = []
     for i, p in enumerate(lignes):
@@ -189,7 +246,7 @@ def graphique(prices: list) -> str:
         x = zero if p.weekly_change_pct >= 0 else zero - w
         cls = "wk-g-hausse" if p.weekly_change_pct >= 0.5 else "wk-g-baisse" if p.weekly_change_pct <= -0.5 else "wk-g-neutre"
         rangs.append(
-            f'<text class="wk-g-fin" x="160" y="{y + 8}">{E(q.court(p.label))}</text>'
+            f'<text class="wk-g-fin" x="150" y="{y + 8}">{E(q.court(p.label))}</text>'
             f'<rect class="{cls}" x="{x:.1f}" y="{y}" width="{max(w, 1.5):.1f}" height="16" rx="2"></rect>'
             f'<text class="wk-g-val wk-g-fin" x="636" y="{y + 8}">{E(q.pct(p.weekly_change_pct))}</text>')
     axe = f'<line x1="{zero}" y1="6" x2="{zero}" y2="{haut - 6}" stroke="#8b949e" stroke-width="1"></line>'
@@ -216,10 +273,69 @@ def tableau_de_bord(prices: list) -> str:
               '(à gauche) au plus haut (à droite). Amplitude : écart entre plus haut et plus bas, rapporté à la clôture.</p>')
 
 
+def famille_sans_titre(corps: str) -> str:
+    """La famille (« Énergie ») précède le titre du bloc : c'est une étiquette,
+    pas un titre. En <h4> avant un <h3>, elle faisait sauter un niveau de titre
+    aux lecteurs d'écran. Le texte est inchangé, seule la balise change.
+    Seul un <h4> de texte simple est converti : avec un </h4> oublié, une
+    capture plus large enfermerait le bloc suivant dans un <p>."""
+    return re.sub(r"<h4>([^<]*)</h4>", r'<p class="wk-famille">\1</p>', corps)
+
+
+_EN_LIGNE = {"strong", "em", "b", "i", "u", "a", "span", "br", "code", "sup", "sub"}
+_VIDES = {"br", "img", "hr", "wbr"}
+
+
+def texte_nu_en_paragraphe(corps: str) -> str:
+    """`.wk-blocs` est une grille : un texte posé directement dans la section
+    (sans balise de bloc) y deviendrait un élément anonyme, tassé dans une
+    seule colonne, que CSS ne peut pas cibler. On le place dans un <p>, sans
+    toucher à son contenu."""
+    sortie: list[str] = []
+    run: list[str] = []
+    pile: list[str] = []
+
+    def vider() -> None:
+        if not run:
+            return
+        brut = "".join(run)
+        run.clear()
+        sortie.append(f"<p>{brut.strip()}</p>" if re.sub(r"<[^>]+>", "", brut).strip() else brut)
+
+    def vers_sortie(m: str) -> None:
+        vider()
+        sortie.append(m)
+
+    for m in (x for x in re.split(r"(<[^>]+>)", corps) if x):
+        balise = re.match(r"<\s*(/?)\s*([a-zA-Z][a-zA-Z0-9]*)", m)
+        dans_run = len(pile) > 1 and pile[1] in _EN_LIGNE
+        if not balise:  # texte, ou commentaire
+            (run.append(m) if (len(pile) == 1 or dans_run) and not m.startswith("<!") else vers_sortie(m))
+            continue
+        fermante, nom = balise.group(1) == "/", balise.group(2).lower()
+        if fermante:
+            run.append(m) if dans_run else vers_sortie(m)
+            if nom in pile:
+                while pile and pile.pop() != nom:
+                    pass
+            continue
+        if len(pile) == 1 and nom in _EN_LIGNE:
+            run.append(m)
+        elif dans_run:
+            run.append(m)
+        else:
+            vers_sortie(m)
+        if nom not in _VIDES and not m.rstrip().endswith("/>"):
+            pile.append(nom)
+    vider()
+    return "".join(sortie)
+
+
 def analyse(editorial_html: str) -> str:
     """Texte vérifié : la <section> du rédacteur devient le conteneur des blocs."""
     corps = re.sub(r"^\s*<section[^>]*>", '<div class="wk-blocs">', editorial_html.strip())
     corps = re.sub(r"</section>\s*$", "</div>", corps)
+    corps = texte_nu_en_paragraphe(famille_sans_titre(corps))
     return ('<p class="wk-legende-preuve"><strong>Fait vérifié</strong> : chiffre de marché contrôlé. '
             '<strong>Lecture</strong> : explication donnée par une source nommée. '
             '<strong>Hypothèse</strong> : ce qui pourrait suivre, sans certitude.</p>' + corps)
@@ -234,7 +350,7 @@ def valeurs_exposees(lignes: list[dict]) -> str:
         rangs.append(
             f"<tr><td><strong>{E(l['nom'])}</strong><span class=\"wk-code\">{E(l['code'])}</span></td>"
             f'<td class="wk-texte">{E(mouv)}</td><td class="wk-texte">{E(l["canal"])}</td>'
-            f'<td class="wk-texte">{E(l["lecture"])}</td></tr>')
+            f'<td class="wk-texte">{lecture_cellule(l["lecture"])}</td></tr>')
     return (tableau(["Valeur", "Matière et mouvement", "Canal de transmission", "Lecture"], rangs)
             + '<p class="wk-note">Ce tableau décrit par où un cours peut atteindre les comptes d\'une société. '
               "Il ne note pas les titres et ne dit pas dans quel sens ils évolueront.</p>")
@@ -317,7 +433,11 @@ def sources(items: list[dict]) -> str:
         date = E(str(it.get("date", "")))
         lignes.append(f'<li><a href="{u}" target="_blank" rel="noopener noreferrer">{titre}</a> — {date}</li>'
                       if u else f"<li>{titre} — {date}</li>")
-    return f'<ol class="wk-sources">{"".join(lignes)}</ol>' if lignes else ""
+    if not lignes:
+        return ""
+    # Au-delà de huit titres, deux colonnes : la liste ne fait plus une page.
+    cls = "wk-sources wk-sources--deux" if len(lignes) >= 8 else "wk-sources"
+    return f'<ol class="{cls}">{"".join(lignes)}</ol>'
 
 
 def avertissement(year: int) -> str:
@@ -337,7 +457,7 @@ ORDRE = {
     "dossier": ["analyse", "bord", "valeurs", "scenarios", "fcfa", "seuils"],
 }
 TITRES = {
-    "bord": ("Tableau de bord de la semaine", "Huit contrats à terme de référence, clôtures du vendredi."),
+    "bord": ("Tableau de bord de la semaine", ""),  # chapô calculé : nombre_contrats()
     "analyse": ("Analyse par matière", ""),
     "valeurs": ("Valeurs BRVM exposées", ""),
     "fcfa": ("Les mêmes prix en francs CFA", ""),
@@ -357,13 +477,23 @@ def assembler(editorial_html: str, prices: list, ctx: dict) -> str:
         "seuils": seuils(ctx.get("seuils") or []),
     }
     n = 0
-    investisseur = []
+    investisseur: list[str] = []
+    precedent = ""
     for cle in ORDRE[edition]:
         if not blocs[cle]:
             continue
         n += 1
         titre, chapo = TITRES[cle]
-        investisseur.append(panneau(n, titre, blocs[cle], chapo))
+        if cle == "bord":
+            chapo = nombre_contrats(len(prices))
+        rendu = panneau(n, titre, blocs[cle], chapo)
+        # Scénarios et seuils, deux panneaux courts, côte à côte quand ils se suivent.
+        if {cle, precedent} == {"scenarios", "seuils"}:
+            investisseur[-1] = f'<div class="wk-duo">{investisseur[-1]}{rendu}</div>'
+            precedent = ""
+            continue
+        investisseur.append(rendu)
+        precedent = cle
     pro = []
     for titre, corps in (("Méthode et limites", methode(ctx.get("controles") or {})),
                          ("Corrélations historiques", correlations(ctx.get("correlations") or [])),
@@ -384,7 +514,15 @@ def assembler(editorial_html: str, prices: list, ctx: dict) -> str:
     ])
 
 
-def page_autonome(contenu: str, titre: str, chapeau: str, signature: str, css: str) -> str:
+def courant(etiquette: str = "") -> str:
+    """Ligne courante de la feuille ; même balisage que la page du site (page.tsx)."""
+    tag = f'<span class="wk-edition-tag">{E(etiquette)}</span>' if etiquette else ""
+    return ('<div class="wk-courant"><span class="wk-marque">WESTBOURSE</span>'
+            f'<span class="wk-courant-meta"><span>Hebdo matières premières</span>{tag}</span></div>')
+
+
+def page_autonome(contenu: str, titre: str, chapeau: str, signature: str, css: str,
+                  etiquette: str = "") -> str:
     """Fichier HTML autonome (frontend/public/weekly/) : même feuille, même CSS que le site."""
     return f"""<!DOCTYPE html>
 <html lang="fr">
@@ -404,7 +542,7 @@ body {{ margin: 0; }}
 <body>
 <div class="wk">
 <article class="wk-feuille">
-<div class="wk-courant"><span class="wk-marque">WESTBOURSE</span><span>Hebdo matières premières</span></div>
+{courant(etiquette)}
 <header class="wk-entete">
 <h1 class="wk-h1">{E(titre)}</h1>
 <p class="wk-chapeau">{E(chapeau)}</p>
