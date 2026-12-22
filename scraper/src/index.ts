@@ -260,6 +260,47 @@ async function main(): Promise<number> {
       // garde-fou est une décision, pas une panne.
       return res.echecs > 0 ? 1 : 0;
     }
+    case 'publications:brvm': {
+      // Seconde source de publications : pages « rapports des sociétés cotées »
+      // de www.brvm.org. À blanc sans --ecrire. Options : --pages=N (pages par
+      // société, défaut 1), --depuis=AAAA-MM-JJ (défaut : 400 jours), codes en
+      // arguments positionnels pour limiter.
+      const { runPublicationsBrvm } = await import('./publications/runPublicationsBrvm.js');
+      const opt = (nom: string) => rest.find((a) => a.startsWith(`--${nom}=`))?.split('=')[1];
+      await monitored(
+        { code: 'publications-brvm', label: 'Publications brvm.org' },
+        async () => {
+          const r = await runPublicationsBrvm({
+            ecrire: rest.includes('--ecrire'),
+            pages: opt('pages') ? Number(opt('pages')) : undefined,
+            depuis: opt('depuis'),
+            codes: positional,
+          });
+          return {
+            value: r,
+            outcome: {
+              status: 'success' as const,
+              rows_extracted: r.nouveaux.length,
+              rows_upserted: r.inseres,
+              metadata: {
+                ecrire: r.ecrire,
+                depuis: r.depuis,
+                pages_lues: r.pagesLues,
+                societes: r.societes,
+                nouveaux: r.nouveaux.length,
+                deja_en_base: r.dejaEnBase,
+                jumeaux: r.jumeaux.length,
+                a_verifier: r.aVerifier.length,
+                contestes: r.contestes.length,
+                bdfin_contestees: r.bdfinContestees.length,
+                ecartes: r.ecartes,
+              },
+            },
+          };
+        },
+      );
+      return 0;
+    }
 
     case 'agregats:bancaires': {
       // Agrégats bancaires des publications nouvelles (cron hebdomadaire) :

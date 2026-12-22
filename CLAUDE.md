@@ -2004,6 +2004,48 @@ Branche `fix/whatsapp-chatbot-cr`. Relevé en base le 2026-11-29 (lecture seule)
   (conversation privée de l'exploitant). Décision de l'exploitant ; à mentionner dans
   `docs/RGPD.md` et `/confidentialite` si ce n'est pas déjà couvert.
 
+### Ajouts (passage 2026-12-22) — Publications : brvm.org en seconde source, porte anti-jumeaux
+
+Avis Fable (2 consultations) : option A' — « aucun jumeau par construction ».
+Deux relectures adverses, 1 558 tests scraper verts. Migrations `0302`
+(appliquée : événement NEIC T3 réaligné) et `0303` (`publication_copies`).
+
+- **Le manque** : BDFIN n'a pas tout. Le 2026-12-22, 61 rapports récents
+  n'existaient que sur www.brvm.org (SITAB S1/T3 2026, SGBCI T3, ORANGE CI S1,
+  PALM CI S1, comptes 2025 de BOA Bénin, vrai semestriel SONATEL — la ligne
+  BDFIN pointe vers « 1st Quarter Results »…).
+- **Collecteur** `scraper/src/publications/` : `brvmOrg.ts` (pur : pages,
+  table slug → code, `preparer`, `trierCandidats`, `douteJumeau`),
+  `runPublicationsBrvm.ts`. CLI `publications:brvm [--ecrire] [--pages=N]
+  [--depuis=AAAA-MM-JJ] [CODE…]`, À BLANC sans `--ecrire`. Cron
+  `publications-brvm.yml` dimanche 07:00 UTC (veille de `interim.yml`), qui
+  écrit. 11 s entre requêtes (Crawl-delay 10), User-Agent sans donnée perso.
+  Échec franc : page d'index inconnue ou disparue, page vide, code inconnu,
+  `--pages` invalide, format du site changé (> 50 % sans date ou illisibles).
+- **Porte anti-jumeaux** (`sens.ts`, appliquée dans
+  `repository.upsertPublicationsDetail`, donc AUSSI à la collecte BDFIN
+  quotidienne) : un document n'entre pas si sa copie existe sous l'autre
+  source — même URL d'un autre collecteur, ou même clé jumelable
+  (`cleJumelable` : nature, année, période, révision, IFRS, attestation jointe,
+  MÊMES mots distinctifs ; clé corroborée par le nom du fichier ; URL présente)
+  sur un autre hôte, à 15 jours au plus (`dateDuDocument` : préfixe AAAAMMJJ du
+  fichier, BDFIN liste parfois des semaines en retard). La copie écartée va
+  dans `publication_copies` ; un échec d'écriture y fait échouer l'appel.
+- ⚠️ **Asymétrie assumée** : écarter un document distinct le fait disparaître
+  de trente consommateurs, laisser passer un jumeau le fait lire deux fois. Au
+  doute la porte LAISSE PASSER ; côté brvm.org, le doute (`douteJumeau`) fait
+  NE PAS insérer, et le cas est nommé (« à vérifier »).
+- **Mesuré** : sur 4 773 lignes BDFIN, 10 paires de même clé jumelable à moins
+  de 15 jours, toutes des republications au libellé identique. Pièges trouvés
+  par la relecture : comptes « provisoires » puis « approuvés », sociaux puis
+  consolidés, partie 1/2, « semestriels au 30 juin » lus comme annuels, rapport
+  des CAC « sur les états financiers » lu comme les comptes, gabarits BOAB sans
+  URL qui bloquaient le vrai PDF.
+- **Reprise** : trois jumeaux SICOR saisis à la main (`ajout-publications-brvm.ts`)
+  consignés puis retirés par 0303. ⚠️ Changer `publications.source_url` impose
+  de réaligner l'événement dérivé (`market_events.dedupe_hash` contient l'URL) :
+  c'est l'objet de 0302.
+
 ## 9. Bugs connus / limites
 
 - **Calibrage scraping requis** : les sélecteurs CSS et noms de contrôles

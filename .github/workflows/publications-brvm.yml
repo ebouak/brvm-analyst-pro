@@ -1,0 +1,80 @@
+name: Publications brvm.org (seconde source)
+
+# Chaque dimanche à 07:00 UTC, la veille de interim.yml (lundi 06:30) :
+# relit les pages « rapports des sociétés cotées » de www.brvm.org et ajoute à
+# `publications` (source 'brvm.org') les rapports que BDFIN n'a pas. Exemple :
+# le 2026-12-22, SITAB S1 et T3 2026, SGBCI T3 2026 et l'attestation NEI-CEDA S1
+# 2026 n'existaient que là. Voir scraper/src/publications/runPublicationsBrvm.ts.
+#
+# AUCUN JUMEAU : un document déjà présent sous BDFIN (même URL, ou même nature,
+# année et période lues dans le titre ET non contredites par le nom du fichier)
+# n'est pas inséré ; la copie est consignée dans publication_copies (migration
+# 0303). La porte vit dans repository.upsertPublicationsDetail, la collecte
+# BDFIN quotidienne passe par elle aussi.
+#
+# Un titre illisible, contredit par son fichier, sans date, ou voisin d'une
+# ligne BDFIN illisible (jumeau possible) n'est PAS inséré : il est compté et
+# nommé dans le journal.
+#
+# Échec visible (code 1) : page d'index inconnue ou disparue, page société
+# vide, code absent de brvm_instruments, requête en échec. Un run vert prouve
+# que la collecte a eu lieu.
+#
+# Politesse : une requête toutes les 11 s (robots.txt : Crawl-delay 10), une
+# page par société par défaut, ~53 requêtes, ~10 minutes.
+#
+# Un lancement manuel est À BLANC par défaut : cocher « écrire » pour insérer.
+# Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+
+on:
+  schedule:
+    - cron: '0 7 * * 0'
+  workflow_dispatch:
+    inputs:
+      ecrire:
+        description: 'Insérer les nouveaux rapports (sinon lecture à blanc)'
+        type: boolean
+        required: false
+        default: false
+      pages:
+        description: 'Pages lues par société (20 documents par page, 1 à 10)'
+        required: false
+        default: '1'
+      codes:
+        description: 'Limiter à ces sociétés (ex. « STBC SGBC »), vide = toutes'
+        required: false
+        default: ''
+
+env:
+  SCRAPER_TRIGGER: ${{ github.event_name == 'schedule' && 'cron' || 'manual' }}
+
+concurrency:
+  group: publications-brvm
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publications-brvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: scraper
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Installer
+        run: npm ci --no-audit --no-fund
+      - name: Collecter les rapports de brvm.org
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          LOG_LEVEL: info
+          ECRIRE: ${{ (github.event_name == 'schedule' || github.event.inputs.ecrire == 'true') && '--ecrire' || '' }}
+          PAGES: ${{ github.event.inputs.pages || '1' }}
+          CODES: ${{ github.event.inputs.codes }}
+        run: npx tsx src/index.ts publications:brvm $ECRIRE --pages=$PAGES $CODES
