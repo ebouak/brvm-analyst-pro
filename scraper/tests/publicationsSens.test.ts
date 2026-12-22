@@ -325,6 +325,23 @@ describe('pages brvm.org', () => {
     expect(t.nouveaux).toHaveLength(0);
   });
 
+  it('trierCandidats : copie déjà consignée dans publication_copies → déjà en base, plus « à vérifier »', () => {
+    const [c] = preparer('STBC', lirePageSociete(PAGE_SITAB).lignes, '2025-01-01').candidats; // S1 2026
+    const voisin = {
+      code: 'STBC', libelle: "Rapport d'activités - 2e trimestre 2026 - SITAB CI", source: 'bdfin', date_publication: '2026-10-30', dedupe_hash: 'h',
+      source_url: "https://bfin.brvm.org/0/20261030%20-%20Rapport%20d'activit%C3%A9s%20-%201er%20semestre%202026%20-%20SITAB%20CI.pdf",
+    };
+    const sans = trierCandidats([c!], [voisin]);
+    expect(sans.aVerifier).toHaveLength(1);
+    const avec = trierCandidats([c!], [voisin], new Set([`STBC|${c!.source_url}`]));
+    expect(avec.aVerifier).toHaveLength(0);
+    expect(avec.nouveaux).toHaveLength(0);
+    expect(avec.dejaEnBase).toBe(1);
+    // une copie consignée sous un AUTRE code ne masque rien
+    const autre = trierCandidats([c!], [voisin], new Set([`SNTS|${c!.source_url}`]));
+    expect(autre.aVerifier).toHaveLength(1);
+  });
+
   it('trierCandidats : rien de proche → nouveau ; jumeau BDFIN → jumeau', () => {
     const cs = preparer('STBC', lirePageSociete(PAGE_SITAB).lignes, '2025-01-01').candidats;
     const t = trierCandidats(cs, [{
@@ -334,6 +351,19 @@ describe('pages brvm.org', () => {
     expect(t.jumeaux.map((j) => j.pub.libelle)).toEqual(["SITAB CI : Rapport d'activités - 3e trimestre 2026"]);
     expect(t.nouveaux.map((n) => n.pub.libelle)).toEqual(["SITAB CI : Rapport d'activités - 1er semestre 2026"]);
     expect(t.nouveaux[0]!.pub.source).toBe('brvm.org');
+  });
+
+  it('trierCandidats : copie consignée que la porte reconnaîtrait jumelle → déjà en base, pas jumeau', () => {
+    const cs = preparer('STBC', lirePageSociete(PAGE_SITAB).lignes, '2025-01-01').candidats;
+    const t3 = cs.find((c) => c.libelle === "SITAB CI : Rapport d'activités - 3e trimestre 2026")!;
+    const bdfin = [{
+      code: 'STBC', libelle: "Rapport d'activités - 3e trimestre 2026 - SITAB CI", source: 'bdfin', date_publication: '2026-11-02', dedupe_hash: 'h',
+      source_url: "https://bfin.brvm.org/0/20261030%20-%20Rapport%20d'activit%C3%A9s%20-%203e%20trimestre%202026%20-%20SITAB%20CI.pdf",
+    }];
+    const t = trierCandidats(cs, bdfin, new Set([`STBC|${t3.source_url}`]));
+    expect(t.jumeaux).toHaveLength(0);
+    expect(t.dejaEnBase).toBe(1);
+    expect(t.nouveaux.map((n) => n.pub.libelle)).toEqual(["SITAB CI : Rapport d'activités - 1er semestre 2026"]);
   });
 
   it('aucune page à la fois suivie et ignorée', () => {
