@@ -18,6 +18,7 @@ export const PUBLIC_EXACT = new Set<string>([
   '/mentions-legales', '/cgu', '/confidentialite',
   '/methodologie', '/debutant', '/developers', '/contact',
   '/rendement-vrai', '/fiscalite', '/simulateur-budget',
+  '/dividendes', '/heatmap',
   '/comparateur-sgi', '/actualites', '/formations', '/secteurs',
   '/apercu',
   // Transparence : contrôle quotidien contre le Bulletin officiel, opérations sur titres.

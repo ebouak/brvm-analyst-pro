@@ -52,18 +52,20 @@ const FEATURES: Record<string, { tagline: string; cta: string; items: string[] }
     cta: 'Commencer gratuitement',
     items: [
       'Cours, séance et fiches des sociétés',
-      'Fondamentaux et dividendes',
-      'Watchlist et portefeuille',
+      'Fondamentaux, dividendes et heatmap',
+      'Watchlist et portefeuille (suivi PRU / P&L)',
       'Portefeuille virtuel (paper trading)',
-      'Brief du soir par e-mail',
+      'Brief marché quotidien',
       'Assistant IA : une question par jour',
     ],
   },
   premium: {
-    tagline: 'Analyser une valeur en profondeur avant de passer un ordre.',
+    tagline: 'Analyser une valeur en profondeur et piloter votre portefeuille.',
     cta: 'Passer à Premium',
     items: [
       'Tout le plan Gratuit',
+      'Portefeuille Pro : dividendes & rente, X-Ray, crash-test, DCA et benchmark BRVMC',
+      'Brief portefeuille personnalisé (e-mail quotidien, positions + watchlist)',
       'Signaux, Screener et Scanner technique',
       'Saisonnalité, Backtest et Combined Alpha',
       'Dossiers valeur et revues de résultats',
@@ -80,8 +82,11 @@ const ORDRE = ['free', 'premium'];
 /** Tableau comparatif : true = inclus, false = absent, texte = niveau. */
 const COMPARATIF: { label: string; cells: (boolean | string)[] }[] = [
   { label: 'Cours, séance, fiches et fondamentaux', cells: [true, true] },
-  { label: 'Watchlist, portefeuille et portefeuille virtuel', cells: [true, true] },
-  { label: 'Brief du soir par e-mail', cells: [true, true] },
+  { label: 'Dividendes, heatmap et portefeuille virtuel', cells: [true, true] },
+  { label: 'Watchlist et portefeuille (PRU / P&L)', cells: [true, true] },
+  { label: 'Brief quotidien', cells: ['Marché', 'Marché + portefeuille perso'] },
+  { label: 'Rente dividendes, X-Ray, crash-test, ordre SGI & DCA', cells: [false, true] },
+  { label: 'Benchmark BRVM Composite et calcul d’alpha', cells: [false, true] },
   { label: 'Assistant IA', cells: ['1 par jour', '30 par jour'] },
   { label: 'Saisonnalité', cells: ['Aperçu', true] },
   { label: 'Signaux, Screener, Scanner technique', cells: [false, true] },

@@ -76,11 +76,15 @@ export function buildPortfolioDailyDigest(input: {
       : `Valorisation : *${Math.round(valeurTotale).toLocaleString('fr-FR')} FCFA*`,
   ];
 
-  if (topLigne) {
-    lignes.push(`Meilleure ligne : *${topLigne.code}* (${fmtPctLocal(topLigne.variationPct)})`);
-  }
-  if (pireLigne) {
-    lignes.push(`Moins bonne ligne : *${pireLigne.code}* (${fmtPctLocal(pireLigne.variationPct)})`);
+  if (perfLignes.length === 1 && topLigne) {
+    lignes.push(`Ligne du jour : *${topLigne.code}* (${fmtPctLocal(topLigne.variationPct)})`);
+  } else {
+    if (topLigne) {
+      lignes.push(`Meilleure ligne : *${topLigne.code}* (${fmtPctLocal(topLigne.variationPct)})`);
+    }
+    if (pireLigne) {
+      lignes.push(`Moins bonne ligne : *${pireLigne.code}* (${fmtPctLocal(pireLigne.variationPct)})`);
+    }
   }
   if (input.signaux.length > 0) {
     const resumeSig = input.signaux.slice(0, 3).map((s) => `${s.code} (${s.signal} · ${s.scoreTotal})`).join(', ');

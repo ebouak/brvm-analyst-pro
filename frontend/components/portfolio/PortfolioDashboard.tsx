@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { fmtDateFR } from '@/lib/format';
 import PortfolioOverview from '@/components/portfolio/PortfolioOverview';
@@ -21,6 +22,7 @@ type Tab = 'overview' | 'dividendes' | 'xray' | 'ordre' | 'optimisation' | 'mouv
  */
 export default function PortfolioDashboard() {
   const [userId, setUserId] = useState<string | null>(null);
+  const [isPremium, setIsPremium] = useState<boolean | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -30,7 +32,19 @@ export default function PortfolioDashboard() {
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (user) { setUserId(user.id); setLastUpdate(new Date()); }
+      if (user) {
+        setUserId(user.id);
+        setLastUpdate(new Date());
+        const { data: sub } = await supabase
+          .from('subscriptions')
+          .select('status, plan:subscription_plans(code)')
+          .eq('user_id', user.id)
+          .eq('status', 'active')
+          .maybeSingle();
+        const plan = sub ? (Array.isArray(sub.plan) ? sub.plan[0] : sub.plan) : null;
+        const code = ((plan as { code?: string } | null)?.code ?? '').toLowerCase();
+        setIsPremium(Boolean(code && code !== 'free'));
+      }
     })();
   }, [supabase]);
 
@@ -71,6 +85,20 @@ export default function PortfolioDashboard() {
         <TabBtn active={activeTab === 'optimisation'} onClick={() => setActiveTab('optimisation')}>Optimisation</TabBtn>
         <TabBtn active={activeTab === 'mouvements'} onClick={() => setActiveTab('mouvements')}>Mouvements</TabBtn>
       </div>
+
+      {isPremium === false && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3 text-sm">
+          <p className="text-muted">
+            Le brief portefeuille quotidien automatique par e-mail (positions et watchlist) est inclus dans <strong className="text-ivory">Premium</strong>.
+          </p>
+          <Link
+            href="/pricing"
+            className="shrink-0 rounded-md bg-ivory px-3.5 py-1.5 text-xs font-medium text-bg transition-colors hover:bg-accent"
+          >
+            Voir les formules
+          </Link>
+        </div>
+      )}
 
       <div className="space-y-6">
         {activeTab === 'overview' && (
