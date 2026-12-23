@@ -15,6 +15,9 @@ describe('periodeDuLibelle — libellés réels de la base', () => {
     ["Rapport d'Examen Limité des CAC sur les Etats financiers au 30 juin 2026 - CORIS BANK INTERNATIONAL BF", '2026-S1'],
     ['Etats financiers au 31 mars 2026 - TEST', '2026-T1'],
     ['Etats financiers au 30 septembre 2025 - TEST', '2025-T3'],
+    // Le 4e trimestre n'est pas une période intermédiaire (= l'exercice, couvert
+    // par l'annuel) : le trimestre restant est le seul candidat, rien à deviner.
+    ["Rapport d'activité - 4ème trimestre 2025 et du 1er trimestre 2026 - VIVO ENERGY CI", '2026-T1'],
   ])('%s → %s', (libelle, attendu) => {
     const p = periodeDuLibelle(libelle);
     expect(p ? `${p.annee}-${p.code}` : null).toBe(attendu);
@@ -24,7 +27,10 @@ describe('periodeDuLibelle — libellés réels de la base', () => {
     'Bilan semestriel du contrat de liquidité -1er semestre 2026 - BOA SN',
     'Attestation des Commissaires Aux Comptes  - 1er semestre 2026 - SIB CI',
     'Rapport des Commissaires Aux Comptes - 1er semestre 2026 - BRIDGE BANK GROUP CI',
-    "Rapport d'activité - 4ème trimestre 2025 et du 1er trimestre 2026 - VIVO ENERGY CI",
+    // Deux périodes intermédiaires : vraiment ambigu, on n'en tire rien.
+    "Rapport d'activité - 1er trimestre 2026 et du 1er semestre 2026 - X",
+    // Le 4e trimestre seul ne laisse aucune période intermédiaire.
+    "Rapport d'activité - 4ème trimestre 2025 - X",
     'Etats financiers IFRS - Exercice 2025 - SERVAIR ABIDJAN  CI',
     "Rapport d'activités - 2eme semestre 2025 - X",
   ])('écarte « %s »', (libelle) => {

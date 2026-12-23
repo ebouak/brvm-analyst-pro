@@ -60,9 +60,13 @@ const PORTE_DES_CHIFFRES = /activit|financi|r[ée]sultat|indicateur/i;
  */
 export function periodeDuLibelle(libelle: string | null | undefined): PeriodeInterim | null {
   if (!libelle || ECARTES.test(libelle) || !PORTE_DES_CHIFFRES.test(libelle)) return null;
-  const t = libelle.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  // Un libellé couvrant deux périodes (« 4ème trimestre 2025 et du 1er trimestre 2026 »)
-  // est ambigu : on n'en tire rien plutôt que de deviner laquelle retenir.
+  const brut = libelle.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  // Le 4e trimestre n'est pas une période intermédiaire : c'est l'exercice entier,
+  // couvert par l'annuel. Retiré du libellé, il laisse au plus une période
+  // (« 4ème trimestre 2025 et du 1er trimestre 2026 » → 2026-T1, SHEC 2026-05-05).
+  const t = brut.replace(/\b(4e|4eme|quatrieme)\s+trimestre\s+20\d{2}\b/g, ' ');
+  // Un libellé couvrant encore deux périodes intermédiaires est ambigu : on n'en
+  // tire rien plutôt que de deviner laquelle retenir.
   if ((t.match(/(trimestre|semestre)/g) ?? []).length > 1) return null;
   const m = /(1er|1ere|premier|2e|2eme|deuxieme|second|3e|3eme|troisieme)\s+(trimestre|semestre)\s+(20\d{2})/.exec(t);
   if (m) {
