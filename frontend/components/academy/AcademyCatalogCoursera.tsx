@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   Award,
@@ -33,8 +34,8 @@ import { EMPTY_ACTIVITY_SNAPSHOT, evaluerMissions, type ResumeMissions } from '@
 import { LECONS_OFFERTES, lienOffre, offreDuCours } from '@/lib/academy/leconsOffertes';
 import { aUnAccesPayant, accesCoursGratuit, coursGratuitsPublics } from '@/lib/academy/coursGratuits';
 import { Lecon0Carte, SimulateurSgiCarte } from './Lecon0Carte';
-import MissionsPratiques from './MissionsPratiques';
-import QuizPlacement from './QuizPlacement';
+const MissionsPratiques = dynamic(() => import('./MissionsPratiques'), { ssr: false });
+const QuizPlacement = dynamic(() => import('./QuizPlacement'), { ssr: false });
 import VisiteGuidee, { ActionsVisite } from './VisiteGuidee';
 
 type TabId = 'explorer' | 'en_cours' | 'missions' | 'termines' | 'certificats';

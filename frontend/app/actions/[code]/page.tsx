@@ -228,10 +228,10 @@ async function getData(code: string, fromDate?: string) {
   const [{ data: hist }, { data: instr }, { data: sig }, { data: divs }, { data: evts }, { data: pubs }, { count: pubCount }, { data: fundsRows }, { data: position }] =
     await Promise.all([
       histQuery,
-      supabase.from('brvm_instruments').select('*').eq('code', code).maybeSingle(),
+      supabase.from('brvm_instruments').select('designation, secteur, pays, shares, shares_source, flottant, notation_json, famille_comptable').eq('code', code).maybeSingle(),
       supabase
         .from('signals_daily')
-        .select('*')
+        .select('code, date_marche, signal, score_total, score_variation, score_volume, score_rsi, score_macd, bonus_tendance, penalite_liquidite, confiance, explication, inputs')
         .eq('code', code)
         .order('date_marche', { ascending: false })
         .limit(1),
@@ -501,7 +501,7 @@ async function FicheAction(props: PropsFiche) {
   // Liquidité v2 (table liquidity_daily), puis les fourchettes du marché à la même séance.
   const pLiqRow = demarrer(liqDailyClient
     .from('liquidity_daily')
-    .select('*')
+    .select('date_marche, score, classe, presence_pct, activite, amihud, spread_roll_pct, spread_pct, spread_source, valeur_moyenne_30j, seances_marche, volume_achat, volume_vente, volume_neutre, flux_net_pct')
     .eq('code', code)
     .order('date_marche', { ascending: false })
     .limit(1)
@@ -523,7 +523,7 @@ async function FicheAction(props: PropsFiche) {
     if (!runCA) return { data: null };
     const r = await liqDailyClient
       .from('quant_model_scores')
-      .select('*')
+      .select('combined_alpha_score, price_momentum_score, value_score, earnings_quality_score, financial_strength_score, dividend_quality_score, penalties_json, score_date, rank_global')
       .eq('security_id', code)
       .eq('run_id', (runCA as { id: string }).id)
       .order('score_date', { ascending: false })
