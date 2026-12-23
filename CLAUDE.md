@@ -862,8 +862,8 @@ Migration `0140_bbgc_bridge_bank.sql` **à appliquer**. tsc scraper + frontend v
 - **Lacunes assumées, à combler à la main** : pas de **logo** BBGC (dégradation
   propre — `ActionsTable` affiche les deux premières lettres), pas d'**identifiant
   portail** dans `runPublicationsBrowser.ts` (il ne s'invente pas), et **aucun
-  fondamental** tant qu'aucune publication n'est en base — même situation que BICB,
-  BOAB, CABC et SVOC.
+  fondamental** tant qu'aucune publication n'est en base (BICB, BOAB et CABC,
+  citées ici à l'époque, sont couvertes depuis le 2026-12-23 : voir §10).
 - ⚠️ **La leçon générale** : un lot idempotent qui part en une seule requête
   transforme le rejet d'UNE ligne en perte de TOUT le lot. Partout où une clé
   étrangère pointe vers un référentiel curé, la donnée nouvelle doit pouvoir
@@ -2114,9 +2114,14 @@ Deux relectures adverses, 1 558 tests scraper verts. Migrations `0302`
    `lib/billing/<provider>.ts`, l'ajouter au registry, définir `PAYMENT_PROVIDER`,
    et faire appeler `activateSubscription` par le webhook du provider. Le flux
    manuel (intention + confirmation admin) fonctionne déjà. Voir `docs/ADMIN_BILLING.md` §4.
-2. **Fondamentaux des 4 sociétés sans source** (BICB, BOAB, CABC, SVOC) : aucune
-   publication d'états financiers en base → nécessite de fournir/scraper les PDF
-   avant extraction (ne jamais inventer de chiffres).
+2. ~~Fondamentaux des 4 sociétés sans source~~ — **FAIT** (correction 2026-12-23 :
+   cette entrée était périmée). BICB, BOAB et CABC ont leurs comptes annuels
+   2021-2025 et leurs intermédiaires 2025-2026 (collecteur `publications:brvm`
+   puis `interim.yml`). BICB : rapports 2025 en normes locales rejetés, série
+   intermédiaire toute IFRS (migration `0307`). **Reste SVOC** (MOVIS CI, plus
+   cotée depuis mai 2019) : comptes de résultat 2015-2019 conformes aux PDF,
+   **bilans 2018-2019 absents** — `npx tsx scripts/reextract.ts SVOC` (frontend)
+   les extraira, bloqué au 2026-12-23 par le crédit DeepSeek (402).
 3. ~~Planifier les workers~~ — **FAIT** (correction 2026-07-13 : cette entrée était
    périmée et m'a fait affirmer à tort qu'ils ne tournaient pas). `score`, `events`,
    `dividends`, `alerts`, `bdfin`, `veille`, `macro-bceao`… sont tous planifiés en
