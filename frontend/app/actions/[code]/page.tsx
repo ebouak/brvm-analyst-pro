@@ -24,7 +24,8 @@ const SECTORS_BY_CODE = brvmSectors as Record<string, string>;
 /** Origine CANONIQUE : westbourse.com redirige en 308 vers www — un canonical qui
  *  pointerait vers la version sans www diluerait le signal entre deux URL. */
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.westbourse.com';
-import PriceChart, { type PricePoint, type ChartMarker } from '@/components/PriceChart';
+import PriceChart from '@/components/PriceChartLazy';
+import type { PricePoint, ChartMarker } from '@/components/PriceChart';
 import EventMarkerLegend from '@/components/EventMarkerLegend';
 import IndicatorCharts, { type IndicatorPoint } from '@/components/IndicatorCharts';
 import RsiCursor from '@/components/RsiCursor';
@@ -116,12 +117,9 @@ import { Suspense } from 'react';
 import LoadingSkeleton from '@/components/ui/LoadingSkeleton';
 import type { ActionDaily, SignalDaily } from '@/lib/types';
 import {
-  SectionHeader,
   PremiumPanel,
-  MetricCard,
   StatPill,
   EmptyStatePremium,
-  PremiumCTA,
 } from '@/components/ui/premium';
 
 /**
@@ -473,13 +471,15 @@ async function FicheAction(props: PropsFiche) {
   const prev    = rows[rows.length - 2] ?? null;
   const up      = (last.variation_pct ?? 0) >= 0;
 
-  // Courbe du jour : les relevés réels de la séance (≤ 30, lecture publique).
-  const { data: relevesValeur } = await createPublicClient()
+  // Relevés intraday de la dernière séance : UNE seule requête (captured_at,
+  // close, volume) réutilisée à la fois pour `courbeJour` et `instantanes`.
+  const pSnapRows = demarrer(createPublicClient()
     .from('brvm_intraday_snapshots')
-    .select('captured_at, close')
+    .select('captured_at, close, volume')
     .eq('code', code)
     .eq('date_marche', last.date_marche)
-    .order('captured_at', { ascending: true });
+    .order('captured_at', { ascending: true }));
+  const { data: relevesValeur } = await pSnapRows;
   const courbeJour = pointsDuJour(
     ((relevesValeur ?? []) as { captured_at: string; close: number | null }[]).map((r) => ({ captured_at: r.captured_at, valeur: r.close })),
   );
@@ -512,13 +512,6 @@ async function FicheAction(props: PropsFiche) {
     const r = await liqDailyClient.from('liquidity_daily').select('spread_pct').eq('date_marche', seance).not('spread_pct', 'is', null);
     return { data: r.data };
   }));
-  // Instantanés intraday de la dernière séance (volume CUMULÉ), pour le graphique de séance.
-  const pSnapRows = demarrer(liqDailyClient
-    .from('brvm_intraday_snapshots')
-    .select('captured_at, close, volume')
-    .eq('code', code)
-    .eq('date_marche', last.date_marche)
-    .order('captured_at', { ascending: true }));
   // Combined Alpha : même lecture que /actions/[code]/quant (dernier run WB_COMBINED_ALPHA).
   const pScoresCA = demarrer(Promise.resolve(liqDailyClient
     .from('quant_model_runs')

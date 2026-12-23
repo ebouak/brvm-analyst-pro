@@ -3,13 +3,8 @@
 /**
  * Lecture de PDF côté navigateur (pdf.js). Renvoie soit le texte (PDF natif),
  * soit des images des 6 premières pages (PDF scanné, pour la voie vision LLM).
+ * Import dynamique : évite de charger pdfjs-dist tant qu'aucun PDF n'est déposé.
  */
-import * as pdfjs from 'pdfjs-dist';
-
-// Le worker pdf.js 4.x est un module ESM (.mjs) ; on le sert depuis /public
-// pour éviter que webpack/Terser ne le re-minifie comme un script classique.
-pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
-
 const TEXT_MIN = 200;
 const MAX_TEXT = 45000;
 const VISION_PAGES = 4;        // bilan + compte de résultat tiennent en 4 pages
@@ -24,6 +19,10 @@ export interface PdfResult {
 }
 
 export async function readPdf(file: File): Promise<PdfResult> {
+  const pdfjs = await import('pdfjs-dist');
+  // Le worker pdf.js 4.x est un module ESM (.mjs) ; on le sert depuis /public
+  // pour éviter que webpack/Terser ne le re-minifie comme un script classique.
+  pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
   const buf = await file.arrayBuffer();
   const doc = await pdfjs.getDocument({ data: buf }).promise;
 
