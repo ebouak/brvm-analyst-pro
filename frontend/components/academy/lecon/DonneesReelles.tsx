@@ -1,4 +1,5 @@
 import type { DonneesSection } from '@/lib/academy/donneesServer';
+import ComparateurMaValeur from './ComparateurMaValeur';
 
 /**
  * Exemples RÉELS d'une leçon (bloc `donnees_reelles`), lus en base au
@@ -101,6 +102,7 @@ export default function DonneesReelles({ donnees }: { donnees: DonneesSection | 
           {nonVerifiee && <li>* Montant publié dont la base (brut ou net) n’est pas vérifiée.</li>}
         </ul>
         <Manquants codes={manquants} />
+        <ComparateurMaValeur vue="rendement" dejaAffiches={lignes.map((l) => l.code)} />
       </figure>
     );
   }
@@ -141,6 +143,7 @@ export default function DonneesReelles({ donnees }: { donnees: DonneesSection | 
           <li>Un cours bas ne signifie pas une action bon marché : il dépend du nombre de titres de la société.</li>
         </ul>
         <Manquants codes={manquants} />
+        <ComparateurMaValeur vue="cours" dejaAffiches={lignes.map((l) => l.code)} />
       </figure>
     );
   }
@@ -188,6 +191,7 @@ export default function DonneesReelles({ donnees }: { donnees: DonneesSection | 
           <li>« — » : ratio sans signification (résultat ou fonds propres négatifs).</li>
         </ul>
         <Manquants codes={manquants} />
+        <ComparateurMaValeur vue="ratios" dejaAffiches={lignes.map((l) => l.code)} />
       </figure>
     );
   }
@@ -241,6 +245,7 @@ export default function DonneesReelles({ donnees }: { donnees: DonneesSection | 
           <li>Une description de la situation, pas un signal : à la BRVM, des séances sans échange peuvent figer un cours et fausser ces indicateurs.</li>
         </ul>
         <Manquants codes={manquants} />
+        <ComparateurMaValeur vue="technique" dejaAffiches={lignes.map((l) => l.code)} />
       </figure>
     );
   }

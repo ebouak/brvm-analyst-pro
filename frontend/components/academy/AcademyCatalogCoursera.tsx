@@ -558,6 +558,22 @@ export default function AcademyCatalogCoursera({
               <div className="mt-5 space-y-3">
                 <Lecon0Carte />
                 <SimulateurSgiCarte />
+                <Link
+                  href="/formations/academy/scenarios"
+                  className="group flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-elevated/60 p-4 transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <div className="min-w-0">
+                    <p className="font-display text-base font-semibold text-ivory transition-colors group-hover:text-accent-ink">
+                      Scénarios BRVM à l’aveugle
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      4 vrais cas historiques sans le nom de la société : décidez, mesurez votre certitude, puis découvrez les faits.
+                    </p>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-accent-ink">
+                    S’entraîner <ChevronRight size={14} aria-hidden />
+                  </span>
+                </Link>
               </div>
             </div>
           )}
