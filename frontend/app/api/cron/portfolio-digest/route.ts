@@ -210,17 +210,22 @@ export async function POST(req: Request) {
   let optOuts = 0;
   const apercus: Array<{ userId: string; texte: string }> = [];
 
-  // Lecture opt-out (colonne 0306_portfolio_digest_optout.sql) — tolérante si
-  // la migration n'est pas encore appliquée en base.
+  // Lecture opt-out (colonne 0306_portfolio_digest_optout.sql, appliquée le
+  // 2026-12-23). Une lecture en échec ARRÊTE l'envoi : continuer écrirait à des
+  // personnes qui ont refusé le brief, sans que personne ne le voie.
   const optedOutIds = new Set<string>();
   const { data: prefRows, error: prefErr } = await sb
     .from('notification_prefs')
     .select('user_id, portfolio_digest')
     .eq('portfolio_digest', false);
-  if (!prefErr && prefRows) {
-    for (const p of prefRows as Array<{ user_id: string }>) {
-      if (p.user_id) optedOutIds.add(p.user_id);
-    }
+  if (prefErr || !prefRows) {
+    return NextResponse.json(
+      { ok: false, error: `Refus du brief illisibles, aucun envoi : ${prefErr?.message ?? 'réponse vide'}` },
+      { status: 500 },
+    );
+  }
+  for (const p of prefRows as Array<{ user_id: string }>) {
+    if (p.user_id) optedOutIds.add(p.user_id);
   }
 
   for (const userId of allUserIds) {
