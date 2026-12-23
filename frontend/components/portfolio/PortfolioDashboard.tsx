@@ -8,11 +8,12 @@ import PortfolioOverview from '@/components/portfolio/PortfolioOverview';
 import PortfolioOptimizer from '@/components/portfolio/PortfolioOptimizer';
 import PortfolioDividends from '@/components/portfolio/PortfolioDividends';
 import PortfolioXRay from '@/components/portfolio/PortfolioXRay';
+import PortfolioSmartAlerts from '@/components/portfolio/PortfolioSmartAlerts';
 import OrderTicketDca from '@/components/portfolio/OrderTicketDca';
 import MovementsForm from '@/components/portfolio/MovementsForm';
 import { usePortfolioState } from '@/lib/portfolio/queries';
 
-type Tab = 'overview' | 'dividendes' | 'xray' | 'ordre' | 'optimisation' | 'mouvements';
+type Tab = 'overview' | 'dividendes' | 'xray' | 'alertes' | 'ordre' | 'optimisation' | 'mouvements';
 
 /**
  * Onglet « Analyse & suivi » — entièrement dérivé des positions réelles
@@ -81,6 +82,7 @@ export default function PortfolioDashboard() {
         <TabBtn active={activeTab === 'overview'} onClick={() => setActiveTab('overview')}>Vue d&apos;ensemble</TabBtn>
         <TabBtn active={activeTab === 'dividendes'} onClick={() => setActiveTab('dividendes')}>Dividendes &amp; rente</TabBtn>
         <TabBtn active={activeTab === 'xray'} onClick={() => setActiveTab('xray')}>X-Ray &amp; risque</TabBtn>
+        <TabBtn active={activeTab === 'alertes'} onClick={() => setActiveTab('alertes')}>Alertes smart</TabBtn>
         <TabBtn active={activeTab === 'ordre'} onClick={() => setActiveTab('ordre')}>Ordre &amp; DCA</TabBtn>
         <TabBtn active={activeTab === 'optimisation'} onClick={() => setActiveTab('optimisation')}>Optimisation</TabBtn>
         <TabBtn active={activeTab === 'mouvements'} onClick={() => setActiveTab('mouvements')}>Mouvements</TabBtn>
@@ -109,6 +111,9 @@ export default function PortfolioDashboard() {
         )}
         {activeTab === 'xray' && (
           <PortfolioXRay state={stateQuery.data} isLoading={stateQuery.isLoading} />
+        )}
+        {activeTab === 'alertes' && (
+          <PortfolioSmartAlerts state={stateQuery.data} isLoading={stateQuery.isLoading} />
         )}
         {activeTab === 'ordre' && (
           <OrderTicketDca state={stateQuery.data} />
