@@ -75,7 +75,7 @@ export function PlanClient({ plans, canSubscribe }: { plans: PlanOption[]; canSu
                 onClick={() => subscribe(p.code, 'monthly')}
                 className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-obsidian transition active:scale-95 disabled:opacity-50"
               >
-                Mensuel
+                Mensuel · {nf.format(p.price_monthly)} {p.currency}
               </button>
               {p.price_quarterly != null && (
                 <button

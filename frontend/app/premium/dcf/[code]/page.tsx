@@ -1,6 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import { canAccess } from '@/lib/server/featureAccess';
+import { urlFormules } from '@/lib/auth/urlsAcces';
 import { getDcfData } from '@/lib/dcf/server';
 import DcfClient from '@/components/premium/DcfClient';
 import { SectionHeader, StatPill, EmptyStatePremium } from '@/components/ui/premium';
@@ -14,15 +16,11 @@ export default async function DcfPage(props: Props) {
   const code = params.code.toUpperCase();
   const supa = createClient();
 
-  // Gating premium : super-admin OU profiles.is_premium (cohérent avec le shell).
+  // Gating piloté par feature_flags.acces ('dcf') via canAccess (plus d'e-mail codé en dur).
   const { data: { user } } = await supa.auth.getUser();
   if (!user) redirect('/login');
-  const isAdmin = user.email === 'ebouak@gmail.com';
-  let isPremium = isAdmin;
-  if (!isPremium) {
-    const { data: profile } = await supa.from('profiles').select('is_premium').eq('id', user.id).single();
-    isPremium = profile?.is_premium ?? false;
-  }
+  const decision = await canAccess('dcf');
+  const isPremium = decision.allowed;
 
   const data = await getDcfData(code);
   if (!data) notFound();
@@ -47,7 +45,7 @@ export default async function DcfPage(props: Props) {
           hint="Accédez à la juste-valeur par flux actualisés (WACC/MEDAF), aux hypothèses ajustables et à la table de sensibilité."
         />
         <div className="text-center">
-          <Link href="/premium/upgrade" className="inline-block px-6 py-2.5 bg-info text-bg rounded-xl text-sm font-medium hover:bg-info/90 transition-colors">
+          <Link href={urlFormules(`/premium/dcf/${code}`)} className="inline-block px-6 py-2.5 bg-info text-bg rounded-xl text-sm font-medium hover:bg-info/90 transition-colors">
             Passer Premium
           </Link>
         </div>
