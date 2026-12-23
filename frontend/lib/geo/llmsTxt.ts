@@ -109,6 +109,8 @@ export function construireLlmsTxt(d: DonneesLlms): string {
   out.push(
     lien('Sociétés cotées à la BRVM', `${s}/societes`, 'liste complète avec cours, variation et note A–F'),
     lien('Secteurs', `${s}/secteurs`, 'performance, PER, PBR et rendement du dividende par secteur'),
+    lien('Dividendes BRVM', `${s}/dividendes`, 'prochaines dates de détachement et de paiement, rendements et historique'),
+    lien('Heatmap marché', `${s}/heatmap`, 'cartographie visuelle de la séance BRVM par secteur et variation'),
     lien('Brief de séance', `${s}/brief`, 'résumé quotidien de chaque séance BRVM'),
     lien('Actualités', `${s}/actualites`, 'séances hors norme, dividendes, assemblées et publications'),
     lien('Analyses', `${s}/analyses`, 'analyses sourcées et datées : rendement, fiscalité, comparatifs'),
@@ -125,6 +127,7 @@ export function construireLlmsTxt(d: DonneesLlms): string {
     lien('Annuaire des SGI', `${s}/comparateur-sgi/annuaire`, 'coordonnées et barèmes des SGI de la BRVM'),
     lien('Débuter à la BRVM', `${s}/debutant`, 'les étapes pour investir quand on commence'),
     lien('WestBourse Academy', `${s}/formations/academy`, 'formation à l’investissement en bourse sur la BRVM'),
+    lien('Formations et conférences', `${s}/formations`, 'parcours, cours vidéo et sessions en direct sur la BRVM'),
     '',
   );
 

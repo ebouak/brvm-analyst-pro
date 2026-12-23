@@ -49,14 +49,14 @@ export async function GET(request: NextRequest) {
     const sim = simulateInvestment(montant, fromIso, prices, dividends);
     if (sim) {
       positive = sim.gain >= 0;
-      resultText = `${Math.round(sim.finalValue).toLocaleString('fr-FR')} FCFA`;
+      resultText = `${Math.round(sim.finalValue).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')} FCFA`;
       pctText = `${positive ? '+' : ''}${sim.totalReturnPct.toFixed(1).replace('.', ',')} %`;
     }
   } catch {
     // Base inaccessible : on rend une image générique.
   }
 
-  const fmtMontant = montant.toLocaleString('fr-FR');
+  const fmtMontant = montant.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ');
   const accent = '#56d7fd';
   const upColor = '#3fe18b';
   const downColor = '#ff6b6b';
@@ -107,7 +107,7 @@ export async function GET(request: NextRequest) {
             </div>
           )}
           <div style={{ display: 'flex', fontSize: 24, color: '#8b93a7', marginTop: 20 }}>
-            Dividendes inclus · Données BRVM officielles · brvm-analyst.pro
+            Dividendes inclus · Données BRVM officielles · www.westbourse.com
           </div>
         </div>
       </div>

@@ -170,6 +170,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     .from('brvm_instruments')
     .select('designation')
     .eq('code', code)
+    .eq('type', 'action')
     .maybeSingle();
 
   if (!instr) return { title: 'Société introuvable' };
@@ -185,6 +186,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       title,
       description,
       url: `${SITE_URL}/societes/${code}`,
+      siteName: 'WESTBOURSE',
+      locale: 'fr_FR',
       type: 'website',
       images: [{ url: `${SITE_URL}/api/og/societe?code=${code}`, width: 1200, height: 630 }],
     },

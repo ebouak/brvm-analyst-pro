@@ -50,9 +50,10 @@ export default function OpengraphImage() {
 
         {/* titre */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div style={{ color: '#FCFCFC', fontSize: 62, fontWeight: 700, lineHeight: 1.05, maxWidth: 900 }}>
-            Décidez sur la BRVM avec des{' '}
-            <span style={{ color: '#56D7FD' }}>données</span>, pas des rumeurs.
+          <div style={{ display: 'flex', flexWrap: 'wrap', color: '#FCFCFC', fontSize: 62, fontWeight: 700, lineHeight: 1.08, maxWidth: 940 }}>
+            <span style={{ marginRight: 14 }}>Décidez sur la BRVM avec des</span>
+            <span style={{ color: '#56D7FD' }}>données</span>
+            <span>, pas des rumeurs.</span>
           </div>
           <div style={{ color: '#7a9ea8', fontSize: 30, fontWeight: 500 }}>
             Cours · Notes A–F · Fondamentaux · Simulateur · Gratuit

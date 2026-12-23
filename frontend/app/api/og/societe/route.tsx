@@ -136,7 +136,7 @@ export async function GET(request: NextRequest) {
             <div style={{ display: 'flex', fontSize: 22, color: '#8b93a7' }}>Dernier cours</div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 18 }}>
               <div style={{ display: 'flex', fontSize: 72, fontWeight: 800, color: '#fcfcfc' }}>
-                {cours != null ? `${cours.toLocaleString('fr-FR')} FCFA` : '—'}
+                {cours != null ? `${cours.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')} FCFA` : '—'}
               </div>
               {variation != null && (
                 <div style={{ display: 'flex', fontSize: 40, fontWeight: 700, color: positive ? up : down }}>

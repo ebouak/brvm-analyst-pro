@@ -46,7 +46,7 @@ export async function GET(req: Request, props: { params: Promise<{ code: string 
     code,
     contexte: `Dossier valeur${instr.secteur ? ` · ${instr.secteur as string}` : ''}`,
     constat,
-    chiffre: cours != null ? `${Math.round(cours).toLocaleString('fr-FR').replace(/[   ]/g, ' ')} F` : 'n.d.',
+    chiffre: cours != null ? `${Math.round(cours).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')} F` : 'n.d.',
     legende: date ? `Dernier cours connu, séance du ${date}` : 'Aucun cours disponible',
     sens: variation == null ? 'neutre' : variation > 0 ? 'hausse' : variation < 0 ? 'baisse' : 'neutre',
     logo,
