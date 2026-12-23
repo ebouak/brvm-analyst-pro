@@ -168,6 +168,23 @@ function Parcours() {
       <div className="mt-6 lg:mt-10">
         <ParcoursDefilant />
       </div>
+
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-surface p-5">
+        <div className="max-w-xl">
+          <p className="font-display text-lg font-semibold text-ivory">
+            S’entraîner sur de vrais cas BRVM, à l’aveugle
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            Prenez une décision sans voir le nom de la société, mesurez votre certitude, puis découvrez les faits réels.
+          </p>
+        </div>
+        <Link
+          href="/formations/academy/scenarios"
+          className={BOUTON_FANTOME}
+        >
+          Ouvrir les scénarios <ArrowRight size={16} aria-hidden />
+        </Link>
+      </div>
     </Bande>
   );
 }

@@ -1,32 +1,73 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, Check, ChevronLeft, ChevronRight, Layers, Printer, RotateCw, X } from 'lucide-react';
+import { BookOpen, Check, ChevronLeft, ChevronRight, Layers, Printer, RotateCcw, RotateCw, X } from 'lucide-react';
 import type { CourseContent } from '@/lib/academy/types';
 import { extraireCartesRevision, type FlashcardMemo } from '@/lib/academy/capsules';
+import {
+  PALIER_MAX,
+  cleCarte,
+  cleStockageCours,
+  enregistrerReponse,
+  filtrerCartesRevision,
+  libelleDelaiPalier,
+  libelleEcheance,
+  parseEtatRevision,
+  statsRevision,
+  type EtatRevision,
+  type QualiteReponse,
+} from '@/lib/academy/revision';
 
 type Mode = 'flashcards' | 'memo';
 type CatFilter = 'Toutes' | FlashcardMemo['categorie'];
 
 /**
  * Espace « Révision & Fiche mémo » du cours :
- *  - Flashcards recto/verso générées depuis les formules, pièges, points à
- *    retenir et le glossaire du cours (avec clavier Espace / ← / →).
+ *  - Flashcards recto/verso avec répétition espacée (Leitner J+1/J+3/J+7/J+21)
+ *    persistée en navigateur, clés stables par contenu (clavier Espace / ← / → / 1 / 2).
  *  - Fiche mémo imprimable / PDF regroupant toutes les formules et alertes.
  */
 export default function FicheRevision({
   content,
+  courseId,
   onClose,
 }: {
   content: CourseContent;
+  courseId?: string;
   onClose: () => void;
 }) {
   const rev = useMemo(() => extraireCartesRevision(content), [content]);
+  const storageKey = useMemo(() => cleStockageCours(courseId ?? content.titre), [courseId, content.titre]);
   const [mode, setMode] = useState<Mode>(rev.flashcards.length > 0 ? 'flashcards' : 'memo');
   const [cat, setCat] = useState<CatFilter>('Toutes');
+  const [seulementDues, setSeulementDues] = useState(false);
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [mastered, setMastered] = useState<Record<string, boolean>>({});
+  const [etat, setEtat] = useState<EtatRevision>({});
+  const [hydrated, setHydrated] = useState(false);
+  const [now] = useState(() => new Date());
+
+  useEffect(() => {
+    try {
+      setEtat(parseEtatRevision(window.localStorage.getItem(storageKey)));
+    } catch {
+      setEtat({});
+    } finally {
+      setHydrated(true);
+    }
+  }, [storageKey]);
+
+  const persister = useCallback(
+    (next: EtatRevision) => {
+      setEtat(next);
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        // Quota ou navigation privée : la session continue en mémoire.
+      }
+    },
+    [storageKey],
+  );
 
   const categories: CatFilter[] = useMemo(() => {
     const present = new Set(rev.flashcards.map((c) => c.categorie));
@@ -35,13 +76,17 @@ export default function FicheRevision({
   }, [rev.flashcards]);
 
   const cards = useMemo(
-    () => (cat === 'Toutes' ? rev.flashcards : rev.flashcards.filter((c) => c.categorie === cat)),
-    [rev.flashcards, cat],
+    () => filtrerCartesRevision(rev.flashcards, etat, { cat, seulementDues }, now),
+    [rev.flashcards, etat, cat, seulementDues, now],
   );
 
+  const stats = useMemo(() => statsRevision(rev.flashcards, etat, now), [rev.flashcards, etat, now]);
   const safeIdx = Math.min(idx, Math.max(0, cards.length - 1));
   const card = cards[safeIdx];
-  const masteredCount = rev.flashcards.filter((c) => mastered[c.id]).length;
+  const cardKey = card ? cleCarte(card) : null;
+  const cardEtat = cardKey ? etat[cardKey] : undefined;
+  const hasProgress = Object.keys(etat).length > 0;
+  const nextPalier = Math.min((cardEtat?.palier ?? 0) + 1, PALIER_MAX);
 
   const go = useCallback(
     (delta: number) => {
@@ -50,6 +95,19 @@ export default function FicheRevision({
       setFlipped(false);
     },
     [cards.length],
+  );
+
+  const repondre = useCallback(
+    (qualite: QualiteReponse) => {
+      if (!cardKey) return;
+      persister(enregistrerReponse(etat, cardKey, qualite, new Date()));
+      setFlipped(false);
+      // En mode « À revoir », la carte maîtrisée quitte la file : on garde l'index courant.
+      if (!seulementDues || qualite === 'a_revoir') {
+        go(1);
+      }
+    },
+    [cardKey, etat, persister, seulementDues, go],
   );
 
   useEffect(() => {
@@ -63,11 +121,15 @@ export default function FicheRevision({
         go(1);
       } else if (e.key === 'ArrowLeft') {
         go(-1);
+      } else if (e.key === '1' && card) {
+        repondre('a_revoir');
+      } else if (e.key === '2' && card) {
+        repondre('maitrisee');
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [mode, go, onClose]);
+  }, [mode, go, onClose, card, repondre]);
 
   return (
     <div
@@ -137,31 +199,74 @@ export default function FicheRevision({
       <div className="flex-1 overflow-y-auto px-4 py-6">
         {mode === 'flashcards' ? (
           <div className="mx-auto max-w-2xl space-y-5">
-            {/* Filtres de catégories */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1.5">
-                {categories.map((c) => (
+            {/* Filtres de catégories + mode répétition espacée */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {categories.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => {
+                        setCat(c);
+                        setIdx(0);
+                        setFlipped(false);
+                      }}
+                      className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                        cat === c
+                          ? 'bg-ivory text-bg font-semibold'
+                          : 'border border-border bg-surface text-muted hover:text-ivory'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSeulementDues((d) => !d);
+                    setIdx(0);
+                    setFlipped(false);
+                  }}
+                  aria-pressed={seulementDues}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    seulementDues
+                      ? 'bg-warn/20 text-warn border border-warn/40'
+                      : 'border border-border bg-surface text-muted hover:text-ivory'
+                  }`}
+                >
+                  À revoir (<span className="tabular">{stats.dues}</span>)
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                <div className="flex flex-wrap items-center gap-3 tabular">
+                  <span>
+                    À revoir : <strong className="text-warn">{stats.dues}</strong>
+                  </span>
+                  <span>
+                    En cours : <strong className="text-accent-ink">{stats.enCours}</strong>
+                  </span>
+                  <span>
+                    Maîtrisées : <strong className="text-up">{stats.maitrisees}</strong> / {stats.total}
+                  </span>
+                </div>
+                {hydrated && hasProgress && (
                   <button
-                    key={c}
                     type="button"
                     onClick={() => {
-                      setCat(c);
+                      persister({});
                       setIdx(0);
                       setFlipped(false);
                     }}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                      cat === c
-                        ? 'bg-ivory text-bg font-semibold'
-                        : 'border border-border bg-surface text-muted hover:text-ivory'
-                    }`}
+                    className="inline-flex items-center gap-1 text-[11px] text-faint hover:text-ivory"
                   >
-                    {c}
+                    <RotateCcw size={12} aria-hidden />
+                    Réinitialiser
                   </button>
-                ))}
+                )}
               </div>
-              <span className="tabular text-xs text-muted">
-                Maîtrisées : <strong className="text-up">{masteredCount}</strong> / {rev.flashcards.length}
-              </span>
             </div>
 
             {card ? (
@@ -171,10 +276,15 @@ export default function FicheRevision({
                   onClick={() => setFlipped((f) => !f)}
                   className="flex min-h-[270px] w-full flex-col justify-between rounded-2xl border border-border-strong bg-surface p-6 text-left shadow-card transition hover:border-accent/50 sm:p-8"
                 >
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent-ink">
-                      {card.categorie} · {flipped ? 'Réponse' : 'Question / Notion'}
-                    </span>
+                  <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent-ink">
+                        {card.categorie} · {flipped ? 'Réponse' : 'Question / Notion'}
+                      </span>
+                      <span className="tabular rounded-full border border-border bg-bg/60 px-2 py-0.5 text-[11px] text-muted">
+                        Palier {cardEtat?.palier ?? 0}/{PALIER_MAX} · {libelleEcheance(cardEtat, now)}
+                      </span>
+                    </div>
                     <span className="tabular text-xs text-faint">
                       {safeIdx + 1} / {cards.length}
                     </span>
@@ -190,11 +300,11 @@ export default function FicheRevision({
                     )}
                   </div>
 
-                  <div className="flex w-full items-center justify-between text-xs text-faint">
+                  <div className="flex w-full items-center justify-between gap-2 text-xs text-faint">
                     <span className="truncate">{card.source}</span>
                     <span className="inline-flex shrink-0 items-center gap-1 text-accent-ink">
                       <RotateCw size={12} aria-hidden />
-                      Cliquer ou Espace pour retourner
+                      Espace pour retourner · 1 revoir · 2 je sais
                     </span>
                   </div>
                 </button>
@@ -219,26 +329,45 @@ export default function FicheRevision({
                     </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMastered((m) => ({ ...m, [card.id]: !m[card.id] }));
-                      if (!mastered[card.id]) go(1);
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
-                      mastered[card.id]
-                        ? 'bg-up/20 text-up border border-up/40'
-                        : 'bg-accent text-bg hover:bg-gold-2'
-                    }`}
-                  >
-                    <Check size={14} aria-hidden />
-                    {mastered[card.id] ? 'Maîtrisée ✓' : 'Marquer maîtrisée'}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => repondre('a_revoir')}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-warn/40 bg-warn/10 px-3.5 py-2 text-xs font-semibold text-warn transition hover:bg-warn/20"
+                    >
+                      <RotateCcw size={13} aria-hidden />
+                      À revoir (maintenant)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => repondre('maitrisee')}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-bg transition hover:brightness-110"
+                    >
+                      <Check size={14} aria-hidden />
+                      Je sais ({libelleDelaiPalier(nextPalier)})
+                    </button>
+                  </div>
                 </div>
               </>
             ) : (
-              <div className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted">
-                Aucune carte disponible dans cette catégorie.
+              <div className="space-y-3 rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted">
+                <p>
+                  {seulementDues
+                    ? 'Toutes les cartes dues dans cette catégorie sont à jour.'
+                    : 'Aucune carte disponible dans cette catégorie.'}
+                </p>
+                {seulementDues && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSeulementDues(false);
+                      setIdx(0);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong px-3.5 py-2 text-xs font-medium text-ivory hover:border-accent/50"
+                  >
+                    Voir toutes les cartes
+                  </button>
+                )}
               </div>
             )}
           </div>

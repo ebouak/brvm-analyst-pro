@@ -246,7 +246,13 @@ export default function AcademyShell({
       </header>
 
       {showDeck && <SlideDeck content={data.content} onClose={() => setShowDeck(false)} />}
-      {showRevision && <FicheRevision content={data.content} onClose={() => setShowRevision(false)} />}
+      {showRevision && (
+        <FicheRevision
+          content={data.content}
+          courseId={data.courseId}
+          onClose={() => setShowRevision(false)}
+        />
+      )}
 
       <div
         className={`mx-auto grid max-w-[1440px] gap-5 px-4 py-6 ${
