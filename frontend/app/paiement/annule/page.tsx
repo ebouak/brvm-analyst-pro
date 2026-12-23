@@ -16,16 +16,10 @@ export default async function PaiementAnnulePage(props: { searchParams: Promise<
       />
       <div className="flex flex-wrap gap-3">
         <Link
-          href="/formations/academy"
+          href={urlFormules(from)}
           className="inline-flex min-h-[44px] items-center rounded-lg bg-accent px-4 text-sm font-semibold text-bg transition hover:opacity-90"
         >
-          Revenir à l’Academy
-        </Link>
-        <Link
-          href={urlFormules(from)}
-          className="inline-flex min-h-[44px] items-center rounded-lg border border-border px-4 text-sm text-ivory transition hover:border-accent/50 hover:text-accent"
-        >
-          Voir les formules
+          Reprendre ou voir les formules
         </Link>
         {from && (
           <Link
@@ -35,6 +29,12 @@ export default async function PaiementAnnulePage(props: { searchParams: Promise<
             Revenir à la page demandée
           </Link>
         )}
+        <Link
+          href="/formations/academy"
+          className="inline-flex min-h-[44px] items-center rounded-lg border border-border px-4 text-sm text-ivory transition hover:border-accent/50 hover:text-accent"
+        >
+          Revenir à l’Academy
+        </Link>
       </div>
     </main>
   );

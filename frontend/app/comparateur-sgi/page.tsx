@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import SgiComparator from '@/components/landing/SgiComparator';
 import { VueEnsemble } from '@/components/comparateur-sgi/vue/VueEnsemble';
 import { RedirectionAncres } from '@/components/comparateur-sgi/vue/RedirectionAncres';
@@ -65,6 +66,20 @@ export default async function ComparateurSgiPage() {
       <VueEnsemble directory={directory} frais={frais} />
       <div className="mt-12">
         <SgiComparator />
+      </div>
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-6">
+        <div className="max-w-xl">
+          <h2 className="font-display text-lg font-medium text-ivory">Prêt à préparer vos premiers ordres&nbsp;?</h2>
+          <p className="mt-1 text-sm text-muted">
+            Ouvrez un compte gratuit pour suivre les valeurs BRVM, vous entraîner sur portefeuille virtuel et estimer vos frais de courtage avant d’ouvrir votre compte SGI.
+          </p>
+        </div>
+        <Link
+          href="/signup?next=%2Fpremium%2Fpaper-trading"
+          className="inline-flex min-h-[44px] items-center rounded-lg bg-ivory px-5 text-sm font-medium text-bg transition-colors hover:bg-accent"
+        >
+          Créer un compte gratuit
+        </Link>
       </div>
     </CadreComparateur>
   );

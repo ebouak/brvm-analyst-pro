@@ -137,6 +137,7 @@ export function PricingClient({ plans }: { plans: PricingPlan[] }) {
       : 'Une période d’un mois, de trois mois ou d’un an, renouvelée par vous, selon la formule. Le prix de chaque cycle s’affiche sur le sélecteur en haut de page.';
 
   const faq: { q: string; a: string }[] = [
+    { q: 'Comment puis-je payer ?', a: 'Mobile Money (dont Wave) ou carte bancaire via Chariow, selon votre pays. L’accès s’ouvre dès confirmation du paiement.' },
     { q: 'Puis-je commencer gratuitement ?', a: 'Oui. Le plan Gratuit s’ouvre sans carte bancaire.' },
     {
       q: 'Puis-je changer de formule à tout moment ?',
@@ -220,7 +221,7 @@ export function PricingClient({ plans }: { plans: PricingPlan[] }) {
           const unite = prix == null ? 'mois' : UNITE[cycle];
           const isFree = monthly === 0;
           const highlighted = plan.is_recommended;
-          const href = isFree ? '/signup' : `/signup?plan=${plan.code}`;
+          const href = isFree ? '/signup' : `/signup?next=${encodeURIComponent(`/account/plan?cycle=${cycle}`)}`;
           // Équivalent mensuel, dérivé du prix en base (trimestriel et annuel seulement).
           const parMois = !isFree && prix != null && cycle !== 'monthly' ? Math.round(prix / MOIS[cycle]) : null;
           return (

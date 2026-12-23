@@ -22,9 +22,9 @@ export default async function UpgradePage(props: { searchParams: Promise<{ from?
 
       <div className="grid gap-4 mb-10">
         {[
-          { title: 'Classements multi-critères', desc: 'PBR, PER, marge nette, liquidité, performance, volatilité, rotation · 9 classements actualisés.' },
-          { title: 'Calendrier des dates clés', desc: 'Dates de publication des états financiers, annonces et versements de dividendes, Assemblées Générales.' },
-          { title: 'Détection d\'anomalies', desc: '4 analyses visuelles : scatter dividendes, liquidité/volatilité, heatmap 20 séances, marge vs croissance.' },
+          { title: 'Signaux, Screener et Scanner technique', desc: 'Filtrez les actions par critères fondamentaux et techniques, repérez les signaux quotidiens et les retournements.' },
+          { title: 'Portefeuille Pro & Brief quotidien', desc: 'Rente dividendes nette, X-Ray, crash-test, ticket d’ordre SGI, DCA, benchmark BRVM Composite et e-mail quotidien personnalisé.' },
+          { title: 'Dossiers valeur, DCF et Diagnostic IA', desc: 'Valorisation détaillée, revues de résultats, analyses exportables et 30 questions/jour sur l’assistant IA.' },
         ].map((f) => (
           <div key={f.title} className="flex gap-4 p-4 bg-surface border border-border rounded-xl">
             <div>
@@ -40,20 +40,14 @@ export default async function UpgradePage(props: { searchParams: Promise<{ from?
           {from
             ? `Vous avez demandé ${libelle ? `la page « ${libelle} »` : 'une page'}, réservée aux abonnés Premium.`
             : 'Cette page est réservée aux abonnés Premium.'}{' '}
-          Vous pouvez souscrire vous-même, en ligne ; l’accès s’ouvre à la confirmation du paiement.
+          Paiement par Mobile Money (dont Wave) ou carte bancaire ; l’accès s’ouvre dès confirmation.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             href={urlFormules(from)}
             className="inline-flex min-h-[44px] items-center px-6 bg-accent text-bg rounded-xl text-sm font-semibold hover:bg-accent/90 transition-colors"
           >
-            Voir les formules
-          </Link>
-          <Link
-            href="/pricing"
-            className="inline-flex min-h-[44px] items-center px-6 border border-border rounded-xl text-sm text-ivory hover:border-accent/50 hover:text-accent transition-colors"
-          >
-            Comparer les tarifs
+            Passer à Premium
           </Link>
           <Link
             href="/dashboard"

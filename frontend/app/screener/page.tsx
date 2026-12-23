@@ -39,7 +39,7 @@ export default async function ScreenerPage() {
               title={`Screener réservé au plan ${gate.required === 'pro' ? 'Platinium' : 'Premium'}`}
               hint={`Filtrez les ${NB_SOCIETES_COTEES} valeurs par RSI, volume, score, secteur et rendement du dividende.`}
               action={{
-                href: '/account/plan',
+                href: '/account/plan?from=%2Fscreener',
                 label: `Passer à ${gate.required === 'pro' ? 'Platinium' : 'Premium'}`,
               }}
             />
