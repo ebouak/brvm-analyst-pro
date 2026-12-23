@@ -40,8 +40,8 @@ test.describe('Pages publiques : fil d\'Ariane et BreadcrumbList', () => {
 
   test('/fiscalite : aucun lien vers une page à compte pour un visiteur', async ({ page }) => {
     await page.goto('/fiscalite', { waitUntil: 'domcontentloaded' });
-    await expect(fil(page).locator('a[href="/dividendes"]')).toHaveCount(0);
     await expect(fil(page).getByRole('link', { name: 'Mon tableau de bord' })).toHaveCount(0);
+    await expect(fil(page).locator('a[href="/dividendes"]')).toHaveCount(1);
   });
 });
 

@@ -4,6 +4,8 @@ import { test, expect } from '@playwright/test';
 const PUBLIC_PAGES: { path: string; heading: RegExp }[] = [
   { path: '/actions', heading: /Marché Actions/i },
   { path: '/secteurs', heading: /secteur/i },
+  { path: '/dividendes', heading: /dividende/i },
+  { path: '/heatmap', heading: /heatmap|secteur|marché/i },
 ];
 
 for (const { path, heading } of PUBLIC_PAGES) {
@@ -21,7 +23,7 @@ for (const { path, heading } of PUBLIC_PAGES) {
  * sur la page de connexion. Ce qu'on garantit désormais : un visiteur est
  * renvoyé vers /login, avec la destination conservée pour y revenir.
  */
-const PAGES_FERMEES = ['/obligations', '/heatmap', '/dividendes', '/backtest'];
+const PAGES_FERMEES = ['/obligations', '/backtest'];
 
 for (const path of PAGES_FERMEES) {
   test(`page fermée renvoie vers la connexion : ${path}`, async ({ page }) => {
