@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, type CalculateMetadataFunction } from 'remotion';
-import { C, FPS } from './theme';
+import { C, FPS, useGeist } from './theme';
 import { Entete, Fond, Grain, Iris, Mention, texte } from './ui';
 import { MirageMensuel } from './scenes/MirageMensuel';
 import { VraisReperes } from './scenes/VraisReperes';
@@ -137,6 +137,7 @@ export const calculerFondations: CalculateMetadataFunction<PropsFondations> = as
 };
 
 export const Fondations: React.FC<PropsFondations> = ({ lecon, debut, tl }) => {
+  useGeist();
   const frame = useCurrentFrame();
   if (!tl) throw new Error('timeline.json absent : lancer prep.mjs');
   const s = (debut ?? 0) + frame / FPS;

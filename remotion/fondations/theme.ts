@@ -1,4 +1,5 @@
-import { continueRender, delayRender, Easing, interpolate, staticFile } from 'remotion';
+import { useEffect, useState } from 'react';
+import { cancelRender, continueRender, delayRender, Easing, interpolate, staticFile } from 'remotion';
 
 /**
  * Langage visuel des leçons Fondations, celui de l'habillage d'ouverture et de fin
@@ -45,22 +46,34 @@ export function fr(n: number, dec = 0): string {
   return `${neg ? '−' : ''}${groupes}${frac ? `,${frac}` : ''}`;
 }
 
-// Geist (OFL), la police de l'habillage, attendue avant la première image.
-if (typeof document !== 'undefined' && !document.getElementById('wb-geist')) {
-  const marque = document.createElement('meta');
-  marque.id = 'wb-geist';
-  document.head.appendChild(marque);
-  const attente = delayRender('Police Geist');
-  const face = new FontFace('Geist', `url(${staticFile('fondations/Geist-latin.woff2')}) format('woff2')`, {
+/*
+ * Geist (OFL), la police de l'habillage, attendue avant la première image.
+ *
+ * Chargée par la SEULE composition Fondations (hook appelé dans son composant),
+ * jamais au chargement du module : Root.tsx importe ce fichier pour toutes les
+ * compositions, et le fichier vit dans remotion/public/ (ignoré par git, posé
+ * par prep.mjs). Chargé au niveau du module, il faisait échouer en CI le rendu
+ * de TOUTES les compositions — la vidéo de séance animée et sa version 16:9
+ * du site ne sortaient plus depuis le 15/12/2026 (« Police Geist introuvable »).
+ */
+let geist: Promise<void> | null = null;
+function chargerGeist(): Promise<void> {
+  geist ??= new FontFace('Geist', `url(${staticFile('fondations/Geist-latin.woff2')}) format('woff2')`, {
     weight: '100 900',
-  });
-  face
+  })
     .load()
     .then((f) => {
       document.fonts.add(f);
-      continueRender(attente);
-    })
-    .catch((err) => {
-      throw new Error(`Police Geist introuvable : ${err}`);
     });
+  return geist;
+}
+
+export function useGeist(): void {
+  const [attente] = useState(() => delayRender('Police Geist'));
+  useEffect(() => {
+    chargerGeist().then(
+      () => continueRender(attente),
+      (err) => cancelRender(new Error(`Police Geist introuvable : ${err}`)),
+    );
+  }, [attente]);
 }

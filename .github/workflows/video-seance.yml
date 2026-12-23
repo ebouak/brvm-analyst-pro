@@ -68,8 +68,8 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     # 35 et non plus 25 : le rendu Remotion (borné à 12 min) s'ajoute ;
-    # 47 depuis la version 16:9 du site (bornée à 12 min elle aussi).
-    timeout-minutes: 47
+    # 47 depuis la version 16:9 du site ; 55 depuis que celle-ci est bornée à 20 min.
+    timeout-minutes: 55
     defaults:
       run:
         working-directory: video
@@ -167,7 +167,10 @@ jobs:
         id: animer_site
         if: steps.porte.outputs.generer == 'true'
         continue-on-error: true
-        timeout-minutes: 12
+        # 20 et non 12 : du 20/11 au 11/12/2026, la 16:9 a dépassé 12 min presque
+        # chaque soir (la verticale, même nombre de pixels, en prend ~10 sur le
+        # runner) : le site n'a quasiment jamais eu sa version paysage.
+        timeout-minutes: 20
         working-directory: remotion
         run: npx remotion render index.ts seance-site "$VIDEO_OUT/westbourse-seance-site.mp4" --codec h264 --crf 20 --log=error
 
