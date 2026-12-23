@@ -1,12 +1,18 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { computeRatios, assessQuality, type FundamentalInputs } from '@/lib/fundamentals';
 import { fmtNumber, fmtFcfa } from '@/lib/format';
 import RatioCard from './RatioCard';
 import RangeBar from './RangeBar';
-import EditFundamentalsModal from './EditFundamentalsModal';
-import FundamentalsCharts, { type FundaChartPoint } from '@/components/financials/FundamentalsCharts';
+import type { FundaChartPoint } from '@/components/financials/FundamentalsCharts';
+
+const EditFundamentalsModal = dynamic(() => import('./EditFundamentalsModal'), { ssr: false });
+const FundamentalsCharts = dynamic(() => import('@/components/financials/FundamentalsCharts'), {
+  ssr: false,
+  loading: () => <div className="h-[260px] w-full animate-pulse rounded-xl bg-elevated" />,
+});
 import ValueTrapBadge from './ValueTrapBadge';
 import { perAffichable, roeAffichable, distributionAffichable, evolutionResultat, bpaAffichable, insecable } from '@/lib/fiche/affichage';
 import { formatRendementDividende } from '@/lib/fiche/affichage';
