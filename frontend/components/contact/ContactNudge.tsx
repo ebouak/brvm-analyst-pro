@@ -5,13 +5,15 @@ import { X as IconeFermer } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { encartReplieSurMobile } from '@/lib/contact/encartReplie';
 
 /**
  * Encart de contact non-intrusif « Salut, on se parle ? ».
  * Déclenchement « après engagement » : apparaît une fois que le visiteur a
  * parcouru ≥ 3 pages OU passé ≥ 35 s sur la session. Carte glissante en bas à
  * droite (jamais un modal bloquant). Mémorisé en localStorage : une fois fermé
- * ou envoyé, ne réapparaît pas avant 7 jours.
+ * ou envoyé, ne réapparaît pas avant 7 jours. Sur téléphone, certaines pages
+ * n'affichent d'abord qu'un bouton (lib/contact/encartReplie.ts).
  *
  * RGPD : aucune donnée n'est stockée côté navigateur hormis l'horodatage de
  * fermeture (préférence d'affichage). Le message est relayé par email via
@@ -41,6 +43,8 @@ function recentlyDismissed(): boolean {
 export function ContactNudge() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // Téléphone : la carte ne s'ouvre qu'à la demande sur les pages à encart replié.
+  const [deplie, setDeplie] = useState(false);
   const [prenom, setPrenom] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -87,6 +91,11 @@ export function ContactNudge() {
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // Le bouton disparaît en ouvrant la carte : le focus doit la suivre.
+  useEffect(() => {
+    if (deplie) cardRef.current?.focus();
+  }, [deplie]);
 
   function remember() {
     try {
@@ -142,12 +151,27 @@ export function ContactNudge() {
 
   if (!open) return null;
 
+  const replie = !deplie && encartReplieSurMobile(pathname);
+
   return (
+    <>
+    {replie && (
+      // Au-dessus de la barre du bas (56 px), sous le bandeau cookies (z-50).
+      <button
+        type="button"
+        onClick={() => setDeplie(true)}
+        className="print:hidden fixed bottom-20 right-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-accent/30 bg-surface px-4 text-sm font-semibold text-ivory shadow-lg motion-safe:animate-[nudgeIn_.45s_ease-out] sm:hidden"
+      >
+        <Mail size={16} strokeWidth={1.75} className="text-accent-ink" aria-hidden />
+        Une question&nbsp;?
+      </button>
+    )}
     <div
       ref={cardRef}
+      tabIndex={-1}
       role="dialog"
       aria-label="Une question ? On vous répond"
-      className="print:hidden fixed bottom-4 right-4 z-[120] w-[min(92vw,22rem)] motion-safe:animate-[nudgeIn_.45s_ease-out] rounded-2xl border border-accent/30 bg-surface/95 p-4 shadow-[0_18px_50px_-12px_rgba(0,0,0,.7)] backdrop-blur"
+      className={`${replie ? 'max-sm:hidden ' : ''}print:hidden fixed bottom-4 right-4 z-[120] w-[min(92vw,22rem)] motion-safe:animate-[nudgeIn_.45s_ease-out] rounded-2xl border border-accent/30 bg-surface/95 p-4 shadow-[0_18px_50px_-12px_rgba(0,0,0,.7)] outline-none backdrop-blur`}
     >
       <button
         type="button"
@@ -267,6 +291,7 @@ export function ContactNudge() {
         </>
       )}
     </div>
+    </>
   );
 }
 

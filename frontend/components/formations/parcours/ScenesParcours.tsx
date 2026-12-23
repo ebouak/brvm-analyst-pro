@@ -523,11 +523,12 @@ function SceneGraphique({ compact }: { compact: boolean }) {
 
 // ── Niveau 4 : les rouages du marché ───────────────────────────────────────
 
+// La première case (72 px de haut) commence à y = 152 : le titre finit vers y = 121.
 const INSTITUTIONS = [
-  { nom: 'AMF-UMOA', role: 'régulateur', x: 480, y: 160, debut: 4 },
-  { nom: 'BRVM', role: 'la Bourse', x: 270, y: 268, debut: 12 },
-  { nom: 'DC/BR', role: 'dépositaire central', x: 690, y: 268, debut: 16 },
-  { nom: 'SGI', role: 'intermédiaires agréés', x: 480, y: 376, debut: 22 },
+  { nom: 'AMF-UMOA', role: 'régulateur', x: 480, y: 188, debut: 4 },
+  { nom: 'BRVM', role: 'la Bourse', x: 270, y: 288, debut: 12 },
+  { nom: 'DC/BR', role: 'dépositaire central', x: 690, y: 288, debut: 16 },
+  { nom: 'SGI', role: 'intermédiaires agréés', x: 480, y: 388, debut: 22 },
 ];
 const LIENS: [number, number][] = [
   [0, 1],
