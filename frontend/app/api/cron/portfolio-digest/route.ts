@@ -210,17 +210,20 @@ export async function POST(req: Request) {
   let optOuts = 0;
   const apercus: Array<{ userId: string; texte: string }> = [];
 
-  // Lecture opt-out (colonne 0306_portfolio_digest_optout.sql) — tolérante si
-  // la migration n'est pas encore appliquée en base.
+  // Lecture stricte des refus (colonne 0306_portfolio_digest_optout.sql, en
+  // production). Fail-closed : si la lecture échoue, aucun e-mail ne part et
+  // le cron retourne 500 afin d'alerter immédiatement.
   const optedOutIds = new Set<string>();
   const { data: prefRows, error: prefErr } = await sb
     .from('notification_prefs')
     .select('user_id, portfolio_digest')
     .eq('portfolio_digest', false);
-  if (!prefErr && prefRows) {
-    for (const p of prefRows as Array<{ user_id: string }>) {
-      if (p.user_id) optedOutIds.add(p.user_id);
-    }
+  if (prefErr) {
+    console.error('[portfolio-digest] lecture notification_prefs.portfolio_digest impossible :', prefErr.message);
+    return NextResponse.json({ ok: false, error: prefErr.message }, { status: 500 });
+  }
+  for (const p of (prefRows ?? []) as Array<{ user_id: string }>) {
+    if (p.user_id) optedOutIds.add(p.user_id);
   }
 
   for (const userId of allUserIds) {
