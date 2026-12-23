@@ -38,6 +38,9 @@ export const PUBLIC_EXACT = new Set<string>([
   // il répondait 307 vers /login et aucun navigateur ne pouvait le lire
   // (constaté le 2026-09-28). /manifest.webmanifest reste pour compatibilité.
   '/robots.txt', '/sitemap.xml', '/news-sitemap.xml', '/rss.xml',
+  // Images d'aperçu racine (Open Graph / Twitter / icône Apple) : sans elles,
+  // les robots LinkedIn/WhatsApp/X recevaient un 307 vers /login.
+  '/opengraph-image', '/twitter-image', '/apple-icon',
   // Plan du site pour les assistants IA (llmstxt.org). Sans cette entrée il
   // répondait 307 vers /login (constaté le 2026-12-03).
   '/llms.txt',
