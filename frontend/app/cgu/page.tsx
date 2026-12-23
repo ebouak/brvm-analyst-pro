@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Conditions générales d'utilisation
 
 export default function CguPage() {
   return (
-    <LegalPage title="Conditions générales d'utilisation" updatedAt="2026-12-08">
+    <LegalPage title="Conditions générales d'utilisation" updatedAt="2026-12-23">
       <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4">
         <p className="text-amber-200">
           <strong>Avertissement important.</strong> {FINANCIAL_DISCLAIMER}
@@ -49,8 +49,9 @@ export default function CguPage() {
         <p>
           Un abonnement Premium peut rester connecté sur trois appareils au plus en même temps.
           Une connexion sur un appareil supplémentaire ferme la session de l&apos;appareil le moins
-          récemment utilisé ; l&apos;utilisateur en est informé par e-mail et retrouve ses appareils
-          connectés dans la page Sécurité de son compte.
+          récemment utilisé ; l&apos;utilisateur en est informé par e-mail lorsque cet appareil a
+          servi au cours des quatorze derniers jours, et retrouve ses appareils connectés dans la
+          page Sécurité de son compte.
         </p>
         <p>
           Pour protéger les comptes et prévenir les abus, WESTBOURSE observe les appareils, les

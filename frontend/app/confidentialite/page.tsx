@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Politique de confidentialité' };
 
 export default function ConfidentialitePage() {
   return (
-    <LegalPage title="Politique de confidentialité" updatedAt="2026-11-19">
+    <LegalPage title="Politique de confidentialité" updatedAt="2026-12-23">
       <section>
         <h2>Responsable de traitement</h2>
         <p>
@@ -102,7 +102,8 @@ export default function ConfidentialitePage() {
             nous enregistrons le navigateur déclaré, une partie de l&apos;adresse réseau (jamais l&apos;adresse
             complète), le pays et les heures d&apos;activité, sans aucune empreinte du navigateur. Ils servent à
             appliquer le plafond de 3 appareils connectés en même temps de l&apos;abonnement Premium (au-delà, le
-            moins récemment utilisé est déconnecté et vous êtes prévenu par e-mail) et à repérer un partage de
+            moins récemment utilisé est déconnecté, et vous êtes prévenu par e-mail s&apos;il a servi au cours
+            des quatorze derniers jours) et à repérer un partage de
             compte ou une utilisation abusive. Aucune mesure n&apos;est prise sur la seule base d&apos;un calcul :
             un avertissement ou une suspension est décidé par une personne, vous est notifié et peut être
             contesté en répondant au message. Vous voyez vos appareils connectés, et pouvez les déconnecter,
