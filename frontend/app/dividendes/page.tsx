@@ -1,6 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import DividendsTable from '@/components/DividendsTable';
 import ViewTabs from '@/components/ViewTabs';
 import { REVENUS_TABS } from '@/lib/viewTabsPresets';
@@ -14,7 +14,12 @@ import { LigneSource } from '@/components/marche/LigneSource';
 import { Chapitre } from '@/components/fiche/Chapitre';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Dividendes' };
+export const metadata = {
+  title: 'Dividendes BRVM — rendements, prochaines dates et historique',
+  description:
+    'Calendrier des détachements et paiements de dividendes à la BRVM, classement des meilleurs rendements du dernier exercice et historique complet.',
+  alternates: { canonical: '/dividendes' },
+};
 
 // Dividende par action : jamais arrondi en « k » (1 500 FCFA ≠ « 2 k »).
 const fmtMontant = (n: number) => fmtNumber(n, Number.isInteger(n) ? 0 : 2);
@@ -69,7 +74,7 @@ async function getData(year?: string, sector?: string): Promise<{
   nbDistributeurs: number | null;
   dateCours: string | null;
 }> {
-  const supabase = createClient();
+  const supabase = createPublicClient();
 
   const [{ data: divData }, { data: instrData }] = await Promise.all([
     supabase

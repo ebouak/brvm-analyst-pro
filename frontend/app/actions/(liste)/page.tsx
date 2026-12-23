@@ -43,11 +43,17 @@ async function getData(withMetrics: boolean) {
   if (!lastDate) return { ...vide, erreur: false };
 
   const [{ data: actions, error: actionsError }, { data: signals }, { data: instruments }] = await Promise.all([
-    supabase.from('brvm_actions_daily').select('*').eq('date_marche', lastDate),
+    supabase
+      .from('brvm_actions_daily')
+      .select('code, date_marche, designation, pays, secteur, cours_precedent, cours_jour, variation_pct, volume, valeur_echangee')
+      .eq('date_marche', lastDate),
     // Signaux : lus AVEC la session (F-04). La table n'est plus lisible sans
     // compte ; `withMetrics` n'est vrai que pour un compte autorisé.
     withMetrics
-      ? createClient().from('signals_daily').select('*').eq('date_marche', lastDate)
+      ? createClient()
+          .from('signals_daily')
+          .select('code, date_marche, signal, score_total, confiance')
+          .eq('date_marche', lastDate)
       : Promise.resolve({ data: null }),
     supabase.from('brvm_instruments').select('code, secteur, pays').eq('type', 'action'),
   ]);

@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import HeatmapViews, { SecteurSelect } from '@/components/HeatmapViews';
 import { RejeuProvider } from '@/components/rejeu/RejeuProvider';
 import { LecteurSeance } from '@/components/rejeu/LecteurSeance';
@@ -33,7 +33,12 @@ interface SectorStat {
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = { title: 'Heatmap marché' };
+export const metadata = {
+  title: 'Heatmap marché BRVM — la séance en carte de couleurs',
+  description:
+    'Cartographie visuelle en direct de la séance BRVM : variation du jour, volume et capitalisation des actions cotées par secteur.',
+  alternates: { canonical: '/heatmap' },
+};
 
 /**
  * Échelle de la légende : jetons up / down, alignés sur couleurVariation()
@@ -53,7 +58,7 @@ interface PageProps {
 }
 
 async function getData(secteur: string | null) {
-  const supabase = createClient();
+  const supabase = createPublicClient();
   const { lastDate, rows: enriched } = await loadHeatmap(supabase);
   if (!lastDate) return { lastDate: null, rows: [] as HeatmapNode[], allSectors: [] as string[] };
 
