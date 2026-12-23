@@ -38,14 +38,17 @@ export function lignesDivergentes(
  * Sans `ecrire` : calcul et contrôle à blanc. Avec `ecrire` : insertion sur
  * (date_marche, code), la première écriture faisant foi (doublons ignorés), puis
  * relecture et contrôle sur la donnée RELUE, divergence comprise. Une anomalie
- * LÈVE. Seule la dernière séance est écrite : aucune option ne réécrit le passé,
- * c'est ce qui fait de la table un registre d'époque pour le test confirmatoire.
+ * LÈVE. Seule la dernière séance CLOSE est écrite (`cible`, choisie par l'appelant ;
+ * historique coupé à elle) : aucune option ne réécrit le passé ni ne rattrape une
+ * séance manquée, c'est ce qui fait de la table un registre d'époque pour le test
+ * confirmatoire. Une séance manquée reste un trou, nommé dans le journal.
  */
-export async function runSignaux(ecrire: boolean): Promise<{ date: string; lignes: number; revision: boolean; etats: Record<EtatSignal, string[]> }> {
-  const { donnees: d } = await chargerHistorique();
+export async function runSignaux(ecrire: boolean, cible?: string): Promise<{ date: string; lignes: number; revision: boolean; etats: Record<EtatSignal, string[]> }> {
+  const { donnees: d } = await chargerHistorique({ jusqua: cible });
   const i = d.calendrier.length - 1;
   const date = d.calendrier[i];
   if (!date) throw new Error('aucune séance en base');
+  if (cible && date !== cible) throw new Error(`conseiller:signaux : séance cible ${cible} absente des cours (dernière ≤ cible : ${date})`);
   const lignes = lignesSignaux(construireGrille(d), i);
   const etats = { a_eviter: [], favorable: [], neutre: [], pas_de_signal: [] } as Record<EtatSignal, string[]>;
   for (const l of lignes) etats[l.etat].push(l.code);

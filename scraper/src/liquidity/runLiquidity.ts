@@ -1,5 +1,6 @@
 /**
- * Calcule la liquidité v2 de tous les titres pour la dernière séance et
+ * Calcule la liquidité v2 de tous les titres pour une séance (par défaut la
+ * dernière en base ; en cron, une séance CLOSE via runLiquiditeSeancesCloses) et
  * upsert liquidity_daily (clé code,date_marche — idempotent).
  * --mock : fixture en mémoire, aucun accès réseau ni écriture.
  */
@@ -8,6 +9,7 @@ import { getConfig } from '../config.js';
 import { logger } from '../logger.js';
 import { computeLiquidityV2, ENGINE_VERSION } from './compute.js';
 import { computeSessionFlow, type FlowSnapshot } from './flow.js';
+import { lireSeancesCloses, seancesARecalculer, type SeanceClose } from '../cloture/seancesCloses.js';
 
 /** Fenêtre d'observation du score (séances de marché). */
 const NB_SEANCES = 30;
@@ -35,7 +37,7 @@ function mockRows(): DailyRow[] {
   return out;
 }
 
-export async function runLiquidity(opts: { mock?: boolean } = {}): Promise<LiquidityRunResult> {
+export async function runLiquidity(opts: { mock?: boolean; cible?: string } = {}): Promise<LiquidityRunResult> {
   if (opts.mock) {
     const rows = mockRows();
     const dates = [...new Set(rows.map((r) => r.date_marche))].sort();
@@ -61,12 +63,14 @@ export async function runLiquidity(opts: { mock?: boolean } = {}): Promise<Liqui
   // On pagine donc explicitement par .range().
   const PAGE = 1000;
 
-  // 1) Les 30 dernières séances de marché (pagination jusqu'à en avoir 30).
+  // 1) Les 30 dernières séances de marché, bornées à la séance cible quand elle
+  // est donnée (aucune donnée postérieure ne doit entrer dans le calcul).
+  if (opts.cible != null && !/^\d{4}-\d{2}-\d{2}$/.test(opts.cible)) throw new Error(`séance cible invalide : ${opts.cible}`);
   const dateSet = new Set<string>();
   for (let offset = 0; dateSet.size < NB_SEANCES; offset += PAGE) {
-    const { data, error } = await sb
-      .from('brvm_actions_daily')
-      .select('date_marche')
+    let q = sb.from('brvm_actions_daily').select('date_marche');
+    if (opts.cible) q = q.lte('date_marche', opts.cible);
+    const { data, error } = await q
       .order('date_marche', { ascending: false })
       .range(offset, offset + PAGE - 1);
     if (error) throw error;
@@ -80,6 +84,9 @@ export async function runLiquidity(opts: { mock?: boolean } = {}): Promise<Liqui
     return { status: 'failed', date_marche: null, nb_titres: 0, nb_scores: 0, nb_flux: 0 };
   }
   const lastDate = dates[0]!;
+  if (opts.cible && lastDate !== opts.cible) {
+    throw new Error(`liquidité : séance cible ${opts.cible} absente de brvm_actions_daily (dernière ≤ cible : ${lastDate})`);
+  }
 
   // 2) Les cours de ces séances (paginés : ~1410 lignes > plafond).
   const daily: DailyRow[] = [];
@@ -141,6 +148,7 @@ export async function runLiquidity(opts: { mock?: boolean } = {}): Promise<Liqui
     const { data: carnet } = await sb
       .from('brvm_carnet_daily')
       .select('code, date_marche, cours_achat, cours_vente, achat_au_marche, vente_au_marche')
+      .lte('date_marche', lastDate)
       .order('date_marche', { ascending: false })
       .limit(2000);
     for (const c of (carnet ?? []) as {
@@ -199,4 +207,56 @@ export async function runLiquidity(opts: { mock?: boolean } = {}): Promise<Liqui
 
   logger.info({ date: lastDate, titres: byCode.size, scores: nbScores, flux: nbFlux }, 'liquidité v2 calculée');
   return { status: 'success', date_marche: lastDate, nb_titres: byCode.size, nb_scores: nbScores, nb_flux: nbFlux };
+}
+
+export interface RattrapageLiquidite {
+  status: 'success' | 'failed';
+  /** Séances closes examinées, ordre croissant. */
+  closes: SeanceClose[];
+  /** Séances (re)calculées ce passage, avec la raison. */
+  calculees: { seance: string; mode: SeanceClose['mode']; raison: 'absente' | 'calculee_avant_cloture'; nb_titres: number }[];
+  message: string | null;
+}
+
+/**
+ * Calcule la liquidité des séances CLOSES qui en manquent, ou dont le calcul est
+ * antérieur à leur clôture (calcul fait en séance), sur les `fenetre` dernières
+ * séances closes. Une séance déjà à jour n'est pas recalculée. Rien de clos sur
+ * la fenêtre = échec : un passage vert ne doit jamais cacher un saut.
+ */
+export async function runLiquiditeSeancesCloses(fenetre = 10): Promise<RattrapageLiquidite> {
+  const sb = getSupabase();
+  const closes = await lireSeancesCloses(sb, fenetre);
+  if (!closes.length) {
+    return { status: 'failed', closes, calculees: [], message: 'aucune séance close sur la fenêtre : rien ne peut être calculé' };
+  }
+  const calculeLe = new Map<string, string>();
+  for (let a = 0; ; a += 1000) {
+    const { data, error } = await sb
+      .from('liquidity_daily')
+      .select('date_marche, updated_at')
+      .in('date_marche', closes.map((c) => c.seance))
+      .order('date_marche', { ascending: true })
+      .order('code', { ascending: true })
+      .range(a, a + 999);
+    if (error) throw new Error(`liquidity_daily illisible : ${error.message}`);
+    for (const r of (data ?? []) as { date_marche: string; updated_at: string | null }[]) {
+      const t = r.updated_at ?? '1970-01-01T00:00:00Z';
+      const prec = calculeLe.get(r.date_marche);
+      if (prec == null || Date.parse(t) < Date.parse(prec)) calculeLe.set(r.date_marche, t);
+    }
+    if ((data ?? []).length < 1000) break;
+  }
+  const calculees: RattrapageLiquidite['calculees'] = [];
+  for (const c of seancesARecalculer(closes, calculeLe)) {
+    const raison = calculeLe.has(c.seance) ? 'calculee_avant_cloture' : 'absente';
+    const r = await runLiquidity({ cible: c.seance });
+    if (r.status !== 'success') {
+      return { status: 'failed', closes, calculees, message: `séance close ${c.seance} non calculable` };
+    }
+    logger.info({ seance: c.seance, mode: c.mode, raison }, 'liquidité : séance close (re)calculée');
+    calculees.push({ seance: c.seance, mode: c.mode, raison, nb_titres: r.nb_titres });
+  }
+  if (!calculees.length) logger.info({ derniere: closes.at(-1) }, 'liquidité : séances closes déjà à jour');
+  return { status: 'success', closes, calculees, message: null };
 }
