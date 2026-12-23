@@ -13,11 +13,17 @@ export async function confirmerOpposition(formData: FormData): Promise<void> {
   const jeton = String(formData.get('t') ?? '');
   let echec = false;
   if (/^[a-f0-9]{48}$/.test(jeton)) {
-    const { data, error } = await getServiceClient().from('crm_actions').select('email_norm').eq('jeton_opposition', jeton).maybeSingle();
-    if (error) {
+    // Le jeton vient d'une relance CRM ou d'une carte de vœux (0304).
+    const svc = getServiceClient();
+    const [crm, voeux] = await Promise.all([
+      svc.from('crm_actions').select('email_norm').eq('jeton_opposition', jeton).maybeSingle(),
+      svc.from('voeux_envois').select('email_norm').eq('jeton_opposition', jeton).maybeSingle(),
+    ]);
+    const email = crm.data?.email_norm ?? voeux.data?.email_norm;
+    if (email) {
+      echec = !(await enregistrerOpposition(email, 'lien'));
+    } else if (crm.error || voeux.error) {
       echec = true;
-    } else if (data?.email_norm) {
-      echec = !(await enregistrerOpposition(data.email_norm, 'lien'));
     }
   }
   if (echec) {
