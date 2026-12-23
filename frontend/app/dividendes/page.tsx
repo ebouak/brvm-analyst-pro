@@ -392,6 +392,29 @@ export default async function DividendesPage(props: PageProps) {
           )}
         </div>
       </section>
+
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-6">
+        <div className="max-w-xl">
+          <h2 className="font-display text-lg font-medium text-ivory">Projeter vos propres dividendes</h2>
+          <p className="mt-1 text-sm text-muted">
+            Estimez votre rente mensuelle nette (IRVM réglable), suivez vos prochains détachements et exportez votre bilan fiscal en CSV.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/portefeuille"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-ivory px-4 text-sm font-medium text-bg transition-colors hover:bg-accent"
+          >
+            Ouvrir mon portefeuille
+          </Link>
+          <Link
+            href="/pricing"
+            className="text-sm text-muted underline-offset-4 transition-colors hover:text-ivory hover:underline"
+          >
+            Voir les formules
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }
