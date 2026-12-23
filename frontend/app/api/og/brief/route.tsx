@@ -98,15 +98,21 @@ export async function GET(request: NextRequest) {
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 24 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {d.top_hausses.slice(0, 3).map((m) => (
-                  <div key={m.code} style={{ display: 'flex', fontSize: 30, fontWeight: 700, color: up }}>
-                    {`▲ ${m.code}  ${pct(m.variation_pct)}`}
+                  <div key={m.code} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 30, fontWeight: 700, color: up }}>
+                    <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true">
+                      <polygon points="8,1 15,13 1,13" fill={up} />
+                    </svg>
+                    {`${m.code}  ${pct(m.variation_pct)}`}
                   </div>
                 ))}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
                 {d.top_baisses.slice(0, 3).map((m) => (
-                  <div key={m.code} style={{ display: 'flex', fontSize: 30, fontWeight: 700, color: down }}>
-                    {`▼ ${m.code}  ${pct(m.variation_pct)}`}
+                  <div key={m.code} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 30, fontWeight: 700, color: down }}>
+                    <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true">
+                      <polygon points="1,1 15,1 8,13" fill={down} />
+                    </svg>
+                    {`${m.code}  ${pct(m.variation_pct)}`}
                   </div>
                 ))}
               </div>
