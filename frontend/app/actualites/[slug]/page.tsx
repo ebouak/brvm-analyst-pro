@@ -39,13 +39,22 @@ async function charger(slug: string): Promise<Article | null> {
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
   const a = await charger(params.slug);
-  if (!a) return {};
+  if (!a) return { title: 'Article introuvable', robots: { index: false } };
   const image = `${SITE}/api/articles/${a.slug}/image`;
   return {
     title: a.titre,
     description: a.chapo,
     alternates: { canonical: `${SITE}/actualites/${a.slug}` },
-    openGraph: { type: 'article', title: a.titre, description: a.chapo, images: [image], publishedTime: a.publie_le ?? undefined },
+    openGraph: {
+      type: 'article',
+      url: `${SITE}/actualites/${a.slug}`,
+      siteName: 'WESTBOURSE',
+      locale: 'fr_FR',
+      title: a.titre,
+      description: a.chapo,
+      images: [image],
+      publishedTime: a.publie_le ?? undefined,
+    },
     twitter: { card: 'summary_large_image', title: a.titre, description: a.chapo, images: [image] },
   };
 }

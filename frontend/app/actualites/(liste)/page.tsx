@@ -18,6 +18,15 @@ export const metadata: Metadata = {
   description:
     'Les actualités de la BRVM au jour le jour : séances hors norme, dividendes, assemblées et publications des sociétés cotées, chaque chiffre tiré des données officielles.',
   alternates: { canonical: '/actualites' },
+  openGraph: {
+    type: 'website',
+    url: '/actualites',
+    siteName: 'WESTBOURSE',
+    locale: 'fr_FR',
+    title: 'Actualités BRVM : séances, dividendes et publications des sociétés cotées',
+    description:
+      'Les actualités de la BRVM au jour le jour : séances hors norme, dividendes, assemblées et publications des sociétés cotées.',
+  },
 };
 
 export default async function ActualitesPage() {

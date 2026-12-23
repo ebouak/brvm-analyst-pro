@@ -5,6 +5,7 @@ import { GUIDES, PILIER, cheminGuide } from '@/lib/seo/guides';
 import { PAGES_PAYS } from '@/lib/seo/paysBrvm';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.westbourse.com';
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
@@ -21,6 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/comparateur-sgi/annuaire`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/comparateur-sgi/methodologie`, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${SITE_URL}/secteurs`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${SITE_URL}/dividendes`, changeFrequency: 'daily', priority: 0.85 },
+    { url: `${SITE_URL}/heatmap`, changeFrequency: 'daily', priority: 0.7 },
     // Pages publiques et indexables qui manquaient au sitemap (audit SEO 2026-12-03).
     { url: `${SITE_URL}/analyses`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/analyses/hebdo`, changeFrequency: 'weekly', priority: 0.7 },

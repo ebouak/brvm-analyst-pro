@@ -12,6 +12,7 @@ import { PASS_THRESHOLD } from '@/lib/academy/exam';
 import { LECON0 } from '@/lib/academy/lecon0';
 import { LeconsGratuites } from '@/components/academy/LeconsGratuites';
 import { canAccess } from '@/lib/server/featureAccess';
+import type { Metadata } from 'next';
 import { AccessGate } from '@/components/premium/AccessGate';
 import { urlFormules } from '@/lib/auth/urlsAcces';
 import VisiteGuidee, { LIEN_DIAGNOSTIC } from '@/components/academy/VisiteGuidee';
@@ -19,7 +20,21 @@ import { jsonLdScript } from '@/lib/jsonLd';
 import { TRANSCRIPTION, VISITE_GUIDEE } from '@/lib/academy/visiteGuidee';
 import ParcoursDefilant from '@/components/formations/parcours/ParcoursDefilant';
 
-export const metadata = { title: 'Formations et conférences' };
+export const metadata: Metadata = {
+  title: 'Formations et conférences',
+  description:
+    'Parcours WESTBOURSE Academy, cours vidéo et conférences en direct pour apprendre à investir à la BRVM : des bases jusqu’à l’analyse fondamentale et technique.',
+  alternates: { canonical: '/formations' },
+  openGraph: {
+    type: 'website',
+    url: '/formations',
+    siteName: 'WESTBOURSE',
+    locale: 'fr_FR',
+    title: 'Formations et conférences | WESTBOURSE',
+    description:
+      'Parcours WESTBOURSE Academy, cours vidéo et conférences en direct pour apprendre à investir à la BRVM.',
+  },
+};
 // Garde par utilisateur (plan Platinium) : rendu dynamique.
 export const dynamic = 'force-dynamic';
 

@@ -118,7 +118,7 @@ export async function GET(request: NextRequest) {
                   ? `Transactions : ${(d.valeur_transactions / 1e9).toFixed(2).replace('.', ',')} Md FCFA`
                   : 'Données officielles BRVM'}
               </div>
-              <div style={{ display: 'flex', fontSize: 22, color: accent }}>brvm-analyst.pro/brief</div>
+              <div style={{ display: 'flex', fontSize: 22, color: accent }}>www.westbourse.com/brief</div>
             </div>
           </div>
         ) : (

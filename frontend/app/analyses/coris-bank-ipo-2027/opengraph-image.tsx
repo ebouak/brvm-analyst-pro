@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 
+export const runtime = 'edge';
 export const alt = 'OPV Coris Bank International Côte d’Ivoire : étude WESTBOURSE';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -56,7 +57,7 @@ export default function Image() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid #171612', paddingTop: 16, fontSize: 20 }}>
           <span>Souscription 30 nov. – 4 déc. · Cotation 15 janv. 2027</span>
-          <span>westbourse.com</span>
+          <span>www.westbourse.com</span>
         </div>
       </div>
     ),
