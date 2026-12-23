@@ -15,6 +15,7 @@ import { cronAutorise } from '@/lib/server/cronAuth';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { sendEmail } from '@/lib/server/email';
 import { LIQUIDITES_CODE } from '@/lib/portfolio/constantes';
+import { fetchAllRowsOuErreur } from '@/lib/supabase/paginate';
 import {
   buildPortfolioDailyDigest,
   type DigestEventRow,
@@ -40,6 +41,9 @@ function lireScope(): Scope {
   return v === 'all' ? 'all' : 'premium';
 }
 
+const PORTFOLIO_URL = 'https://www.westbourse.com/portefeuille';
+const ALERTS_PREFS_URL = 'https://www.westbourse.com/parametres/alertes';
+
 function toHtml(texteWhatsapp: string): string {
   const escaped = texteWhatsapp
     .replace(/&/g, '&amp;')
@@ -50,8 +54,16 @@ function toHtml(texteWhatsapp: string): string {
   return `<div style="font-family:'IBM Plex Sans',Arial,sans-serif;background:#080c0e;color:#eef2f3;padding:24px;border-radius:6px;border:1px solid #1f2a30;max-width:560px">
     <div style="font-size:12px;color:#8a9ba3;margin-bottom:12px">WESTBOURSE — Brief du soir</div>
     <div style="font-size:14px;line-height:1.65">${escaped}</div>
-    <div style="margin-top:18px;font-size:12px;color:#8a9ba3">Géré depuis votre espace Portefeuille sur WESTBOURSE.</div>
+    <div style="margin-top:20px;padding-top:14px;border-top:1px solid #1f2a30;font-size:12px;color:#8a9ba3">
+      <a href="${PORTFOLIO_URL}" style="color:#56d7fd;text-decoration:none">Ouvrir mon portefeuille</a>
+      &nbsp;|&nbsp;
+      <a href="${ALERTS_PREFS_URL}" style="color:#8a9ba3;text-decoration:underline">Arrêter ou régler cet e-mail</a>
+    </div>
   </div>`;
+}
+
+function toText(texteWhatsapp: string): string {
+  return `${texteWhatsapp}\n\nOuvrir mon portefeuille : ${PORTFOLIO_URL}\nArrêter ou régler cet e-mail : ${ALERTS_PREFS_URL}`;
 }
 
 export async function POST(req: Request) {
@@ -210,20 +222,26 @@ export async function POST(req: Request) {
   let optOuts = 0;
   const apercus: Array<{ userId: string; texte: string }> = [];
 
-  // Lecture stricte des refus (colonne 0306_portfolio_digest_optout.sql, en
-  // production). Fail-closed : si la lecture échoue, aucun e-mail ne part et
+  // Lecture stricte et paginée des refus (colonne 0306_portfolio_digest_optout.sql,
+  // en production). Fail-closed : si la lecture échoue, aucun e-mail ne part et
   // le cron retourne 500 afin d'alerter immédiatement.
   const optedOutIds = new Set<string>();
-  const { data: prefRows, error: prefErr } = await sb
-    .from('notification_prefs')
-    .select('user_id, portfolio_digest')
-    .eq('portfolio_digest', false);
-  if (prefErr) {
-    console.error('[portfolio-digest] lecture notification_prefs.portfolio_digest impossible :', prefErr.message);
-    return NextResponse.json({ ok: false, error: prefErr.message }, { status: 500 });
-  }
-  for (const p of (prefRows ?? []) as Array<{ user_id: string }>) {
-    if (p.user_id) optedOutIds.add(p.user_id);
+  try {
+    const prefRows = await fetchAllRowsOuErreur<{ user_id: string }>((from, to) =>
+      sb
+        .from('notification_prefs')
+        .select('user_id')
+        .eq('portfolio_digest', false)
+        .order('user_id', { ascending: true })
+        .range(from, to),
+    );
+    for (const p of prefRows) {
+      if (p.user_id) optedOutIds.add(p.user_id);
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('[portfolio-digest] lecture notification_prefs.portfolio_digest impossible :', msg);
+    return NextResponse.json({ ok: false, error: msg }, { status: 500 });
   }
 
   for (const userId of allUserIds) {
@@ -268,7 +286,7 @@ export async function POST(req: Request) {
       to: email,
       subject: `Brief portefeuille WESTBOURSE — ${dateSeance}`,
       html: toHtml(digest.texteWhatsapp),
-      text: digest.texteWhatsapp,
+      text: toText(digest.texteWhatsapp),
       idempotencyKey: `portfolio-digest:${userId}:${dateSeance}`,
     });
     if (mailRes.ok) envoyes += 1;
