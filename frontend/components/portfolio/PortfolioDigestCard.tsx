@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import type { DailyDigestResult } from '@/lib/portfolio/dailyDigest';
 
 export default function PortfolioDigestCard() {
@@ -39,7 +40,15 @@ export default function PortfolioDigestCard() {
   return (
     <div className="space-y-3 pt-2">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h3 className="font-display text-xl font-medium text-ivory">Brief du soir</h3>
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h3 className="font-display text-xl font-medium text-ivory">Brief du soir</h3>
+          <Link
+            href="/parametres/alertes"
+            className="text-xs text-muted underline-offset-2 hover:text-ivory hover:underline transition-colors"
+          >
+            Gérer l&apos;envoi quotidien
+          </Link>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
