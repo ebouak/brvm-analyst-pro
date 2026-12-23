@@ -1,12 +1,21 @@
 name: Daily Scoring Pipeline
 
 env:
-  SCRAPER_TRIGGER: ${{ github.event_name == 'schedule' && 'cron' || 'manual' }}
+  SCRAPER_TRIGGER: ${{ github.event_name == 'workflow_dispatch' && 'manual' || 'cron' }}
 
+# Déclencheur principal : la fin de chaque run de bdfin.yml (consolidation de
+# clôture, relancée par pg_cron jusqu'à confirmation). Le cron de 16:00 n'est
+# plus qu'un RATTRAPAGE : GitHub le retardait de 5 à 20 h, et il tombait parfois
+# le lendemain en pleine séance (01/12 et 14/12/2026 jamais calculés).
+# Liquidité et Conseiller ne visent plus la dernière date en base mais la
+# dernière séance CLOSE (scraper/src/cloture/seancesCloses.ts) : un passage en
+# séance calcule la veille, jamais l'intraday. Tous les calculs sont idempotents,
+# plusieurs passages le même soir sont sans effet.
 on:
+  workflow_run:
+    workflows: ['Scrape BDFIN (séance quotidienne)']
+    types: [completed]
   schedule:
-    # Après clôture séance BRVM (15:00 UTC Abidjan = 16:00 UTC GMT).
-    # Planifié à 16:00 UTC, 6 jours/semaine (lun-sam, inclut samedi pour les signaux du lundi).
     - cron: '0 16 * * 1-6'
   workflow_dispatch: {}
 
@@ -20,6 +29,7 @@ permissions:
 
 jobs:
   score:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -92,7 +102,9 @@ jobs:
   liquidity:
     runs-on: ubuntu-latest
     needs: score
-    if: always() # la liquidité ne dépend pas du succès du scoring
+    # La liquidité ne dépend pas du succès du scoring ; un run bdfin en échec
+    # ne déclenche rien.
+    if: always() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -115,7 +127,7 @@ jobs:
   range52:
     runs-on: ubuntu-latest
     needs: score
-    if: always() # ne dépend pas du succès du scoring
+    if: always() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -141,7 +153,7 @@ jobs:
   conseiller:
     runs-on: ubuntu-latest
     needs: liquidity
-    if: always()
+    if: always() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -176,7 +188,7 @@ jobs:
   saisonnalite:
     runs-on: ubuntu-latest
     needs: conseiller
-    if: always()
+    if: always() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7

@@ -105,6 +105,21 @@ async function main(): Promise<number> {
     return (await withMonitoring(client, source, triggerType, run)).value;
   }
 
+  /**
+   * Dernière séance CLOSE (confirmée par `daily`, ou suivie d'une autre en base),
+   * cible des moteurs d'après séance. Jamais la séance en cours : un cron retardé
+   * qui tombe le lendemain en séance calcule la veille, pas l'intraday du jour.
+   */
+  async function derniereSeanceClose() {
+    const { getSupabase } = await import('./persistence/supabase.js');
+    const { lireSeancesCloses } = await import('./cloture/seancesCloses.js');
+    const closes = await lireSeancesCloses(getSupabase(), 10);
+    const derniere = closes.at(-1);
+    if (!derniere) throw new Error('aucune séance close sur les 10 dernières : rien ne peut être calculé');
+    logger.info({ cible: derniere }, 'séance cible des moteurs d\'après séance');
+    return { derniere, closes };
+  }
+
   switch (command) {
     case 'daily':
     case undefined: {
@@ -476,22 +491,37 @@ async function main(): Promise<number> {
       return res.status === 'failed' ? 1 : 0;
     }
     case 'liquidity': {
-      const { runLiquidity } = await import('./liquidity/runLiquidity.js');
+      const { runLiquidity, runLiquiditeSeancesCloses } = await import('./liquidity/runLiquidity.js');
+      if (mock) {
+        const r = await runLiquidity({ mock });
+        return r.status === 'failed' ? 1 : 0;
+      }
+      // Séances CLOSES seulement (jamais la séance en cours) ; rattrape celles
+      // qui manquent ou qui ont été calculées avant leur clôture. --fenetre=N
+      // élargit le rattrapage (défaut 10 séances closes).
+      const fen = Number(rest.find((a) => a.startsWith('--fenetre='))?.split('=')[1] ?? 10);
       const res = await monitored(
         { code: 'liquidity', label: 'Liquidité v2' },
         async () => {
-          const r = await runLiquidity({ mock });
+          const r = await runLiquiditeSeancesCloses(fen);
+          const nb = r.calculees.reduce((t, c) => t + c.nb_titres, 0);
           return {
             value: r,
             outcome: {
               status: r.status === 'failed' ? 'failed' : 'success',
-              rows_extracted: r.nb_titres,
-              rows_upserted: r.nb_titres,
-              metadata: { date_marche: r.date_marche, nb_scores: r.nb_scores, nb_flux: r.nb_flux },
+              rows_extracted: nb,
+              rows_upserted: nb,
+              metadata: {
+                date_marche: r.closes.at(-1)?.seance ?? null,
+                derniere_close: r.closes.at(-1) ?? null,
+                calculees: r.calculees,
+                message: r.message,
+              },
             },
           };
         },
       );
+      if (res.status === 'failed') console.error(`liquidité : ${res.message ?? 'échec'}`);
       return res.status === 'failed' ? 1 : 0;
     }
     case 'nervosite': {
@@ -790,22 +820,23 @@ async function main(): Promise<number> {
       // Positions par famille de facteurs (sans verdict). Sans --ecrire : calcul à blanc.
       const { runConseiller } = await import('./conseiller/runConseiller.js');
       const ecrire = process.argv.includes('--ecrire');
+      const { derniere } = await derniereSeanceClose();
       if (!ecrire) {
         // À blanc : aucune écriture, pas même dans scraper_runs.
-        await runConseiller(false);
+        await runConseiller(false, derniere.seance);
         return 0;
       }
       await monitored(
         { code: 'conseiller', label: 'Positions du Conseiller (facteurs)' },
         async () => {
-          const r = await runConseiller(ecrire);
+          const r = await runConseiller(ecrire, derniere.seance);
           return {
             value: r,
             outcome: {
               status: 'success',
               rows_extracted: r.lignes,
               rows_upserted: r.lignes,
-              metadata: { date_marche: r.date },
+              metadata: { date_marche: r.date, mode_cloture: derniere.mode },
             },
           };
         },
@@ -841,22 +872,32 @@ async function main(): Promise<number> {
     case 'conseiller:signaux': {
       // Signal « tendance longue » (Premium). Sans --ecrire : calcul à blanc.
       const { runSignaux } = await import('./conseiller/runSignal.js');
+      const { derniere, closes } = await derniereSeanceClose();
       if (!process.argv.includes('--ecrire')) {
-        const r = await runSignaux(false);
+        const r = await runSignaux(false, derniere.seance);
         console.log(JSON.stringify(r, null, 2));
         return 0;
       }
       await monitored(
         { code: 'conseiller-signaux', label: 'Signal tendance longue du Conseiller' },
         async () => {
-          const r = await runSignaux(true);
+          const r = await runSignaux(true, derniere.seance);
+          // Registre d'époque : une séance close manquée n'est JAMAIS rattrapée,
+          // mais elle est nommée (journal + metadata), jamais tue.
+          const { getSupabase } = await import('./persistence/supabase.js');
+          const { data: ecrites, error: eLu } = await getSupabase()
+            .from('conseiller_signaux').select('date_marche')
+            .in('date_marche', closes.map((c) => c.seance)).limit(1000); // ≤ 10 séances × 48 valeurs
+          const vues = new Set(((ecrites ?? []) as { date_marche: string }[]).map((x) => x.date_marche));
+          const manquees = eLu ? null : closes.map((c) => c.seance).filter((x) => !vues.has(x));
+          if (manquees?.length) logger.warn({ manquees }, 'conseiller:signaux : séances closes absentes du registre (non rattrapées, par conception)');
           return {
             value: r,
             outcome: {
               status: 'success',
               rows_extracted: r.lignes,
               rows_upserted: r.lignes,
-              metadata: { date_marche: r.date, revision: r.revision, a_eviter: r.etats.a_eviter.length, favorable: r.etats.favorable.length },
+              metadata: { date_marche: r.date, mode_cloture: derniere.mode, seances_manquees: manquees, revision: r.revision, a_eviter: r.etats.a_eviter.length, favorable: r.etats.favorable.length },
             },
           };
         },

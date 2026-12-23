@@ -219,8 +219,9 @@ Spec `docs/superpowers/specs/2026-07-19-liquidite-v2-design.md`, plan
 tsc + build frontend verts.
 
 - **Moteur unique** `scraper/src/liquidity/` : `compute.ts` (score 0-100 en 4
-  parts égales — présence, activité en valeur, impact prix **Amihud**, spread
-  implicite **Roll**) et `flow.ts` (flux acheteur/vendeur par **tick rule** sur
+  composantes — présence, activité en valeur, impact prix **Amihud**, spread ;
+  ⚠️ correction 2026-12-23 : plus « parts égales » depuis liq-v3, pondérations
+  0,10 / 0,35 / 0,45 / 0,10, voir `compute.ts`) et `flow.ts` (flux acheteur/vendeur par **tick rule** sur
   `brvm_intraday_snapshots`). Fonctions pures testées. `runLiquidity.ts` upsert
   `liquidity_daily` (migration `0111`, PK `code,date_marche`, RLS lecture
   publique). CLI `liquidity[:mock]`, job cron dans `.github/workflows/score.yml`.
@@ -2045,6 +2046,42 @@ Deux relectures adverses, 1 558 tests scraper verts. Migrations `0302`
   consignés puis retirés par 0303. ⚠️ Changer `publications.source_url` impose
   de réaligner l'événement dérivé (`market_events.dedupe_hash` contient l'URL) :
   c'est l'objet de 0302.
+
+### Ajouts (passage 2026-12-23) — Moteurs d'après séance : séance CLOSE, jamais l'intraday
+
+Avis Fable (1 consultation, suivi). 1 566 tests scraper verts, tsc vert.
+
+- **Le défaut** : liquidité et Conseiller calculaient « la dernière date de
+  `brvm_actions_daily` ». Le cron de `score.yml` (16:00) partait 5 à 20 h en
+  retard et tombait parfois le lendemain EN SÉANCE : il calculait l'intraday du
+  jour et sautait la veille. 01/12 et 14/12/2026 absents de `liquidity_daily`,
+  `conseiller_facteurs`, `conseiller_signaux` ; 02/12 et 15/12 calculés en séance.
+- **Séance close** (`scraper/src/cloture/seancesCloses.ts`, pur + testé) :
+  `confirmee` (règle `evaluerCloture`, heure = PREMIER run `daily` qui confirme)
+  ou `succession` (une séance ultérieure existe en base ; heure = minuit UTC le
+  lendemain). Le second mode existe parce que BDFIN reste parfois bloqué des
+  jours sur une séance ancienne (14/12 jamais confirmé). La dernière date en base
+  n'est jamais close sans confirmation.
+- **Liquidité** : `runLiquiditeSeancesCloses(fenetre=10)` (re)calcule les séances
+  closes ABSENTES ou calculées AVANT leur clôture (`updated_at` < heure de
+  clôture), lectures bornées à la séance cible. Rien de clos = échec (code 1).
+  Rattrapage plus large : `npm run liquidity -- --fenetre=20`.
+- **Conseiller** : `chargerHistorique({ jusqua })` coupe les cours à la cible
+  (calendrier, nettoyage, ruptures recalculés sur la série coupée). Facteurs et
+  signaux visent la dernière séance close. ⚠️ **`conseiller_signaux` n'est JAMAIS
+  rattrapé** (registre d'époque du test pré-enregistré) : une séance manquée
+  reste un trou, NOMMÉ dans `scraper_runs.metadata.seances_manquees`. Vérifié :
+  signaux recalculés au 22/12 avec l'historique coupé = registre (0 divergence).
+- **`range52` inchangé, volontairement** : il écrit sur la DERNIÈRE ligne, celle
+  que le frontend lit ; viser la séance close laisserait la ligne du jour sans
+  bornes (avis Fable).
+- **Déclenchement** : `score.yml` part sur `workflow_run` de `bdfin.yml`
+  (succès seulement) ; le cron 16:00 reste en rattrapage. Plusieurs passages le
+  même soir sont sans effet (idempotence).
+- **Reste ouvert (décision exploitant)** : les signaux d'époque du 02/12 et du
+  15/12 ont été écrits EN SÉANCE et sont figés. Faut-il que le test
+  confirmatoire écarte les lignes créées avant la clôture de leur séance ?
+  Amendement au protocole pré-enregistré : pas fait sans décision.
 
 ## 9. Bugs connus / limites
 

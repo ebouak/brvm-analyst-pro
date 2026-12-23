@@ -12,10 +12,11 @@ import { lignesFacteurs, verifierEcriture, type LigneFacteurs } from './lignes.j
  * Avec `ecrire` : upsert idempotent sur (date_marche, code), relecture, puis contrôle
  * sur la donnée RELUE. Une anomalie LÈVE : le run passe au rouge.
  */
-export async function runConseiller(ecrire: boolean): Promise<{ date: string; lignes: number }> {
-  const { donnees: d } = await chargerHistorique();
+export async function runConseiller(ecrire: boolean, cible?: string): Promise<{ date: string; lignes: number }> {
+  const { donnees: d } = await chargerHistorique({ jusqua: cible });
   const date = d.calendrier.at(-1);
   if (!date) throw new Error('aucune séance en base');
+  if (cible && date !== cible) throw new Error(`conseiller : séance cible ${cible} absente des cours (dernière ≤ cible : ${date})`);
   const ind = indiceEquipondere(d);
   const scores = scoresFamilles(d, ind, date);
   const classes = new Map([...scores.keys()].map((c) => [c, classeA(d.series.get(c)!, d.calendrier, date)]));

@@ -36,12 +36,21 @@ export interface Chargement {
   retirees: Map<string, string[]>;
 }
 
-/** Charge tout l'historique (paginé). Lecture seule. */
-export async function chargerHistorique(): Promise<Chargement> {
+/**
+ * Charge tout l'historique (paginé). Lecture seule.
+ * `jusqua` (AAAA-MM-JJ) coupe les cours à cette séance incluse : le calendrier
+ * s'y arrête, et nettoyage, ex-dates reconstituées et ruptures sont calculés sur
+ * la série coupée, comme le soir de cette séance. Comptes et dividendes portent
+ * déjà leur date de disponibilité (`disponibleLe`).
+ */
+export async function chargerHistorique(opts: { jusqua?: string } = {}): Promise<Chargement> {
+  if (opts.jusqua != null && !/^\d{4}-\d{2}-\d{2}$/.test(opts.jusqua)) throw new Error(`séance de coupure invalide : ${opts.jusqua}`);
   const sb = getSupabase();
-  const cours = await toutLire<{ code: string; date_marche: string; cours_jour: number; volume: number | null; valeur_echangee: number | null; variation_pct: number | null }>((a, b) =>
-    sb.from('brvm_actions_daily').select('code, date_marche, cours_jour, volume, valeur_echangee, variation_pct')
-      .gt('cours_jour', 0).order('date_marche', { ascending: true }).order('code', { ascending: true }).range(a, b));
+  const cours = await toutLire<{ code: string; date_marche: string; cours_jour: number; volume: number | null; valeur_echangee: number | null; variation_pct: number | null }>((a, b) => {
+    let q = sb.from('brvm_actions_daily').select('code, date_marche, cours_jour, volume, valeur_echangee, variation_pct').gt('cours_jour', 0);
+    if (opts.jusqua) q = q.lte('date_marche', opts.jusqua);
+    return q.order('date_marche', { ascending: true }).order('code', { ascending: true }).range(a, b);
+  });
   const inst = await toutLire<{ code: string; famille_comptable: string | null; shares: number | null }>((a, b) =>
     sb.from('brvm_instruments').select('code, famille_comptable, shares').eq('type', 'action').order('code').range(a, b));
   const inc = await toutLire<{ code: string; periode: string; resultat_net: number | null; actions_en_circulation: number | null }>((a, b) =>
