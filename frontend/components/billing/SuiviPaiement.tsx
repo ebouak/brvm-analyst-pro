@@ -71,14 +71,14 @@ export default function SuiviPaiement({ txn, from = null }: { txn: string; from?
         <>
           <p className="font-display text-lg text-white">Paiement confirmé — votre accès est ouvert.</p>
           <Link
-            href={destination.href}
+            href={from ?? destination.href}
             className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-accent px-4 text-sm font-semibold text-bg transition hover:opacity-90"
           >
-            {destination.label} →
+            {from ? 'Revenir à la page demandée →' : `${destination.label} →`}
           </Link>
           {from && (
-            <Link href={from} className="mt-3 block text-sm text-accent underline">
-              Revenir à la page demandée
+            <Link href={destination.href} className="mt-3 block text-sm text-accent underline">
+              {destination.label}
             </Link>
           )}
         </>
@@ -87,9 +87,14 @@ export default function SuiviPaiement({ txn, from = null }: { txn: string; from?
         <>
           <p className="font-display text-lg text-white">Le paiement n’a pas abouti.</p>
           <p className="mt-2 text-sm text-muted">Aucun paiement n’a été validé pour cette commande. Vous pouvez réessayer.</p>
-          <Link href="/account/achats" className="mt-4 inline-block text-sm text-accent underline">
-            Voir mes achats
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-4">
+            <Link href={from ? `/account/plan?from=${encodeURIComponent(from)}` : '/account/plan'} className="text-sm font-medium text-accent underline">
+              Réessayer le paiement
+            </Link>
+            <Link href="/account/achats" className="text-sm text-muted underline hover:text-ivory">
+              Voir mes achats
+            </Link>
+          </div>
         </>
       )}
       {etat === 'delai' && (

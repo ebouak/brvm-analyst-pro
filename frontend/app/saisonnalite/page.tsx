@@ -93,7 +93,7 @@ export default async function SaisonnalitePage(props: { searchParams?: Promise<{
         {preview ? (
           <p className="pb-3 text-xs text-muted">
             Aperçu : un titre, le mois en cours.{' '}
-            <Link href="/account/plan" className="rounded text-accent-ink underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">Choisir un autre titre avec Premium</Link>
+            <Link href="/account/plan?from=%2Fsaisonnalite" className="rounded text-accent-ink underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">Choisir un autre titre avec Premium</Link>
           </p>
         ) : (
           <button

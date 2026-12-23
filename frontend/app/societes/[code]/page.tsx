@@ -654,13 +654,13 @@ export default async function CompanyPage(props: PageProps) {
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border/60 pt-4">
             <p className="max-w-xl text-sm text-faint">
               La suite (valorisation détaillée, forces, risques relevés et conclusion) est
-              réservée aux membres.
+              réservée aux abonnés Premium.
             </p>
             <Link
-              href="/signup"
+              href={`/pricing`}
               className="rounded-lg bg-accent-ink px-4 py-2 text-sm font-medium text-bg transition-[background-color,transform] hover:bg-gold-2 active:scale-[0.98]"
             >
-              Lire la suite avec un compte gratuit
+              Débloquer l’analyse complète (Premium)
             </Link>
           </div>
         </section>
@@ -675,7 +675,7 @@ export default async function CompanyPage(props: PageProps) {
           Simuler un investissement dans {code}
         </Link>
         <Link
-          href="/signup"
+          href={`/signup?next=${encodeURIComponent(`/actions/${code}`)}`}
           className="text-sm text-muted underline-offset-4 transition-colors hover:text-ivory hover:underline"
         >
           Suivre {code} dans ma watchlist

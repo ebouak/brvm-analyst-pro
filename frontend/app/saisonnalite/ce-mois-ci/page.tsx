@@ -121,7 +121,7 @@ export default async function CeMoisCiPage(props: { searchParams?: Promise<{ reg
           ) : (
             <p className="mt-4 text-sm text-muted">
               Le détail par valeur et les filtres sont réservés à Premium.{' '}
-              <Link href="/account/plan" className="text-accent-ink underline underline-offset-2">Passer à Premium</Link>
+              <Link href="/account/plan?from=%2Fsaisonnalite%2Fce-mois-ci" className="text-accent-ink underline underline-offset-2">Passer à Premium</Link>
             </p>
           )}
         </>
