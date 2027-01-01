@@ -1,6 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
 import { getServiceClient } from '@/lib/billing/serviceClient';
+import { ipVisiteur } from './hebergeur';
 
 /**
  * Journal des connexions (IP, appareil).
@@ -22,7 +23,7 @@ export async function recordAuthEvent(entry: {
 }): Promise<void> {
   try {
     const h = await headers();
-    const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+    const ip = ipVisiteur(h);
     const ua = h.get('user-agent') ?? null;
 
     await getServiceClient().from('auth_events').insert({

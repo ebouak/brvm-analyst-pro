@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
+import { fetchInterne } from '@/lib/server/fetchInterne';
 
 export const runtime = 'nodejs';
 
@@ -20,7 +21,7 @@ export const runtime = 'nodejs';
 export async function GET(req: Request, props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
   const origine = new URL(req.url).origin;
-  const r = await fetch(`${origine}/api/articles/${encodeURIComponent(params.slug)}/image?format=carre`, {
+  const r = await fetchInterne(`${origine}/api/articles/${encodeURIComponent(params.slug)}/image?format=carre`, {
     signal: AbortSignal.timeout(30_000),
   });
   if (r.status === 404) return NextResponse.json({ erreur: 'Article introuvable.' }, { status: 404 });

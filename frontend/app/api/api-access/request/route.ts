@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { verifyTurnstile } from '@/lib/server/turnstile';
 import { notifyRequestReceived } from '@/lib/api/notify';
+import { ipVisiteur } from '@/lib/server/hebergeur';
 
 const MAX_LEN = { nom: 120, email: 160, organisation: 160, motif: 1000, site_url: 300 };
 
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
 
   // Anti-robot AVANT toute écriture : sans cela, un script remplit la file de
   // modération plus vite qu'un humain ne peut la vider.
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+  const ip = ipVisiteur(req.headers);
   const captcha = await verifyTurnstile(
     typeof body.captchaToken === 'string' ? body.captchaToken : null,
     ip,

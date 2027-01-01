@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { corpsCheckout, telephoneChariow } from '@/lib/billing/chariow/regles';
 import { demarrerAchat } from '@/lib/billing/chariow/checkout';
+import { ipVisiteur } from '@/lib/server/hebergeur';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Vérifiez vos informations (nom, téléphone, pays).' }, { status: 400 });
   }
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null;
+  const ip = ipVisiteur(req.headers);
   const r = await demarrerAchat({ userId: user.id, email: user.email ?? '', corps: parse.data, ip });
   if (!r.ok) return NextResponse.json({ error: r.message }, { status: r.statut });
   return NextResponse.json({ url: r.url, transactionId: r.transactionId });

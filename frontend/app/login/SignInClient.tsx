@@ -73,8 +73,9 @@ export default function SignInClient({
   // L'origine n'est nécessaire qu'au moment de signInWithOAuth, c'est-à-dire
   // après un clic : la calculer là est à la fois plus juste et plus sûr.
   const resoudreOauthOrigin = () => {
-    if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'production') return CANONICAL_ORIGIN;
-    return typeof window !== 'undefined' ? window.location.origin : CANONICAL_ORIGIN;
+    if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'production' || typeof window === 'undefined') return CANONICAL_ORIGIN;
+    // Hors Vercel (Cloudflare), la variable n'existe pas : le domaine du site fait foi.
+    return window.location.hostname.replace(/^www\./, '') === 'westbourse.com' ? CANONICAL_ORIGIN : window.location.origin;
   };
 
   return (

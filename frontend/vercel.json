@@ -4,8 +4,5 @@
   "git": {
     "deploymentEnabled": { "**": false, "main": true }
   },
-  "ignoreCommand": "P=${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}; [ \"$(git rev-parse \"$P\")\" != \"$(git rev-parse HEAD)\" ] && git diff --quiet \"$P\" HEAD -- . || exit 1",
-  "crons": [
-    { "path": "/api/cron/rapport-highlights", "schedule": "0 4 * * 1" }
-  ]
+  "ignoreCommand": "P=${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}; [ \"$(git rev-parse \"$P\")\" != \"$(git rev-parse HEAD)\" ] && git diff --quiet \"$P\" HEAD -- . || exit 1"
 }

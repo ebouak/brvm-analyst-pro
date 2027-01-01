@@ -1,0 +1,33 @@
+name: Synthèse des rapports d'activité (hebdomadaire)
+
+# Route /api/cron/rapport-highlights, le lundi à 04:07 UTC. Remplace le cron de
+# vercel.json : Cloudflare ne lit pas ce fichier. Ne tourne que depuis `main`.
+# Secret requis : CRON_SECRET (même valeur que sur l'hébergeur).
+
+on:
+  schedule:
+    - cron: '7 4 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: rapport-highlights
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  synthese:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE: https://www.westbourse.com
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Lancer la synthèse
+        run: |
+          set -u
+          if [ -z "$CRON_SECRET" ]; then echo "::error::CRON_SECRET absent : synthèse NON exécutée."; exit 1; fi
+          r=$(curl -sS --max-time 320 -H "Authorization: Bearer $CRON_SECRET" -w '\n%{http_code}' "$SITE/api/cron/rapport-highlights")
+          code=$(echo "$r" | tail -1); echo "HTTP $code"; echo "$r" | head -n -1
+          [ "$code" = "200" ] || { echo "::error::Synthèse des rapports : HTTP $code"; exit 1; }

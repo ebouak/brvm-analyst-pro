@@ -1,4 +1,5 @@
 import 'server-only';
+import { fetchInterne } from '@/lib/server/fetchInterne';
 import { signerPulse } from './pulseSignature';
 
 export async function telechargerPulsePng(origine: string): Promise<Buffer | null> {
@@ -7,7 +8,7 @@ export async function telechargerPulsePng(origine: string): Promise<Buffer | nul
 
   const { exp, sig } = await signerPulse(secret);
   try {
-    const r = await fetch(
+    const r = await fetchInterne(
       `${origine.replace(/\/+$/, '')}/api/ops/pulse/image?exp=${exp}&sig=${sig}`,
       { cache: 'no-store', signal: AbortSignal.timeout(25_000) },
     );

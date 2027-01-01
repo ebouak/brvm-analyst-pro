@@ -13,6 +13,8 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // Retire l'en-tête de fingerprinting `X-Powered-By: Next.js`.
   poweredByHeader: false,
+  // Commit en ligne chez Cloudflare (Vercel fournit VERCEL_GIT_COMMIT_SHA).
+  ...(CF_BUILD ? { env: { COMMIT_CLOUDFLARE: process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || '' } } : {}),
   // Next 15 : sorti d'`experimental` (anciennement serverComponentsExternalPackages).
   serverExternalPackages: ['@react-pdf/renderer', 'docx'],
   experimental: {

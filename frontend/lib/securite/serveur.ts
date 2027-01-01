@@ -4,7 +4,7 @@ import { fetchAllRowsOuErreur } from '@/lib/supabase/paginate';
 import { sendEmail } from '@/lib/server/email';
 import { individualHtml, siteUrl, textToHtml } from '@/lib/email/templates';
 import { alerterExploitant } from '@/lib/server/alerteExploitant';
-import { paysValide } from '@/lib/crm/geo';
+import { ipVisiteur, paysVisiteur } from '@/lib/server/hebergeur';
 import { appareilDe } from './appareil';
 import { choisirFermetures, verifierGardeFou, type SessionVivante } from './plafond';
 import { evaluerCompte, groupesInscriptions, mediane, type DonneesCompte, type Evaluation } from './signaux';
@@ -244,11 +244,11 @@ export async function apresConnexion(p: {
     const s = sessions.find((x) => x.sessionId === p.sessionId);
     if (!s) return 'sans_session';
 
-    // Même règle que le CRM : hors Vercel, l'en-tête pays peut être forgé.
-    const pays = process.env.VERCEL ? paysValide(p.entetes.get('x-vercel-ip-country')) : null;
+    // Même règle que le CRM : hors d'un hébergeur de confiance, l'en-tête peut être forgé.
+    const pays = paysVisiteur(p.entetes);
 
     if (maintenant.getTime() - Date.parse(s.creeLe) < 15 * 60_000) {
-      const ip = p.entetes.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+      const ip = ipVisiteur(p.entetes);
       const { error } = await db.from('auth_events').upsert(
         {
           user_id: p.userId,

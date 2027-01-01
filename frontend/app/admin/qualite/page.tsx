@@ -6,6 +6,7 @@ import LoadingSkeleton from '@/components/ui/LoadingSkeleton';
 import { chargerTableau, ENVIRONNEMENTS, FILTRES_VERDICT, PAR_PAGE, type RunLigne } from '@/lib/qa/lecture';
 import { compareVersions, resultatsAnciens, verdictRun, LIBELLE_VERDICT } from '@/lib/qa/verdict';
 import { Alerte, Commit, Pagination, VerdictBadge, fmtDate, fmtDuree } from '@/components/admin/qa/elements';
+import { versionEnLigne } from '@/lib/server/hebergeur';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Qualité & Tests — Administration' };
@@ -152,7 +153,7 @@ function Choix({ nom, libelle, valeur, options }: { nom: string; libelle: string
 function DerniereExecution({ run }: { run: RunLigne }) {
   const maintenant = new Date();
   const verdict = verdictRun(run, maintenant);
-  const deployee = process.env.VERCEL_GIT_COMMIT_SHA;
+  const deployee = versionEnLigne();
   const versions = compareVersions(run.commit_sha, deployee);
   const ancien = resultatsAnciens(run.fin_at ?? run.debut_at, maintenant);
   const executes = run.nb_reussis + run.nb_echoues + run.nb_intermittents;
@@ -209,7 +210,7 @@ function DerniereExecution({ run }: { run: RunLigne }) {
         </Alerte>
       )}
       {versions === 'inconnue' && (
-        <p className="text-xs text-faint">Version en ligne inconnue ici (variable VERCEL_GIT_COMMIT_SHA absente) : comparaison impossible.</p>
+        <p className="text-xs text-faint">Version en ligne inconnue ici (commit non fourni par l’hébergeur) : comparaison impossible.</p>
       )}
       {versions === 'identique' && <p className="text-xs text-faint">La version en ligne est celle qui a été testée.</p>}
     </section>

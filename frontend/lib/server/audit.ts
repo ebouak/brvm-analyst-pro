@@ -1,5 +1,6 @@
 import { headers } from 'next/headers';
 import { getServiceClient } from '@/lib/billing/serviceClient';
+import { ipVisiteur } from './hebergeur';
 import type { AdminContext } from './rbac';
 
 export interface AuditEntry {
@@ -22,7 +23,7 @@ export interface AuditEntry {
 export async function recordAudit(ctx: AdminContext, entry: AuditEntry): Promise<void> {
   try {
     const h = await headers();
-    const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+    const ip = ipVisiteur(h);
     const ua = h.get('user-agent') ?? null;
     const db = getServiceClient();
     await db.from('admin_audit_logs').insert({

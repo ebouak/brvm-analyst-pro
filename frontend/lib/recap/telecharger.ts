@@ -1,4 +1,5 @@
 import 'server-only';
+import { fetchInterne } from '@/lib/server/fetchInterne';
 import { signerRecap } from './signature';
 
 /**
@@ -17,7 +18,7 @@ export async function telechargerRecap(userId: string, origine: string): Promise
   if (!secret || secret.length < 32) return { etat: 'panne' };
   const s = await signerRecap(userId, secret);
   try {
-    const r = await fetch(`${origine.replace(/\/+$/, '')}/api/recap/image?u=${s.u}&exp=${s.exp}&sig=${s.sig}`, {
+    const r = await fetchInterne(`${origine.replace(/\/+$/, '')}/api/recap/image?u=${s.u}&exp=${s.exp}&sig=${s.sig}`, {
       cache: 'no-store',
       signal: AbortSignal.timeout(30_000),
     });
