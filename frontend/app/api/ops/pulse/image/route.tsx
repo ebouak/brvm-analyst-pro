@@ -4,7 +4,7 @@ import { verifierPulse } from '@/lib/opsAgent/pulseSignature';
 import { chargerPulseData } from '@/lib/opsAgent/pulseDonnees';
 import { imagePulse } from '@/lib/opsAgent/pulseRendu';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const NON_CACHE = { 'Cache-Control': 'private, no-store, max-age=0' };

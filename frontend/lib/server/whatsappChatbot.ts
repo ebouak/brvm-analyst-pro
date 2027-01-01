@@ -1,6 +1,6 @@
+import { after } from 'next/server';
 import 'server-only';
 import { createHmac } from 'node:crypto';
-import { waitUntil } from '@vercel/functions';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getServiceClient } from '@/lib/billing/serviceClient';
 import { checkFeature, getFlag } from '@/lib/server/featureGate';
@@ -74,7 +74,7 @@ const FENETRE_ALERTE_REPLI_S = 600;
 function enArrierePlan(tache: Promise<unknown>): void {
   const sure = tache.catch(() => undefined);
   try {
-    waitUntil(sure);
+    after(sure);
   } catch {
     /* hors Vercel : la promesse court seule */
   }

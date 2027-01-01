@@ -9,7 +9,7 @@ import { carte1080, pctCarte } from '@/lib/evenements/carte';
 import { RESERVE_REACTION } from '@/lib/reactionPublication';
 import brvmLogos from '@/lib/brvmLogos.json';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

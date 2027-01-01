@@ -1,0 +1,13 @@
+{
+  // ESSAI Cloudflare Workers — aucun domaine ni cron déclaré : rien ne touche au site en ligne.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "westbourse-essai",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Passe de 54 à 39 Mio non compressés (limite Cloudflare : 64).
+  "minify": true,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "westbourse-essai" }],
+  "observability": { "enabled": true }
+}

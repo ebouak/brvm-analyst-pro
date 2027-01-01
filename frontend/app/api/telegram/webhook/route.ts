@@ -1,6 +1,5 @@
 // frontend/app/api/telegram/webhook/route.ts
-import { NextResponse } from 'next/server';
-import { waitUntil } from '@vercel/functions';
+import { after, NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 import { handleIncomingMessage } from '@/lib/telegramAgent/handleMessage';
 import { redeemPairingCode } from '@/lib/telegramAgent/redeemPairing';
@@ -99,7 +98,7 @@ export async function POST(request: Request) {
 
   /* Traitement en arrière-plan : l'appel LLM dépasse largement le délai que
      Telegram accorde avant de rejouer. On acquitte tout de suite. */
-  waitUntil(
+  after(
     (async () => {
       try {
         const t = texte.trim();

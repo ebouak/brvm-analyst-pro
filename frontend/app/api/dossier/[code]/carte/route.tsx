@@ -3,7 +3,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { carte1080, pctCarte } from '@/lib/evenements/carte';
 import brvmLogos from '@/lib/brvmLogos.json';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 /**
  * Carte de partage 1080 x 1080 d'un Dossier valeur : société, dernier cours connu, variation de la séance,

@@ -5,7 +5,7 @@ import { chargerRecap } from '@/lib/recap/donnees';
 import { imageRecap } from '@/lib/recap/rendu';
 import { verifierRecap } from '@/lib/recap/signature';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**

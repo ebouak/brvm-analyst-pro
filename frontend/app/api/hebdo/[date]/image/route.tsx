@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import { createPublicClient } from '@/lib/supabase/public';
 import { HebdoCard } from '@/lib/hebdo/card';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 /** PNG 2400×1260 d'une valeur de l'édition. GET /api/hebdo/2026-07-21/image?code=ETIT */
 export async function GET(req: NextRequest, props: { params: Promise<{ date: string }> }) {

@@ -1,5 +1,9 @@
 const { withSentryConfig } = require('@sentry/nextjs');
 
+// Essai Cloudflare (docs/ESSAI_CLOUDFLARE.md) : CF_BUILD=1 allège la mémoire du
+// build. Sans cette variable (Vercel, CI), rien ne change.
+const CF_BUILD = process.env.CF_BUILD === '1';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Dossier de build surchargeable, pour faire coexister un serveur de DEV et
@@ -14,6 +18,7 @@ const nextConfig = {
   experimental: {
     // Permet l'upload de PDF/images via Server Action (défaut 1 Mo trop bas).
     serverActions: { bodySizeLimit: '10mb' },
+    ...(CF_BUILD ? { webpackMemoryOptimizations: true, cpus: 1 } : {}),
     // instrumentation.ts (init Sentry) est chargé par défaut depuis Next 15 :
     // l'ancien drapeau instrumentationHook a été retiré.
     // NB : `staleTimes` retiré — suspecté de casser la navigation par <Link>
@@ -30,7 +35,7 @@ const nextConfig = {
   // conteneur Vercel. Le contrôle n'est pas perdu : la CI GitHub (ci.yml,
   // « Frontend — typecheck + build ») lance `npm run typecheck` puis un build
   // complet sur chaque PR, et aucune PR n'est fusionnée sans elle.
-  typescript: { ignoreBuildErrors: process.env.VERCEL === '1' },
+  typescript: { ignoreBuildErrors: process.env.VERCEL === '1' || CF_BUILD },
   async redirects() {
     return [
       // Squelette premium fusionné avec la vraie page backtest (audit 2026-06-12)
@@ -162,5 +167,6 @@ module.exports = withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   silent: !process.env.CI,
-  widenClientFileUpload: true,
+  widenClientFileUpload: !CF_BUILD,
+  ...(CF_BUILD ? { sourcemaps: { disable: true } } : {}),
 });

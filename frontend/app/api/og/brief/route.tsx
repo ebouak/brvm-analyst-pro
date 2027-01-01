@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { NextRequest } from 'next/server';
 import { createPublicClient } from '@/lib/supabase/public';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 interface BriefData {
   tendance: 'haussiere' | 'baissiere' | 'mitigee';

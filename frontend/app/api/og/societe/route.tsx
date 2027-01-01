@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import { createPublicClient } from '@/lib/supabase/public';
 import { scoreToRating } from '@/lib/rating';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 /**
  * OG image fiche société (1200×630) : nom, cours, variation, note BRVM.

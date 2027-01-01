@@ -89,3 +89,8 @@ design-output/
 run-build*.ps1
 AUDIT_REPORT.md
 PLAN_REMEDIATION.md
+
+# Essai Cloudflare
+.open-next/
+.wrangler/
+.dev.vars

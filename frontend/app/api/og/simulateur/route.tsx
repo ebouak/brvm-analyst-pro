@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import { createPublicClient } from '@/lib/supabase/public';
 import { simulateInvestment, type PricePoint } from '@/lib/simulate';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 /**
  * OG image dynamique du simulateur (1200×630) — aperçu riche WhatsApp/X.

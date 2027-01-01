@@ -4,7 +4,7 @@ import { imageArticle, type FormatImage } from '@/lib/articles/image';
 import { COLONNES_ARTICLE, type Article } from '@/lib/articles/types';
 import brvmLogos from '@/lib/brvmLogos.json';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 /**
  * Image publique d'un article PUBLIÉ : la clé anon ne voit que ceux-là (RLS de

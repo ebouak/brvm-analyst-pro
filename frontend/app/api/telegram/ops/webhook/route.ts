@@ -1,5 +1,4 @@
-import { NextResponse } from 'next/server';
-import { waitUntil } from '@vercel/functions';
+import { after, NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/server/rateLimit';
 import { verifierSecretOps } from '@/lib/opsAgent/auth';
 import { traiterUpdateOps } from '@/lib/opsAgent/orchestrateur';
@@ -42,7 +41,7 @@ export async function POST(request: Request) {
 
   const origin = new URL(request.url).origin;
 
-  waitUntil(
+  after(
     traiterUpdateOps(update, origin).catch((err) => {
       console.error('telegram/ops/webhook: erreur traitement arrière-plan', {
         message: err instanceof Error ? err.message : String(err),

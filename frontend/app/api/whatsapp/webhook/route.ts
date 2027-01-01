@@ -1,6 +1,5 @@
 // frontend/app/api/whatsapp/webhook/route.ts
-import { NextResponse } from 'next/server';
-import { waitUntil } from '@vercel/functions';
+import { after, NextResponse } from 'next/server';
 import { createHmac } from 'node:crypto';
 import { verifyMetaSignature } from '@/lib/whatsappAgent/verifySignature';
 import { handleIncomingMessage } from '@/lib/whatsappAgent/handleMessage';
@@ -80,7 +79,7 @@ export async function POST(request: Request) {
   // 30 s chacun), un `void` sans garantie d'exécution risquerait une
   // troncature silencieuse du traitement (signalé par la review qualité de
   // la Task 7).
-  waitUntil(
+  after(
     processPayload(payload).catch((err) => {
       console.error('whatsapp/webhook: échec traitement en tâche de fond', err instanceof Error ? err.message : String(err));
     }),

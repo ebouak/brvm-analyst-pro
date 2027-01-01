@@ -3,7 +3,7 @@ import { BrandIcon } from '@/lib/pwaIcon';
 
 // Icônes PNG du manifest PWA (192 / 512), pour l'installation Android/Chrome
 // et l'écran de démarrage (splash). GET /api/pwa-icon/192 ou /512.
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 const ALLOWED = new Set([192, 512]);
 
