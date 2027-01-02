@@ -65,6 +65,8 @@ et `/admin` vers un second programme.
 ## À faire pour une bascule
 
 1. Abonnement Workers Paid (5 $ par mois), puis `npx wrangler r2 bucket create westbourse-essai-cache`.
+   Fait le 2027-01-02. Construction par Workers Builds : branche `essai/cloudflare`, dossier
+   `frontend`, commande `npm run cf:ligne` (réglages publics dans `frontend/cloudflare.env`).
 2. Recopier les variables de Vercel : secrets par `wrangler secret put`, `NEXT_PUBLIC_*` au
    moment de la construction.
 3. Mettre en ligne sur l'adresse provisoire et rejouer la liste ci-dessus.
