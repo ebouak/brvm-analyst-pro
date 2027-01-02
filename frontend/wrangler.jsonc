@@ -8,6 +8,8 @@
   "compatibility_flags": ["nodejs_compat"],
   // Passe de 54 à 39 Mio non compressés (limite Cloudflare : 64).
   "minify": true,
+  // Cartes de débogage : 77 Mio, refusées par Cloudflare (limite 60).
+  "upload_source_maps": false,
   // lib/server/hebergeur.ts : n'accorder sa confiance qu'aux en-têtes de Cloudflare.
   "vars": { "HEBERGEUR": "cloudflare" },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
