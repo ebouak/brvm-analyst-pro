@@ -101,3 +101,11 @@ npm run cf:apercu     # variables dans .env.local et .dev.vars
   (`lib/server/logoImage.ts`, liaison `ASSETS`).
 - Connexion Google : renvoie vers www.westbourse.com tant que l'adresse provisoire n'est pas
   dans les adresses de retour autorisées de Supabase.
+
+## Clés (2027-01-02)
+
+Les 42 variables serveur de Vercel sont posées en secrets sur `westbourse-essai`. Les variables
+« sensibles » de Vercel ne se relisant plus, elles sont parties chiffrées depuis une construction
+Vercel (#555) vers le bucket R2 privé, puis ont été ouvertes par la construction Cloudflare, qui a
+effacé le coffre et sa clé. Le programme est retiré des deux côtés (#556). Les variables publiques
+sont dans `frontend/cloudflare.env`. ⚠️ L'essai agit donc sur les VRAIES données.
