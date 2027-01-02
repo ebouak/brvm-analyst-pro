@@ -2,6 +2,8 @@
 import { libelleSignal } from '@/lib/signalLabel';
 import { useState } from 'react';
 import type { ActionProcheBas, MoisSaisonnalite, ReactionEtatFinancier } from '@/lib/premium/outils';
+import { affichageReaction, type ReactionBrute } from '@/lib/evenements/reaction';
+import { RESERVE_REACTION } from '@/lib/reactionPublication';
 import { fmtDateCourte } from '@/lib/format';
 
 // Clés = valeurs stockées (BUY/HOLD/SELL) ; le libellé vient de libelleSignal.
@@ -44,7 +46,7 @@ function ProchesBasTable({ data }: { data: ActionProcheBas[] }) {
               <td className="py-2 px-3 text-right tabular text-up">{a.cours_haut_52s.toLocaleString('fr-FR')} F</td>
               <td className="py-2 px-3 text-right">
                 <span className={`tabular font-medium ${a.distance_pct < 5 ? 'text-down' : a.distance_pct < 15 ? 'text-warn' : 'text-muted'}`}>
-                  +{a.distance_pct.toFixed(1)}%
+                  +{a.distance_pct.toFixed(1).replace('.', ',')}{'\u00a0%'}
                 </span>
               </td>
               <td className="py-2 px-3">
@@ -107,6 +109,12 @@ function SaisonnaliteChart({ data }: { data: MoisSaisonnalite[] }) {
   );
 }
 
+function CelluleReaction({ r }: { r: ReactionBrute | null }) {
+  const a = affichageReaction(r);
+  const ton = a.genre !== 'mesuree' ? 'text-muted' : a.sens === 'hausse' ? 'text-up' : a.sens === 'baisse' ? 'text-down' : 'text-ivory';
+  return <td className={`py-2 px-3 text-right tabular text-sm font-medium ${ton}`}>{a.texte}</td>;
+}
+
 function ReactionTable({ data }: { data: ReactionEtatFinancier[] }) {
   if (data.length === 0) return (
     <div className="bg-surface border border-border rounded-xl p-10 text-center">
@@ -120,9 +128,8 @@ function ReactionTable({ data }: { data: ReactionEtatFinancier[] }) {
           <tr className="border-b border-border text-xs text-muted">
             <th className="text-left py-2 px-3">Action</th>
             <th className="text-left py-2 px-3">Date</th>
-            <th className="text-left py-2 px-3">Type</th>
-            <th className="text-right py-2 px-3">Perf J+1 (%)</th>
-            <th className="text-right py-2 px-3">Perf J+5 (%)</th>
+            <th className="text-right py-2 px-3">À 1 séance</th>
+            <th className="text-right py-2 px-3">À 5 séances</th>
           </tr>
         </thead>
         <tbody>
@@ -133,17 +140,8 @@ function ReactionTable({ data }: { data: ReactionEtatFinancier[] }) {
                 <div className="text-xs text-muted truncate max-w-[140px]">{r.designation}</div>
               </td>
               <td className="py-2 px-3 text-muted text-xs">{fmtDateCourte(r.date_publication)}</td>
-              <td className="py-2 px-3 text-xs text-muted">{r.type_event}</td>
-              <td className="py-2 px-3 text-right">
-                <span className={`tabular text-sm font-medium ${r.perf_j1 >= 0 ? 'text-up' : 'text-down'}`}>
-                  {r.perf_j1 >= 0 ? '+' : ''}{r.perf_j1.toFixed(2)}%
-                </span>
-              </td>
-              <td className="py-2 px-3 text-right">
-                <span className={`tabular text-sm font-medium ${r.perf_j5 >= 0 ? 'text-up' : 'text-down'}`}>
-                  {r.perf_j5 >= 0 ? '+' : ''}{r.perf_j5.toFixed(2)}%
-                </span>
-              </td>
+              <CelluleReaction r={r.j1} />
+              <CelluleReaction r={r.j5} />
             </tr>
           ))}
         </tbody>
@@ -208,7 +206,7 @@ export default function OutilsCharts({
       {tab === 'etats' && (
         <div>
           <p className="text-xs text-muted mb-4">
-            Réaction du cours aux publications de résultats et états financiers. Perf J+1 = variation le lendemain de la publication ; J+5 = variation 5 séances après.
+            Écart entre la variation du titre et celle du BRVM Composite, 1 et 5 séances après la publication des comptes ou du rapport d’activité. {RESERVE_REACTION}
           </p>
           <ReactionTable data={reactionsEtats} />
         </div>

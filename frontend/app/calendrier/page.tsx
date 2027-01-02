@@ -64,7 +64,7 @@ async function getData(daysN: number): Promise<{
   endDate.setDate(today.getDate() + daysN);
   const endStr = endDate.toISOString().slice(0, 10);
 
-  const [{ data: divData }, { data: evtData }, { data: instrData }] =
+  const [{ data: divData, error: divErr }, { data: evtData, error: evtErr }, { data: instrData, error: instrErr }] =
     await Promise.all([
       supabase
         .from('dividends')
@@ -74,19 +74,26 @@ async function getData(daysN: number): Promise<{
         )
         .order('ex_date', { ascending: true })
         .limit(200),
+      // `assemblee` exclu : sa date est celle de l'avis de convocation, pas de la
+      // réunion. Les AG viennent du Bulletin officiel, lu plus bas.
       supabase
-        .from('brvm_events')
+        .from('market_events')
         .select(
           'id, event_date, event_datetime, title, event_type, instrument_code, issuer_name, sector, country_code, importance_level',
         )
         .gte('event_date', todayStr)
         .lte('event_date', endStr)
+        .neq('event_type', 'assemblee')
         .order('event_date', { ascending: true })
         .limit(200),
       supabase
         .from('brvm_instruments')
         .select('code, designation, secteur, pays'),
     ]);
+
+  for (const e of [divErr, evtErr, instrErr]) {
+    if (e) console.error('[calendrier] lecture refusée', e.message);
+  }
 
   const dividends = (divData ?? []) as RawDividend[];
   const events = (evtData ?? []) as RawEvent[];
