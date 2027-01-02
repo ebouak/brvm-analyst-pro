@@ -10,6 +10,17 @@
   "minify": true,
   // Cartes de débogage : 77 Mio, refusées par Cloudflare (limite 60).
   "upload_source_maps": false,
+  // Le programme du site est joint à part et lu à la première demande, pas au
+  // démarrage (limite : 1 s de calcul). Préparé par scripts/cf-demarrage.mjs.
+  "find_additional_modules": true,
+  "base_dir": ".open-next",
+  "rules": [
+    { "type": "ESModule", "globs": ["serveur/*.mjs"] },
+    { "type": "CompiledWasm", "globs": ["serveur/*.wasm"] },
+    { "type": "Data", "globs": ["serveur/*.bin"] },
+    // Sans cette ligne, les .html et .txt des fichiers statiques seraient joints aussi.
+    { "type": "Text", "globs": [], "fallthrough": false }
+  ],
   // lib/server/hebergeur.ts : n'accorder sa confiance qu'aux en-têtes de Cloudflare.
   "vars": { "HEBERGEUR": "cloudflare" },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },

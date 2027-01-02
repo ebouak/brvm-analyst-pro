@@ -14,7 +14,7 @@
     "e2e:connecte": "node scripts/qa-sessions-locales.mjs --lancer",
     "eval:recherche": "vitest run --config vitest.eval.config.ts",
     "perf:mobile": "node scripts/perf-mobile.mjs",
-    "cf:build": "CF_BUILD=1 opennextjs-cloudflare build && node scripts/cf-ascii.mjs",
+    "cf:build": "CF_BUILD=1 opennextjs-cloudflare build && node scripts/cf-demarrage.mjs && node scripts/cf-ascii.mjs",
     "cf:apercu": "npm run cf:build && wrangler dev",
     "cf:ligne": "set -a && . ./cloudflare.env && set +a && npm run cf:build"
   },

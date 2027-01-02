@@ -109,3 +109,13 @@ Les 42 variables serveur de Vercel sont posées en secrets sur `westbourse-essai
 Vercel (#555) vers le bucket R2 privé, puis ont été ouvertes par la construction Cloudflare, qui a
 effacé le coffre et sa clé. Le programme est retiré des deux côtés (#556). Les variables publiques
 sont dans `frontend/cloudflare.env`. ⚠️ L'essai agit donc sur les VRAIES données.
+
+## Démarrage trop lent, corrigé (2027-01-02)
+
+Une mise en ligne sur cinq a été refusée par Cloudflare (« Script startup exceeded CPU time
+limit », limite 1 s) : le moteur lisait les 40 Mo du programme avant la première visite. L'entrée
+n'appelle le programme qu'à la première demande, mais wrangler recollait les deux.
+`scripts/cf-demarrage.mjs` les garde séparés (`rules` de `wrangler.jsonc`) : démarrage mesuré en
+local 680 ms → 51 ms. Contrôles rejoués dans workerd : paiements 28/28, robots 34/34,
+administration 6/6, cache 6/6, navigateur 14/14. Contrepartie : la première visite d'une instance
+neuve paie la lecture du programme.
