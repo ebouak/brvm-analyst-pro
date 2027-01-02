@@ -109,6 +109,12 @@ const nextConfig = {
 
     return [
       {
+        // Adresse provisoire Cloudflare : copie du site, à ne jamais indexer.
+        source: '/:path*',
+        has: [{ type: 'host', value: '.*\\.workers\\.dev' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
         // Cache navigateur des images et vidéos de public/ (règle 27 de l'audit
         // de performance). Next les sert sinon en `max-age=0` : chaque visite
         // revalidait logos, drapeaux, photos. Ces fichiers ne portent PAS
