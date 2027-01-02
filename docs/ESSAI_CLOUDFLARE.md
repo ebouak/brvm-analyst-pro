@@ -119,3 +119,14 @@ n'appelle le programme qu'à la première demande, mais wrangler recollait les d
 local 680 ms → 51 ms. Contrôles rejoués dans workerd : paiements 28/28, robots 34/34,
 administration 6/6, cache 6/6, navigateur 14/14. Contrepartie : la première visite d'une instance
 neuve paie la lecture du programme.
+
+## Essai connecté et mémoire (2027-01-02)
+
+- Connexion Google sur l'adresse provisoire, 18 pages d'un compte et 14 pages d'administration (après
+  double vérification) : toutes ouvertes. PDF d'un dossier téléchargé, canal Realtime connecté.
+  Réglages ajoutés, à RETIRER après la bascule : nom d'hôte dans Turnstile (widget WESTBOURSE),
+  adresse de retour dans Supabase Auth.
+- Mémoire mesurée par Cloudflare au test de charge (40 demandes à la fois) : P50 102 Mo, P99 138 Mo,
+  au-dessus de la limite de 128. `scripts/cf-manifestes.mjs` rend les tables de pages d'OpenNext
+  compressées et chargées à la demande : 15 à 20 Mo de moins après la première page, programme de
+  39 à 32 Mo. Contrôles rejoués dans workerd : tous verts.
