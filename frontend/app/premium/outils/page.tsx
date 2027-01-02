@@ -8,6 +8,7 @@ import {
   PremiumPanel,
   MetricCard,
   StatPill,
+  EmptyStatePremium,
 } from '@/components/ui/premium';
 
 export const revalidate = 3600;
@@ -15,7 +16,21 @@ export const revalidate = 3600;
 export default async function OutilsPage() {
   const gate = await canAccess('outils_pro');
   if (!gate.allowed) return <VerrouPremium gate={gate} titre="Outils Pro" description="Outils avancés pour analystes." />;
-  const { actionsProchesBas, saisonnalite, reactionsEtats } = await getOutilsData();
+  const donnees = await getOutilsData().catch((e: unknown) => {
+    console.error('[outils-pro] données illisibles', e);
+    return null;
+  });
+  if (!donnees) {
+    return (
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        <EmptyStatePremium
+          title="Données momentanément indisponibles"
+          hint="La lecture des cours a échoué. Rechargez la page dans quelques minutes."
+        />
+      </div>
+    );
+  }
+  const { actionsProchesBas, saisonnalite, reactionsEtats } = donnees;
 
   const nbProcheBas = actionsProchesBas.filter((a) => a.distance_pct < 5).length;
   // Un mois n'est nommé que si sa régularité est au moins indicative.
