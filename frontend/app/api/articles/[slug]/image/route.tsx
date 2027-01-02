@@ -3,6 +3,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { imageArticle, type FormatImage } from '@/lib/articles/image';
 import { COLONNES_ARTICLE, type Article } from '@/lib/articles/types';
 import brvmLogos from '@/lib/brvmLogos.json';
+import { logoPourImage } from '@/lib/server/logoImage';
 
 export const runtime = 'nodejs';
 
@@ -19,6 +20,6 @@ export async function GET(req: Request, props: { params: Promise<{ slug: string 
  const a = data as Article;
  // next/og ne lit que PNG et JPEG : un logo GIF ou SVG retombe sur les initiales.
  const chemin = a.code ? (brvmLogos as Record<string, string>)[a.code] : undefined;
- const logo = chemin && /\.(png|jpe?g)$/i.test(chemin) ? `${url.origin}${chemin}` : null;
+ const logo = await logoPourImage(chemin, url.origin);
  return imageArticle(a, format, logo);
 }

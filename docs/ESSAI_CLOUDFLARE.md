@@ -1,7 +1,7 @@
 # Essai : westbourse sur Cloudflare Workers (2027-01-01)
 
-Branche `essai/cloudflare`. **Rien n'est en ligne** : aucun domaine, aucun secret, aucun
-bucket créé. À ne pas fusionner dans `main` tant que la bascule n'est pas décidée.
+Branche `essai/cloudflare`. **En ligne depuis le 2027-01-02 sur une adresse provisoire**
+(`westbourse-essai.ebouak.workers.dev`), sans secret ni domaine ; westbourse.com reste sur Vercel. À ne pas fusionner dans `main` tant que la bascule n'est pas décidée.
 
 ## Comment c'est testé
 
@@ -90,3 +90,14 @@ cd frontend
 npm ci
 npm run cf:apercu     # variables dans .env.local et .dev.vars
 ```
+
+## Première mise en ligne (2027-01-02)
+
+- 438 adresses publiques lues (12 à la fois), puis un second passage à 40 à la fois : aucune
+  erreur de mémoire dans les journaux de Cloudflare. Seules 3 pages Academy répondent 500 :
+  il leur manque probablement la clé serveur Supabase, pas encore posée.
+- Défaut trouvé et corrigé : les images de partage sortaient SANS logo, avec un statut 200. Le
+  programme ne peut pas lire ses propres fichiers par leur adresse publique
+  (`lib/server/logoImage.ts`, liaison `ASSETS`).
+- Connexion Google : renvoie vers www.westbourse.com tant que l'adresse provisoire n'est pas
+  dans les adresses de retour autorisées de Supabase.

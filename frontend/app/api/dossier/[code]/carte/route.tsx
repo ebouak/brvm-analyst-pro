@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createPublicClient } from '@/lib/supabase/public';
 import { carte1080, pctCarte } from '@/lib/evenements/carte';
 import brvmLogos from '@/lib/brvmLogos.json';
+import { logoPourImage } from '@/lib/server/logoImage';
 
 export const runtime = 'nodejs';
 
@@ -40,7 +41,7 @@ export async function GET(req: Request, props: { params: Promise<{ code: string 
 
   const url = new URL(req.url);
   const chemin = (brvmLogos as Record<string, string>)[code];
-  const logo = chemin && /\.(png|jpe?g)$/i.test(chemin) ? `${url.origin}${chemin}` : null;
+  const logo = await logoPourImage(chemin, url.origin);
 
   return carte1080({
     code,

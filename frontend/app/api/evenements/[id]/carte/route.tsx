@@ -8,6 +8,7 @@ import { constatEvenement } from '@/lib/evenements/reaction';
 import { carte1080, pctCarte } from '@/lib/evenements/carte';
 import { RESERVE_REACTION } from '@/lib/reactionPublication';
 import brvmLogos from '@/lib/brvmLogos.json';
+import { logoPourImage } from '@/lib/server/logoImage';
 
 export const runtime = 'nodejs';
 
@@ -52,7 +53,7 @@ export async function GET(req: Request, props: { params: Promise<{ id: string }>
   const url = new URL(req.url);
   const chemin = (brvmLogos as Record<string, string>)[code];
   // next/og ne lit que PNG et JPEG : un logo GIF ou SVG retombe sur les initiales.
-  const logo = chemin && /\.(png|jpe?g)$/i.test(chemin) ? `${url.origin}${chemin}` : null;
+  const logo = await logoPourImage(chemin, url.origin);
 
   return carte1080({
     code,
